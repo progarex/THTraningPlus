@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "incomplete": true,
+  "movements": [
+    {"id": "front-squat", "labels": {"en": "Front squat", "ru": "Фронтальный присед"}, "source": "original", "bodyweight": false},
+    {"id": "push-up", "labels": {"en": "Push-up", "ru": "Отжимание"}, "source": "original", "bodyweight": true},
+    {"id": "run", "labels": {"en": "Run", "ru": "Бег"}, "source": "original", "bodyweight": true},
+    {"id": "row", "labels": {"en": "Row", "ru": "Гребля"}, "source": "original", "bodyweight": false}
+  ],
+  "workouts": [
+    {
+      "schemaVersion": 1,
+      "id": "sample-strength",
+      "title": "Sample strength session",
+      "scoring": "load",
+      "incomplete": true,
+      "notes": "Original incomplete example, not a complete training program. Choose appropriate load with qualified guidance.",
+      "movements": [
+        {"id": "front-squat", "labels": {"en": "Front squat", "ru": "Фронтальный присед"}, "source": "original", "bodyweight": false}
+      ],
+      "sections": [
+        {
+          "id": "strength",
+          "title": "Practice",
+          "format": "strength",
+          "rounds": 3,
+          "prescriptions": [{"id": "squat", "movementId": "front-squat", "reps": 5, "loadGrams": null}],
+          "notes": "Load deliberately unspecified."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "sample-for-time",
+      "title": "Sample mixed session",
+      "scoring": "time",
+      "incomplete": true,
+      "notes": "Original incomplete example. No complete warm-up or progression supplied.",
+      "movements": [
+        {"id": "push-up", "labels": {"en": "Push-up", "ru": "Отжимание"}, "source": "original", "bodyweight": true},
+        {"id": "run", "labels": {"en": "Run", "ru": "Бег"}, "source": "original", "bodyweight": true}
+      ],
+      "sections": [
+        {
+          "id": "mixed",
+          "title": "Three rounds",
+          "format": "forTime",
+          "rounds": 3,
+          "timeCapMs": 900000,
+          "prescriptions": [
+            {"id": "push", "movementId": "push-up", "reps": 8, "loadGrams": 0},
+            {"id": "run", "movementId": "run", "distanceMm": 200000, "loadGrams": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "sample-intervals",
+      "title": "Sample rowing intervals",
+      "scoring": "distance",
+      "incomplete": true,
+      "notes": "Original incomplete example, not a complete training program.",
+      "movements": [
+        {"id": "row", "labels": {"en": "Row", "ru": "Гребля"}, "source": "original", "bodyweight": false}
+      ],
+      "sections": [
+        {
+          "id": "intervals",
+          "title": "Work and recovery",
+          "format": "intervals",
+          "rounds": 4,
+          "workMs": 30000,
+          "restMs": 30000,
+          "prescriptions": [{"id": "row", "movementId": "row", "durationMs": 30000}]
+        }
+      ]
+    }
+  ]
+}

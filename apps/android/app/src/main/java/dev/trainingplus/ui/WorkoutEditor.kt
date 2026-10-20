@@ -62,6 +62,14 @@ internal fun WorkoutEditor(
             timing.setNullable(canonicalKey, value?.takeIf { it >= 0 })
         }
     }
+    fun changeFormat(sectionId: String, format: String) = update { next ->
+        val section = next.items("sections").first { it.optString("id") == sectionId }
+        val effective = listOf("rounds", "durationMs", "restMs").associateWith { section.timingQuantity(it) }
+        effective.forEach { (field, value) -> section.setNullable(field, if (format == "notes") null else value) }
+        section.put("format", format)
+        section.remove("canonicalTiming")
+        if (format == "notes") section.put("exercises", JSONArray())
+    }
     if (draft.optBoolean("source")) {
         Page { Text(tr("Original samples are read-only. Duplicate one first.", "Los ejemplos originales son de solo lectura. Duplica uno primero.")) }
         return
@@ -92,15 +100,9 @@ internal fun WorkoutEditor(
                     }
                     Entry(tr("Section name", "Nombre de sección"), section.optString("name"), { v -> change { it.put("name", v.take(200)) } })
                     Choice(tr("Format", "Formato"), section.optString("format"), formats) { v ->
-                        if (v == "notes" && section.items("exercises").isNotEmpty()) notesConfirmation = section.optString("id")
-                        else {
-                            change {
-                                it.put("format", v); it.remove("canonicalTiming")
-                                if (v == "notes") {
-                                    it.put("exercises", JSONArray())
-                                    listOf("rounds", "durationMs", "restMs").forEach { field -> it.put(field, JSONObject.NULL) }
-                                }
-                            }
+                        if (v != section.optString("format")) {
+                            if (v == "notes" && section.items("exercises").isNotEmpty()) notesConfirmation = section.optString("id")
+                            else changeFormat(section.optString("id"), v)
                         }
                     }
                     if (section.optString("format") == "notes") Text(tr("Notes only — no workload or timer.", "Solo notas — sin carga ni cronómetro."))
@@ -154,12 +156,7 @@ internal fun WorkoutEditor(
         Confirm(tr("Switch to notes?", "¿Cambiar a notas?"),
             tr("Notes sections cannot prescribe workload. Remove this section’s movements?", "Las secciones de notas no prescriben trabajo. ¿Eliminar los ejercicios de esta sección?"),
             { notesConfirmation = null }) {
-            update { next ->
-                next.items("sections").first { it.optString("id") == sectionId }.apply {
-                    put("format", "notes"); put("exercises", JSONArray()); remove("canonicalTiming")
-                    listOf("rounds", "durationMs", "restMs").forEach { put(it, JSONObject.NULL) }
-                }
-            }
+            changeFormat(sectionId, "notes")
         }
     }
     if (discardConfirm) Confirm(tr("Discard draft?", "¿Descartar borrador?"), tr("This cannot be undone.", "No se puede deshacer."), { discardConfirm = false }) { discard(draft.optString("id")) }
@@ -199,11 +196,11 @@ internal fun NumberEntry(
 ) {
     val raw = LocalDraftInputs.current
     val editDraft = LocalDraftNumberEdit.current
-    var text by rememberSaveable(record.optString("id"), field) {
+    var text by rememberSaveable(record.optString("id"), field, record.optString("format")) {
         val initial = quantity(if (record.has("canonicalTiming")) record.timingQuantity(field) else record.numberOrNull(field), scale)
         mutableStateOf(raw?.optString("${record.optString("id")}:$field", initial) ?: initial)
     }
-    var invalid by rememberSaveable { mutableStateOf((Journal.parseQuantity(text, scale) ?: 0) < 0) }
+    var invalid by rememberSaveable(record.optString("id"), field, record.optString("format")) { mutableStateOf((Journal.parseQuantity(text, scale) ?: 0) < 0) }
     Entry(label, text, { value ->
         text = value
         val parsed = Journal.parseQuantity(value, scale)

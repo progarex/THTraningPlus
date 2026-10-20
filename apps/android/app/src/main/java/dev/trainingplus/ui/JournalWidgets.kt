@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.trainingplus.domain.Journal
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -24,13 +25,9 @@ internal fun JSONObject.cloneJson() = JSONObject(toString())
 internal fun JSONObject.numberOrNull(key: String): Long? =
     if (isNull(key) || !has(key)) null else optLong(key)
 internal fun JSONObject.timingQuantity(field: String): Long? {
+    if (field == "durationMs") return Journal.sectionDuration(this)
     val timing = optJSONObject("canonicalTiming") ?: return numberOrNull(field)
-    val mapped = if (field == "durationMs") when (optString("format")) {
-        "emom", "intervals", "tabata" -> "workMs"
-        "forTime", "chipper" -> "timeCapMs"
-        else -> "durationMs"
-    } else field
-    return timing.numberOrNull(mapped)
+    return timing.numberOrNull(field)
 }
 internal fun JSONObject.setNullable(key: String, value: Long?) { put(key, value ?: JSONObject.NULL) }
 internal fun List<JSONObject>.jsonArray() = JSONArray().also { a -> forEach { a.put(it) } }

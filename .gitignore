@@ -16,6 +16,9 @@ key.properties
 .env.*
 !.env.example
 android/.gradle/
+**/.gradle/
+**/.kotlin/
+**/build/
 android/captures/
 ios/Pods/
 ios/.symlinks/

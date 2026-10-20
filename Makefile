@@ -1,45 +1,54 @@
 SHELL := /bin/bash
 ROOT := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+ANDROID := $(ROOT)apps/android
 FLUTTER ?= flutter
 DART ?= dart
 
-.PHONY: help platforms dependencies format-check analyze test verify android admin
+.PHONY: help platforms dependencies format-check analyze test verify android android-test admin-dependencies admin-verify admin backend-test
 
 help:
 	@printf '%s\n' \
-	  'Use Flutter 3.47.7 (Dart 3.13.5).' \
-	  'make platforms       Generate native/web runners with flutter create.' \
-	  'make dependencies    Resolve packages (requires registry access).' \
-	  'make verify          Formatting, analysis, domain and widget tests.' \
-	  'make android         Build Android debug APK.' \
-	  'make admin           Build web admin with SUPABASE_URL and SUPABASE_ANON_KEY.'
-
-platforms:
-	cd "$(ROOT)" && $(FLUTTER) create --no-pub --platforms=android,ios --org dev.trainingplus --project-name training_mobile apps/mobile
-	cd "$(ROOT)" && $(FLUTTER) create --no-pub --platforms=web --org dev.trainingplus --project-name training_admin apps/admin
+	  'Android: JDK 17, Android SDK 35; checked-in Gradle wrapper.' \
+	  'make dependencies    Resolve native Android dependencies.' \
+	  'make verify          Android lint and JVM unit tests.' \
+	  'make android         Build native Kotlin/Compose debug APK.' \
+	  'make android-test    Run instrumented tests on an attached emulator/device.' \
+	  'make admin-verify    Check the separate Flutter web admin and Dart package.' \
+	  'make admin           Build web admin with public Supabase configuration.' \
+	  'make backend-test    Run SQL and concurrency tests on a disposable database.'
 
 dependencies:
+	cd "$(ANDROID)" && ./gradlew :app:dependencies
+
+analyze:
+	cd "$(ANDROID)" && ./gradlew :app:lintDebug
+
+test:
+	cd "$(ANDROID)" && ./gradlew :app:testDebugUnitTest
+
+verify:
+	cd "$(ANDROID)" && ./gradlew :app:lintDebug :app:testDebugUnitTest
+
+android:
+	cd "$(ANDROID)" && ./gradlew :app:assembleDebug
+
+android-test:
+	cd "$(ANDROID)" && ./gradlew :app:connectedDebugAndroidTest
+
+# Only the separate administration client still needs a generated Flutter runner.
+platforms:
+	cd "$(ROOT)" && $(FLUTTER) create --no-pub --platforms=web --org dev.trainingplus --project-name training_admin apps/admin
+
+admin-dependencies:
 	cd "$(ROOT)packages/training_domain" && $(DART) pub get
-	cd "$(ROOT)apps/mobile" && $(FLUTTER) pub get
 	cd "$(ROOT)apps/admin" && $(FLUTTER) pub get
 
 format-check:
-	$(DART) format --output=none --set-exit-if-changed "$(ROOT)packages/training_domain/lib" "$(ROOT)packages/training_domain/test" "$(ROOT)apps/mobile/lib" "$(ROOT)apps/mobile/test" "$(ROOT)apps/admin/lib" "$(ROOT)apps/admin/test"
+	$(DART) format --output=none --set-exit-if-changed "$(ROOT)packages/training_domain/lib" "$(ROOT)packages/training_domain/test" "$(ROOT)apps/admin/lib" "$(ROOT)apps/admin/test"
 
-analyze:
-	cd "$(ROOT)packages/training_domain" && $(DART) analyze --fatal-infos
-	cd "$(ROOT)apps/mobile" && $(FLUTTER) analyze --fatal-infos
-	cd "$(ROOT)apps/admin" && $(FLUTTER) analyze --fatal-infos
-
-test:
-	cd "$(ROOT)packages/training_domain" && $(DART) test
-	cd "$(ROOT)apps/mobile" && $(FLUTTER) test
-	cd "$(ROOT)apps/admin" && $(FLUTTER) test
-
-verify: format-check analyze test
-
-android:
-	cd "$(ROOT)apps/mobile" && $(FLUTTER) build apk --debug
+admin-verify: format-check
+	cd "$(ROOT)packages/training_domain" && $(DART) analyze --fatal-infos && $(DART) test
+	cd "$(ROOT)apps/admin" && $(FLUTTER) analyze --fatal-infos && $(FLUTTER) test
 
 admin:
 	@test -n "$$SUPABASE_URL" && test -n "$$SUPABASE_ANON_KEY" || \
@@ -47,3 +56,7 @@ admin:
 	cd "$(ROOT)apps/admin" && $(FLUTTER) build web \
 	  --dart-define="SUPABASE_URL=$$SUPABASE_URL" \
 	  --dart-define="SUPABASE_ANON_KEY=$$SUPABASE_ANON_KEY"
+
+backend-test:
+	psql -X -v ON_ERROR_STOP=1 -f "$(ROOT)backend/tests/run.sql"
+	bash "$(ROOT)backend/tests/concurrency.sh"

@@ -188,6 +188,8 @@ class _AppShellState extends ConsumerState<AppShell>
   Future<void> _recover() async {
     if (_recovering || !mounted) return;
     _recovering = true;
+    final clockChanged =
+        ref.read(appProvider).active?['timerRecovery'] is Map;
     final includeGap = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -195,14 +197,22 @@ class _AppShellState extends ConsumerState<AppShell>
         canPop: false,
         child: AlertDialog(
           title: Text(
-            tr(context, 'Recover your timer', 'Recuperar el cronómetro'),
+            clockChanged
+                ? tr(context, 'Check your timer', 'Revisa el cronómetro')
+                : tr(context, 'Recover your timer', 'Recuperar el cronómetro'),
           ),
           content: Text(
-            tr(
-              context,
-              'The app closed with a running session. We cannot know whether you kept training. Include wall-clock time since the saved anchor, or keep only the last saved elapsed time? Either choice pauses the session for review.',
-              'La app se cerró con una sesión activa. No sabemos si seguiste entrenando. ¿Incluir el tiempo transcurrido desde el anclaje guardado o conservar solo el último tiempo guardado? Ambas opciones pausan la sesión.',
-            ),
+            clockChanged
+                ? tr(
+                    context,
+                    'The device clock changed while the session was running. The session is paused. Use the elapsed time estimated by the monotonic clock, or keep only the last saved time?',
+                    'El reloj del dispositivo cambió mientras la sesión estaba activa. La sesión está pausada. ¿Usar el tiempo estimado por el reloj monotónico o conservar solo el último tiempo guardado?',
+                  )
+                : tr(
+                    context,
+                    'The app closed with a running session. We cannot know whether you kept training. Include wall-clock time since the saved anchor, or keep only the last saved elapsed time? Either choice pauses the session for review.',
+                    'La app se cerró con una sesión activa. No sabemos si seguiste entrenando. ¿Incluir el tiempo transcurrido desde el anclaje guardado o conservar solo el último tiempo guardado? Ambas opciones pausan la sesión.',
+                  ),
           ),
           actions: [
             TextButton(
@@ -216,8 +226,10 @@ class _AppShellState extends ConsumerState<AppShell>
               child: Text(
                 tr(
                   context,
-                  'Include elapsed time',
-                  'Incluir tiempo transcurrido',
+                  clockChanged ? 'Use monotonic estimate' : 'Include elapsed time',
+                  clockChanged
+                      ? 'Usar estimación monotónica'
+                      : 'Incluir tiempo transcurrido',
                 ),
               ),
             ),

@@ -157,10 +157,13 @@ Automated review was invoked but its configured model was unavailable in the
 review service. CodeQL performed no analysis because it found no supported
 language changes for this Dart/SQL implementation. These are **not clean scan
 results**. A separate read-only review found a stale-publication race; its
-revision-bound fix was independently confirmed. Mobile clock-recovery follow-up
-is still in progress. Secret scans passed before implementation commits.
-Do not interpret these checks as proof of full feature parity or security
-certification.
+revision-bound fix was independently confirmed. Mobile timer recovery now checks
+wall-clock changes against monotonic time before mutations, pauses on
+discontinuities, and offers a last-saved-time or monotonic-estimate choice.
+Regression coverage includes pause and result-logging paths; Flutter tests were
+not executable in this environment. Secret scans passed before implementation
+commits. Do not interpret these checks as proof of full feature parity or
+security certification.
 
 ## Setup and reproducible checks
 

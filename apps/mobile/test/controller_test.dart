@@ -170,4 +170,67 @@ void main() {
       expect(reopened.state.active, isNull);
     },
   );
+
+  test(
+    'clock jumps recover before pause or result logging mutates the timer',
+    () async {
+      final store = LocalStore(NativeDatabase.memory());
+      var wallNow = DateTime.utc(2026, 1, 1);
+      var monotonicNow = 0;
+      final controller = AppController(
+        Future.value(store),
+        wallNow: () => wallNow,
+        monotonicNow: () => monotonicNow,
+      );
+      addTearDown(() async {
+        controller.dispose();
+        await store.close();
+      });
+      await ready(controller);
+      final id = await controller.start(sampleWorkoutId);
+
+      wallNow = wallNow.subtract(const Duration(minutes: 1));
+      monotonicNow = 10000;
+      await expectLater(
+        controller.sessionStatus(id, 'paused'),
+        throwsFormatException,
+      );
+      expect(controller.state.recovery, isTrue);
+      var session = controller.state.active!;
+      expect(session['status'], 'paused');
+      expect((session['timerRecovery'] as Json)['trustedElapsedMs'], 10000);
+      await controller.recover(false);
+      expect(controller.state.recovery, isFalse);
+      expect(controller.state.active!['elapsedMilliseconds'], 0);
+
+      await controller.sessionStatus(id, 'running');
+      wallNow = wallNow.subtract(const Duration(minutes: 1));
+      monotonicNow += 5000;
+      session = controller.state.active!;
+      final section = records(session['snapshot'] as Json, 'sections').first;
+      final exercise = records(section, 'exercises').first;
+      await expectLater(
+        controller.saveLog(id, {
+          'id': newId(),
+          'sectionId': section['id'],
+          'exerciseId': exercise['id'],
+          'reps': 1,
+          'loadGrams': null,
+          'durationMs': null,
+          'distanceMm': null,
+          'rounds': null,
+          'calories': null,
+          'completed': true,
+        }),
+        throwsFormatException,
+      );
+      expect(controller.state.recovery, isTrue);
+      session = controller.state.active!;
+      expect(session['status'], 'paused');
+      expect(records(session, 'logs'), isEmpty);
+      expect((session['timerRecovery'] as Json)['trustedElapsedMs'], 5000);
+      await controller.recover(true);
+      expect(controller.state.active!['elapsedMilliseconds'], 5000);
+    },
+  );
 }

@@ -18,11 +18,12 @@ the entire product acceptance specification has been met.
 
 ## Technical decisions
 
-- Feature-oriented Flutter mobile and web applications, with shared pure Dart
-  domain models, validation, unit conversion, records, and timer recovery.
-- Riverpod for dependency injection/state, GoRouter for navigation, and Drift
-  over SQLite for native local persistence. Platform runners are generated with
-  `flutter create`, not maintained as hand-written substitutes.
+- The Android journal is native **Kotlin and Jetpack Compose**, using Material 3,
+  lifecycle-aware ViewModel/StateFlow, coroutines, and private SQLite storage.
+  It does not embed Flutter or require a Dart runtime.
+- The separate community administration website remains Flutter Web. Its Dart
+  domain package and the legacy mobile sources are retained for compatibility
+  reference; Android builds and workflows do not depend on them.
 - Personal actions commit locally first. Membership and authentication must
   never gate library, execution, history, or local export.
 - Immutable workout versions and frozen session prescriptions protect historical
@@ -38,9 +39,10 @@ the entire product acceptance specification has been met.
 
 | Location | Responsibility |
 | --- | --- |
-| `apps/mobile` | Native personal journal, local SQLite repository, platform adapters |
+| `apps/android` | Kotlin/Compose Android journal, SQLite repository, native file adapters |
+| `apps/mobile` | Legacy Flutter reference for backup migration; not the Android build |
 | `apps/admin` | Authenticated community administration; no athlete-private-log views |
-| `packages/training_domain` | Serializable snapshots, rules, calculations, fixtures |
+| `packages/training_domain` | Dart contract/rules for web admin and migration reference |
 | `backend/migrations` | Server entities, RLS, mutation/publication RPCs, audit history |
 | `backend/tests` | Reproducible database authorization and integrity checks |
 
@@ -91,10 +93,11 @@ decision. A forward wall-clock jump cannot be distinguished reliably from
 elapsed time without a trusted platform clock; do not silently accept it after
 restart. Paused time must not accrue. Persist recovery decisions.
 
-Dart callbacks and audio/haptic cues are not reliable while an application is
+UI callbacks and audio/haptic cues are not reliable while an application is
 suspended. Background alarms, lock-screen controls, Android foreground-service
-behavior, and iOS notification permission/scheduling require platform-specific
-implementation and device verification. Do not depend on them for correctness.
+behavior require platform-specific implementation and device verification.
+The native Android journal does not promise background alerts or lock-screen
+controls. Do not depend on them for correctness.
 
 ## Phased implementation and parity checklist
 
@@ -108,7 +111,7 @@ The final status of each feature is recorded after implementation and validation
    publications, downloaded content and durable synchronization.
 4. Opt-in personal cross-device sync, conflict UI, explicit public snapshots.
 5. Authorized complete seed migration, accessibility/localization audit,
-   Android release/device tests, iOS portability checks.
+   Android release/device tests.
 
 | Required feature family | Delivery tracking |
 | --- | --- |
@@ -121,7 +124,7 @@ The final status of each feature is recorded after implementation and validation
 | Durable outbox, incremental pulls, conflicts and account isolation | Server revision/pull primitives; durable mobile sync engine and conflict UI outstanding |
 | Optional personal cloud sync and revocable public links | Server primitives only; no mobile opt-in sync/publication UI |
 | Complete authorized 100/141 seed library and branding | Blocked: source/permission absent |
-| Android release and iOS device readiness | Platform scaffolding/build/device checks blocked by unavailable Flutter SDK |
+| Android release readiness | Native Gradle project and CI/device-test workflows provided; successful APK/device verification and release signing still required |
 
 Outstanding production work also includes percentage/RPE and variant-specific
 load resolution, rep ladders/supersets/tempo, per-section scoring aggregation,
@@ -133,7 +136,58 @@ signing. Do not treat
 server primitives or an editor's generic JSON field as a complete implementation
 of those user-facing features.
 
-## Verification record
+## Native Android migration
+
+The primary personal-training application is now `apps/android`, with a checked-in
+Gradle wrapper, Kotlin sources, Compose screens, and Android manifest. The
+existing Supabase schema and the separate web administration application are
+unchanged; this migration does not add cloud synchronization.
+
+The Android journal uses the existing schema-version-2 local JSON document inside
+a transactional SQLite row. Original sample IDs and canonical integer quantities
+are preserved. Use an explicit JSON export from the legacy Flutter application,
+then import it in Android Settings and confirm replacement. Backups may contain
+private training data. The new application ID is `dev.trainingplus.journal`;
+Android does **not** automatically migrate another app's private database.
+Keep the old installation and a backup until the imported data is verified.
+Automatic Android backup is disabled; user-selected file export is intentional.
+
+The legacy Flutter implementation remains in `apps/mobile` as a migration and
+behavior reference, not a second Android entry point. No iOS delivery is claimed.
+The outstanding product requirements in the parity checklist above remain
+outstanding unless explicitly implemented in the native screens.
+
+Native screens cover the dashboard, searchable workout/movement libraries,
+personal workout editing with saved drafts, frozen session prescriptions,
+actual-result entry/editing, section timers, history, and English/Spanish
+preferences. Android's document picker handles backup transfer; result sharing
+supports text and locally rendered 1080-wide PNG cards in three aspect ratios.
+
+### Migration verification
+
+- Gradle scaffolding and the pinned 8.11.1 wrapper were generated with Gradle's
+  standard `init` and `wrapper` tasks.
+- Local `assembleDebug`, `testDebugUnitTest`, and `lintDebug` were attempted.
+  Dependency resolution stopped at Android Gradle Plugin 8.9.2 because Google's
+  Maven endpoint was inaccessible in this sandbox. This is **not** a successful
+  Android compilation, Gradle test run, lint result, or APK build.
+- Separately, the installed Kotlin 2.4.21 JVM compiler compiled the domain and
+  SQLite repository against Android SDK 35/coroutines 1.10.2; **24 domain JUnit
+  tests passed** using the declared JSON/JUnit dependencies. This narrower check
+  does not verify the pinned Kotlin 2.1.20 Android/Compose toolchain.
+- GitHub Actions runs Android lint/JVM tests/APK assembly and instrumented Compose
+  tests on API 26 and 35, independently from the PostgreSQL authorization tests
+  and the Flutter web administration checks. These workflows still need a
+  successful run; configured checks are not executed checks.
+- The existing PostgreSQL 16 SQL authorization/integrity and concurrency suites
+  passed locally after updating the project commands and workflows.
+- Release signing, physical-device lifecycle/reboot checks, native sharing,
+  accessibility, and complete backup parity still require device verification.
+- Automated validation reported zero GitHub Actions CodeQL alerts, but did not
+  report Kotlin analysis. The automated code-review service's configured model
+  was unavailable. Neither result certifies the Android implementation.
+
+## Historical verification record (before Kotlin migration)
 
 - Shared package: dependencies resolved with the official standalone Dart
   **3.13.6** SDK; formatting completed; `dart analyze --fatal-infos` reported no
@@ -169,54 +223,42 @@ security certification.
 
 ### Toolchain
 
-Use **Flutter 3.47.7 stable / Dart 3.13.5**, Java 17, and the Android SDK.
-Version research used the official Flutter stable changelog and pub.dev package
-metadata on 2026-10-20. Declared SDK constraints are compatible; this is not a
-claim that dependency resolution or a native build has succeeded.
+Android requires **JDK 17**, Android SDK platform **35**, and SDK build tools.
+Set `ANDROID_HOME` or an untracked `apps/android/local.properties` with `sdk.dir`.
+The wrapper pins Gradle **8.11.1**, Android Gradle Plugin **8.9.2**, Kotlin
+**2.1.20**, and Compose BOM **2025.04.01**. Android supports API **26+**.
+Google Maven, Maven Central, and the Gradle distribution must be reachable.
+Open `apps/android` directly in Android Studio; do not generate Flutter runners
+for the Android application.
 
-Both apps and the shared package target Dart 3.12+ / Flutter 3.44+. Riverpod and
-GoRouter use older, API-compatible pins in each app's pubspec; there is no shared
-Pub workspace resolution. Mobile Drift 2.35 / sqlite3 3.x uses native build
-hooks, so the discontinued `sqlite3_flutter_libs` plugin is not included.
-Native sharing/picking plugins may require newer Android Gradle/Kotlin tooling
-and iOS deployment targets; check resolved requirements when generating runners.
+Only the separate web admin and Dart contract tests need **Flutter 3.47.7 stable /
+Dart 3.13.5**, with package SDK constraints Dart 3.12+ / Flutter 3.44+.
 
-Install Flutter from its official distribution. In this development sandbox
-the Flutter SDK distribution endpoint returned HTTP 403, and neither Flutter
-nor Dart was preinstalled. A standalone Dart 3.13.6 SDK was subsequently
-available from the official Dart archive for domain checks. It does not supply
-Flutter, its engine, or platform scaffolding. Do not confuse checked-in test
-cases with executed tests.
-
-### Generate platforms and resolve dependencies
+### Resolve dependencies and verify Android
 
 From the repository root:
 
 ```sh
-make platforms
 make dependencies
 make verify
 make android
+make android-test # attached API 26+ emulator/device required
 ```
 
-`make platforms` invokes the standard Flutter scaffolder without `--overwrite`;
-application sources already in the repository must be preserved. Review the
-generated Android/iOS/web platform files, native plugin minimum versions, bundle
-identifiers, permissions, icons, and release signing before committing them.
-Do not check signing keys, local SDK paths, or build artifacts into git.
-
-The debug APK is not a signed production release. A macOS/Xcode environment is
-required for iOS build and device validation.
+The debug APK is written to `apps/android/app/build/outputs/apk/debug/`.
+It is not a signed production release. Do not check signing keys, local SDK
+paths, or build artifacts into git.
 
 Run the journal on an attached device:
 
 ```sh
-cd apps/mobile
-flutter run
+cd apps/android
+./gradlew :app:installDebug
 ```
 
-No account or backend environment variables should be needed for personal
-training. For the administration app, create a Supabase project, apply the SQL
+No account, internet permission, or backend environment variables are needed for
+personal training. For web administration, run `make platforms admin-dependencies
+admin-verify`, create a Supabase project, apply the SQL
 migrations in order, configure authentication redirect URLs, then provide public
 client configuration:
 

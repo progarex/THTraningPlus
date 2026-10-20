@@ -104,7 +104,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                 Text(
                   clock(
                     state.recovery
-                        ? number(session['elapsedSeconds']).toInt()
+                        ? (session['elapsedMilliseconds'] as int) ~/ 1000
                         : elapsed(session),
                   ),
                   style: Theme.of(context).textTheme.displayMedium?.copyWith(
@@ -228,9 +228,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                   const SizedBox(height: 8),
                   Text(
                     '${formatLabel(section['format'] as String, spanish: Localizations.localeOf(context).languageCode == 'es')} • '
-                    '${section['rounds']} ${tr(context, 'rounds', 'rondas')} • '
-                    '${section['seconds']}s ${tr(context, 'work/cap', 'trabajo/límite')} • '
-                    '${section['restSeconds']}s ${tr(context, 'rest', 'descanso')}',
+                    '${section['rounds'] ?? '?'} ${tr(context, 'rounds', 'rondas')} • '
+                    '${millisecondsLabel(section['durationMs'] as int?)}s ${tr(context, 'work/cap', 'trabajo/límite')} • '
+                    '${millisecondsLabel(section['restMs'] as int?)}s ${tr(context, 'rest', 'descanso')}',
                   ),
                   if ((section['notes'] as String? ?? '').isNotEmpty) ...[
                     const SizedBox(height: 8),
@@ -242,7 +242,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       onPressed:
                           busy ||
                               state.recovery ||
-                              session['status'] != 'running'
+                              session['status'] != 'running' ||
+                              section['durationMs'] == null
                           ? null
                           : () => run(
                               () => controller.startSectionTimer(
@@ -428,13 +429,15 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Widget sectionTimer(Json session, Json section) {
     final used = max(
       0,
-      elapsed(session) - number(session['timerStartedElapsed']).toInt(),
+      elapsedMilliseconds(session) - (session['timerStartedElapsedMs'] as int),
     );
-    final work = number(section['seconds']).toInt();
-    final rest = section['format'] == 'emom'
+    final work = section['durationMs'] as int;
+    final rest =
+        section['format'] == 'emom' ||
+            !['intervals', 'tabata'].contains(section['format'])
         ? 0
-        : number(section['restSeconds']).toInt();
-    final rounds = number(section['rounds']).toInt();
+        : section['restMs'] as int;
+    final rounds = section['rounds'] as int? ?? 1;
     final interval = [
       'emom',
       'intervals',
@@ -461,7 +464,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(
-              clock(done ? 0 : remaining),
+              clock(done ? 0 : remaining ~/ 1000),
               style: Theme.of(context).textTheme.headlineLarge,
             ),
             if (interval)
@@ -495,12 +498,12 @@ String statusLabel(BuildContext context, String status) => switch (status) {
 String resultLabel(BuildContext context, Json log, String unit) {
   final values = <String>[];
   if (log['reps'] != null) values.add('${compact(number(log['reps']))} reps');
-  if (log['loadKg'] != null)
-    values.add('${compact(displayLoad(number(log['loadKg']), unit))} $unit');
-  if (log['durationSeconds'] != null)
-    values.add('${compact(number(log['durationSeconds']))} s');
-  if (log['distanceMeters'] != null)
-    values.add('${compact(number(log['distanceMeters']))} m');
+  if (log['loadGrams'] != null)
+    values.add('${compact(displayLoad(log['loadGrams'] as int, unit))} $unit');
+  if (log['durationMs'] != null)
+    values.add('${compact((log['durationMs'] as int) / 1000)} s');
+  if (log['distanceMm'] != null)
+    values.add('${compact((log['distanceMm'] as int) / 1000)} m');
   if (log['calories'] != null)
     values.add('${compact(number(log['calories']))} kcal');
   if (log['rounds'] != null)
@@ -537,11 +540,11 @@ class TotalsCard extends StatelessWidget {
               ),
               Text('${compact(number(totals['reps']))} reps'),
               Text(
-                '${compact(displayLoad(number(totals['volumeKg']), unit))} $unit '
+                '${compact(displayLoad(totals['volumeGrams'] as int, unit))} $unit '
                 '${tr(context, 'volume', 'volumen')}',
               ),
-              Text('${compact(number(totals['durationSeconds']))} s'),
-              Text('${compact(number(totals['distanceMeters']))} m'),
+              Text('${compact((totals['durationMs'] as int) / 1000)} s'),
+              Text('${compact((totals['distanceMm'] as int) / 1000)} m'),
               Text('${compact(number(totals['calories']))} kcal'),
               Text(
                 '${compact(number(totals['rounds']))} ${tr(context, 'rounds', 'rondas')}',
@@ -581,9 +584,9 @@ class _ActualLogDialogState extends State<ActualLogDialog> {
     completed = widget.existing?['completed'] == true;
     for (final key in [
       'reps',
-      'loadKg',
-      'durationSeconds',
-      'distanceMeters',
+      'loadGrams',
+      'durationMs',
+      'distanceMm',
       'rounds',
       'calories',
     ]) {
@@ -591,9 +594,11 @@ class _ActualLogDialogState extends State<ActualLogDialog> {
       fields[key] = TextEditingController(
         text: value == null
             ? ''
-            : compact(
-                key == 'loadKg'
+            : inputNumber(
+                key == 'loadGrams'
                     ? displayLoad(number(value), widget.unit)
+                    : ['durationMs', 'distanceMm'].contains(key)
+                    ? number(value) / 1000
                     : number(value),
               ),
       );
@@ -633,9 +638,18 @@ class _ActualLogDialogState extends State<ActualLogDialog> {
               'Introduce números válidos no negativos.',
             ),
           );
-          log[entry.key] = entry.key == 'loadKg'
-              ? storedLoad(value!, widget.unit)
-              : value;
+          final parsed = value!;
+          if (entry.key == 'loadGrams') {
+            log[entry.key] = storedLoad(parsed, widget.unit);
+          } else if (['durationMs', 'distanceMm'].contains(entry.key)) {
+            log[entry.key] = (parsed * 1000).round();
+          } else {
+            require(
+              parsed % 1 == 0,
+              tr(context, 'Use whole counts.', 'Usa cantidades enteras.'),
+            );
+            log[entry.key] = parsed.toInt();
+          }
         }
       }
       validateLog(log);
@@ -679,14 +693,14 @@ class _ActualLogDialogState extends State<ActualLogDialog> {
                   decoration: InputDecoration(
                     labelText: switch (entry.key) {
                       'reps' => tr(context, 'Actual reps', 'Reps reales'),
-                      'loadKg' =>
+                      'loadGrams' =>
                         '${tr(context, 'Actual load', 'Carga real')} (${widget.unit})',
-                      'durationSeconds' => tr(
+                      'durationMs' => tr(
                         context,
                         'Actual duration (s)',
                         'Duración real (s)',
                       ),
-                      'distanceMeters' => tr(
+                      'distanceMm' => tr(
                         context,
                         'Actual distance (m)',
                         'Distancia real (m)',

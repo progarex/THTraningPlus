@@ -9,8 +9,8 @@ typedef Json = Map<String, dynamic>;
 String newId() => const Uuid().v4();
 
 bool isUuid(String value) => RegExp(
-    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$')
-    .hasMatch(value);
+  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+).hasMatch(value);
 
 const sampleWorkoutId = '33333333-3333-4333-8333-333333333333';
 const sampleSectionId = '44444444-4444-4444-8444-444444444444';
@@ -20,6 +20,38 @@ String sampleExerciseId(int index) =>
     '22222222-2222-4222-8222-${(index + 1).toString().padLeft(12, '0')}';
 
 Json copyJson(Json value) => jsonDecode(jsonEncode(value)) as Json;
+
+Json duplicateWorkoutDocument(Json source, {String? id}) {
+  final originalName = source['name'] as String;
+  final next = copyJson(source)
+    ..['id'] = id ?? newId()
+    ..['name'] =
+        '${originalName.length > 193 ? originalName.substring(0, 193) : originalName} (copy)'
+    ..['source'] = false
+    ..['archived'] = false
+    ..['version'] = 1
+    ..['sourceWorkoutId'] = source['id']
+    ..['sourceWorkoutVersion'] = source['version']
+    ..['sourceWorkoutTitle'] = source['name']
+    ..['sourceWorkoutReference'] =
+        (source['domainMetadata'] as Json?)?['sourceReference'];
+  if (next['domainMetadata'] is Json) {
+    (next['domainMetadata'] as Json).addAll({
+      'source': 'user',
+      'parentId': source['id'],
+      'ownerId': null,
+      'sourceReference': null,
+      'version': 1,
+    });
+  }
+  for (final section in records(next, 'sections')) {
+    section['id'] = newId();
+    for (final exercise in records(section, 'exercises')) {
+      exercise['id'] = newId();
+    }
+  }
+  return next;
+}
 
 const sampleMovements = [
   'Air squat',
@@ -118,25 +150,34 @@ Json? byId(Iterable<Json> values, String? id) {
 
 double number(dynamic value) => value is num ? value.toDouble() : 0;
 double displayLoad(num grams, String unit) => domain.WeightMath.fromGrams(
-    grams.toInt(), domain.WeightUnit.values.byName(unit));
+  grams.toInt(),
+  domain.WeightUnit.values.byName(unit),
+);
 int storedLoad(double value, String unit) =>
     domain.WeightMath.toGrams(value, domain.WeightUnit.values.byName(unit));
 int? parseQuantityInput(String text, {int scale = 1}) {
   if (text.trim().isEmpty) return null;
   final value = double.tryParse(text.replaceAll(',', '.'));
-  if (value == null || !value.isFinite || value < 0 ||
-      (scale == 1 && value % 1 != 0)) return -1;
+  if (value == null ||
+      !value.isFinite ||
+      value < 0 ||
+      (scale == 1 && value % 1 != 0))
+    return -1;
   return (value * scale).round();
 }
+
 int? parseLoadInput(String text, String unit) {
   if (text.trim().isEmpty) return null;
   final value = double.tryParse(text.replaceAll(',', '.'));
   if (value == null || !value.isFinite || value < 0) return -1;
   return storedLoad(value, unit);
 }
+
 String inputNumber(num value) => value == value.roundToDouble()
     ? value.toInt().toString()
     : value.toStringAsFixed(6).replaceFirst(RegExp(r'0+$'), '');
+String millisecondsLabel(int? value) =>
+    value == null ? '?' : compact(value / 1000);
 String compact(num value) => value == value.roundToDouble()
     ? value.toInt().toString()
     : value.toStringAsFixed(1);
@@ -255,17 +296,56 @@ bool finiteNumber(dynamic value, {double min = 0, double max = 100000000}) =>
 bool canonicalInteger(dynamic value, {int min = 0, int max = 100000000000}) =>
     value is int && value >= min && value <= max;
 
+void rejectLegacyQuantityFields(dynamic value) {
+  if (value is List) {
+    for (final item in value) {
+      rejectLegacyQuantityFields(item);
+    }
+  } else if (value is Json) {
+    for (final entry in value.entries) {
+      require(
+        !{
+          'loadKg',
+          'durationSeconds',
+          'distanceMeters',
+          'seconds',
+          'restSeconds',
+          'elapsedSeconds',
+          'timerStartedElapsed',
+        }.contains(entry.key),
+        'Display quantities are not valid in schema 2: ${entry.key}.',
+      );
+      rejectLegacyQuantityFields(entry.value);
+    }
+  }
+}
+
 void validateWorkout(Json workout, Set<String> formats) {
-  require(workout['id'] is String && isUuid(workout['id'] as String),
-      'Workout ID must be a UUID.');
-  require(workout['version'] is int && (workout['version'] as int) > 0,
-      'Workout version must be positive.');
-  require(workout['sourceWorkoutId'] == null ||
-      (workout['sourceWorkoutId'] is String &&
-          isUuid(workout['sourceWorkoutId'] as String)), 'Invalid source workout ID.');
-  require(workout['sourceWorkoutVersion'] == null ||
-      canonicalInteger(workout['sourceWorkoutVersion'], min: 1),
-      'Invalid source workout version.');
+  rejectLegacyQuantityFields(workout);
+  require(
+    workout['id'] is String && isUuid(workout['id'] as String),
+    'Workout ID must be a UUID.',
+  );
+  require(
+    workout['version'] is int && (workout['version'] as int) > 0,
+    'Workout version must be positive.',
+  );
+  require(
+    workout['sourceWorkoutId'] == null ||
+        (workout['sourceWorkoutId'] is String &&
+            isUuid(workout['sourceWorkoutId'] as String)),
+    'Invalid source workout ID.',
+  );
+  require(
+    workout['sourceWorkoutVersion'] == null ||
+        canonicalInteger(workout['sourceWorkoutVersion'], min: 1),
+    'Invalid source workout version.',
+  );
+  require(
+    (workout['sourceWorkoutId'] == null) ==
+        (workout['sourceWorkoutVersion'] == null),
+    'Incomplete source attribution.',
+  );
   require(
     workout['name'] is String &&
         (workout['name'] as String).trim().isNotEmpty &&
@@ -285,7 +365,8 @@ void validateWorkout(Json workout, Set<String> formats) {
   final ids = <String>{};
   for (final section in records(workout, 'sections')) {
     require(
-      section['id'] is String && isUuid(section['id'] as String) &&
+      section['id'] is String &&
+          isUuid(section['id'] as String) &&
           ids.add(section['id'] as String),
       'Duplicate or invalid section ID.',
     );
@@ -297,15 +378,18 @@ void validateWorkout(Json workout, Set<String> formats) {
     );
     require(formats.contains(section['format']), 'Unknown section format.');
     require(
-      canonicalInteger(section['rounds'], min: 1, max: 10000),
+      section['rounds'] == null ||
+          canonicalInteger(section['rounds'], min: 1, max: 10000),
       'Rounds must be an integer from 1–10000.',
     );
     require(
-      canonicalInteger(section['durationMs'], min: 1, max: 86400000),
+      section['durationMs'] == null ||
+          canonicalInteger(section['durationMs'], min: 1, max: 86400000),
       'Duration must be 1–86400000 integer milliseconds.',
     );
     require(
-      canonicalInteger(section['restMs'], max: 86400000),
+      section['restMs'] == null ||
+          canonicalInteger(section['restMs'], max: 86400000),
       'Rest must be 0–86400000 integer milliseconds.',
     );
     require(
@@ -323,12 +407,14 @@ void validateWorkout(Json workout, Set<String> formats) {
     );
     for (final exercise in records(section, 'exercises')) {
       require(
-        exercise['id'] is String && isUuid(exercise['id'] as String) &&
+        exercise['id'] is String &&
+            isUuid(exercise['id'] as String) &&
             ids.add(exercise['id'] as String),
         'Duplicate or invalid exercise ID.',
       );
       require(
-        exercise['movementId'] is String && isUuid(exercise['movementId'] as String) &&
+        exercise['movementId'] is String &&
+            isUuid(exercise['movementId'] as String) &&
             exercise['name'] is String &&
             (exercise['name'] as String).trim().isNotEmpty,
         'Invalid movement.',
@@ -362,10 +448,14 @@ void validateWorkout(Json workout, Set<String> formats) {
 }
 
 void validateLog(Json log) {
+  rejectLegacyQuantityFields(log);
   require(
-    log['id'] is String && isUuid(log['id'] as String) &&
-        log['exerciseId'] is String && isUuid(log['exerciseId'] as String) &&
-        log['sectionId'] is String && isUuid(log['sectionId'] as String) &&
+    log['id'] is String &&
+        isUuid(log['id'] as String) &&
+        log['exerciseId'] is String &&
+        isUuid(log['exerciseId'] as String) &&
+        log['sectionId'] is String &&
+        isUuid(log['sectionId'] as String) &&
         log['completed'] is bool,
     'Invalid result record.',
   );
@@ -406,6 +496,7 @@ void validateLog(Json log) {
 
 void validateData(Json data, Set<String> formats) {
   require(data['schemaVersion'] == 2, 'Unsupported local quantity schema.');
+  rejectLegacyQuantityFields(data);
   for (final key in ['movements', 'workouts', 'sessions', 'drafts']) {
     require(
       data[key] is List && (data[key] as List).length <= 100000,
@@ -450,6 +541,7 @@ void validateData(Json data, Set<String> formats) {
           d['sections'] is List &&
           (d['sections'] as List).length <= 100 &&
           d['source'] == false &&
+          canonicalInteger(d['version'], min: 1) &&
           d['archived'] is bool &&
           (d['name'] as String).length <= 200 &&
           (d['notes'] as String).length <= 10000,
@@ -464,13 +556,14 @@ void validateData(Json data, Set<String> formats) {
     for (final s in records(d, 'sections')) {
       require(
         s['id'] is String &&
+            isUuid(s['id'] as String) &&
             draftIds.add(s['id'] as String) &&
             s['name'] is String &&
             (s['name'] as String).length <= 200 &&
             formats.contains(s['format']) &&
-            canonicalInteger(s['rounds']) &&
-            canonicalInteger(s['durationMs']) &&
-            canonicalInteger(s['restMs']) &&
+            (s['rounds'] == null || canonicalInteger(s['rounds'])) &&
+            (s['durationMs'] == null || canonicalInteger(s['durationMs'])) &&
+            (s['restMs'] == null || canonicalInteger(s['restMs'])) &&
             (s['notes'] == null ||
                 (s['notes'] is String &&
                     (s['notes'] as String).length <= 10000)) &&
@@ -481,8 +574,10 @@ void validateData(Json data, Set<String> formats) {
       for (final e in records(s, 'exercises')) {
         require(
           e['id'] is String &&
+              isUuid(e['id'] as String) &&
               draftIds.add(e['id'] as String) &&
               e['movementId'] is String &&
+              isUuid(e['movementId'] as String) &&
               e['name'] is String &&
               (e['reps'] == null || canonicalInteger(e['reps'])) &&
               (e['loadGrams'] == null || canonicalInteger(e['loadGrams'])),
@@ -550,6 +645,11 @@ void validateData(Json data, Set<String> formats) {
                       s['timerSectionId'] as String,
                     ) !=
                     null &&
+                (byId(
+                      records(s['snapshot'] as Json, 'sections'),
+                      s['timerSectionId'] as String,
+                    )?['durationMs']
+                    is int) &&
                 canonicalInteger(s['timerStartedElapsedMs'])),
         'Invalid section timer.',
       );

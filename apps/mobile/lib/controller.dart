@@ -179,7 +179,8 @@ class AppController extends StateNotifier<AppState> {
         'Original samples are read-only. Duplicate first.',
       );
       snapshot['source'] = false;
-      snapshot['version'] = existing == null ? snapshot['version']
+      snapshot['version'] = existing == null
+          ? snapshot['version']
           : (existing['version'] as int) + 1;
       if (snapshot['domainMetadata'] is Json) {
         (snapshot['domainMetadata'] as Json)['version'] = snapshot['version'];
@@ -197,33 +198,7 @@ class AppController extends StateNotifier<AppState> {
     final duplicateId = newId();
     await change((data) {
       final source = byId(records(data, 'workouts'), id)!;
-      final originalName = source['name'] as String;
-      final next = copyJson(source)
-        ..['id'] = duplicateId
-        ..['name'] =
-            '${originalName.length > 193 ? originalName.substring(0, 193) : originalName} (copy)'
-        ..['source'] = false
-        ..['archived'] = false
-        ..['version'] = 1
-        ..['sourceWorkoutId'] = id
-        ..['sourceWorkoutVersion'] = source['version']
-        ..['sourceWorkoutTitle'] = source['name']
-        ..['sourceWorkoutReference'] = (source['domainMetadata'] as Json?)?['sourceReference'];
-      if (next['domainMetadata'] is Json) {
-        (next['domainMetadata'] as Json).addAll({
-          'source': 'user',
-          'parentId': id,
-          'ownerId': null,
-          'sourceReference': null,
-          'version': 1,
-        });
-      }
-      for (final section in records(next, 'sections')) {
-        section['id'] = newId();
-        for (final exercise in records(section, 'exercises')) {
-          exercise['id'] = newId();
-        }
-      }
+      final next = duplicateWorkoutDocument(source, id: duplicateId);
       (data['workouts'] as List).add(next);
     });
     return duplicateId;
@@ -352,6 +327,14 @@ class AppController extends StateNotifier<AppState> {
     require(
       byId(records(session['snapshot'] as Json, 'sections'), sectionId) != null,
       'Unknown section.',
+    );
+    final section = byId(
+      records(session['snapshot'] as Json, 'sections'),
+      sectionId,
+    )!;
+    require(
+      section['durationMs'] is int && (section['durationMs'] as int) > 0,
+      'Enter an explicit work duration or cap before starting a section timer.',
     );
     final now = DateTime.now();
     session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);

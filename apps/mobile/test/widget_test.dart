@@ -21,7 +21,7 @@ void main() {
       'snapshot': records(initialData(), 'workouts').single,
       'status': 'finished',
       'variant': 'rx',
-      'elapsedSeconds': 120,
+      'elapsedMilliseconds': 120000,
       'anchor': null,
       'logs': <Json>[],
     };
@@ -91,9 +91,9 @@ void main() {
                 saved = await showDialog<Json>(
                   context: context,
                   builder: (_) => ActualLogDialog(
-                    section: const {'id': 's'},
-                    exercise: const {
-                      'id': 'e',
+                    section: const {'id': sampleSectionId},
+                    exercise: {
+                      'id': sampleExerciseId(0),
                       'name': 'Air squat',
                       'reps': 50,
                     },
@@ -128,6 +128,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved!['reps'], 8);
     expect(saved!['completed'], isTrue);
-    expect(saved!['loadKg'], isNull);
+    expect(saved!['loadGrams'], isNull);
   });
 }

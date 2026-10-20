@@ -241,7 +241,7 @@ class ResultImage extends StatelessWidget {
                     tr(context, 'ACTUAL REPS', 'REPS REALES'),
                   ),
                   metric(
-                    '${compact(displayLoad(number(totals['volumeKg']), unit))} $unit',
+                    '${compact(displayLoad(totals['volumeGrams'] as int, unit))} $unit',
                     tr(context, 'ACTUAL VOLUME', 'VOLUMEN REAL'),
                   ),
                 ],

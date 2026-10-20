@@ -116,7 +116,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         'name': selected['name'],
         'movement': toDomainMovement(selected).toJson(),
         'reps': 10,
-        'loadGrams': 0,
+        'loadGrams': null,
       }),
     );
   }
@@ -490,14 +490,20 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   Widget numeric(Json value, String key, String label) => TextFormField(
     key: ValueKey('${value['id']}-$key'),
-    initialValue: inputNumber(number(value[key]) /
-        (['durationMs', 'restMs'].contains(key) ? 1000 : 1)),
+    initialValue: value[key] == null
+        ? ''
+        : inputNumber(
+            number(value[key]) /
+                (['durationMs', 'restMs'].contains(key) ? 1000 : 1),
+          ),
     enabled: !committing,
     keyboardType: TextInputType.numberWithOptions(decimal: key != 'rounds'),
     decoration: InputDecoration(labelText: label),
     onChanged: (v) => update(() {
-      value[key] = parseQuantityInput(v,
-          scale: ['durationMs', 'restMs'].contains(key) ? 1000 : 1) ?? -1;
+      value[key] = parseQuantityInput(
+        v,
+        scale: ['durationMs', 'restMs'].contains(key) ? 1000 : 1,
+      );
       final timing = value['canonicalTiming'] as Json?;
       if (timing != null) {
         if (key == 'rounds') {
@@ -524,13 +530,21 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     bool whole = false,
   }) => TextFormField(
     key: ValueKey('${value['id']}-$key'),
-    initialValue: value[key] == null ? '' : inputNumber(number(value[key]) /
-        (['durationMs', 'distanceMm'].contains(key) ? 1000 : 1)),
+    initialValue: value[key] == null
+        ? ''
+        : inputNumber(
+            number(value[key]) /
+                (['durationMs', 'distanceMm'].contains(key) ? 1000 : 1),
+          ),
     enabled: !committing,
     keyboardType: TextInputType.numberWithOptions(decimal: !whole),
     decoration: InputDecoration(labelText: label),
-    onChanged: (v) => update(() => value[key] = parseQuantityInput(v,
-        scale: ['durationMs', 'distanceMm'].contains(key) ? 1000 : 1)),
+    onChanged: (v) => update(
+      () => value[key] = parseQuantityInput(
+        v,
+        scale: ['durationMs', 'distanceMm'].contains(key) ? 1000 : 1,
+      ),
+    ),
   );
 
   Widget exerciseRow(List exercises, int index) {
@@ -586,7 +600,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 child: TextFormField(
                   initialValue: exercise['loadGrams'] == null
                       ? ''
-                      : inputNumber(displayLoad(number(exercise['loadGrams']), unit)),
+                      : inputNumber(
+                          displayLoad(number(exercise['loadGrams']), unit),
+                        ),
                   enabled: !committing,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,

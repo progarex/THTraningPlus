@@ -30,9 +30,10 @@ void main() {
       expect(canonicalJson((await store.read())!), before);
       expect(canonicalJson(controller.state.data!), before);
       final valid = copyJson(controller.state.data!);
+      final customId = newId();
       (valid['preferences'] as Json)['unit'] = 'lb';
       (valid['movements'] as List).add({
-        'id': 'backup-custom',
+        'id': customId,
         'name': 'Custom step',
         'custom': true,
         'archived': false,
@@ -41,7 +42,7 @@ void main() {
       expect(canonicalJson((await store.read())!), canonicalJson(valid));
       expect(controller.state.preferences['unit'], 'lb');
       expect(
-        byId(records(controller.state.data!, 'movements'), 'backup-custom'),
+        byId(records(controller.state.data!, 'movements'), customId),
         isNotNull,
       );
     },
@@ -58,10 +59,14 @@ void main() {
       });
       await ready(controller);
       await expectLater(
-        controller.deleteWorkout('sample-w1'),
+        controller.deleteWorkout(sampleWorkoutId),
         throwsFormatException,
       );
-      final copyId = await controller.duplicateWorkout('sample-w1');
+      final copyId = await controller.duplicateWorkout(sampleWorkoutId);
+      final copy = byId(records(controller.state.data!, 'workouts'), copyId)!;
+      expect(copy['sourceWorkoutId'], sampleWorkoutId);
+      expect(copy['sourceWorkoutVersion'], 1);
+      expect(copy['version'], 1);
       final sessionId = await controller.start(copyId);
       await expectLater(controller.start(copyId), throwsFormatException);
       await expectLater(
@@ -76,13 +81,13 @@ void main() {
       final section = records(snapshot, 'sections').first;
       final exercise = records(section, 'exercises').first;
       final log = <String, dynamic>{
-        'id': 'test-log',
+        'id': newId(),
         'sectionId': section['id'],
         'exerciseId': exercise['id'],
         'reps': 8,
-        'loadKg': 25.0,
-        'durationSeconds': null,
-        'distanceMeters': null,
+        'loadGrams': 25000,
+        'durationMs': null,
+        'distanceMm': null,
         'rounds': null,
         'completed': false,
       };
@@ -114,20 +119,20 @@ void main() {
         (historical['snapshot'] as Json)['name'],
         isNot('Later template edit'),
       );
-      expect(sessionTotals(historical)['volumeKg'], 200);
+      expect(sessionTotals(historical)['volumeGrams'], 200000);
       log['reps'] = 4;
       await controller.saveLog(sessionId, log);
       expect(
         sessionTotals(
           byId(records(controller.state.data!, 'sessions'), sessionId)!,
-        )['volumeKg'],
-        100,
+        )['volumeGrams'],
+        100000,
       );
-      await controller.deleteLog(sessionId, 'test-log');
+      await controller.deleteLog(sessionId, log['id'] as String);
       expect(
         sessionTotals(
           byId(records(controller.state.data!, 'sessions'), sessionId)!,
-        )['volumeKg'],
+        )['volumeGrams'],
         0,
       );
       await controller.deleteWorkout(copyId);
@@ -144,7 +149,7 @@ void main() {
       final store = LocalStore(NativeDatabase.memory());
       final first = AppController(Future.value(store));
       await ready(first);
-      final id = await first.start('sample-w1');
+      final id = await first.start(sampleWorkoutId);
       first.dispose();
       final reopened = AppController(Future.value(store));
       addTearDown(() async {

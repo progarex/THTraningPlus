@@ -130,17 +130,23 @@ domain.Workout toDomainWorkout(Json workout) {
     source:
         metadata['source'] as String? ??
         (workout['source'] == true ? 'original' : 'user'),
-    sourceReference: metadata['sourceReference'] as String?,
+    sourceReference:
+        metadata['sourceReference'] as String? ??
+        (workout['sourceWorkoutId'] == null
+            ? null
+            : 'training-plus:workout:${workout['sourceWorkoutId']}@${workout['sourceWorkoutVersion']}'),
     version: workout['version'] as int,
     benchmarkKey: metadata['benchmarkKey'] as String?,
-    parentId: metadata['parentId'] as String?,
+    parentId:
+        metadata['parentId'] as String? ??
+        workout['sourceWorkoutId'] as String?,
     ownerId: metadata['ownerId'] as String?,
     movements: movementMap.values.toList(),
     sections: records(workout, 'sections').map((section) {
       final format = domain.WorkoutFormat.values.byName(
         section['format'] as String,
       );
-      final milliseconds = section['durationMs'] as int;
+      final milliseconds = section['durationMs'] as int?;
       final interval = [
         domain.WorkoutFormat.emom,
         domain.WorkoutFormat.intervals,
@@ -154,7 +160,7 @@ domain.Workout toDomainWorkout(Json workout) {
         format: format,
         rounds: timing != null
             ? timing['rounds'] as int?
-            : number(section['rounds']).toInt(),
+            : section['rounds'] as int?,
         durationMs: timing != null
             ? timing['durationMs'] as int?
             : [
@@ -171,7 +177,7 @@ domain.Workout toDomainWorkout(Json workout) {
         restMs: timing != null
             ? timing['restMs'] as int?
             : interval
-            ? section['restMs'] as int
+            ? section['restMs'] as int?
             : null,
         timeCapMs: timing != null
             ? timing['timeCapMs'] as int?
@@ -229,10 +235,10 @@ Json fromCanonicalWorkout(Json canonical) {
             'name': section.title,
             'notes': section.notes,
             'format': section.format.name,
-            'rounds': section.rounds ?? 1,
-            'durationMs': section.workMs ?? section.durationMs ??
-                section.timeCapMs ?? 600000,
-            'restMs': section.restMs ?? 0,
+            'rounds': section.rounds,
+            'durationMs':
+                section.workMs ?? section.durationMs ?? section.timeCapMs,
+            'restMs': section.restMs,
             'canonicalTiming': {
               'rounds': section.rounds,
               'durationMs': section.durationMs,
@@ -270,10 +276,7 @@ domain.ResultScore toDomainScore(Json session) {
   int? total(String key) {
     final values = completed.where((l) => l[key] != null).toList();
     if (values.isEmpty) return null;
-    return values.fold<int>(
-      0,
-      (sum, l) => sum + (l[key] as int),
-    );
+    return values.fold<int>(0, (sum, l) => sum + (l[key] as int));
   }
 
   final loads =

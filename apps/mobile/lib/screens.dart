@@ -310,6 +310,16 @@ class WorkoutScreen extends ConsumerWidget {
                   'Tu plan de entrenamiento reutilizable.',
                 ),
         ),
+        if (workout['sourceWorkoutId'] != null) ...[
+          Text(
+            '${tr(context, 'Copied from', 'Copiado de')}: '
+            '${workout['sourceWorkoutTitle']} • '
+            '${tr(context, 'source version', 'versión de origen')} '
+            '${workout['sourceWorkoutVersion']}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+        ],
         if ((workout['notes'] as String).isNotEmpty) ...[
           Text(workout['notes'] as String),
           const SizedBox(height: 20),
@@ -400,9 +410,9 @@ class WorkoutScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     '${formatLabel(section['format'] as String, spanish: Localizations.localeOf(context).languageCode == 'es')} • '
-                    '${section['rounds']} ${tr(context, 'rounds', 'rondas')} • '
-                    '${clock((section['seconds'] as num).toInt())} • '
-                    '${tr(context, 'rest', 'descanso')} ${section['restSeconds']}s',
+                    '${section['rounds'] ?? '?'} ${tr(context, 'rounds', 'rondas')} • '
+                    '${section['durationMs'] == null ? '?' : clock((section['durationMs'] as int) ~/ 1000)} • '
+                    '${tr(context, 'rest', 'descanso')} ${millisecondsLabel(section['restMs'] as int?)}s',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.secondary,
                     ),

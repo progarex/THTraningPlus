@@ -57,8 +57,14 @@ class LocalStore extends GeneratedDatabase {
     if (data['schemaVersion'] != 2) {
       final migrated = migrateLocalData(data);
       validateData(migrated, formatNames);
+      for (final movement in records(migrated, 'movements')) {
+        toDomainMovement(movement);
+      }
       for (final workout in records(migrated, 'workouts')) {
         validateDomainWorkout(workout);
+      }
+      for (final session in records(migrated, 'sessions')) {
+        validateDomainWorkout(session['snapshot'] as Json);
       }
       await write(migrated);
       return migrated;
@@ -83,7 +89,11 @@ class LocalStore extends GeneratedDatabase {
     );
     await customStatement(
       'INSERT INTO documents (id, kind, payload) VALUES (?, ?, ?)',
-      ['metadata', 'metadata', jsonEncode({'schemaVersion': data['schemaVersion']})],
+      [
+        'metadata',
+        'metadata',
+        jsonEncode({'schemaVersion': data['schemaVersion']}),
+      ],
     );
   });
 }

@@ -124,10 +124,12 @@ The final status of each feature is recorded after implementation and validation
 | Android release and iOS device readiness | Platform scaffolding/build/device checks blocked by unavailable Flutter SDK |
 
 Outstanding production work also includes percentage/RPE and variant-specific
-load resolution, the full per-set/section/interval logging UX, all requested
-history filters/progress charts, the complete image layout families and photo
-editor, validated logo ingestion, community movement/official-library
-administration, cloud-account deletion, and release signing. Do not treat
+load resolution, rep ladders/supersets/tempo, per-section scoring aggregation,
+the full per-set/section/interval logging UX, all requested history
+filters/progress charts, the complete image layout families and photo editor,
+validated logo ingestion, full gym location/timezone metadata, community
+movement/official-library administration, cloud-account deletion, and release
+signing. Do not treat
 server primitives or an editor's generic JSON field as a complete implementation
 of those user-facing features.
 
@@ -151,9 +153,14 @@ of those user-facing features.
   engine, real Supabase deployment/storage/authentication, and two-device mobile
   synchronization.
 
-Automated code/security review results and final integration checks are recorded
-when the implementation checkpoint is finalized. Do not interpret the tests
-above as proof of full feature parity.
+Automated review was invoked but its configured model was unavailable in the
+review service. CodeQL performed no analysis because it found no supported
+language changes for this Dart/SQL implementation. These are **not clean scan
+results**. A separate read-only review found a stale-publication race; its
+revision-bound fix was independently confirmed. Mobile clock-recovery follow-up
+is still in progress. Secret scans passed before implementation commits.
+Do not interpret these checks as proof of full feature parity or security
+certification.
 
 ## Setup and reproducible checks
 

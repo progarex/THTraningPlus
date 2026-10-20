@@ -27,7 +27,8 @@ class BackupCodec {
       'Unsupported backup format or version.',
     );
     final data = decoded['version'] == 1
-        ? migrateLocalData(decoded['data'] as Json) : decoded['data'] as Json;
+        ? migrateLocalData(decoded['data'] as Json)
+        : decoded['data'] as Json;
     validateData(data, formatNames);
     for (final movement in records(data, 'movements')) {
       toDomainMovement(movement);

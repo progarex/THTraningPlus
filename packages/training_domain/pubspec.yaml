@@ -1,0 +1,8 @@
+name: training_domain
+description: Pure Dart training snapshots, results, records, and recoverable timers.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+dev_dependencies:
+  test: 1.33.0

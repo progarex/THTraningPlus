@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "seedId": "original-samples",
+  "seedVersion": 1,
+  "incomplete": true,
+  "movements": [
+    {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a001", "labels": {"en": "Front squat", "ru": "Фронтальный присед"}, "source": "original", "bodyweight": false, "category": "strength", "defaultUnit": "kg", "trackedMetrics": ["reps", "loadGrams"], "loadType": "external"},
+    {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a002", "labels": {"en": "Push-up", "ru": "Отжимание"}, "source": "original", "bodyweight": true, "category": "gymnastics", "defaultUnit": "reps", "trackedMetrics": ["reps"], "loadType": "bodyweight"},
+    {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a003", "labels": {"en": "Run", "ru": "Бег"}, "source": "original", "bodyweight": true, "category": "cardio", "defaultUnit": "m", "trackedMetrics": ["durationMs", "distanceMm"], "loadType": "bodyweight"},
+    {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a004", "labels": {"en": "Row", "ru": "Гребля"}, "source": "original", "bodyweight": false, "category": "cardio", "defaultUnit": "m", "trackedMetrics": ["durationMs", "distanceMm", "calories"], "loadType": "machine"}
+  ],
+  "workouts": [
+    {
+      "schemaVersion": 1,
+      "id": "30c76f5a-4bb4-4c9c-bc21-2381d928b001",
+      "title": "Sample strength session",
+      "scoring": "load",
+      "incomplete": true,
+      "category": "strength",
+      "equipment": ["barbell"],
+      "tags": ["sample"],
+      "source": "original",
+      "version": 1,
+      "notes": "Original incomplete example, not a complete training program. Choose appropriate load with qualified guidance.",
+      "movements": [
+        {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a001", "labels": {"en": "Front squat", "ru": "Фронтальный присед"}, "source": "original", "bodyweight": false, "category": "strength", "defaultUnit": "kg", "trackedMetrics": ["reps", "loadGrams"], "loadType": "external"}
+      ],
+      "sections": [
+        {
+          "id": "30c76f5a-4bb4-4c9c-bc21-2381d928c001",
+          "title": "Practice",
+          "format": "strength",
+          "rounds": 3,
+          "prescriptions": [{"id": "30c76f5a-4bb4-4c9c-bc21-2381d928d001", "movementId": "30c76f5a-4bb4-4c9c-bc21-2381d928a001", "reps": 5, "loadGrams": null}],
+          "notes": "Load deliberately unspecified."
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "30c76f5a-4bb4-4c9c-bc21-2381d928b002",
+      "title": "Sample mixed session",
+      "scoring": "time",
+      "incomplete": true,
+      "category": "mixed",
+      "equipment": [],
+      "tags": ["sample"],
+      "source": "original",
+      "version": 1,
+      "notes": "Original incomplete example. No complete warm-up or progression supplied.",
+      "movements": [
+        {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a002", "labels": {"en": "Push-up", "ru": "Отжимание"}, "source": "original", "bodyweight": true, "category": "gymnastics", "defaultUnit": "reps", "trackedMetrics": ["reps"], "loadType": "bodyweight"},
+        {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a003", "labels": {"en": "Run", "ru": "Бег"}, "source": "original", "bodyweight": true, "category": "cardio", "defaultUnit": "m", "trackedMetrics": ["durationMs", "distanceMm"], "loadType": "bodyweight"}
+      ],
+      "sections": [
+        {
+          "id": "30c76f5a-4bb4-4c9c-bc21-2381d928c002",
+          "title": "Three rounds",
+          "format": "forTime",
+          "rounds": 3,
+          "timeCapMs": 900000,
+          "prescriptions": [
+            {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928d002", "movementId": "30c76f5a-4bb4-4c9c-bc21-2381d928a002", "reps": 8, "loadGrams": 0},
+            {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928d003", "movementId": "30c76f5a-4bb4-4c9c-bc21-2381d928a003", "distanceMm": 200000, "loadGrams": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "30c76f5a-4bb4-4c9c-bc21-2381d928b003",
+      "title": "Sample rowing intervals",
+      "scoring": "distance",
+      "incomplete": true,
+      "category": "cardio",
+      "equipment": ["rowing-machine"],
+      "tags": ["sample"],
+      "source": "original",
+      "version": 1,
+      "notes": "Original incomplete example, not a complete training program.",
+      "movements": [
+        {"id": "30c76f5a-4bb4-4c9c-bc21-2381d928a004", "labels": {"en": "Row", "ru": "Гребля"}, "source": "original", "bodyweight": false, "category": "cardio", "defaultUnit": "m", "trackedMetrics": ["durationMs", "distanceMm", "calories"], "loadType": "machine"}
+      ],
+      "sections": [
+        {
+          "id": "30c76f5a-4bb4-4c9c-bc21-2381d928c003",
+          "title": "Work and recovery",
+          "format": "intervals",
+          "rounds": 4,
+          "workMs": 30000,
+          "restMs": 30000,
+          "prescriptions": [{"id": "30c76f5a-4bb4-4c9c-bc21-2381d928d004", "movementId": "30c76f5a-4bb4-4c9c-bc21-2381d928a004", "durationMs": 30000}]
+        }
+      ]
+    }
+  ]
+}

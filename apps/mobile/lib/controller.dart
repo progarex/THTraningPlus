@@ -7,6 +7,7 @@ import 'formats.dart';
 import 'local_store.dart';
 import 'model.dart';
 import 'platform_store.dart';
+import 'timer_guard.dart';
 
 final storeProvider = Provider<Future<LocalStore>>((ref) {
   final store = openLocalStore();
@@ -33,7 +34,11 @@ class AppState {
 }
 
 class AppController extends StateNotifier<AppState> {
-  AppController(this._store) : super(const AppState()) {
+  AppController(this._store, {DateTime Function()? wallNow,
+      int Function()? monotonicNow})
+      : _wallNow = wallNow ?? DateTime.now,
+        _injectedMonotonic = monotonicNow,
+        super(const AppState()) {
     unawaited(_initialize());
     _checkpoint = Timer.periodic(const Duration(seconds: 15), (_) {
       if (state.data != null &&
@@ -44,6 +49,7 @@ class AppController extends StateNotifier<AppState> {
             if (mounted) {
               state = AppState(
                 data: state.data,
+                recovery: state.recovery,
                 error: 'Timer save failed: $error',
               );
             }
@@ -51,10 +57,62 @@ class AppController extends StateNotifier<AppState> {
         );
       }
     });
+    _clockWatcher = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (state.data == null || state.recovery ||
+          state.active?['status'] != 'running') return;
+      if (_clockGuard.trustedElapsedOnJump(
+          wallMs: _wallNow().millisecondsSinceEpoch,
+          monotonicMs: _monotonicMs) == null) return;
+      unawaited(change((_) {}).catchError((Object error) {
+        if (mounted) state = AppState(data: state.data, recovery: state.recovery,
+            error: 'Could not save timer recovery: $error');
+      }));
+    });
   }
   final Future<LocalStore> _store;
   Future<void> _pending = Future.value();
   Timer? _checkpoint;
+  Timer? _clockWatcher;
+  final DateTime Function() _wallNow;
+  final int Function()? _injectedMonotonic;
+  final Stopwatch _monotonic = Stopwatch()..start();
+  final RunningClockGuard _clockGuard = RunningClockGuard();
+  int get _monotonicMs => _injectedMonotonic?.call() ?? _monotonic.elapsedMilliseconds;
+
+  void _anchorClock(Json data, bool recovery, {bool force = false}) {
+    final active = records(data, 'sessions')
+        .where((s) => s['status'] == 'running').firstOrNull;
+    if (active == null || recovery) {
+      _clockGuard.clear();
+      return;
+    }
+    if (_clockGuard.isAnchored && !force) return;
+    final now = _wallNow();
+    _clockGuard.anchor(wallMs: now.millisecondsSinceEpoch,
+        monotonicMs: _monotonicMs, elapsedMs: elapsedMilliseconds(active, now));
+  }
+
+  Future<void> _guardClock() async {
+    if (state.recovery || state.active?['status'] != 'running') {
+      _clockGuard.clear();
+      return;
+    }
+    final trusted = _clockGuard.trustedElapsedOnJump(
+        wallMs: _wallNow().millisecondsSinceEpoch, monotonicMs: _monotonicMs);
+    if (trusted == null) return;
+    final next = copyJson(state.data!);
+    final active = byId(records(next, 'sessions'), state.active!['id'] as String)!;
+    active['timerRecovery'] = {
+      'reason': 'wallClockJump', 'trustedElapsedMs': trusted,
+    };
+    active['status'] = 'paused';
+    active['anchor'] = null;
+    validateData(next, formatNames);
+    // Keep the last saved base and an explicit monotonic estimate as choices.
+    state = AppState(data: next, recovery: true);
+    _clockGuard.clear();
+    await (await _store).write(next);
+  }
 
   Future<void> _initialize() async {
     try {
@@ -76,7 +134,7 @@ class AppController extends StateNotifier<AppState> {
         final hasRunning = records(
           data,
           'sessions',
-        ).any((s) => s['status'] == 'running');
+        ).any((s) => s['status'] == 'running' || s['timerRecovery'] != null);
         state = AppState(data: data, recovery: hasRunning);
       }
     } catch (e) {
@@ -87,12 +145,17 @@ class AppController extends StateNotifier<AppState> {
   Future<void> change(void Function(Json) update, {bool? recovery}) {
     final operation = _pending.then((_) async {
       if (state.data == null) throw StateError('Local data is not loaded.');
+      await _guardClock();
       final next = copyJson(state.data!);
       update(next);
       validateData(next, formatNames);
+      final nextRecovery = recovery ?? state.recovery;
+      _anchorClock(next, nextRecovery);
       await (await _store).write(next);
       if (mounted) {
-        state = AppState(data: next, recovery: recovery ?? state.recovery);
+        state = AppState(data: next, recovery: nextRecovery);
+        await _guardClock();
+        if (mounted) _anchorClock(state.data!, state.recovery, force: true);
       }
     });
     _pending = operation.catchError((Object _) {});
@@ -166,7 +229,7 @@ class AppController extends StateNotifier<AppState> {
   });
 
   Future<void> saveWorkout(Json workout) {
-    final snapshot = copyJson(workout);
+    final snapshot = applyDraftInputs(workout);
     validateWorkout(snapshot, formatNames);
     validateDomainWorkout(snapshot);
     return change((data) {
@@ -232,7 +295,7 @@ class AppController extends StateNotifier<AppState> {
         snapshot['archived'] != true,
         'Restore the workout before starting.',
       );
-      final now = DateTime.now().toUtc().toIso8601String();
+      final now = _wallNow().toUtc().toIso8601String();
       (data['sessions'] as List).add({
         'id': id,
         'snapshot': snapshot,
@@ -256,18 +319,13 @@ class AppController extends StateNotifier<AppState> {
         state.recovery) {
       return Future.value();
     }
-    final anchor = DateTime.parse(state.active!['anchor'] as String);
-    if (DateTime.now().isBefore(anchor)) {
-      state = AppState(data: state.data, recovery: true);
-      return Future.value();
-    }
     return change((data) {
       final active = records(
         data,
         'sessions',
       ).where((s) => s['status'] == 'running').firstOrNull;
       if (active == null || state.recovery) return;
-      final now = DateTime.now();
+      final now = _wallNow();
       active['elapsedMilliseconds'] = elapsedMilliseconds(active, now);
       active['anchor'] = now.toUtc().toIso8601String();
     });
@@ -277,13 +335,16 @@ class AppController extends StateNotifier<AppState> {
     final active = records(
       data,
       'sessions',
-    ).where((s) => s['status'] == 'running').firstOrNull;
+    ).where((s) => s['status'] == 'running' || s['timerRecovery'] != null).firstOrNull;
     if (active == null) return;
     if (includeGap) {
-      active['elapsedMilliseconds'] = elapsedMilliseconds(active);
+      active['elapsedMilliseconds'] = active['timerRecovery'] is Json
+          ? (active['timerRecovery'] as Json)['trustedElapsedMs'] as int
+          : elapsedMilliseconds(active, _wallNow());
     }
     active['anchor'] = null;
     active['status'] = 'paused';
+    active.remove('timerRecovery');
   }, recovery: false);
 
   Future<void> sessionStatus(String id, String status) => change((data) {
@@ -307,14 +368,14 @@ class AppController extends StateNotifier<AppState> {
         'Complete at least one actual result before finishing.',
       );
     }
-    final now = DateTime.now();
+    final now = _wallNow();
     session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);
     session['status'] = status;
     session['anchor'] = status == 'running'
         ? now.toUtc().toIso8601String()
         : null;
     if (status == 'finished' || status == 'abandoned') {
-      session['endedAt'] = DateTime.now().toUtc().toIso8601String();
+      session['endedAt'] = _wallNow().toUtc().toIso8601String();
     }
   });
 
@@ -336,7 +397,7 @@ class AppController extends StateNotifier<AppState> {
       section['durationMs'] is int && (section['durationMs'] as int) > 0,
       'Enter an explicit work duration or cap before starting a section timer.',
     );
-    final now = DateTime.now();
+    final now = _wallNow();
     session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);
     session['anchor'] = now.toUtc().toIso8601String();
     session['timerSectionId'] = sectionId;
@@ -351,7 +412,7 @@ class AppController extends StateNotifier<AppState> {
       final session = byId(records(data, 'sessions'), sessionId)!;
       toCanonicalActualSet(session, snapshot);
       if (session['status'] == 'running') {
-        final now = DateTime.now();
+        final now = _wallNow();
         session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);
         session['anchor'] = now.toUtc().toIso8601String();
       }
@@ -397,6 +458,8 @@ class AppController extends StateNotifier<AppState> {
   @override
   void dispose() {
     _checkpoint?.cancel();
+    _clockWatcher?.cancel();
+    _monotonic.stop();
     super.dispose();
   }
 }

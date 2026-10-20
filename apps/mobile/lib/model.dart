@@ -178,6 +178,56 @@ String inputNumber(num value) => value == value.roundToDouble()
     : value.toStringAsFixed(6).replaceFirst(RegExp(r'0+$'), '');
 String millisecondsLabel(int? value) =>
     value == null ? '?' : compact(value / 1000);
+
+String draftInputKey(Json value, String field) => '${value['id']}:$field';
+
+void updateSectionNumber(Json section, String key, int? value) {
+  section[key] = value;
+  final timing = section['canonicalTiming'] as Json?;
+  if (timing == null) return;
+  if (key == 'rounds') {
+    timing['rounds'] = value;
+  } else if (key == 'restMs') {
+    timing['restMs'] = value;
+  } else if (key == 'durationMs') {
+    final field = ['emom', 'intervals', 'tabata'].contains(section['format'])
+        ? 'workMs' : ['forTime', 'chipper'].contains(section['format'])
+            ? 'timeCapMs' : 'durationMs';
+    timing[field] = value;
+  }
+}
+
+// Raw text is draft-only. Parse the visible inputs at commit time so an imported
+// or restored draft cannot display one number while silently saving another.
+Json applyDraftInputs(Json source) {
+  final next = copyJson(source);
+  final raw = next['rawInputs'] as Json? ?? <String, dynamic>{};
+  final unit = next['inputUnit'] as String? ?? 'kg';
+  int? parse(Json value, String key) {
+    final input = raw[draftInputKey(value, key)] as String?;
+    if (input == null) return value[key] as int?;
+    final parsed = key == 'loadGrams' ? parseLoadInput(input, unit)
+        : parseQuantityInput(input,
+            scale: ['durationMs', 'restMs', 'distanceMm'].contains(key) ? 1000 : 1);
+    require(parsed == null || parsed >= 0, 'Invalid numeric input for $key: $input');
+    return parsed;
+  }
+  for (final section in records(next, 'sections')) {
+    for (final key in ['rounds', 'durationMs', 'restMs']) {
+      if (raw.containsKey(draftInputKey(section, key))) {
+        updateSectionNumber(section, key, parse(section, key));
+      }
+    }
+    for (final exercise in records(section, 'exercises')) {
+      for (final key in ['reps', 'loadGrams', 'durationMs', 'distanceMm', 'calories']) {
+        exercise[key] = parse(exercise, key);
+      }
+    }
+  }
+  next.remove('rawInputs');
+  next.remove('inputUnit');
+  return next;
+}
 String compact(num value) => value == value.roundToDouble()
     ? value.toInt().toString()
     : value.toStringAsFixed(1);

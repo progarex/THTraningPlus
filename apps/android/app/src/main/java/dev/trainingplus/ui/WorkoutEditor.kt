@@ -30,12 +30,19 @@ internal fun WorkoutEditor(
 ) {
     var document by rememberSaveable(initial.optString("id")) { mutableStateOf(initial.toString()) }
     val draft = remember(document) { JSONObject(document) }
+    val editorUnit = draft.optString("inputUnit", unit)
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var notesConfirmation by rememberSaveable { mutableStateOf<String?>(null) }
     var discardConfirm by remember { mutableStateOf(false) }
     fun update(block: (JSONObject) -> Unit) {
         val next = draft.cloneJson()
         block(next)
+        next.items("sections").filter { it.optString("format") == "notes" }.forEach { section ->
+            listOf("rounds", "durationMs", "restMs").forEach { field ->
+                section.put(field, JSONObject.NULL)
+                next.optJSONObject("rawInputs")?.remove("${section.optString("id")}:$field")
+            }
+        }
         document = next.toString()
         autosave(next)
     }
@@ -44,9 +51,16 @@ internal fun WorkoutEditor(
         record.setNullable(field, value?.takeIf { it >= 0 })
         val raw = next.optJSONObject("rawInputs") ?: JSONObject().also { next.put("rawInputs", it) }
         val rawKey = "$recordId:$field"
-        if (value != null && value < 0) raw.put(rawKey, text ?: "-1") else raw.remove(rawKey)
-        next.put("inputUnit", unit)
-        record.remove("canonicalTiming")
+        raw.put(rawKey, text ?: if (value != null && value < 0) "-1" else quantity(value, if (field in listOf("durationMs", "restMs", "distanceMm")) 1000 else 1))
+        next.put("inputUnit", editorUnit)
+        record.optJSONObject("canonicalTiming")?.let { timing ->
+            val canonicalKey = if (field == "durationMs") when (record.optString("format")) {
+                "emom", "intervals", "tabata" -> "workMs"
+                "forTime", "chipper" -> "timeCapMs"
+                else -> "durationMs"
+            } else field
+            timing.setNullable(canonicalKey, value?.takeIf { it >= 0 })
+        }
     }
     if (draft.optBoolean("source")) {
         Page { Text(tr("Original samples are read-only. Duplicate one first.", "Los ejemplos originales son de solo lectura. Duplica uno primero.")) }
@@ -102,7 +116,7 @@ internal fun WorkoutEditor(
                             Text(exercise.optString("name"), style = MaterialTheme.typography.titleMedium)
                             fun metric(k: String, v: Long?) = number(exercise.optString("id"), k, v)
                             NumberEntry(exercise, "reps", tr("Target reps", "Reps objetivo"), change = ::metric)
-                            LoadEntry(exercise, unit, tr("Target load", "Carga objetivo"), ::metric)
+                            LoadEntry(exercise, editorUnit, tr("Target load", "Carga objetivo"), ::metric)
                             NumberEntry(exercise, "durationMs", tr("Target duration (s)", "Duración objetivo (s)"), 1000, ::metric)
                             NumberEntry(exercise, "distanceMm", tr("Target distance (m)", "Distancia objetivo (m)"), 1000, ::metric)
                             NumberEntry(exercise, "calories", tr("Target calories", "Calorías objetivo"), change = ::metric)
@@ -186,7 +200,8 @@ internal fun NumberEntry(
     val raw = LocalDraftInputs.current
     val editDraft = LocalDraftNumberEdit.current
     var text by rememberSaveable(record.optString("id"), field) {
-        mutableStateOf(raw?.optString("${record.optString("id")}:$field", quantity(record.numberOrNull(field), scale)) ?: quantity(record.numberOrNull(field), scale))
+        val initial = quantity(if (record.has("canonicalTiming")) record.timingQuantity(field) else record.numberOrNull(field), scale)
+        mutableStateOf(raw?.optString("${record.optString("id")}:$field", initial) ?: initial)
     }
     var invalid by rememberSaveable { mutableStateOf((Journal.parseQuantity(text, scale) ?: 0) < 0) }
     Entry(label, text, { value ->

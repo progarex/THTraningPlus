@@ -1,7 +1,10 @@
 package dev.trainingplus.data
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -58,6 +61,44 @@ class JournalRepositoryTest {
         assertEquals(canonical(Journal.initialData()), canonical(durableData()))
         assertTrue(context.getDatabasePath("journal.db").isFile)
         assertTrue(context.getDatabasePath("journal.db").canonicalPath.startsWith(context.dataDir.canonicalPath))
+    }
+
+    @Test
+    fun dismissingOpenFailureKeepsRetryAvailableUntilInitializationSucceeds() = runBlocking {
+        var unavailable = true
+        val failingContext = object : ContextWrapper(context) {
+            override fun getApplicationContext(): Context = this
+
+            override fun openOrCreateDatabase(
+                name: String,
+                mode: Int,
+                factory: SQLiteDatabase.CursorFactory?,
+                errorHandler: DatabaseErrorHandler?,
+            ): SQLiteDatabase {
+                if (unavailable) throw SQLiteException("Storage unavailable for regression")
+                return super.openOrCreateDatabase(name, mode, factory, errorHandler)
+            }
+        }
+        val isolated = JournalRepository::class.java.getDeclaredConstructor(Context::class.java).run {
+            isAccessible = true
+            newInstance(failingContext)
+        }
+        isolated.initialize()
+        val failure = isolated.state.value.error
+        assertNotNull(failure)
+        assertFalse(isolated.state.value.loading)
+
+        isolated.clearError()
+
+        assertEquals(failure, isolated.state.value.error)
+        assertFalse(isolated.state.value.loading)
+        assertNull(isolated.state.value.data)
+
+        unavailable = false
+        isolated.initialize()
+        assertNotNull(isolated.state.value.data)
+        assertNull(isolated.state.value.error)
+        assertFalse(isolated.state.value.loading)
     }
 
     @Test
@@ -233,6 +274,45 @@ class JournalRepositoryTest {
 
         assertEquals(paused, repository.elapsed(session(sessionId)))
         assertEquals(paused, session(sessionId).getLong("elapsedMilliseconds"))
+        assertEquals(canonical(data()), canonical(durableData()))
+    }
+
+    @Test
+    fun sectionTimerAcceptsCanonicalDurationWithoutLegacyDuration() = runBlocking {
+        val workoutId = repository.duplicateWorkout(Journal.SAMPLE_WORKOUT_ID)
+        val workout = workout(workoutId)
+        val section = workout.rows("sections").first()
+        section.put("durationMs", JSONObject.NULL)
+            .put("canonicalTiming", JSONObject().put("timeCapMs", 60_000L))
+        repository.saveWorkout(workout)
+        val sessionId = repository.start(workoutId)
+
+        repository.startSectionTimer(sessionId, section.getString("id"))
+
+        assertEquals(section.getString("id"), session(sessionId).getString("timerSectionId"))
+        assertEquals(60_000L, session(sessionId).getJSONObject("snapshot")
+            .rows("sections").first().getJSONObject("canonicalTiming").getLong("timeCapMs"))
+        assertEquals(canonical(data()), canonical(durableData()))
+    }
+
+    @Test
+    fun sectionTimerDoesNotReviveLegacyDurationWhenCanonicalTimingIsUnknown() = runBlocking {
+        val workoutId = repository.duplicateWorkout(Journal.SAMPLE_WORKOUT_ID)
+        val workout = workout(workoutId)
+        val section = workout.rows("sections").first()
+        section.put("canonicalTiming", JSONObject())
+        repository.saveWorkout(workout)
+        val sessionId = repository.start(workoutId)
+        var rejected = false
+
+        try {
+            repository.startSectionTimer(sessionId, section.getString("id"))
+        } catch (_: IllegalArgumentException) {
+            rejected = true
+        }
+
+        assertTrue(rejected)
+        assertTrue(session(sessionId).isNull("timerSectionId"))
         assertEquals(canonical(data()), canonical(durableData()))
     }
 

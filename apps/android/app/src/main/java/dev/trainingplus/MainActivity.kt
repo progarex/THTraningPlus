@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        journal.checkpoint()
+        journal.onBackground()
         super.onStop()
     }
 }

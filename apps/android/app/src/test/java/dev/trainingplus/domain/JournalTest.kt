@@ -234,6 +234,25 @@ class JournalTest {
         rejected { Journal.validate(data) }
     }
 
+    @Test fun sectionTimerUsesCanonicalTimingWithoutInventingLegacyFallback() {
+        for ((format, field) in listOf("intervals" to "workMs", "forTime" to "timeCapMs", "cardio" to "durationMs")) {
+            val data = fresh()
+            val copy = editable(data)
+            val section = section(copy)
+            section.put("format", format).put("durationMs", JSONObject.NULL)
+            section.put("canonicalTiming", JSONObject().put("rounds", 3).put("restMs", 0).put(field, 2345))
+            val current = session(data, copy)
+            current.put("timerSectionId", section.getString("id")).put("timerStartedElapsedMs", 1000)
+            Journal.validate(data)
+            assertEquals(2345L, Journal.sectionDuration(section))
+            val snapshotSection = section(current.getJSONObject("snapshot"))
+            snapshotSection.getJSONObject("canonicalTiming").put(field, JSONObject.NULL)
+            snapshotSection.put("durationMs", 600000)
+            assertNull(Journal.sectionDuration(snapshotSection))
+            rejected { Journal.validate(data) }
+        }
+    }
+
     @Test fun freeSectionCanLogMeasuredEffortWithoutPrescription() {
         val data = fresh()
         val template = editable(data)

@@ -9,12 +9,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JournalApp(viewModel: JournalViewModel) {
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val data = state.data
     val preferences = data?.optJSONObject("preferences")
     val spanish = preferences?.optString("locale") == "es"
@@ -214,8 +215,8 @@ fun JournalApp(viewModel: JournalViewModel) {
         workout.items("sections").forEach { section ->
             Panel {
                 Text(section.optString("name"), style = MaterialTheme.typography.titleLarge)
-                Text("${section.optString("format")} · ${quantity(section.numberOrNull("rounds")).ifBlank { "?" }} ${tr("rounds", "rondas")}")
-                Text("${tr("Work / cap", "Trabajo / límite")}: ${quantity(section.numberOrNull("durationMs"), 1000).ifBlank { "?" }} s · ${tr("Rest", "Descanso")}: ${quantity(section.numberOrNull("restMs"), 1000).ifBlank { "?" }} s")
+                Text("${section.optString("format")} · ${quantity(section.timingQuantity("rounds")).ifBlank { "?" }} ${tr("rounds", "rondas")}")
+                Text("${tr("Work / cap", "Trabajo / límite")}: ${quantity(section.timingQuantity("durationMs"), 1000).ifBlank { "?" }} s · ${tr("Rest", "Descanso")}: ${quantity(section.timingQuantity("restMs"), 1000).ifBlank { "?" }} s")
                 if (section.optString("notes").isNotBlank()) Text(section.optString("notes"))
                 section.items("exercises").forEach { Text("${it.optString("name")}\n${actualText(it, unit)}") }
             }

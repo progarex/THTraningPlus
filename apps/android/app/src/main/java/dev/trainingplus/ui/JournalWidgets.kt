@@ -23,6 +23,15 @@ internal fun JSONObject.items(key: String): List<JSONObject> =
 internal fun JSONObject.cloneJson() = JSONObject(toString())
 internal fun JSONObject.numberOrNull(key: String): Long? =
     if (isNull(key) || !has(key)) null else optLong(key)
+internal fun JSONObject.timingQuantity(field: String): Long? {
+    val timing = optJSONObject("canonicalTiming") ?: return numberOrNull(field)
+    val mapped = if (field == "durationMs") when (optString("format")) {
+        "emom", "intervals", "tabata" -> "workMs"
+        "forTime", "chipper" -> "timeCapMs"
+        else -> "durationMs"
+    } else field
+    return timing.numberOrNull(mapped)
+}
 internal fun JSONObject.setNullable(key: String, value: Long?) { put(key, value ?: JSONObject.NULL) }
 internal fun List<JSONObject>.jsonArray() = JSONArray().also { a -> forEach { a.put(it) } }
 internal fun clock(milliseconds: Long): String {

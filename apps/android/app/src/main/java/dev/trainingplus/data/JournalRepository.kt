@@ -114,7 +114,9 @@ class JournalRepository private constructor(context: Context) {
     }
 
     suspend fun clearError() = withContext(Dispatchers.IO) {
-        mutex.withLock { publish() }
+        mutex.withLock {
+            if (document != null) publish()
+        }
     }
 
     suspend fun reportError(message: String) = withContext(Dispatchers.IO) {
@@ -401,7 +403,7 @@ class JournalRepository private constructor(context: Context) {
             val session = find(data, "sessions", sessionId)
             require(session.optString("status") == "running") { "Resume the session first." }
             val section = find(session.getJSONObject("snapshot"), "sections", sectionId)
-            require(section.optLong("durationMs", 0L) > 0L) { "Enter an explicit work duration or cap first." }
+            require((Journal.sectionDuration(section) ?: 0L) > 0L) { "Enter an explicit work duration or cap first." }
             session.put("timerSectionId", sectionId)
                 .put("timerStartedElapsedMs", session.getLong("elapsedMilliseconds"))
         }

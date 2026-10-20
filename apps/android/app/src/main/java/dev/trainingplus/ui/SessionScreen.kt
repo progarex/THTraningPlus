@@ -50,13 +50,13 @@ internal fun SessionScreen(
             Panel {
                 Text("${tr("Section timer", "Cronómetro de sección")}: ${timerSection.optString("name")}")
                 val sectionElapsed = (elapsed - session.optLong("timerStartedElapsedMs")).coerceAtLeast(0)
-                val work = timerSection.optLong("durationMs")
-                val rest = timerSection.optLong("restMs")
+                val work = timerSection.timingQuantity("durationMs") ?: 0
+                val rest = timerSection.timingQuantity("restMs") ?: 0
                 val repeating = timerSection.optString("format") in listOf("emom", "intervals", "tabata")
                 val cycle = if (repeating) work + rest else work
                 val position = if (cycle > 0) sectionElapsed % cycle else sectionElapsed
                 val round = if (cycle > 0) sectionElapsed / cycle + 1 else 1
-                val rounds = if (repeating) timerSection.numberOrNull("rounds") else 1L
+                val rounds = if (repeating) timerSection.timingQuantity("rounds") else 1L
                 if (rounds != null && round > rounds) Text(tr("Section timer complete — record actual results below.", "Cronómetro completo — registra resultados reales abajo."))
                 else {
                     Text("${tr("Round", "Ronda")} $round · ${if (position < work) tr("Work", "Trabajo") else tr("Rest", "Descanso")}")
@@ -89,7 +89,7 @@ internal fun SessionScreen(
                 if (section.optString("notes").isNotBlank()) Text(section.optString("notes"))
                 if (active && section.optString("format") != "notes") {
                     OutlinedButton(
-                        enabled = !recovery && session.optString("status") == "running" && (section.numberOrNull("durationMs") ?: 0) > 0,
+                        enabled = !recovery && session.optString("status") == "running" && (section.timingQuantity("durationMs") ?: 0) > 0,
                         onClick = { timer(section.optString("id")) }
                     ) { Text(tr("Start / restart section timer", "Iniciar / reiniciar cronómetro")) }
                 }
@@ -116,6 +116,7 @@ internal fun SessionScreen(
             TextButton(enabled = !recovery, onClick = { confirmStatus = "abandoned" }) { Text(tr("Abandon session", "Abandonar sesión")) }
         }
         Text(tr("Sharing includes workout name and actual results. Review before sharing.", "Se comparte el nombre y los resultados reales. Revisa antes de compartir."))
+        PngShareAction(session, unit, reportError)
         OutlinedButton(onClick = {
             val text = buildString {
                 append("Training+ • ${workout.optString("name")}\n${session.optString("status")} · ${session.optString("variant").uppercase()} · ${clock(elapsed)}\n")

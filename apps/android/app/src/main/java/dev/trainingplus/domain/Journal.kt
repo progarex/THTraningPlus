@@ -141,7 +141,7 @@ object Journal {
             if (present(session.opt("timerSectionId"))) {
                 val sectionId = id(session, "timerSectionId")
                 val section = sections.find { it.getString("id") == sectionId }
-                require(section != null && section.nullableLong("durationMs") != null) { "Invalid section timer." }
+                require(section != null && sectionDuration(section) != null) { "Invalid section timer." }
                 quantity(session, "timerStartedElapsedMs", required = true)
             } else {
                 quantity(session, "timerStartedElapsedMs")
@@ -250,6 +250,16 @@ object Journal {
     }
 
     fun displayLoad(grams: Long, unit: String): Double = grams.toDouble() / loadFactor(unit).toDouble()
+
+    fun sectionDuration(section: JSONObject): Long? {
+        val timing = optionalObject(section, "canonicalTiming") ?: return section.nullableLong("durationMs")
+        val key = when (section.opt("format")) {
+            "emom", "intervals", "tabata" -> "workMs"
+            "forTime", "chipper" -> "timeCapMs"
+            else -> "durationMs"
+        }
+        return timing.nullableLong(key)
+    }
 
     private fun loadFactor(unit: String): BigDecimal = when (unit) {
         "kg" -> BigDecimal("1000")

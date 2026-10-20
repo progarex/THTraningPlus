@@ -157,6 +157,12 @@ behavior reference, not a second Android entry point. No iOS delivery is claimed
 The outstanding product requirements in the parity checklist above remain
 outstanding unless explicitly implemented in the native screens.
 
+Native screens cover the dashboard, searchable workout/movement libraries,
+personal workout editing with saved drafts, frozen session prescriptions,
+actual-result entry/editing, section timers, history, and English/Spanish
+preferences. Android's document picker handles backup transfer; result sharing
+supports text and locally rendered 1080-wide PNG cards in three aspect ratios.
+
 ### Migration verification
 
 - Gradle scaffolding and the pinned 8.11.1 wrapper were generated with Gradle's
@@ -164,7 +170,11 @@ outstanding unless explicitly implemented in the native screens.
 - Local `assembleDebug`, `testDebugUnitTest`, and `lintDebug` were attempted.
   Dependency resolution stopped at Android Gradle Plugin 8.9.2 because Google's
   Maven endpoint was inaccessible in this sandbox. This is **not** a successful
-  Kotlin compilation, test run, lint result, or APK build.
+  Android compilation, Gradle test run, lint result, or APK build.
+- Separately, the installed Kotlin 2.4.21 JVM compiler compiled the domain and
+  SQLite repository against Android SDK 35/coroutines 1.10.2; **24 domain JUnit
+  tests passed** using the declared JSON/JUnit dependencies. This narrower check
+  does not verify the pinned Kotlin 2.1.20 Android/Compose toolchain.
 - GitHub Actions runs Android lint/JVM tests/APK assembly and instrumented Compose
   tests on API 26 and 35, independently from the PostgreSQL authorization tests
   and the Flutter web administration checks. These workflows still need a
@@ -173,6 +183,9 @@ outstanding unless explicitly implemented in the native screens.
   passed locally after updating the project commands and workflows.
 - Release signing, physical-device lifecycle/reboot checks, native sharing,
   accessibility, and complete backup parity still require device verification.
+- Automated validation reported zero GitHub Actions CodeQL alerts, but did not
+  report Kotlin analysis. The automated code-review service's configured model
+  was unavailable. Neither result certifies the Android implementation.
 
 ## Historical verification record (before Kotlin migration)
 

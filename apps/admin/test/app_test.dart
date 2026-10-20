@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:training_admin/main.dart';
 
 void main() {
-  testWidgets('unconfigured startup shows setup instead of fake data', (tester) async {
+  testWidgets('unconfigured startup shows setup instead of fake data', (
+    tester,
+  ) async {
     await tester.pumpWidget(const ProviderScope(child: AdminApp()));
     await tester.pumpAndSettle();
     expect(find.text('Backend configuration required'), findsOneWidget);
     expect(find.text('My communities'), findsNothing);
-    expect(find.textContaining('No backend connection has been made.'), findsOneWidget);
+    expect(find.textContaining('The admin is not connected.'), findsOneWidget);
   });
 
   testWidgets('setup labels can be switched to Spanish', (tester) async {

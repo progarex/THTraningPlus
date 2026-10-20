@@ -2,6 +2,18 @@
 -- LOCAL, DISPOSABLE DATABASE ONLY. These are JWT/storage stubs, not production
 -- replacements. Run from repository root:
 -- psql -X -v ON_ERROR_STOP=1 -d backend_test -f backend/tests/run.sql
+-- Then: PGDATABASE=backend_test bash backend/tests/concurrency.sh
+-- Example PostgreSQL 16 setup (repository-root shell; no system/temp paths):
+-- export PATH="/usr/lib/postgresql/16/bin:$PATH"
+-- mkdir -p backend/.pg-local
+-- initdb -D backend/.pg-local/data -A trust --no-locale
+-- pg_ctl -D backend/.pg-local/data -l "$PWD/backend/.pg-local/server.log" \
+--   -o "-k $PWD/backend/.pg-local -p 55437 -h 127.0.0.1" start
+-- export PGHOST="$PWD/backend/.pg-local" PGPORT=55437
+-- createdb backend_test
+-- Run the two test commands above, then clean up:
+-- pg_ctl -D backend/.pg-local/data stop -m fast
+-- rm -rf backend/.pg-local
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;

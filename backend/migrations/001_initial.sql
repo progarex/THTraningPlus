@@ -1,6 +1,14 @@
 -- Apply as the database owner to a fresh Supabase project.
 -- auth.uid()/auth.jwt() must come from Supabase's trusted JWT gateway, never
 -- from a direct database login allowed to set arbitrary request.jwt.claims.
+-- Production: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+--   -f backend/migrations/001_initial.sql
+-- DATABASE_URL is a trusted migration-owner connection, not a browser/mobile
+-- setting. This SQL-only backend needs no .env file or service key in clients.
+-- Platform admins are application roles, not database/service_role bypass roles.
+-- Mobile cloud transport is not implemented by this migration: these are
+-- server-only primitives. Account deletion/data erasure is explicitly deferred;
+-- there is no delete-account RPC and no automatic history/conflict/receipt purge.
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS extensions;
@@ -52,7 +60,18 @@ CREATE TABLE public.workouts (
   community_id uuid NOT NULL REFERENCES public.communities(id),
   created_by uuid NOT NULL REFERENCES auth.users(id),
   created_at timestamptz NOT NULL DEFAULT now(),
+  archived_at timestamptz,
   UNIQUE (id, community_id)
+);
+CREATE TABLE public.workout_drafts (
+  workout_id uuid PRIMARY KEY,
+  community_id uuid NOT NULL,
+  title text NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
+  content jsonb NOT NULL CHECK (jsonb_typeof(content) = 'object' AND octet_length(content::text) <= 262144),
+  revision bigint NOT NULL CHECK (revision > 0),
+  updated_by uuid NOT NULL REFERENCES auth.users(id),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (workout_id, community_id) REFERENCES public.workouts(id, community_id)
 );
 CREATE TABLE public.workout_versions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -77,7 +96,7 @@ CREATE TABLE public.sync_settings (
 CREATE TABLE public.training_entities (
   user_id uuid NOT NULL REFERENCES auth.users(id),
   id uuid NOT NULL,
-  kind text NOT NULL CHECK (kind IN ('session', 'exercise', 'routine', 'body_metric')),
+  kind text NOT NULL CHECK (kind IN ('movement', 'workout', 'session', 'result', 'profile')),
   revision bigint NOT NULL CHECK (revision > 0),
   server_sequence bigint NOT NULL CHECK (server_sequence > 0),
   payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object' AND octet_length(payload::text) <= 262144),
@@ -215,7 +234,7 @@ BEGIN
   VALUES (auth.uid(),
     CASE WHEN TG_TABLE_NAME = 'communities' THEN (r->>'id')::uuid
       ELSE (r->>'community_id')::uuid END,
-    TG_TABLE_NAME, TG_OP, coalesce(r->>'id', r->>'user_id'));
+    TG_TABLE_NAME, TG_OP, coalesce(r->>'id', r->>'workout_id', r->>'user_id'));
   IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END $$;
@@ -223,7 +242,8 @@ DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['communities','memberships','invitations','workout_versions',
-    'sync_settings','training_entities','training_conflicts','public_snapshots','platform_admins'] LOOP
+    'workouts','workout_drafts','sync_settings','training_entities','training_conflicts',
+    'public_snapshots','platform_admins'] LOOP
     EXECUTE format('CREATE TRIGGER audit_write AFTER INSERT OR UPDATE OR DELETE ON public.%I
       FOR EACH ROW EXECUTE FUNCTION public.append_audit()', t);
   END LOOP;
@@ -335,20 +355,368 @@ BEGIN
   RETURN inv.community_id;
 END $$;
 
-CREATE FUNCTION public.publish_workout(p_community uuid, p_title text, p_content jsonb,
-  p_available_at timestamptz DEFAULT now(), p_workout uuid DEFAULT NULL) RETURNS uuid
+-- Mirrors Workout.fromJson and its Movement/Section/Prescription constructors
+-- in packages/training_domain. Null optional fields use the same defaults.
+-- These internal validators are not granted to API roles.
+CREATE FUNCTION public.require_json_text(j jsonb, k text, required boolean DEFAULT false,
+  nonempty boolean DEFAULT true) RETURNS void
+LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+BEGIN
+  IF j->k IS NULL OR j->k = 'null'::jsonb THEN
+    IF required THEN RAISE EXCEPTION 'missing text field %', k; END IF;
+  ELSIF jsonb_typeof(j->k) <> 'string' OR
+    (nonempty AND length(regexp_replace(j->>k, '[[:space:]]', '', 'g')) = 0) THEN
+    RAISE EXCEPTION 'invalid text field %', k;
+  END IF;
+END $$;
+CREATE FUNCTION public.require_json_quantity(j jsonb, k text, positive boolean DEFAULT false,
+  required boolean DEFAULT false) RETURNS void
+LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+BEGIN
+  IF j->k IS NULL OR j->k = 'null'::jsonb THEN
+    IF required THEN RAISE EXCEPTION 'missing quantity %', k; END IF;
+  ELSIF jsonb_typeof(j->k) <> 'number' OR (j->k)::text !~ '^(0|[1-9][0-9]*)$' THEN
+    RAISE EXCEPTION 'quantity % must be a nonnegative integer', k;
+  ELSIF (j->>k)::numeric > 9223372036854775807 OR (positive AND (j->>k)::numeric = 0) THEN
+    RAISE EXCEPTION 'quantity % is out of range', k;
+  END IF;
+END $$;
+CREATE FUNCTION public.validate_workout_content(p jsonb) RETURNS void
+LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+DECLARE
+  m jsonb; s jsonb; r jsonb; v jsonb; k text; f text; scoring text;
+  movement_ids text[] := '{}'; section_ids text[] := '{}'; prescription_ids text[];
+  seen text[]; supported boolean; notes_only boolean := true;
+BEGIN
+  IF p IS NULL OR jsonb_typeof(p) <> 'object' OR octet_length(p::text) > 262144 OR
+    (p->'schemaVersion') IS DISTINCT FROM '1'::jsonb THEN
+    RAISE EXCEPTION 'workout requires schemaVersion 1 JSON object (maximum 256 KiB)';
+  END IF;
+  PERFORM public.require_json_text(p,'id',true);
+  PERFORM public.require_json_text(p,'title',true);
+  FOREACH k IN ARRAY ARRAY['category','source','difficulty','sourceReference','benchmarkKey','parentId','ownerId'] LOOP
+    PERFORM public.require_json_text(p,k);
+  END LOOP;
+  PERFORM public.require_json_text(p,'notes',false,false);
+  PERFORM public.require_json_quantity(p,'version',true);
+  IF p->>'parentId' = p->>'id' THEN RAISE EXCEPTION 'workout cannot be its own parent'; END IF;
+  IF p->'incomplete' IS NOT NULL AND p->'incomplete' <> 'null'::jsonb
+    AND jsonb_typeof(p->'incomplete') <> 'boolean' THEN RAISE EXCEPTION 'incomplete must be boolean'; END IF;
+  FOREACH k IN ARRAY ARRAY['equipment','tags'] LOOP
+    IF p->k IS NOT NULL AND p->k <> 'null'::jsonb THEN
+      IF jsonb_typeof(p->k) <> 'array' THEN RAISE EXCEPTION '% must be an array', k; END IF;
+      seen := '{}';
+      FOR v IN SELECT value FROM jsonb_array_elements(p->k) LOOP
+        IF jsonb_typeof(v) <> 'string' OR
+          length(regexp_replace(v #>> '{}', '[[:space:]]', '', 'g')) = 0 OR (v #>> '{}') = ANY(seen) THEN
+          RAISE EXCEPTION '% requires unique nonempty strings', k;
+        END IF;
+        seen := array_append(seen, v #>> '{}');
+      END LOOP;
+    END IF;
+  END LOOP;
+  scoring := p->>'scoring';
+  IF scoring IS NULL OR scoring NOT IN ('none','time','roundsReps','load','reps','distance','calories','passFail') THEN
+    RAISE EXCEPTION 'unknown workout scoring';
+  END IF;
+  IF jsonb_typeof(p->'movements') IS DISTINCT FROM 'array' OR
+    jsonb_typeof(p->'sections') IS DISTINCT FROM 'array' OR jsonb_array_length(p->'sections') = 0 THEN
+    RAISE EXCEPTION 'workout requires movements array and nonempty sections array';
+  END IF;
+  FOR m IN SELECT value FROM jsonb_array_elements(p->'movements') LOOP
+    IF jsonb_typeof(m) <> 'object' THEN RAISE EXCEPTION 'movement must be an object'; END IF;
+    PERFORM public.require_json_text(m,'id',true);
+    IF (m->>'id') = ANY(movement_ids) THEN RAISE EXCEPTION 'duplicate movement ID'; END IF;
+    movement_ids := array_append(movement_ids, m->>'id');
+    IF m->>'source' IS NULL OR m->>'source' NOT IN ('original','user','imported') THEN
+      RAISE EXCEPTION 'unknown movement source';
+    END IF;
+    IF jsonb_typeof(m->'labels') IS DISTINCT FROM 'object' OR m->'labels' = '{}'::jsonb THEN
+      RAISE EXCEPTION 'movement requires localized labels';
+    END IF;
+    IF EXISTS (SELECT 1 FROM jsonb_each(m->'labels') e
+      WHERE length(regexp_replace(e.key, '[[:space:]]', '', 'g')) = 0 OR jsonb_typeof(e.value) <> 'string'
+      OR length(regexp_replace(e.value #>> '{}', '[[:space:]]', '', 'g')) = 0) THEN
+      RAISE EXCEPTION 'movement labels must be nonempty strings';
+    END IF;
+    FOREACH k IN ARRAY ARRAY['category','parentId','ownerId','sourceReference'] LOOP
+      PERFORM public.require_json_text(m,k);
+    END LOOP;
+    IF m->>'parentId' = m->>'id' THEN RAISE EXCEPTION 'movement cannot be its own parent'; END IF;
+    IF m->'bodyweight' IS NOT NULL AND m->'bodyweight' <> 'null'::jsonb
+      AND jsonb_typeof(m->'bodyweight') <> 'boolean' THEN RAISE EXCEPTION 'bodyweight must be boolean'; END IF;
+    IF m->'defaultUnit' IS NOT NULL AND m->'defaultUnit' <> 'null'::jsonb AND
+      (jsonb_typeof(m->'defaultUnit') <> 'string' OR
+        m->>'defaultUnit' NOT IN ('reps','g','kg','lb','ms','s','min','mm','m','km','calories','rounds')) THEN
+      RAISE EXCEPTION 'unknown movement default unit';
+    END IF;
+    IF m->'loadType' IS NOT NULL AND m->'loadType' <> 'null'::jsonb AND
+      (jsonb_typeof(m->'loadType') <> 'string' OR
+        m->>'loadType' NOT IN ('external','bodyweight','assisted','machine')) THEN
+      RAISE EXCEPTION 'unknown movement load type';
+    END IF;
+    IF m->'bodyweight' = 'true'::jsonb AND m->>'loadType' = 'machine' THEN
+      RAISE EXCEPTION 'machine load cannot also be bodyweight';
+    END IF;
+    IF m->'trackedMetrics' IS NOT NULL AND m->'trackedMetrics' <> 'null'::jsonb THEN
+      IF jsonb_typeof(m->'trackedMetrics') <> 'array' OR jsonb_array_length(m->'trackedMetrics') = 0 THEN
+        RAISE EXCEPTION 'tracked metrics must be a nonempty array';
+      END IF;
+      seen := '{}';
+      FOR v IN SELECT value FROM jsonb_array_elements(m->'trackedMetrics') LOOP
+        IF jsonb_typeof(v) <> 'string' OR (v #>> '{}') NOT IN
+          ('loadGrams','durationMs','distanceMm','reps','calories','rounds') OR (v #>> '{}') = ANY(seen) THEN
+          RAISE EXCEPTION 'tracked metrics must be known and unique';
+        END IF;
+        seen := array_append(seen, v #>> '{}');
+      END LOOP;
+    END IF;
+  END LOOP;
+  supported := scoring = 'none';
+  FOR s IN SELECT value FROM jsonb_array_elements(p->'sections') LOOP
+    IF jsonb_typeof(s) <> 'object' THEN RAISE EXCEPTION 'section must be an object'; END IF;
+    PERFORM public.require_json_text(s,'id',true);
+    PERFORM public.require_json_text(s,'title',true,false);
+    PERFORM public.require_json_text(s,'notes',false,false);
+    IF (s->>'id') = ANY(section_ids) THEN RAISE EXCEPTION 'duplicate section ID'; END IF;
+    section_ids := array_append(section_ids, s->>'id');
+    f := s->>'format';
+    IF f IS NULL OR f NOT IN ('strength','forTime','amrap','emom','intervals','tabata','chipper',
+      'maxEffort','cardio','notes','free') THEN RAISE EXCEPTION 'unknown workout format'; END IF;
+    notes_only := notes_only AND f = 'notes';
+    supported := supported OR f = 'free' OR CASE f
+      WHEN 'strength' THEN scoring IN ('load','reps','passFail')
+      WHEN 'forTime' THEN scoring IN ('time','passFail')
+      WHEN 'chipper' THEN scoring IN ('time','passFail')
+      WHEN 'amrap' THEN scoring IN ('roundsReps','reps','distance','calories')
+      WHEN 'emom' THEN scoring IN ('reps','load','passFail')
+      WHEN 'intervals' THEN scoring IN ('time','reps','distance','calories','passFail')
+      WHEN 'tabata' THEN scoring IN ('time','reps','distance','calories','passFail')
+      WHEN 'maxEffort' THEN scoring IN ('load','reps','distance','calories','time')
+      WHEN 'cardio' THEN scoring IN ('time','distance','calories')
+      ELSE false END;
+    FOREACH k IN ARRAY ARRAY['rounds','durationMs','workMs','timeCapMs'] LOOP
+      PERFORM public.require_json_quantity(s,k,true);
+    END LOOP;
+    PERFORM public.require_json_quantity(s,'restMs');
+    IF f = 'amrap' THEN PERFORM public.require_json_quantity(s,'durationMs',true,true); END IF;
+    IF f IN ('emom','intervals','tabata') THEN
+      PERFORM public.require_json_quantity(s,'rounds',true,true);
+      PERFORM public.require_json_quantity(s,'workMs',true,true);
+      IF f <> 'emom' THEN PERFORM public.require_json_quantity(s,'restMs',false,true); END IF;
+    END IF;
+    IF jsonb_typeof(s->'prescriptions') IS DISTINCT FROM 'array' THEN
+      RAISE EXCEPTION 'section requires prescriptions array';
+    END IF;
+    IF (f = 'notes' AND jsonb_array_length(s->'prescriptions') <> 0) OR
+      (f NOT IN ('notes','free') AND jsonb_array_length(s->'prescriptions') = 0) THEN
+      RAISE EXCEPTION 'section workload is incompatible with format';
+    END IF;
+    prescription_ids := '{}';
+    FOR r IN SELECT value FROM jsonb_array_elements(s->'prescriptions') LOOP
+      IF jsonb_typeof(r) <> 'object' THEN RAISE EXCEPTION 'prescription must be an object'; END IF;
+      PERFORM public.require_json_text(r,'id',true);
+      PERFORM public.require_json_text(r,'movementId',true);
+      IF (r->>'id') = ANY(prescription_ids) THEN RAISE EXCEPTION 'duplicate prescription ID'; END IF;
+      prescription_ids := array_append(prescription_ids, r->>'id');
+      IF NOT (r->>'movementId') = ANY(movement_ids) THEN RAISE EXCEPTION 'unknown prescription movement'; END IF;
+      FOREACH k IN ARRAY ARRAY['reps','loadGrams','durationMs','distanceMm','calories'] LOOP
+        PERFORM public.require_json_quantity(r,k);
+      END LOOP;
+    END LOOP;
+  END LOOP;
+  IF NOT supported OR (notes_only AND scoring <> 'none') THEN
+    RAISE EXCEPTION 'scoring is incompatible with workout formats';
+  END IF;
+END $$;
+
+CREATE FUNCTION public.workout_fingerprint(w jsonb) RETURNS text
+LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+DECLARE s jsonb; r jsonb; m jsonb; k text; sections text := '['; prescriptions text; item text;
+  bodyweight boolean; load_type text;
+BEGIN
+  FOR s IN SELECT value FROM jsonb_array_elements(w->'sections') LOOP
+    prescriptions := '[';
+    FOR r IN SELECT value FROM jsonb_array_elements(s->'prescriptions') LOOP
+      SELECT value INTO m FROM jsonb_array_elements(w->'movements') WHERE value->>'id' = r->>'movementId';
+      bodyweight := coalesce((m->>'bodyweight')::boolean, false) OR
+        coalesce(m->>'loadType' IN ('bodyweight','assisted'), false);
+      load_type := coalesce(m->>'loadType', CASE WHEN coalesce((m->>'bodyweight')::boolean,false)
+        THEN 'bodyweight' ELSE 'external' END);
+      item := '{"movementId":' || (r->'movementId')::text || ',"bodyweight":' || bodyweight::text ||
+        ',"loadType":' || to_jsonb(load_type)::text;
+      FOREACH k IN ARRAY ARRAY['reps','loadGrams','durationMs','distanceMm','calories'] LOOP
+        item := item || ',' || to_jsonb(k)::text || ':' || coalesce((r->k)::text,'null');
+      END LOOP;
+      prescriptions := prescriptions || CASE WHEN prescriptions = '[' THEN '' ELSE ',' END || item || '}';
+    END LOOP;
+    item := '{"format":' || (s->'format')::text;
+    FOREACH k IN ARRAY ARRAY['rounds','durationMs','workMs','restMs','timeCapMs'] LOOP
+      item := item || ',' || to_jsonb(k)::text || ':' || coalesce((s->k)::text,'null');
+    END LOOP;
+    sections := sections || CASE WHEN sections = '[' THEN '' ELSE ',' END ||
+      item || ',"prescriptions":' || prescriptions || ']}';
+  END LOOP;
+  RETURN '{"version":1,"benchmarkKey":' || coalesce((w->'benchmarkKey')::text,'null') ||
+    ',"scoring":' || (w->'scoring')::text || ',"sections":' || sections || ']}';
+END $$;
+CREATE FUNCTION public.validate_result_content(p jsonb) RETURNS void
+LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+DECLARE s jsonb; section jsonb; score jsonb; k text; ids text[] := '{}'; scoring text; supported boolean;
+BEGIN
+  IF jsonb_typeof(p) IS DISTINCT FROM 'object' OR (p->'schemaVersion') IS DISTINCT FROM '1'::jsonb THEN
+    RAISE EXCEPTION 'result requires schemaVersion 1';
+  END IF;
+  PERFORM public.require_json_text(p,'id',true);
+  PERFORM public.validate_workout_content(p->'workout');
+  PERFORM public.require_json_quantity(p,'recordedAtMs',false,true);
+  IF jsonb_typeof(p->'finished') IS DISTINCT FROM 'boolean' OR
+    jsonb_typeof(p->'sets') IS DISTINCT FROM 'array' OR jsonb_typeof(p->'score') IS DISTINCT FROM 'object' THEN
+    RAISE EXCEPTION 'invalid result sets, score or finished flag';
+  END IF;
+  FOR s IN SELECT value FROM jsonb_array_elements(p->'sets') LOOP
+    IF jsonb_typeof(s) <> 'object' THEN RAISE EXCEPTION 'actual set must be an object'; END IF;
+    PERFORM public.require_json_text(s,'id',true);
+    PERFORM public.require_json_text(s,'sectionId',true);
+    PERFORM public.require_json_text(s,'movementId',true);
+    PERFORM public.require_json_text(s,'prescriptionId');
+    IF (s->>'id') = ANY(ids) THEN RAISE EXCEPTION 'duplicate actual set ID'; END IF;
+    ids := array_append(ids,s->>'id');
+    FOREACH k IN ARRAY ARRAY['reps','loadGrams','durationMs','distanceMm','calories'] LOOP
+      PERFORM public.require_json_quantity(s,k);
+    END LOOP;
+    FOREACH k IN ARRAY ARRAY['completed','successful','omitted'] LOOP
+      IF jsonb_typeof(s->k) IS DISTINCT FROM 'boolean' THEN RAISE EXCEPTION 'set % must be boolean', k; END IF;
+    END LOOP;
+    IF (s->'omitted' = 'true'::jsonb AND (s->'completed' = 'true'::jsonb OR s->'successful' = 'true'::jsonb))
+      OR (s->'successful' = 'true'::jsonb AND s->'completed' <> 'true'::jsonb) THEN
+      RAISE EXCEPTION 'inconsistent actual set completion flags';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p#>'{workout,movements}') m
+      WHERE m.value->>'id' = s->>'movementId') THEN RAISE EXCEPTION 'unknown actual set movement'; END IF;
+    SELECT value INTO section FROM jsonb_array_elements(p#>'{workout,sections}')
+      WHERE value->>'id' = s->>'sectionId';
+    IF NOT FOUND THEN RAISE EXCEPTION 'unknown actual set section'; END IF;
+    IF s->>'prescriptionId' IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM jsonb_array_elements(section->'prescriptions') r WHERE r.value->>'id' = s->>'prescriptionId'
+    ) THEN RAISE EXCEPTION 'unknown actual set prescription'; END IF;
+  END LOOP;
+  score := p->'score'; scoring := p#>>'{workout,scoring}';
+  FOREACH k IN ARRAY ARRAY['timeMs','rounds','reps','loadGrams','distanceMm','calories'] LOOP
+    PERFORM public.require_json_quantity(score,k);
+  END LOOP;
+  IF score->'passed' IS NOT NULL AND score->'passed' <> 'null'::jsonb
+    AND jsonb_typeof(score->'passed') <> 'boolean' THEN RAISE EXCEPTION 'passed must be boolean'; END IF;
+  supported := CASE scoring
+    WHEN 'none' THEN true WHEN 'time' THEN coalesce((score->>'timeMs')::numeric > 0,false)
+    WHEN 'roundsReps' THEN score->>'rounds' IS NOT NULL AND score->>'reps' IS NOT NULL
+    WHEN 'load' THEN score->>'loadGrams' IS NOT NULL WHEN 'reps' THEN score->>'reps' IS NOT NULL
+    WHEN 'distance' THEN score->>'distanceMm' IS NOT NULL WHEN 'calories' THEN score->>'calories' IS NOT NULL
+    WHEN 'passFail' THEN score->>'passed' IS NOT NULL ELSE false END;
+  IF p->'finished' = 'true'::jsonb AND NOT supported THEN RAISE EXCEPTION 'finished result requires scoring quantities'; END IF;
+  IF p->'classificationOverride' IS NOT NULL AND p->'classificationOverride' <> 'null'::jsonb THEN
+    IF jsonb_typeof(p->'classificationOverride') <> 'object' OR
+      p#>>'{classificationOverride,source}' IS DISTINCT FROM 'manual' OR
+      coalesce(p#>>'{classificationOverride,value}','') NOT IN ('prescribed','scaled','custom','unclassified') THEN
+      RAISE EXCEPTION 'invalid manual classification override';
+    END IF;
+    PERFORM public.require_json_text(p->'classificationOverride','reason',true);
+  END IF;
+  PERFORM public.require_json_text(p,'frozenFingerprint',true);
+  -- Match Dart's ordered compact JSON string, not a jsonb reserialization:
+  -- WorkoutResult.fromJson checks the fingerprint byte-for-byte.
+  IF p->>'frozenFingerprint' IS DISTINCT FROM public.workout_fingerprint(p->'workout') THEN
+    RAISE EXCEPTION 'snapshot fingerprint mismatch';
+  END IF;
+END $$;
+
+-- Persist only semantically valid drafts. Invalid/incomplete editor state stays
+-- local until valid. Revision checks prevent silent concurrent editor overwrite.
+CREATE FUNCTION public.save_workout_draft(p_community uuid, p_title text, p_content jsonb,
+  p_workout uuid DEFAULT NULL, p_expected_revision bigint DEFAULT 0) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE u uuid := public.current_user_id(); w uuid := p_workout; v integer; result uuid;
+DECLARE u uuid := public.current_user_id(); w uuid := p_workout; rev bigint;
 BEGIN
   PERFORM 1 FROM public.communities WHERE id = p_community FOR UPDATE;
   IF NOT public.can_publish_workout(p_community) THEN
     RAISE EXCEPTION 'publishing role required' USING ERRCODE = '42501';
   END IF;
+  PERFORM public.validate_workout_content(p_content);
+  IF p_title IS DISTINCT FROM p_content->>'title' THEN
+    RAISE EXCEPTION 'draft title must match workout content title';
+  END IF;
+  IF p_expected_revision IS NULL OR p_expected_revision < 0 THEN RAISE EXCEPTION 'invalid draft revision'; END IF;
   IF w IS NULL THEN
     INSERT INTO public.workouts(community_id, created_by) VALUES (p_community, u) RETURNING id INTO w;
   ELSE
-    PERFORM 1 FROM public.workouts WHERE id = w AND community_id = p_community FOR UPDATE;
+    PERFORM 1 FROM public.workouts WHERE id = w AND community_id = p_community AND archived_at IS NULL FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'active workout not found in community'; END IF;
+  END IF;
+  SELECT revision INTO rev FROM public.workout_drafts WHERE workout_id = w;
+  IF coalesce(rev, 0) <> p_expected_revision THEN
+    RAISE EXCEPTION 'draft changed; reload before saving' USING ERRCODE = '40001';
+  END IF;
+  INSERT INTO public.workout_drafts(workout_id, community_id, title, content, revision, updated_by)
+    VALUES (w, p_community, p_title, p_content, 1, u)
+    ON CONFLICT (workout_id) DO UPDATE SET
+      title = EXCLUDED.title, content = EXCLUDED.content, revision = public.workout_drafts.revision + 1,
+      updated_by = u, updated_at = now()
+    RETURNING revision INTO rev;
+  RETURN jsonb_build_object('workout_id', w, 'revision', rev);
+END $$;
+CREATE FUNCTION public.archive_workout(p_community uuid, p_workout uuid, p_archived boolean DEFAULT true)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  PERFORM public.current_user_id();
+  PERFORM 1 FROM public.communities WHERE id = p_community FOR UPDATE;
+  IF NOT public.can_publish_workout(p_community) THEN
+    RAISE EXCEPTION 'publishing role required' USING ERRCODE = '42501';
+  END IF;
+  IF p_archived IS NULL THEN RAISE EXCEPTION 'archive flag is required'; END IF;
+  UPDATE public.workouts SET archived_at = CASE WHEN p_archived THEN now() END
+    WHERE id = p_workout AND community_id = p_community;
+  IF NOT FOUND THEN RAISE EXCEPTION 'workout not found in community'; END IF;
+END $$;
+
+CREATE FUNCTION public.publish_workout(p_community uuid, p_title text, p_content jsonb,
+  p_available_at timestamptz DEFAULT now(), p_workout uuid DEFAULT NULL,
+  p_expected_revision bigint DEFAULT 0) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE u uuid := public.current_user_id(); w uuid := p_workout; v integer; result uuid;
+  draft public.workout_drafts;
+BEGIN
+  PERFORM 1 FROM public.communities WHERE id = p_community FOR UPDATE;
+  IF NOT public.can_publish_workout(p_community) THEN
+    RAISE EXCEPTION 'publishing role required' USING ERRCODE = '42501';
+  END IF;
+  PERFORM public.validate_workout_content(p_content);
+  IF p_content->'incomplete' = 'true'::jsonb THEN
+    RAISE EXCEPTION 'incomplete workouts cannot be published';
+  END IF;
+  IF p_title IS DISTINCT FROM p_content->>'title' THEN
+    RAISE EXCEPTION 'publication title must match workout content title';
+  END IF;
+  IF p_expected_revision < 0 THEN RAISE EXCEPTION 'invalid draft revision'; END IF;
+  IF w IS NULL THEN
+    IF coalesce(p_expected_revision, 0) <> 0 THEN
+      RAISE EXCEPTION 'saved draft changed; reload before publishing' USING ERRCODE = '40001';
+    END IF;
+    INSERT INTO public.workouts(community_id, created_by) VALUES (p_community, u) RETURNING id INTO w;
+  ELSE
+    PERFORM 1 FROM public.workouts WHERE id = w AND community_id = p_community AND archived_at IS NULL FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION 'workout not found in community'; END IF;
+    SELECT * INTO draft FROM public.workout_drafts WHERE workout_id = w;
+    IF FOUND THEN
+      IF p_expected_revision IS DISTINCT FROM draft.revision OR
+        p_title IS DISTINCT FROM draft.title OR p_content IS DISTINCT FROM draft.content THEN
+        RAISE EXCEPTION 'saved draft changed; reload before publishing' USING ERRCODE = '40001';
+      END IF;
+      -- Publish the saved snapshot under the same lock used by draft writers.
+      p_title := draft.title;
+      p_content := draft.content;
+    ELSIF coalesce(p_expected_revision, 0) <> 0 THEN
+      RAISE EXCEPTION 'saved draft changed; reload before publishing' USING ERRCODE = '40001';
+    END IF;
   END IF;
   SELECT coalesce(max(version), 0) + 1 INTO v FROM public.workout_versions WHERE workout_id = w;
   INSERT INTO public.workout_versions(workout_id, community_id, version, title, content, published_by, available_at)
@@ -379,7 +747,7 @@ DECLARE
   seq bigint; conflict uuid; found_entity boolean;
 BEGIN
   IF p_mutation IS NULL OR p_entity IS NULL OR p_kind IS NULL OR
-    p_kind NOT IN ('session','exercise','routine','body_metric') OR
+    p_kind NOT IN ('movement','workout','session','result','profile') OR
     p_expected_revision IS NULL OR p_expected_revision < 0 OR p_deleted IS NULL OR
     p_payload IS NULL OR jsonb_typeof(p_payload) <> 'object' OR octet_length(p_payload::text) > 262144 THEN
     RAISE EXCEPTION 'invalid training mutation';
@@ -387,6 +755,15 @@ BEGIN
   SELECT * INTO settings FROM public.sync_settings WHERE user_id = u FOR UPDATE;
   IF NOT FOUND OR NOT settings.enabled THEN
     RAISE EXCEPTION 'sync is not enabled' USING ERRCODE = '42501';
+  END IF;
+  IF NOT p_deleted THEN
+    IF p_kind = 'workout' THEN PERFORM public.validate_workout_content(p_payload);
+    ELSIF p_kind = 'result' THEN PERFORM public.validate_result_content(p_payload);
+    ELSIF p_kind = 'movement' THEN
+      PERFORM public.validate_workout_content(jsonb_build_object('schemaVersion',1,'id','movement-validation',
+        'title','Movement validation','scoring','none','movements',jsonb_build_array(p_payload),
+        'sections',jsonb_build_array(jsonb_build_object('id','free','title','','format','free','prescriptions','[]'::jsonb))));
+    END IF;
   END IF;
   request_hash := extensions.digest(jsonb_build_object('entity', p_entity, 'kind', p_kind,
     'expected_revision', p_expected_revision, 'payload', p_payload, 'deleted', p_deleted)::text, 'sha256');
@@ -449,46 +826,54 @@ END $$;
 -- raw private object: new private fields must not silently become public.
 CREATE FUNCTION public.sanitize_snapshot(p jsonb, names boolean, loads boolean, notes boolean)
 RETURNS jsonb LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
-DECLARE result jsonb := '{"schema_version":1}'::jsonb;
-  exercises jsonb := '[]'::jsonb; sets jsonb; ex jsonb; s jsonb; clean_ex jsonb; clean_set jsonb;
+DECLARE result jsonb := '{"schemaVersion":1}'::jsonb;
+  sets jsonb := '[]'; s jsonb; clean_set jsonb; clean_score jsonb := '{}'; workout jsonb := '{}';
+  k text; labels jsonb;
 BEGIN
-  IF names AND jsonb_typeof(p->'name') = 'string' THEN
-    result := result || jsonb_build_object('name', left(p->>'name', 200));
+  IF jsonb_typeof(p#>'{workout,scoring}') = 'string' THEN
+    workout := workout || jsonb_build_object('scoring',p#>'{workout,scoring}');
   END IF;
-  IF notes AND jsonb_typeof(p->'notes') = 'string' THEN
-    result := result || jsonb_build_object('notes', left(p->>'notes', 4000));
+  IF names AND jsonb_typeof(p#>'{workout,title}') = 'string' THEN
+    workout := workout || jsonb_build_object('title',left(p#>>'{workout,title}',200));
   END IF;
-  IF jsonb_typeof(p->'exercises') = 'array' THEN
-    FOR ex IN SELECT value FROM jsonb_array_elements(p->'exercises') LIMIT 200 LOOP
-      clean_ex := '{}'::jsonb; sets := '[]'::jsonb;
-      IF names AND jsonb_typeof(ex->'name') = 'string' THEN
-        clean_ex := clean_ex || jsonb_build_object('name', left(ex->>'name', 200));
+  IF notes AND jsonb_typeof(p#>'{workout,notes}') = 'string' THEN
+    workout := workout || jsonb_build_object('notes',left(p#>>'{workout,notes}',4000));
+  END IF;
+  IF jsonb_typeof(p->'sets') = 'array' THEN
+    FOR s IN SELECT value FROM jsonb_array_elements(p->'sets') LIMIT 1000 LOOP
+      clean_set := '{}';
+      FOREACH k IN ARRAY ARRAY['reps','durationMs','distanceMm','calories'] LOOP
+        IF jsonb_typeof(s->k) = 'number' THEN clean_set := clean_set || jsonb_build_object(k,s->k); END IF;
+      END LOOP;
+      IF loads AND jsonb_typeof(s->'loadGrams') = 'number' THEN
+        clean_set := clean_set || jsonb_build_object('loadGrams',s->'loadGrams');
       END IF;
-      IF notes AND jsonb_typeof(ex->'notes') = 'string' THEN
-        clean_ex := clean_ex || jsonb_build_object('notes', left(ex->>'notes', 4000));
+      FOREACH k IN ARRAY ARRAY['completed','successful','omitted'] LOOP
+        IF jsonb_typeof(s->k) = 'boolean' THEN clean_set := clean_set || jsonb_build_object(k,s->k); END IF;
+      END LOOP;
+      IF names THEN
+        SELECT value->'labels' INTO labels FROM jsonb_array_elements(p#>'{workout,movements}')
+          WHERE value->>'id' = s->>'movementId';
+        IF jsonb_typeof(labels) = 'object' THEN
+          clean_set := clean_set || jsonb_build_object('movementLabels',labels);
+        END IF;
       END IF;
-      IF jsonb_typeof(ex->'sets') = 'array' THEN
-        FOR s IN SELECT value FROM jsonb_array_elements(ex->'sets') LIMIT 200 LOOP
-          clean_set := '{}'::jsonb;
-          IF jsonb_typeof(s->'reps') = 'number' THEN
-            clean_set := clean_set || jsonb_build_object('reps', s->'reps');
-          END IF;
-          IF jsonb_typeof(s->'duration_seconds') = 'number' THEN
-            clean_set := clean_set || jsonb_build_object('duration_seconds', s->'duration_seconds');
-          END IF;
-          IF loads AND jsonb_typeof(s->'load') = 'number' THEN
-            clean_set := clean_set || jsonb_build_object('load', s->'load');
-          END IF;
-          IF notes AND jsonb_typeof(s->'notes') = 'string' THEN
-            clean_set := clean_set || jsonb_build_object('notes', left(s->>'notes', 4000));
-          END IF;
-          sets := sets || jsonb_build_array(clean_set);
-        END LOOP;
-      END IF;
-      exercises := exercises || jsonb_build_array(clean_ex || jsonb_build_object('sets', sets));
+      sets := sets || jsonb_build_array(clean_set);
     END LOOP;
   END IF;
-  RETURN result || jsonb_build_object('exercises', exercises);
+  FOREACH k IN ARRAY ARRAY['timeMs','rounds','reps','distanceMm','calories'] LOOP
+    IF jsonb_typeof(p->'score'->k) = 'number' THEN clean_score := clean_score || jsonb_build_object(k,p->'score'->k); END IF;
+  END LOOP;
+  IF loads AND jsonb_typeof(p#>'{score,loadGrams}') = 'number' THEN
+    clean_score := clean_score || jsonb_build_object('loadGrams',p#>'{score,loadGrams}');
+  END IF;
+  IF jsonb_typeof(p#>'{score,passed}') = 'boolean' THEN
+    clean_score := clean_score || jsonb_build_object('passed',p#>'{score,passed}');
+  END IF;
+  IF jsonb_typeof(p->'finished') = 'boolean' THEN result := result || jsonb_build_object('finished',p->'finished'); END IF;
+  -- No IDs, timestamps, raw workout/prescriptions, override reasons, or frozen
+  -- fingerprints: fingerprints themselves contain private prescribed loads.
+  RETURN result || jsonb_build_object('workout',workout,'sets',sets,'score',clean_score);
 END $$;
 CREATE FUNCTION public.create_public_snapshot(p_entity uuid, p_expires_at timestamptz,
   p_include_name boolean DEFAULT false, p_include_load boolean DEFAULT false,
@@ -501,7 +886,7 @@ BEGIN
     RAISE EXCEPTION 'invalid snapshot controls or expiry';
   END IF;
   SELECT * INTO e FROM public.training_entities WHERE user_id = u AND id = p_entity AND deleted_at IS NULL;
-  IF NOT FOUND OR e.kind NOT IN ('session','routine') THEN RAISE EXCEPTION 'shareable training entity not found'; END IF;
+  IF NOT FOUND OR e.kind <> 'result' THEN RAISE EXCEPTION 'shareable result not found'; END IF;
   token := encode(extensions.gen_random_bytes(32), 'hex');
   INSERT INTO public.public_snapshots(user_id, token_hash, payload, include_name, include_load, include_notes, expires_at)
     VALUES (u, extensions.digest(token, 'sha256'),
@@ -528,6 +913,7 @@ ALTER TABLE public.communities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.memberships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.invitations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.workouts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.workout_drafts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.workout_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sync_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.training_entities ENABLE ROW LEVEL SECURITY;
@@ -544,10 +930,14 @@ CREATE POLICY memberships_read ON public.memberships FOR SELECT TO authenticated
 CREATE POLICY invitations_read ON public.invitations FOR SELECT TO authenticated
   USING (public.can_manage_community(community_id));
 CREATE POLICY workouts_read ON public.workouts FOR SELECT TO authenticated USING (
-  public.is_platform_admin() OR public.has_community_role(community_id, enum_range(NULL::public.community_role)));
+  public.can_publish_workout(community_id) OR (archived_at IS NULL AND
+    public.has_community_role(community_id, enum_range(NULL::public.community_role))));
+CREATE POLICY workout_drafts_read ON public.workout_drafts FOR SELECT TO authenticated
+  USING (public.can_publish_workout(community_id));
 CREATE POLICY versions_read ON public.workout_versions FOR SELECT TO authenticated USING (
   public.can_publish_workout(community_id) OR (available_at <= now() AND
-    public.has_community_role(community_id, enum_range(NULL::public.community_role))));
+    public.has_community_role(community_id, enum_range(NULL::public.community_role)) AND
+    EXISTS (SELECT 1 FROM public.workouts w WHERE w.id = workout_id AND w.archived_at IS NULL)));
 CREATE POLICY sync_settings_read ON public.sync_settings FOR SELECT TO authenticated USING (user_id = auth.uid());
 CREATE POLICY training_entities_read ON public.training_entities FOR SELECT TO authenticated USING (user_id = auth.uid());
 CREATE POLICY training_conflicts_read ON public.training_conflicts FOR SELECT TO authenticated USING (user_id = auth.uid());
@@ -581,11 +971,11 @@ CREATE POLICY community_logos_read ON storage.objects FOR SELECT TO authenticate
 -- object references are schema-qualified with a fixed empty search_path.
 -- Revoke Supabase's default table/function privileges before allowlisting.
 REVOKE ALL ON public.platform_admins, public.communities, public.memberships,
-  public.invitations, public.workouts, public.workout_versions, public.sync_settings,
+  public.invitations, public.workouts, public.workout_drafts, public.workout_versions, public.sync_settings,
   public.training_entities, public.training_conflicts, public.training_changes,
   public.mutation_receipts, public.public_snapshots, public.audit_log FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON SEQUENCE public.audit_log_id_seq FROM PUBLIC, anon, authenticated;
-GRANT SELECT ON public.communities, public.memberships, public.workouts,
+GRANT SELECT ON public.communities, public.memberships, public.workouts, public.workout_drafts,
   public.workout_versions, public.sync_settings, public.training_entities,
   public.training_conflicts, public.training_changes, public.mutation_receipts,
   public.public_snapshots, public.audit_log TO authenticated;
@@ -599,7 +989,11 @@ REVOKE ALL ON FUNCTION public.current_user_id(), public.is_platform_admin(),
   public.append_audit(), public.create_community(text), public.update_community(uuid,text,text,text),
   public.set_member_role(uuid,uuid,public.community_role), public.leave_community(uuid),
   public.create_invitation(uuid,text,timestamptz), public.revoke_invitation(uuid),
-  public.join_community(text), public.publish_workout(uuid,text,jsonb,timestamptz,uuid),
+  public.join_community(text), public.publish_workout(uuid,text,jsonb,timestamptz,uuid,bigint),
+  public.save_workout_draft(uuid,text,jsonb,uuid,bigint), public.archive_workout(uuid,uuid,boolean),
+  public.require_json_text(jsonb,text,boolean,boolean),
+  public.require_json_quantity(jsonb,text,boolean,boolean), public.validate_workout_content(jsonb),
+  public.workout_fingerprint(jsonb), public.validate_result_content(jsonb),
   public.set_sync_enabled(boolean), public.mutate_training(uuid,uuid,text,bigint,jsonb,boolean),
   public.pull_training(bigint,integer), public.sanitize_snapshot(jsonb,boolean,boolean,boolean),
   public.create_public_snapshot(uuid,timestamptz,boolean,boolean,boolean),
@@ -611,7 +1005,8 @@ GRANT EXECUTE ON FUNCTION public.is_platform_admin(),
   public.update_community(uuid,text,text,text), public.set_member_role(uuid,uuid,public.community_role),
   public.leave_community(uuid), public.create_invitation(uuid,text,timestamptz),
   public.revoke_invitation(uuid), public.join_community(text),
-  public.publish_workout(uuid,text,jsonb,timestamptz,uuid), public.set_sync_enabled(boolean),
+  public.publish_workout(uuid,text,jsonb,timestamptz,uuid,bigint), public.set_sync_enabled(boolean),
+  public.save_workout_draft(uuid,text,jsonb,uuid,bigint), public.archive_workout(uuid,uuid,boolean),
   public.mutate_training(uuid,uuid,text,bigint,jsonb,boolean), public.pull_training(bigint,integer),
   public.create_public_snapshot(uuid,timestamptz,boolean,boolean,boolean),
   public.revoke_public_snapshot(uuid) TO authenticated;

@@ -18,6 +18,32 @@ BEGIN
   IF NOT caught THEN RAISE EXCEPTION 'statement unexpectedly succeeded: %', statement; END IF;
 END $$;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA test TO anon, authenticated;
+CREATE FUNCTION test.workout(title text) RETURNS jsonb
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_build_object('schemaVersion',1,'id','workout-a','title',title,'scoring','none',
+    'movements',jsonb_build_array(jsonb_build_object('id','movement-a','source','user',
+      'labels',jsonb_build_object('en','Squat'),'category','strength','defaultUnit','reps',
+      'trackedMetrics',jsonb_build_array('reps','loadGrams'),'loadType','external','bodyweight',false)),
+    'sections',jsonb_build_array(jsonb_build_object('id','section-a','title','Work','format','free',
+      'prescriptions',jsonb_build_array(jsonb_build_object('id','prescription-a',
+        'movementId','movement-a','reps',5,'loadGrams',1000)))));
+$$;
+GRANT EXECUTE ON FUNCTION test.workout(text) TO authenticated;
+CREATE FUNCTION test.result(title text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE w jsonb := test.workout(title) || '{"notes":"Private notes","secret":"NEVER SHARE"}'::jsonb;
+BEGIN
+  RETURN jsonb_build_object('schemaVersion',1,'id','result-a','workout',w,
+    'sets',jsonb_build_array(jsonb_build_object('id','set-a','sectionId','section-a',
+      'prescriptionId','prescription-a','movementId','movement-a','reps',5,'loadGrams',80000,
+      'durationMs',30000,'distanceMm',1000,'calories',12,'completed',true,'successful',true,
+      'omitted',false,'secret','NEVER SHARE')),
+    'score',jsonb_build_object('reps',5,'loadGrams',80000),'finished',true,'recordedAtMs',42,
+    'classificationOverride',jsonb_build_object('value','custom','source','manual','reason','NEVER SHARE'),
+    'frozenFingerprint',public.workout_fingerprint(w)::text,'secret','NEVER SHARE',
+    'owner_email','private@example.test');
+END $$;
+GRANT EXECUTE ON FUNCTION test.result(text) TO authenticated;
 
 INSERT INTO auth.users(id, email) VALUES
   ('00000000-0000-0000-0000-000000000001','owner@example.test'),
@@ -94,16 +120,67 @@ SELECT public.set_member_role(:'alpha', '00000000-0000-0000-0000-000000000004', 
 SELECT public.set_member_role(:'alpha', '00000000-0000-0000-0000-000000000004', 'member');
 
 SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000003","email":"coach@example.test"}';
-SELECT public.publish_workout(:'alpha', 'Today', '{"exercises":[]}') AS version1 \gset
+SELECT public.save_workout_draft(:'alpha', 'Today',
+  test.workout('Today') || '{"incomplete":true}'::jsonb) AS draft1 \gset
+SELECT test.ok((:'draft1'::jsonb->>'revision')::int = 1, 'first draft revision');
+SELECT test.ok((SELECT content->'incomplete' = 'true'::jsonb FROM public.workout_drafts),
+  'incomplete workouts can be saved as drafts');
+SELECT test.error(format('SELECT public.publish_workout(%L,''Today'',%L,now(),%L)',
+  :'alpha', test.workout('Today') || '{"incomplete":true}'::jsonb, :'draft1'::jsonb->>'workout_id'), 'P0001');
+SELECT public.save_workout_draft(:'alpha', 'Today', test.workout('Today'),
+  (:'draft1'::jsonb->>'workout_id')::uuid, 1) AS draft2 \gset
+SELECT test.ok((:'draft2'::jsonb->>'revision')::int = 2, 'draft edit revision advances');
+SELECT test.error(format('SELECT public.save_workout_draft(%L,''Today'',%L,%L,1)',
+  :'alpha', test.workout('Today'), :'draft1'::jsonb->>'workout_id'), '40001');
+SELECT test.ok((SELECT revision = 2 FROM public.workout_drafts), 'stale draft does not overwrite');
+SELECT public.publish_workout(:'alpha', 'Today', test.workout('Today'), now(),
+  (:'draft1'::jsonb->>'workout_id')::uuid, 2) AS version1 \gset
 SELECT workout_id AS workout FROM public.workout_versions WHERE id = :'version1' \gset
-SELECT public.publish_workout(:'alpha', 'Tomorrow', '{"exercises":[]}', now() + interval '1 day', :'workout') AS version2 \gset
+SELECT public.save_workout_draft(:'alpha', 'Edited draft', test.workout('Edited draft'), :'workout', 2);
+SELECT test.ok((SELECT title = 'Today' FROM public.workout_versions WHERE id = :'version1'),
+  'draft edits never change published snapshot');
+SELECT test.error(format('SELECT public.publish_workout(%L,''Today'',%L,now(),%L)',
+  :'alpha', test.workout('Today'), :'workout'), '40001');
+SELECT public.save_workout_draft(:'alpha', 'Tomorrow', test.workout('Tomorrow'), :'workout', 3);
+SELECT test.error(format('SELECT public.publish_workout(%L,''Tomorrow'',%L,now(),%L,3)',
+  :'alpha', test.workout('Tomorrow'), :'workout'), '40001');
+SELECT test.error(format('SELECT public.publish_workout(%L,''Edited draft'',%L,now(),%L,3)',
+  :'alpha', test.workout('Edited draft'), :'workout'), '40001');
+SELECT test.error(format('SELECT public.publish_workout(%L,''Edited draft'',%L,now(),%L,4)',
+  :'alpha', test.workout('Edited draft'), :'workout'), '40001');
+SELECT test.error(format('SELECT public.publish_workout(%L,''Tomorrow'',%L,now(),%L)',
+  :'alpha', test.workout('Tomorrow'), :'workout'), '40001');
+SELECT test.ok((SELECT count(*) = 1 FROM public.workout_versions), 'stale or missing draft revision emits no publication');
+SELECT test.ok((SELECT revision = 4 AND title = 'Tomorrow' FROM public.workout_drafts), 'failed publish preserves newer saved draft');
+SELECT public.publish_workout(:'alpha', 'Tomorrow', test.workout('Tomorrow'), now() + interval '1 day', :'workout', 4) AS version2 \gset
 SELECT test.ok((SELECT count(*) = 2 FROM public.workout_versions), 'coach sees scheduled versions');
+SELECT test.error(format('SELECT public.publish_workout(%L,''invalid'',''{}'')', :'alpha'), 'P0001');
+SELECT test.error(format('SELECT public.publish_workout(%L,''different title'',%L)', :'alpha',
+  test.workout('Content title')), 'P0001');
+SELECT test.error('SELECT public.validate_workout_content(test.workout(''Private helper''))', '42501');
 SELECT test.error(format('SELECT public.update_community(%L,''hack'',''#ffffff'',NULL)', :'alpha'), '42501');
 SELECT test.error(format('UPDATE public.workout_versions SET title=''changed'' WHERE id=%L', :'version1'), '42501');
 SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
 SELECT test.ok((SELECT count(*) = 1 FROM public.workout_versions), 'feed excludes future publications');
+SELECT test.ok((SELECT count(*) = 0 FROM public.workout_drafts), 'members cannot read unpublished drafts');
+SELECT test.error(format('SELECT public.save_workout_draft(%L,''hack'',%L)', :'alpha', test.workout('hack')), '42501');
+SELECT test.error(format('SELECT public.archive_workout(%L,%L)', :'alpha', :'workout'), '42501');
 SELECT test.ok((SELECT title = 'Today' FROM public.workout_versions WHERE id = :'version1'), 'past version remains visible');
 SELECT test.error(format('SELECT public.publish_workout(%L,''cross tenant'',''{}'',now(),%L)', :'beta', :'workout'), '42501');
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000003","email":"coach@example.test"}';
+SELECT public.archive_workout(:'alpha', :'workout');
+SELECT test.ok((SELECT count(*) = 2 FROM public.workout_versions), 'archive preserves all immutable versions for publishers');
+SELECT test.error(format('SELECT public.publish_workout(%L,''Today'',%L,now(),%L)',
+  :'alpha', test.workout('Today'), :'workout'), 'P0001');
+SELECT test.error(format('SELECT public.save_workout_draft(%L,''Today'',%L,%L,4)',
+  :'alpha', test.workout('Today'), :'workout'), 'P0001');
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
+SELECT test.ok((SELECT count(*) = 0 FROM public.workout_versions), 'archive removes versions from member feed');
+SELECT test.ok((SELECT count(*) = 0 FROM public.workouts), 'archived logical workout hidden from members');
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000003","email":"coach@example.test"}';
+SELECT public.archive_workout(:'alpha', :'workout', false);
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
+SELECT test.ok((SELECT count(*) = 1 FROM public.workout_versions), 'unarchive restores eligible feed entries');
 RESET ROLE;
 SELECT test.error(format('UPDATE public.workout_versions SET title=''changed'' WHERE id=%L', :'version1'), '42501');
 SELECT test.error(format('DELETE FROM public.workout_versions WHERE id=%L', :'version1'), '42501');
@@ -112,6 +189,121 @@ SELECT test.error('DELETE FROM public.audit_log', '42501');
 SELECT test.ok((SELECT count(*) > 0 FROM public.audit_log WHERE table_name = 'memberships'), 'server trigger writes audit');
 SELECT test.ok(NOT EXISTS (SELECT 1 FROM public.invitations
   WHERE encode(token_hash, 'hex') = :'member_inv'::jsonb->>'token'), 'tokens stored only as hashes');
+
+-- Publication validation matches shared Dart model invariants, not just JSON
+-- shape. Unknown optional fields are retained but never grant capabilities.
+SELECT public.validate_workout_content(test.workout('Valid default'));
+SELECT test.error('SELECT public.validate_workout_content(''{}'')', 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{schemaVersion}','2')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{sections,0,format}','"amrap"')), 'P0001');
+SELECT public.validate_workout_content(jsonb_set(jsonb_set(jsonb_set(test.workout('Valid AMRAP'),
+  '{sections,0,format}','"amrap"'),'{sections,0,durationMs}','60000'),'{scoring}','"roundsReps"'));
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(jsonb_set(jsonb_set(test.workout('x'),'{sections,0,format}','"amrap"'),
+    '{sections,0,durationMs}','60000'),'{scoring}','"time"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(jsonb_set(test.workout('x'),'{sections,0,format}','"amrap"'),
+    '{sections,0,durationMs}','0')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{sections,0,prescriptions,0,reps}','1.5')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{sections,0,prescriptions,0,reps}','1.0')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{title}',to_jsonb(E'\t\n'::text))), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{sections,0,prescriptions,0,loadGrams}','-1')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{sections,0,prescriptions,0,movementId}','"unknown"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{movements,0,source}','"unknown"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{movements,0,labels}','{"en":""}')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{movements,0,trackedMetrics}','["reps","reps"]')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{movements,0,defaultUnit}','"ounces"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{parentId}','"workout-a"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{tags}','["strength","strength"]')), 'P0001');
+SELECT test.error(format('SELECT public.validate_workout_content(%L)',
+  jsonb_set(test.workout('x'),'{sections,0,prescriptions}',
+    (test.workout('x')#>'{sections,0,prescriptions}') || (test.workout('x')#>'{sections,0,prescriptions}'))), 'P0001');
+DO $$
+DECLARE w jsonb; f text; score text; formats text[] := ARRAY['strength','forTime','amrap','emom','intervals',
+  'tabata','chipper','maxEffort','cardio','notes','free'];
+BEGIN
+  FOREACH f IN ARRAY formats LOOP
+    w := jsonb_set(test.workout('Every format'),'{sections,0,format}',to_jsonb(f));
+    IF f = 'amrap' THEN w := jsonb_set(w,'{sections,0,durationMs}','60000'); END IF;
+    IF f IN ('emom','intervals','tabata') THEN
+      w := jsonb_set(jsonb_set(w,'{sections,0,rounds}','8'),'{sections,0,workMs}','20000');
+      IF f <> 'emom' THEN
+        PERFORM test.error(format('SELECT public.validate_workout_content(%L)', w), 'P0001');
+        w := jsonb_set(w,'{sections,0,restMs}','0');
+      END IF;
+    END IF;
+    IF f = 'notes' THEN w := jsonb_set(w,'{sections,0,prescriptions}','[]'); END IF;
+    PERFORM public.validate_workout_content(w);
+    FOREACH score IN ARRAY ARRAY['none','time','roundsReps','load','reps','distance','calories','passFail'] LOOP
+      w := jsonb_set(w,'{scoring}',to_jsonb(score));
+      IF score = 'none' OR f = 'free' OR (CASE f
+        WHEN 'strength' THEN score IN ('load','reps','passFail')
+        WHEN 'forTime' THEN score IN ('time','passFail')
+        WHEN 'chipper' THEN score IN ('time','passFail')
+        WHEN 'amrap' THEN score IN ('roundsReps','reps','distance','calories')
+        WHEN 'emom' THEN score IN ('reps','load','passFail')
+        WHEN 'intervals' THEN score IN ('time','reps','distance','calories','passFail')
+        WHEN 'tabata' THEN score IN ('time','reps','distance','calories','passFail')
+        WHEN 'maxEffort' THEN score IN ('load','reps','distance','calories','time')
+        WHEN 'cardio' THEN score IN ('time','distance','calories')
+        ELSE false END) THEN
+        PERFORM public.validate_workout_content(w);
+      ELSE
+        PERFORM test.error(format('SELECT public.validate_workout_content(%L)', w), 'P0001');
+      END IF;
+    END LOOP;
+  END LOOP;
+END $$;
+
+SELECT public.validate_result_content(test.result('Canonical result'));
+SELECT test.ok(public.workout_fingerprint(test.workout('x')) =
+  '{"version":1,"benchmarkKey":null,"scoring":"none","sections":[{"format":"free","rounds":null,"durationMs":null,"workMs":null,"restMs":null,"timeCapMs":null,"prescriptions":[{"movementId":"movement-a","bodyweight":false,"loadType":"external","reps":5,"loadGrams":1000,"durationMs":null,"distanceMm":null,"calories":null}]}]}',
+  'fingerprint uses the exact shared Dart JSON key order and compact encoding');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{frozenFingerprint}',
+    to_jsonb(((test.result('x')->>'frozenFingerprint')::jsonb)::text))), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,loadGrams}','-1')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,durationMs}','1.5')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,omitted}','true')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,completed}','false')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,movementId}','"missing"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,sectionId}','"missing"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{sets,0,prescriptionId}','"missing"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{classificationOverride,source}','"automatic"')), 'P0001');
+SELECT test.error(format('SELECT public.validate_result_content(%L)',
+  jsonb_set(test.result('x'),'{frozenFingerprint}','"{}"')), 'P0001');
+DO $$
+DECLARE r jsonb := test.result('Time result');
+BEGIN
+  r := jsonb_set(r,'{workout,scoring}','"time"');
+  r := jsonb_set(r,'{frozenFingerprint}',to_jsonb(public.workout_fingerprint(r->'workout')::text));
+  PERFORM test.error(format('SELECT public.validate_result_content(%L)', r), 'P0001');
+  r := jsonb_set(r,'{score,timeMs}','30000');
+  PERFORM public.validate_result_content(r);
+  r := jsonb_set(r,'{score,timeMs}','0');
+  PERFORM test.error(format('SELECT public.validate_result_content(%L)', r), 'P0001');
+END $$;
 
 SET ROLE authenticated;
 SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
@@ -152,6 +344,12 @@ SELECT test.error('INSERT INTO public.audit_log(table_name,operation) VALUES (''
 
 -- Explicit snapshots: each privacy control is independent and unknown fields
 -- are excluded even when every privacy control is enabled.
+SELECT test.error('SELECT public.create_public_snapshot(''20000000-0000-0000-0000-000000000001'',
+  now() + interval ''1 day'')', 'P0001');
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","email":"owner@example.test"}';
+SELECT public.set_sync_enabled(true);
+SELECT public.mutate_training('10000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001','result',0,test.result('Private name'));
 SELECT public.create_public_snapshot('20000000-0000-0000-0000-000000000001', now() + interval '1 hour')
   AS share_default \gset
 SELECT public.create_public_snapshot('20000000-0000-0000-0000-000000000001', now() + interval '1 hour', true, false, false)
@@ -163,6 +361,11 @@ SELECT public.create_public_snapshot('20000000-0000-0000-0000-000000000001', now
 SELECT public.create_public_snapshot('20000000-0000-0000-0000-000000000001', now() + interval '1 hour', true, true, true)
   AS share_all \gset
 SELECT test.error('SELECT public.create_public_snapshot(''20000000-0000-0000-0000-000000000001'',now())','P0001');
+SELECT public.mutate_training('10000000-0000-0000-0000-000000000002',
+  '20000000-0000-0000-0000-000000000001','result',1,test.result('Edited source'));
+SELECT public.mutate_training('10000000-0000-0000-0000-000000000003',
+  '20000000-0000-0000-0000-000000000001','result',2,'{}',true);
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
 SELECT public.mutate_training('10000000-0000-0000-0000-000000000003',
   '20000000-0000-0000-0000-000000000001','session',1,'{"name":"edited"}') AS mutation2 \gset
 SELECT test.ok((:'mutation2'::jsonb#>>'{entity,revision}')::int = 2, 'explicit conflict resolution increments revision');
@@ -207,7 +410,21 @@ SELECT test.ok((SELECT count(*) = 1 AND min(sequence) = 1 FROM public.pull_train
   'different account has an independent cursor stream');
 SELECT test.ok((SELECT count(*) = 1 AND min(payload->>'name') = 'Different account'
   FROM public.training_entities), 'different account sees only its private entity');
-SELECT test.error(format('SELECT public.publish_workout(%L,''foreign workout'',''{}'',now(),%L)', :'beta', :'workout'),
+SELECT public.mutate_training('10000000-0000-0000-0000-000000000002',
+  '20000000-0000-0000-0000-000000000002','movement',0,test.workout('Movement')#>'{movements,0}');
+SELECT public.mutate_training('10000000-0000-0000-0000-000000000003',
+  '20000000-0000-0000-0000-000000000003','workout',0,test.workout('Canonical workout'));
+SELECT public.mutate_training('10000000-0000-0000-0000-000000000004',
+  '20000000-0000-0000-0000-000000000004','profile',0,'{"locale":"en","weightUnit":"kg"}');
+SELECT test.error('SELECT public.mutate_training(''10000000-0000-0000-0000-000000000005'',
+  ''20000000-0000-0000-0000-000000000005'',''routine'',0,''{}'')', 'P0001');
+SELECT test.error('SELECT public.mutate_training(''10000000-0000-0000-0000-000000000006'',
+  ''20000000-0000-0000-0000-000000000006'',''result'',0,''{}'')', 'P0001');
+SELECT test.error('SELECT public.mutate_training(''10000000-0000-0000-0000-000000000007'',
+  ''20000000-0000-0000-0000-000000000007'',''workout'',0,''{}'')', 'P0001');
+SELECT test.ok((SELECT count(*) = 4 FROM public.training_entities), 'canonical kinds accepted; invalid payloads create no entity');
+SELECT test.error(format('SELECT public.publish_workout(%L,''foreign workout'',%L,now(),%L)',
+  :'beta', test.workout('foreign workout'), :'workout'),
   'P0001');
 SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
 SELECT test.ok((SELECT revision = 3 AND deleted_at IS NOT NULL FROM public.training_entities),
@@ -219,22 +436,27 @@ SELECT test.error('SELECT * FROM public.communities', '42501');
 SELECT test.error('SELECT * FROM public.public_snapshots', '42501');
 SELECT test.error('SELECT public.create_community(''anonymous'')', '42501');
 SELECT public.get_public_snapshot(:'share_default'::jsonb->>'token') AS default_payload \gset
-SELECT test.ok(:'default_payload'::jsonb = '{"schema_version":1,"exercises":[{"sets":[{"reps":5}]}]}'::jsonb,
+SELECT test.ok(:'default_payload'::jsonb =
+  '{"schemaVersion":1,"workout":{"scoring":"none"},"sets":[{"reps":5,"durationMs":30000,"distanceMm":1000,
+    "calories":12,"completed":true,"successful":true,"omitted":false}],"score":{"reps":5},"finished":true}'::jsonb,
   'default share excludes all identifying names, loads and notes');
 SELECT test.ok(public.get_public_snapshot(:'share_names'::jsonb->>'token') =
-  '{"schema_version":1,"name":"Private name","exercises":[{"name":"Squat","sets":[{"reps":5}]}]}'::jsonb,
+  jsonb_set(jsonb_set(:'default_payload'::jsonb,'{workout,title}','"Private name"'),
+    '{sets,0,movementLabels}','{"en":"Squat"}'),
   'name control independent');
 SELECT test.ok(public.get_public_snapshot(:'share_load'::jsonb->>'token') =
-  '{"schema_version":1,"exercises":[{"sets":[{"reps":5,"load":80}]}]}'::jsonb,
+  jsonb_set(jsonb_set(:'default_payload'::jsonb,'{sets,0,loadGrams}','80000'),'{score,loadGrams}','80000'),
   'load control independent');
 SELECT test.ok(public.get_public_snapshot(:'share_notes'::jsonb->>'token') =
-  '{"schema_version":1,"notes":"Private notes","exercises":[{"notes":"Exercise note","sets":[{"reps":5,"notes":"Set note"}]}]}'::jsonb,
+  jsonb_set(:'default_payload'::jsonb,'{workout,notes}','"Private notes"'),
   'notes control independent');
 SELECT test.ok(public.get_public_snapshot(:'share_all'::jsonb->>'token')::text NOT LIKE '%NEVER SHARE%'
   AND public.get_public_snapshot(:'share_all'::jsonb->>'token')::text NOT LIKE '%owner_email%',
   'allowlist excludes unknown private fields');
-SELECT test.ok(public.get_public_snapshot(:'share_all'::jsonb->>'token')->>'name' = 'Private name',
+SELECT test.ok(public.get_public_snapshot(:'share_all'::jsonb->>'token')#>>'{workout,title}' = 'Private name',
   'snapshot survives source edits and deletion, and foreign revocation is a no-op');
+SELECT test.ok(NOT (public.get_public_snapshot(:'share_all'::jsonb->>'token') ?| ARRAY[
+  'id','recordedAtMs','frozenFingerprint','classificationOverride']), 'private identity/fingerprint fields never shared');
 SELECT test.ok(public.get_public_snapshot(repeat('0',64)) IS NULL, 'unknown token reveals nothing');
 SELECT test.error('SELECT public.sanitize_snapshot(''{}'',true,true,true)', '42501');
 RESET ROLE;
@@ -243,7 +465,7 @@ UPDATE public.public_snapshots SET expires_at = now() - interval '1 second'
 SET ROLE anon;
 SELECT test.ok(public.get_public_snapshot(:'share_names'::jsonb->>'token') IS NULL, 'expired snapshot unavailable');
 SET ROLE authenticated;
-SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000004","email":"member@example.test"}';
+SET request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","email":"owner@example.test"}';
 SELECT public.revoke_public_snapshot((:'share_all'::jsonb->>'id')::uuid);
 SET ROLE anon;
 SELECT test.ok(public.get_public_snapshot(:'share_all'::jsonb->>'token') IS NULL, 'revoked snapshot unavailable');

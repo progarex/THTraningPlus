@@ -20,14 +20,15 @@ class AdminStrings {
   static const _en = {
     'app': 'Training community administration',
     'setup': 'Backend configuration required',
-    'setupHelp':
-        'Set SUPABASE_URL and SUPABASE_ANON_KEY using --dart-define, then rebuild. Use only the public anon/publishable key, never a service-role key. No backend connection has been made.',
+    'setupHelp': 'Set SUPABASE_URL and SUPABASE_ANON_KEY using --dart-define, then rebuild. Use only the public anon/publishable key, never a service-role key. The admin is not connected.',
     'login': 'Sign in',
     'email': 'Email',
     'password': 'Password',
     'required': 'Required',
     'signOut': 'Sign out',
     'communities': 'My communities',
+    'allCommunities': 'All communities',
+    'platformAdmin': 'Platform administrator',
     'noCommunities': 'You do not belong to any communities.',
     'createCommunity': 'Create community',
     'name': 'Name',
@@ -50,8 +51,7 @@ class AdminStrings {
     'addMember': 'Add member',
     'inviteMember': 'Invite member',
     'invitation': 'Invitation token',
-    'inviteHelp':
-        'Share this single-use token privately. The invited user must sign in and join using this token before you can change their role.',
+    'inviteHelp': 'Share this single-use token privately. The invited user must sign in and join using this token before you can change their role.',
     'optionalEmail': 'Restrict to email (optional)',
     'removeMember': 'Remove member',
     'removeMemberConfirm': 'Remove this member from the community?',
@@ -65,21 +65,22 @@ class AdminStrings {
     'editWorkout': 'Edit workout draft',
     'title': 'Title',
     'json': 'Structured workout JSON',
-    'jsonHelp':
-        'Enter a title and your workout content. Quantities use integer grams, milliseconds and millimeters. Notes-only sections do not require movements.',
+    'jsonHelp': 'Enter a title and your workout content. Quantities use integer grams, milliseconds and millimeters. Notes-only sections do not require movements.',
     'invalidJson': 'Invalid workout JSON',
+    'invalidPublication': 'This workout is invalid or marked incomplete. Correct the draft before publishing.',
     'draft': 'Draft',
-    'published': 'Published',
+    'draftConflict': 'This draft changed elsewhere. Copy your changes, cancel this editor and reload the community before saving again.',
+    'cachedDraft': 'Cached draft JSON (copy before reloading)',
     'archived': 'Archived',
-    'publish': 'Publish version',
     'archive': 'Archive',
-    'schedule': 'Publication time (ISO 8601 with Z or offset; blank = now)',
-    'scheduleInvalid': 'Enter a valid future timestamp with a timezone.',
-    'publishHelp':
-        'Publishing creates an immutable version of this draft. Later draft edits do not change published versions.',
-    'publishConfirm': 'Publish this workout?',
     'archiveConfirm': 'Archive this workout?',
     'archiveHelp': 'This removes the workout from active publication.',
+    'published': 'Published',
+    'publish': 'Publish version',
+    'schedule': 'Publication time (ISO 8601 with Z or offset; blank = now)',
+    'scheduleInvalid': 'Enter a valid future timestamp with a timezone.',
+    'publishHelp': 'Publishing creates an immutable version of this draft. Later draft edits do not change published versions.',
+    'publishConfirm': 'Publish this workout?',
     'confirm': 'Confirm',
     'readOnly': 'Your community role has read-only access here.',
     'accessDenied': 'Community not found or access denied.',
@@ -97,14 +98,15 @@ class AdminStrings {
   static const _es = {
     'app': 'Administración de comunidades de entrenamiento',
     'setup': 'Se requiere configurar el servidor',
-    'setupHelp':
-        'Configura SUPABASE_URL y SUPABASE_ANON_KEY con --dart-define y recompila. Usa solo la clave pública anon/publicable, nunca la clave service-role. No se ha conectado al servidor.',
+    'setupHelp': 'Configura SUPABASE_URL y SUPABASE_ANON_KEY con --dart-define y recompila. Usa solo la clave pública anon/publicable, nunca la clave service-role. La administración no está conectada.',
     'login': 'Iniciar sesión',
     'email': 'Correo electrónico',
     'password': 'Contraseña',
     'required': 'Obligatorio',
     'signOut': 'Cerrar sesión',
     'communities': 'Mis comunidades',
+    'allCommunities': 'Todas las comunidades',
+    'platformAdmin': 'Administrador de la plataforma',
     'noCommunities': 'No perteneces a ninguna comunidad.',
     'createCommunity': 'Crear comunidad',
     'name': 'Nombre',
@@ -127,8 +129,7 @@ class AdminStrings {
     'addMember': 'Añadir miembro',
     'inviteMember': 'Invitar miembro',
     'invitation': 'Token de invitación',
-    'inviteHelp':
-        'Comparte este token de un solo uso en privado. El usuario debe iniciar sesión y unirse con este token antes de que puedas cambiar su rol.',
+    'inviteHelp': 'Comparte este token de un solo uso en privado. El usuario debe iniciar sesión y unirse con este token antes de que puedas cambiar su rol.',
     'optionalEmail': 'Restringir a un correo (opcional)',
     'removeMember': 'Eliminar miembro',
     'removeMemberConfirm': '¿Eliminar a este miembro de la comunidad?',
@@ -142,26 +143,29 @@ class AdminStrings {
     'editWorkout': 'Editar borrador del entrenamiento',
     'title': 'Título',
     'json': 'JSON estructurado del entrenamiento',
-    'jsonHelp':
-        'Introduce un título y el contenido del entrenamiento. Las cantidades usan gramos, milisegundos y milímetros enteros. Las secciones de notas no requieren movimientos.',
+    'jsonHelp': 'Introduce un título y el contenido del entrenamiento. Las cantidades usan gramos, milisegundos y milímetros enteros. Las secciones de notas no requieren movimientos.',
     'invalidJson': 'JSON de entrenamiento no válido',
+    'invalidPublication': 'El entrenamiento no es válido o está marcado como incompleto. Corrige el borrador antes de publicarlo.',
     'draft': 'Borrador',
-    'published': 'Publicado',
+    'draftConflict': 'Este borrador ha cambiado. Copia tus cambios, cancela el editor y recarga la comunidad antes de guardar de nuevo.',
+    'cachedDraft': 'JSON del borrador local (copia antes de recargar)',
     'archived': 'Archivado',
-    'publish': 'Publicar versión',
     'archive': 'Archivar',
-    'schedule': 'Fecha de publicación (ISO 8601 con Z o desfase; vacío = ahora)',
-    'scheduleInvalid': 'Introduce una fecha futura válida con zona horaria.',
-    'publishHelp':
-        'La publicación crea una versión inmutable del borrador. Los cambios posteriores no alteran las versiones publicadas.',
-    'publishConfirm': '¿Publicar este entrenamiento?',
     'archiveConfirm': '¿Archivar este entrenamiento?',
     'archiveHelp': 'Esto retira el entrenamiento de la publicación activa.',
+    'published': 'Publicado',
+    'publish': 'Publicar versión',
+    'schedule':
+        'Fecha de publicación (ISO 8601 con Z o desfase; vacío = ahora)',
+    'scheduleInvalid': 'Introduce una fecha futura válida con zona horaria.',
+    'publishHelp': 'La publicación crea una versión inmutable del borrador. Los cambios posteriores no alteran las versiones publicadas.',
+    'publishConfirm': '¿Publicar este entrenamiento?',
     'confirm': 'Confirmar',
     'readOnly': 'Tu rol en esta comunidad solo permite lectura aquí.',
     'accessDenied': 'Comunidad no encontrada o acceso denegado.',
     'error': 'La solicitud falló. Comprueba tu conexión y tus permisos.',
-    'loginError': 'No se pudo iniciar sesión. Comprueba tus credenciales y conexión.',
+    'loginError':
+        'No se pudo iniciar sesión. Comprueba tus credenciales y conexión.',
     'sessionExpired': 'Tu sesión ha caducado. Inicia sesión de nuevo.',
     'slugInvalid': 'Usa letras minúsculas, números y guiones.',
     'versions': 'Versiones publicadas',
@@ -176,10 +180,9 @@ class _AdminStringsDelegate extends LocalizationsDelegate<AdminStrings> {
   const _AdminStringsDelegate();
 
   @override
-  bool isSupported(Locale locale) =>
-      AdminStrings.supportedLocales.any(
-        (supported) => supported.languageCode == locale.languageCode,
-      );
+  bool isSupported(Locale locale) => AdminStrings.supportedLocales.any(
+    (supported) => supported.languageCode == locale.languageCode,
+  );
 
   @override
   Future<AdminStrings> load(Locale locale) =>

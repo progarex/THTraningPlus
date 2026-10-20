@@ -23,3 +23,6 @@ ios/Flutter/ephemeral/
 macos/Flutter/ephemeral/
 supabase/.temp/
 .pg-test/
+.tooling/
+.toolchain/
+.dart-toolchain-check/

@@ -79,9 +79,6 @@ sql -c "SELECT test.ok((SELECT count(*)=1 FROM public.memberships
   WHERE community_id='$alpha' AND role='owner'), 'concurrent owner departures preserve last owner');" >/dev/null
 
 # Repeatable-read snapshots must not count an owner deleted after their snapshot.
-sql -c "SET ROLE authenticated;
-  SET request.jwt.claims='{\"sub\":\"00000000-0000-0000-0000-000000000002\"}';
-  SELECT public.create_invitation('$alpha','owner@example.test') AS invitation;" >/dev/null
 # Trusted fixture setup restores the departed owner without reusing an invite.
 sql -c "INSERT INTO public.memberships(community_id,user_id,role)
   VALUES ('$alpha','00000000-0000-0000-0000-000000000001','owner');" >/dev/null

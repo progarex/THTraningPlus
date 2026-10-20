@@ -2,12 +2,44 @@ import 'dart:convert';
 
 import 'package:training_domain/training_domain.dart';
 
-Map<String, dynamic> validateWorkoutJson(String source) {
+Map<String, dynamic> validateWorkoutJson(
+  String source, {
+  bool forPublication = false,
+}) {
   final decoded = jsonDecode(source);
   if (decoded is! Map<String, dynamic>) {
     throw const FormatException('Workout must be a JSON object.');
   }
-  return Workout.fromJson(decoded).toJson();
+  final workout = Workout.fromJson(decoded);
+  if (forPublication && workout.incomplete) {
+    throw const FormatException('Incomplete workouts cannot be published.');
+  }
+  return workout.toJson();
+}
+
+Map<String, dynamic> publicationParameters({
+  required String communityId,
+  required String? workoutId,
+  required int expectedRevision,
+  required Map<String, dynamic> definition,
+  DateTime? scheduledAt,
+}) {
+  if (expectedRevision < 0) {
+    throw ArgumentError.value(expectedRevision, 'expectedRevision');
+  }
+  final validated = validateWorkoutJson(
+    jsonEncode(definition),
+    forPublication: true,
+  );
+  return {
+    'p_community': communityId,
+    'p_title': validated['title'],
+    'p_content': validated,
+    'p_workout': workoutId,
+    'p_expected_revision': expectedRevision,
+    if (scheduledAt != null)
+      'p_available_at': scheduledAt.toUtc().toIso8601String(),
+  };
 }
 
 DateTime? parsePublicationTime(String value, {DateTime? now}) {

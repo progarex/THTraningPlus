@@ -112,16 +112,48 @@ The final status of each feature is recorded after implementation and validation
 
 | Required feature family | Delivery tracking |
 | --- | --- |
-| Offline dashboard, library, personal workouts and structured builder | Pending verification |
-| Execution, recovery, autosaved actual-result drafts | Pending verification |
-| Preferences, units, classifications, history and records | Pending verification |
-| Full-fidelity backup, CSV and local sharing | Pending verification |
-| English/Spanish, themes, accessibility | Pending verification |
-| Communities, scoped roles, web administration and publication | Pending verification |
-| Durable outbox, incremental pulls, conflicts and account isolation | Pending verification |
-| Optional personal cloud sync and revocable public links | Pending verification |
+| Offline dashboard, library, personal workouts and structured builder | Mobile source implemented; runtime verification pending; advanced prescription fields incomplete |
+| Execution, recovery, autosaved actual-result drafts | Mobile/domain source implemented; device lifecycle checks pending |
+| Preferences, units, classifications, history and records | Shared rules tested; basic mobile preferences/history; automatic record/classification UI and full filters outstanding |
+| Full-fidelity backup, CSV and local sharing | Validated JSON backup and basic PNG sources; CSV and complete sharing editor outstanding; device verification pending |
+| English/Spanish, themes, accessibility | Basic localization/themes; complete translation and accessibility audit outstanding |
+| Communities, scoped roles, web administration and publication | Server/admin slices implemented, including revision-bound draft/publication; no mobile community download/feed integration |
+| Durable outbox, incremental pulls, conflicts and account isolation | Server revision/pull primitives; durable mobile sync engine and conflict UI outstanding |
+| Optional personal cloud sync and revocable public links | Server primitives only; no mobile opt-in sync/publication UI |
 | Complete authorized 100/141 seed library and branding | Blocked: source/permission absent |
-| Android release and iOS device readiness | Pending SDK/device verification |
+| Android release and iOS device readiness | Platform scaffolding/build/device checks blocked by unavailable Flutter SDK |
+
+Outstanding production work also includes percentage/RPE and variant-specific
+load resolution, the full per-set/section/interval logging UX, all requested
+history filters/progress charts, the complete image layout families and photo
+editor, validated logo ingestion, community movement/official-library
+administration, cloud-account deletion, and release signing. Do not treat
+server primitives or an editor's generic JSON field as a complete implementation
+of those user-facing features.
+
+## Verification record
+
+- Shared package: dependencies resolved with the official standalone Dart
+  **3.13.6** SDK; formatting completed; `dart analyze --fatal-infos` reported no
+  issues; **22 unit tests passed**.
+- PostgreSQL **16**: backend SQL regression assertions and concurrent mutation /
+  last-owner race checks passed, including READ COMMITTED and REPEATABLE READ
+  scenarios. Draft/publication conflict regressions passed. These checks use
+  local Supabase auth/storage stubs.
+- Administration: standalone configuration/publication checks passed, including
+  revision-bearing publication requests. These are not Flutter widget or
+  browser tests.
+- Setup: Makefile help/platform-generation dry run and diff whitespace checks
+  passed. These do not constitute platform generation or a build.
+- **Not verified:** Flutter widget tests, Flutter Web runtime, Android build or
+  integration tests, a fresh airplane-mode installation, process/reboot recovery
+  on devices, native share-sheet behavior, PNG dimensions from a running Flutter
+  engine, real Supabase deployment/storage/authentication, and two-device mobile
+  synchronization.
+
+Automated code/security review results and final integration checks are recorded
+when the implementation checkpoint is finalized. Do not interpret the tests
+above as proof of full feature parity.
 
 ## Setup and reproducible checks
 
@@ -132,11 +164,10 @@ Version research used the official Flutter stable changelog and pub.dev package
 metadata on 2026-10-20. Declared SDK constraints are compatible; this is not a
 claim that dependency resolution or a native build has succeeded.
 
-The newest Riverpod and GoRouter require Dart 3.12 / Flutter 3.44. The apps
-instead pin older, API-compatible releases in their individual pubspecs; there
-is no shared Pub workspace resolution. The mobile Drift 2.30 / sqlite3 2.x
-stack still requires `sqlite3_flutter_libs`. Do not remove it using the
-different migration guidance for Drift 2.35 / sqlite3 3.x native build hooks.
+Both apps and the shared package target Dart 3.12+ / Flutter 3.44+. Riverpod and
+GoRouter use older, API-compatible pins in each app's pubspec; there is no shared
+Pub workspace resolution. Mobile Drift 2.35 / sqlite3 3.x uses native build
+hooks, so the discontinued `sqlite3_flutter_libs` plugin is not included.
 Native sharing/picking plugins may require newer Android Gradle/Kotlin tooling
 and iOS deployment targets; check resolved requirements when generating runners.
 
@@ -190,6 +221,24 @@ Flutter, a web build, exported data, or version control. A web client is publicl
 inspectable: authorization must be enforced by PostgreSQL/RLS, not by hiding
 controls.
 
+### Data and privacy
+
+Local JSON backups and CSV exports can contain private training information.
+Treat exported files as personal data; they are not encrypted cloud backups.
+Only export/share them intentionally and store them somewhere appropriate.
+Image export is separate from public-link publication.
+
+The native journal does not currently implement account-based synchronization.
+Signing into the separate web administrator therefore does not upload native
+training history. A deployed server's opt-in sync RPCs are not evidence that the
+mobile application is syncing.
+
+Direct client logo uploads are deliberately disabled until a trusted ingestion
+service can verify file signatures, size and decoded dimensions, re-encode
+images, strip metadata, and mark validated storage objects. A user-supplied MIME
+type or file extension alone is insufficient. Do not bypass this by making the
+asset bucket public or granting arbitrary upload permissions.
+
 ### Required device acceptance run
 
 After the automated checks pass on a machine with the SDK:
@@ -227,6 +276,7 @@ project or a database containing real user data.
 ```sh
 createdb training_plus_test
 psql -X -v ON_ERROR_STOP=1 -d training_plus_test -f backend/tests/run.sql
+PGDATABASE=training_plus_test bash backend/tests/concurrency.sh
 dropdb training_plus_test
 ```
 
@@ -236,3 +286,15 @@ application; take a backup before any later schema update. Configure auth,
 email delivery, storage serving, and HTTPS separately. Bootstrap the first
 platform administrator only through trusted database administration; never
 expose service-role credentials to either app.
+
+For example, after configuring `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` and a
+secure PostgreSQL password source for the migration-owner connection:
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f backend/migrations/001_initial.sql
+```
+
+The first administrator must already have an authenticated user ID; a trusted
+operator inserts that ID into `public.platform_admins`. Do not grant ordinary
+application users write access to that table. The public web key and the
+migration-owner database credentials are entirely different credentials.

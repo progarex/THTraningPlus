@@ -1,20 +1,22 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'backup.dart';
 import 'formats.dart';
 import 'local_store.dart';
 import 'model.dart';
+import 'platform_store.dart';
 
 final storeProvider = Provider<Future<LocalStore>>((ref) {
-  final store = LocalStore.open();
+  final store = openLocalStore();
   ref.onDispose(() => unawaited(store.then((db) => db.close())));
   return store;
 });
 
 final appProvider = StateNotifierProvider<AppController, AppState>(
-    (ref) => AppController(ref.watch(storeProvider)));
+  (ref) => AppController(ref.watch(storeProvider)),
+);
 
 class AppState {
   const AppState({this.data, this.error, this.recovery = false});
@@ -25,21 +27,28 @@ class AppState {
   Json get preferences => data!['preferences'] as Json;
   Json? get active => data == null
       ? null
-      : records(data!, 'sessions').where((s) =>
-          s['status'] == 'running' || s['status'] == 'paused').firstOrNull;
+      : records(data!, 'sessions')
+            .where((s) => s['status'] == 'running' || s['status'] == 'paused')
+            .firstOrNull;
 }
 
 class AppController extends StateNotifier<AppState> {
   AppController(this._store) : super(const AppState()) {
     unawaited(_initialize());
     _checkpoint = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (state.data != null && !state.recovery &&
+      if (state.data != null &&
+          !state.recovery &&
           state.active?['status'] == 'running') {
-        unawaited(checkpoint().catchError((Object error) {
-          if (mounted) {
-            state = AppState(data: state.data, error: 'Timer save failed: $error');
-          }
-        }));
+        unawaited(
+          checkpoint().catchError((Object error) {
+            if (mounted) {
+              state = AppState(
+                data: state.data,
+                error: 'Timer save failed: $error',
+              );
+            }
+          }),
+        );
       }
     });
   }
@@ -53,6 +62,9 @@ class AppController extends StateNotifier<AppState> {
       final saved = await db.read();
       final data = saved ?? initialData();
       validateData(data, formatNames);
+      for (final movement in records(data, 'movements')) {
+        toDomainMovement(movement);
+      }
       for (final workout in records(data, 'workouts')) {
         validateDomainWorkout(workout);
       }
@@ -61,7 +73,10 @@ class AppController extends StateNotifier<AppState> {
       }
       if (saved == null) await db.write(data);
       if (mounted) {
-        final hasRunning = records(data, 'sessions').any((s) => s['status'] == 'running');
+        final hasRunning = records(
+          data,
+          'sessions',
+        ).any((s) => s['status'] == 'running');
         state = AppState(data: data, recovery: hasRunning);
       }
     } catch (e) {
@@ -85,41 +100,57 @@ class AppController extends StateNotifier<AppState> {
   }
 
   Future<void> preferences(Json values) => change((data) {
-        (data['preferences'] as Json).addAll(values);
-      });
+    (data['preferences'] as Json).addAll(values);
+  });
 
   Future<String> addMovement(String name) async {
     final id = newId();
     await change((data) {
       final normalized = name.trim();
-      require(normalized.isNotEmpty && normalized.length <= 200,
-          'Movement name must contain 1–200 characters.');
-      require(!records(data, 'movements').any((m) =>
-          (m['name'] as String).toLowerCase() == normalized.toLowerCase()),
-          'A movement with that name already exists.');
+      require(
+        normalized.isNotEmpty && normalized.length <= 200,
+        'Movement name must contain 1–200 characters.',
+      );
+      require(
+        !records(data, 'movements').any(
+          (m) =>
+              (m['name'] as String).toLowerCase() == normalized.toLowerCase(),
+        ),
+        'A movement with that name already exists.',
+      );
       (data['movements'] as List).add({
-        'id': id, 'name': normalized, 'custom': true, 'archived': false,
+        'id': id,
+        'name': normalized,
+        'custom': true,
+        'archived': false,
       });
     });
     return id;
   }
 
   Future<void> renameMovement(String id, String name) => change((data) {
-        final movement = byId(records(data, 'movements'), id)!;
-        require(movement['custom'] == true, 'Sample movements are read-only.');
-        require(name.trim().isNotEmpty && name.trim().length <= 200,
-            'Movement name must contain 1–200 characters.');
-        require(!records(data, 'movements').any((m) => m['id'] != id &&
-            (m['name'] as String).toLowerCase() == name.trim().toLowerCase()),
-            'A movement with that name already exists.');
-        movement['name'] = name.trim();
-      });
+    final movement = byId(records(data, 'movements'), id)!;
+    require(movement['custom'] == true, 'Sample movements are read-only.');
+    require(
+      name.trim().isNotEmpty && name.trim().length <= 200,
+      'Movement name must contain 1–200 characters.',
+    );
+    require(
+      !records(data, 'movements').any(
+        (m) =>
+            m['id'] != id &&
+            (m['name'] as String).toLowerCase() == name.trim().toLowerCase(),
+      ),
+      'A movement with that name already exists.',
+    );
+    movement['name'] = name.trim();
+  });
 
   Future<void> archiveMovement(String id) => change((data) {
-        final movement = byId(records(data, 'movements'), id)!;
-        require(movement['custom'] == true, 'Sample movements are read-only.');
-        movement['archived'] = movement['archived'] != true;
-      });
+    final movement = byId(records(data, 'movements'), id)!;
+    require(movement['custom'] == true, 'Sample movements are read-only.');
+    movement['archived'] = movement['archived'] != true;
+  });
 
   Future<void> saveDraft(Json draft) {
     final snapshot = copyJson(draft);
@@ -131,22 +162,34 @@ class AppController extends StateNotifier<AppState> {
   }
 
   Future<void> discardDraft(String id) => change((data) {
-        (data['drafts'] as List).removeWhere((d) => (d as Json)['id'] == id);
-      });
+    (data['drafts'] as List).removeWhere((d) => (d as Json)['id'] == id);
+  });
 
   Future<void> saveWorkout(Json workout) {
     final snapshot = copyJson(workout);
     validateWorkout(snapshot, formatNames);
     validateDomainWorkout(snapshot);
     return change((data) {
-      final existing = byId(records(data, 'workouts'), snapshot['id'] as String);
-      require(existing == null || existing['source'] != true,
-          'Original samples are read-only. Duplicate first.');
+      final existing = byId(
+        records(data, 'workouts'),
+        snapshot['id'] as String,
+      );
+      require(
+        existing == null || existing['source'] != true,
+        'Original samples are read-only. Duplicate first.',
+      );
       snapshot['source'] = false;
+      snapshot['version'] = existing == null ? snapshot['version']
+          : (existing['version'] as int) + 1;
+      if (snapshot['domainMetadata'] is Json) {
+        (snapshot['domainMetadata'] as Json)['version'] = snapshot['version'];
+      }
       final list = data['workouts'] as List;
       list.removeWhere((w) => (w as Json)['id'] == snapshot['id']);
       list.add(snapshot);
-      (data['drafts'] as List).removeWhere((d) => (d as Json)['id'] == snapshot['id']);
+      (data['drafts'] as List).removeWhere(
+        (d) => (d as Json)['id'] == snapshot['id'],
+      );
     });
   }
 
@@ -154,11 +197,27 @@ class AppController extends StateNotifier<AppState> {
     final duplicateId = newId();
     await change((data) {
       final source = byId(records(data, 'workouts'), id)!;
+      final originalName = source['name'] as String;
       final next = copyJson(source)
         ..['id'] = duplicateId
-        ..['name'] = '${source['name']} (copy)'
+        ..['name'] =
+            '${originalName.length > 193 ? originalName.substring(0, 193) : originalName} (copy)'
         ..['source'] = false
-        ..['archived'] = false;
+        ..['archived'] = false
+        ..['version'] = 1
+        ..['sourceWorkoutId'] = id
+        ..['sourceWorkoutVersion'] = source['version']
+        ..['sourceWorkoutTitle'] = source['name']
+        ..['sourceWorkoutReference'] = (source['domainMetadata'] as Json?)?['sourceReference'];
+      if (next['domainMetadata'] is Json) {
+        (next['domainMetadata'] as Json).addAll({
+          'source': 'user',
+          'parentId': id,
+          'ownerId': null,
+          'sourceReference': null,
+          'version': 1,
+        });
+      }
       for (final section in records(next, 'sections')) {
         section['id'] = newId();
         for (final exercise in records(section, 'exercises')) {
@@ -171,26 +230,33 @@ class AppController extends StateNotifier<AppState> {
   }
 
   Future<void> archiveWorkout(String id) => change((data) {
-        final workout = byId(records(data, 'workouts'), id)!;
-        require(workout['source'] != true, 'Original samples are read-only.');
-        workout['archived'] = workout['archived'] != true;
-      });
+    final workout = byId(records(data, 'workouts'), id)!;
+    require(workout['source'] != true, 'Original samples are read-only.');
+    workout['archived'] = workout['archived'] != true;
+  });
 
   Future<void> deleteWorkout(String id) => change((data) {
-        final workout = byId(records(data, 'workouts'), id)!;
-        require(workout['source'] != true, 'Original samples are read-only.');
-        (data['workouts'] as List).removeWhere((w) => (w as Json)['id'] == id);
-        (data['drafts'] as List).removeWhere((w) => (w as Json)['id'] == id);
-      });
+    final workout = byId(records(data, 'workouts'), id)!;
+    require(workout['source'] != true, 'Original samples are read-only.');
+    (data['workouts'] as List).removeWhere((w) => (w as Json)['id'] == id);
+    (data['drafts'] as List).removeWhere((w) => (w as Json)['id'] == id);
+  });
 
   Future<String> start(String workoutId) async {
     final id = newId();
     await change((data) {
-      require(!records(data, 'sessions').any((s) =>
-          s['status'] == 'running' || s['status'] == 'paused'),
-          'Finish or abandon the active session first.');
+      require(
+        !records(
+          data,
+          'sessions',
+        ).any((s) => s['status'] == 'running' || s['status'] == 'paused'),
+        'Finish or abandon the active session first.',
+      );
       final snapshot = copyJson(byId(records(data, 'workouts'), workoutId)!);
-      require(snapshot['archived'] != true, 'Restore the workout before starting.');
+      require(
+        snapshot['archived'] != true,
+        'Restore the workout before starting.',
+      );
       final now = DateTime.now().toUtc().toIso8601String();
       (data['sessions'] as List).add({
         'id': id,
@@ -198,65 +264,101 @@ class AppController extends StateNotifier<AppState> {
         'variant': (data['preferences'] as Json)['variant'],
         'startedAt': now,
         'endedAt': null,
-        'elapsedSeconds': 0,
+        'elapsedMilliseconds': 0,
         'anchor': now,
         'status': 'running',
         'timerSectionId': null,
-        'timerStartedElapsed': 0,
+        'timerStartedElapsedMs': 0,
         'logs': <Json>[],
       });
     });
     return id;
   }
 
-  Future<void> checkpoint() => change((data) {
-        final active = records(data, 'sessions')
-            .where((s) => s['status'] == 'running').firstOrNull;
-        if (active == null || state.recovery) return;
-        active['elapsedSeconds'] = elapsed(active);
-        active['anchor'] = DateTime.now().toUtc().toIso8601String();
-      });
+  Future<void> checkpoint() {
+    if (state.data == null ||
+        state.active?['status'] != 'running' ||
+        state.recovery) {
+      return Future.value();
+    }
+    final anchor = DateTime.parse(state.active!['anchor'] as String);
+    if (DateTime.now().isBefore(anchor)) {
+      state = AppState(data: state.data, recovery: true);
+      return Future.value();
+    }
+    return change((data) {
+      final active = records(
+        data,
+        'sessions',
+      ).where((s) => s['status'] == 'running').firstOrNull;
+      if (active == null || state.recovery) return;
+      final now = DateTime.now();
+      active['elapsedMilliseconds'] = elapsedMilliseconds(active, now);
+      active['anchor'] = now.toUtc().toIso8601String();
+    });
+  }
 
   Future<void> recover(bool includeGap) => change((data) {
-        final active = records(data, 'sessions')
-            .where((s) => s['status'] == 'running').firstOrNull;
-        if (active == null) return;
-        if (includeGap) active['elapsedSeconds'] = elapsed(active);
-        active['anchor'] = null;
-        active['status'] = 'paused';
-      }, recovery: false);
+    final active = records(
+      data,
+      'sessions',
+    ).where((s) => s['status'] == 'running').firstOrNull;
+    if (active == null) return;
+    if (includeGap) {
+      active['elapsedMilliseconds'] = elapsedMilliseconds(active);
+    }
+    active['anchor'] = null;
+    active['status'] = 'paused';
+  }, recovery: false);
 
   Future<void> sessionStatus(String id, String status) => change((data) {
-        require(!state.recovery, 'Resolve the recovered timer first.');
-        final session = byId(records(data, 'sessions'), id)!;
-        require(['running', 'paused'].contains(session['status']),
-            'This session has already ended.');
-        require(['running', 'paused', 'finished', 'abandoned'].contains(status),
-            'Invalid session transition.');
-        if (status == 'finished') {
-          require(records(session, 'logs').any((l) => l['completed'] == true) ||
-              records(session['snapshot'] as Json, 'sections')
-                  .every((s) => s['format'] == 'notes'),
-              'Complete at least one actual result before finishing.');
-        }
-        session['elapsedSeconds'] = elapsed(session);
-        session['status'] = status;
-        session['anchor'] = status == 'running'
-            ? DateTime.now().toUtc().toIso8601String() : null;
-        if (status == 'finished' || status == 'abandoned') {
-          session['endedAt'] = DateTime.now().toUtc().toIso8601String();
-        }
-      });
+    require(!state.recovery, 'Resolve the recovered timer first.');
+    final session = byId(records(data, 'sessions'), id)!;
+    require(
+      ['running', 'paused'].contains(session['status']),
+      'This session has already ended.',
+    );
+    require(
+      ['running', 'paused', 'finished', 'abandoned'].contains(status),
+      'Invalid session transition.',
+    );
+    if (status == 'finished') {
+      require(
+        records(session, 'logs').any((l) => l['completed'] == true) ||
+            records(
+              session['snapshot'] as Json,
+              'sections',
+            ).every((s) => s['format'] == 'notes'),
+        'Complete at least one actual result before finishing.',
+      );
+    }
+    final now = DateTime.now();
+    session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);
+    session['status'] = status;
+    session['anchor'] = status == 'running'
+        ? now.toUtc().toIso8601String()
+        : null;
+    if (status == 'finished' || status == 'abandoned') {
+      session['endedAt'] = DateTime.now().toUtc().toIso8601String();
+    }
+  });
 
-  Future<void> startSectionTimer(String sessionId, String sectionId) => change((data) {
-        require(!state.recovery, 'Resolve the recovered timer first.');
-        final session = byId(records(data, 'sessions'), sessionId)!;
-        require(session['status'] == 'running', 'Resume the session first.');
-        require(byId(records(session['snapshot'] as Json, 'sections'), sectionId) != null,
-            'Unknown section.');
-        session['timerSectionId'] = sectionId;
-        session['timerStartedElapsed'] = elapsed(session);
-      });
+  Future<void> startSectionTimer(String sessionId, String sectionId) => change((
+    data,
+  ) {
+    require(!state.recovery, 'Resolve the recovered timer first.');
+    final session = byId(records(data, 'sessions'), sessionId)!;
+    require(session['status'] == 'running', 'Resume the session first.');
+    require(
+      byId(records(session['snapshot'] as Json, 'sections'), sectionId) != null,
+      'Unknown section.',
+    );
+    final now = DateTime.now();
+    session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);
+    session['anchor'] = now.toUtc().toIso8601String();
+    session['timerSectionId'] = sectionId;
+    session['timerStartedElapsedMs'] = session['elapsedMilliseconds'];
+  });
 
   Future<void> saveLog(String sessionId, Json log) {
     final snapshot = copyJson(log);
@@ -264,6 +366,12 @@ class AppController extends StateNotifier<AppState> {
     return change((data) {
       require(!state.recovery, 'Resolve the recovered timer first.');
       final session = byId(records(data, 'sessions'), sessionId)!;
+      toCanonicalActualSet(session, snapshot);
+      if (session['status'] == 'running') {
+        final now = DateTime.now();
+        session['elapsedMilliseconds'] = elapsedMilliseconds(session, now);
+        session['anchor'] = now.toUtc().toIso8601String();
+      }
       final list = session['logs'] as List;
       list.removeWhere((l) => (l as Json)['id'] == snapshot['id']);
       list.add(snapshot);
@@ -271,48 +379,32 @@ class AppController extends StateNotifier<AppState> {
   }
 
   Future<void> deleteLog(String sessionId, String id) => change((data) {
+    final session = byId(records(data, 'sessions'), sessionId)!;
+    (session['logs'] as List).removeWhere((l) => (l as Json)['id'] == id);
+  });
+
+  Future<void> setSessionOutcome(String sessionId, bool? passed) =>
+      change((data) {
+        require(!state.recovery, 'Resolve the recovered timer first.');
         final session = byId(records(data, 'sessions'), sessionId)!;
-        (session['logs'] as List).removeWhere((l) => (l as Json)['id'] == id);
+        require(
+          (session['snapshot'] as Json)['scoring'] == 'passFail',
+          'This workout does not use pass/fail scoring.',
+        );
+        session['passed'] = passed;
       });
 
-  String exportBackup() => const JsonEncoder.withIndent('  ').convert({
-        'format': 'training-plus-backup',
-        'version': 1,
-        'exportedAt': DateTime.now().toUtc().toIso8601String(),
-        'data': state.data,
-      });
+  String exportBackup() => BackupCodec.encode(state.data!);
 
-  Json parseBackup(String text) {
-    require(utf8.encode(text).length <= 20 * 1024 * 1024,
-        'Backup exceeds the 20 MB limit.');
-    final decoded = jsonDecode(text);
-    require(decoded is Json && decoded['format'] == 'training-plus-backup' &&
-        decoded['version'] == 1 && decoded['data'] is Json,
-        'Unsupported backup format or version.');
-    final data = decoded['data'] as Json;
-    validateData(data, formatNames);
-    for (final workout in records(data, 'workouts')) {
-      validateDomainWorkout(workout);
-    }
-    for (final session in records(data, 'sessions')) {
-      validateDomainWorkout(session['snapshot'] as Json);
-    }
-    // Built-in source IDs cannot be rewritten through a backup.
-    final originals = initialData();
-    for (final workout in records(data, 'workouts').where((w) => w['source'] == true)) {
-      final original = byId(records(originals, 'workouts'), workout['id'] as String);
-      require(original != null && jsonEncode(original) == jsonEncode(workout),
-          'Read-only sample content was changed.');
-    }
-    return copyJson(data);
-  }
+  Json parseBackup(String text) => BackupCodec.decode(text);
 
   Future<void> importBackup(Json imported) {
     // Revalidate at the transactional boundary, not just in the preview.
-    final checked = parseBackup(jsonEncode({
-      'format': 'training-plus-backup', 'version': 1, 'data': imported,
-    }));
-    final recovery = records(checked, 'sessions').any((s) => s['status'] == 'running');
+    final checked = BackupCodec.decode(BackupCodec.encode(imported));
+    final recovery = records(
+      checked,
+      'sessions',
+    ).any((s) => s['status'] == 'running');
     return change((data) {
       data.clear();
       data.addAll(checked);

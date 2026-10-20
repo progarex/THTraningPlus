@@ -18,7 +18,10 @@ Future<void> main() async {
   var initializationFailed = false;
   if (config.isConfigured) {
     try {
-      await Supabase.initialize(url: config.url, anonKey: config.anonKey);
+      await Supabase.initialize(
+        url: config.url.trim(),
+        anonKey: config.anonKey.trim(),
+      );
       client = Supabase.instance.client;
     } catch (_) {
       initializationFailed = true;
@@ -84,7 +87,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 class _AuthRefresh extends ChangeNotifier {
   _AuthRefresh(SupabaseClient? client) {
-    _subscription = client?.auth.onAuthStateChange.listen((_) => notifyListeners());
+    _subscription = client?.auth.onAuthStateChange.listen(
+      (_) => notifyListeners(),
+    );
   }
 
   StreamSubscription<AuthState>? _subscription;
@@ -101,22 +106,22 @@ class AdminApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        onGenerateTitle: (context) => AdminStrings.of(context).text('app'),
-        locale: ref.watch(localeProvider),
-        supportedLocales: AdminStrings.supportedLocales,
-        localizationsDelegates: const [
-          AdminStrings.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff2457a7)),
-          useMaterial3: true,
-        ),
-        routerConfig: ref.watch(routerProvider),
-      );
+    debugShowCheckedModeBanner: false,
+    onGenerateTitle: (context) => AdminStrings.of(context).text('app'),
+    locale: ref.watch(localeProvider),
+    supportedLocales: AdminStrings.supportedLocales,
+    localizationsDelegates: const [
+      AdminStrings.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff2457a7)),
+      useMaterial3: true,
+    ),
+    routerConfig: ref.watch(routerProvider),
+  );
 }
 
 class AdminScaffold extends ConsumerWidget {
@@ -169,9 +174,9 @@ class AdminScaffold extends ConsumerWidget {
 }
 
 void showRequestError(BuildContext context, {String key = 'error'}) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(AdminStrings.of(context).text(key))),
-  );
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(AdminStrings.of(context).text(key))));
 }
 
 class SetupPage extends ConsumerWidget {
@@ -184,7 +189,10 @@ class SetupPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(strings.text('setup'), style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            strings.text('setup'),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: 16),
           Text(strings.text('setupHelp')),
           if (ref.watch(initializationFailedProvider)) ...[
@@ -225,7 +233,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _error = null;
     });
     try {
-      await ref.read(supabaseClientProvider)!.auth.signInWithPassword(
+      await ref
+          .read(supabaseClientProvider)!
+          .auth
+          .signInWithPassword(
             email: _email.text.trim(),
             password: _password.text,
           );
@@ -248,31 +259,40 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             child: ListView(
               shrinkWrap: true,
               children: [
-                Text(strings.text('login'), style: Theme.of(context).textTheme.headlineSmall),
+                Text(
+                  strings.text('login'),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _email,
                   decoration: InputDecoration(labelText: strings.text('email')),
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.username],
-                  validator: (value) =>
-                      value == null || value.trim().isEmpty ? strings.text('required') : null,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? strings.text('required')
+                      : null,
                 ),
                 TextFormField(
                   controller: _password,
-                  decoration: InputDecoration(labelText: strings.text('password')),
+                  decoration: InputDecoration(
+                    labelText: strings.text('password'),
+                  ),
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
                   onFieldSubmitted: (_) => _submit(),
-                  validator: (value) =>
-                      value == null || value.isEmpty ? strings.text('required') : null,
+                  validator: (value) => value == null || value.isEmpty
+                      ? strings.text('required')
+                      : null,
                 ),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       strings.text(_error!),
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
                 const SizedBox(height: 20),

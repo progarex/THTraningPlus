@@ -23,8 +23,14 @@ class CommunitiesPage extends ConsumerWidget {
             spacing: 16,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(strings.text('communities'),
-                  style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                strings.text(
+                  ref.watch(platformAdminProvider).valueOrNull == true
+                      ? 'allCommunities'
+                      : 'communities',
+                ),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               FilledButton.icon(
                 onPressed: () async {
                   final result = await showDialog<bool>(
@@ -40,8 +46,11 @@ class CommunitiesPage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Expanded(
-            child: ref.watch(communitiesProvider).when(
-                  loading: () => const Center(child: CircularProgressIndicator()),
+            child: ref
+                .watch(communitiesProvider)
+                .when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                   error: (_, __) => RetryPanel(
                     onRetry: () => ref.invalidate(communitiesProvider),
                   ),
@@ -91,7 +100,8 @@ class CreateCommunityDialog extends ConsumerStatefulWidget {
   const CreateCommunityDialog({super.key});
 
   @override
-  ConsumerState<CreateCommunityDialog> createState() => _CreateCommunityDialogState();
+  ConsumerState<CreateCommunityDialog> createState() =>
+      _CreateCommunityDialogState();
 }
 
 class _CreateCommunityDialogState extends ConsumerState<CreateCommunityDialog> {
@@ -113,9 +123,7 @@ class _CreateCommunityDialogState extends ConsumerState<CreateCommunityDialog> {
       _failed = false;
     });
     try {
-      await ref.read(repositoryProvider).createCommunity(
-            _name.text.trim(),
-          );
+      await ref.read(repositoryProvider).createCommunity(_name.text.trim());
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -163,8 +171,8 @@ class _CreateCommunityDialogState extends ConsumerState<CreateCommunityDialog> {
 
 String? requiredValue(BuildContext context, String? value) =>
     value == null || value.trim().isEmpty
-        ? AdminStrings.of(context).text('required')
-        : null;
+    ? AdminStrings.of(context).text('required')
+    : null;
 
 class CommunityPage extends ConsumerStatefulWidget {
   const CommunityPage({required this.communityId, super.key});
@@ -199,7 +207,9 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
   Widget build(BuildContext context) {
     final strings = AdminStrings.of(context);
     return AdminScaffold(
-      child: ref.watch(communityProvider(widget.communityId)).when(
+      child: ref
+          .watch(communityProvider(widget.communityId))
+          .when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, __) => RetryPanel(onRetry: _reload),
             data: (data) {
@@ -214,8 +224,21 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                       icon: const Icon(Icons.arrow_back),
                       label: Text(strings.text('communities')),
                     ),
-                    Text(data.community.name,
-                        style: Theme.of(context).textTheme.headlineSmall),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            data.community.name,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _busy ? null : _reload,
+                          tooltip: strings.text('reload'),
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ],
+                    ),
                     if (_busy) const LinearProgressIndicator(),
                     TabBar(
                       tabs: [
@@ -233,7 +256,9 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                             community: data.community,
                             enabled: data.community.canAdminister && !_busy,
                             onSave: (name, color) => _run(() async {
-                              await ref.read(repositoryProvider).updateBranding(
+                              await ref
+                                  .read(repositoryProvider)
+                                  .updateBranding(
                                     widget.communityId,
                                     name: name,
                                     color: color,
@@ -268,7 +293,8 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                   : () async {
                       final saved = await showDialog<bool>(
                         context: context,
-                        builder: (_) => AddMemberDialog(communityId: community.id),
+                        builder: (_) =>
+                            AddMemberDialog(communityId: community.id),
                       );
                       if (saved == true && mounted) _reload();
                     },
@@ -283,9 +309,10 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
             child: ListTile(
               title: SelectableText(member.userId),
               subtitle: Text(strings.text(member.role)),
-              trailing: community.canAdminister &&
-                      member.role != 'owner' &&
-                      (community.role == 'owner' || member.role != 'admin')
+              trailing:
+                  community.canAdminister &&
+                      (community.canManagePrivilegedRoles ||
+                          (member.role != 'owner' && member.role != 'admin'))
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -294,18 +321,24 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                           onChanged: _busy
                               ? null
                               : (role) {
-                                  if (role == null || role == member.role) return;
-                                  _run(() => ref.read(repositoryProvider).setMemberRole(
-                                        community.id,
-                                        member.userId,
-                                        role,
-                                      ));
+                                  if (role == null || role == member.role)
+                                    return;
+                                  _run(
+                                    () => ref
+                                        .read(repositoryProvider)
+                                        .setMemberRole(
+                                          community.id,
+                                          member.userId,
+                                          role,
+                                        ),
+                                  );
                                 },
                           items: [
                             for (final role in [
                               'member',
                               'coach',
-                              if (community.role == 'owner') 'admin',
+                              if (community.canManagePrivilegedRoles) 'admin',
+                              if (community.canManagePrivilegedRoles) 'owner',
                             ])
                               DropdownMenuItem(
                                 value: role,
@@ -321,25 +354,33 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
                                     builder: (context) => AlertDialog(
-                                      title: Text(strings.text('removeMemberConfirm')),
+                                      title: Text(
+                                        strings.text('removeMemberConfirm'),
+                                      ),
                                       actions: [
                                         TextButton(
-                                          onPressed: () => Navigator.of(context).pop(false),
+                                          onPressed: () =>
+                                              Navigator.of(context).pop(false),
                                           child: Text(strings.text('cancel')),
                                         ),
                                         FilledButton(
-                                          onPressed: () => Navigator.of(context).pop(true),
+                                          onPressed: () =>
+                                              Navigator.of(context).pop(true),
                                           child: Text(strings.text('confirm')),
                                         ),
                                       ],
                                     ),
                                   );
                                   if (confirmed == true && mounted) {
-                                    await _run(() => ref.read(repositoryProvider).setMemberRole(
-                                          community.id,
-                                          member.userId,
-                                          null,
-                                        ));
+                                    await _run(
+                                      () => ref
+                                          .read(repositoryProvider)
+                                          .setMemberRole(
+                                            community.id,
+                                            member.userId,
+                                            null,
+                                          ),
+                                    );
                                   }
                                 },
                           icon: const Icon(Icons.person_remove),
@@ -376,10 +417,12 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(workout.title,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    workout.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   Text(strings.text(workout.status)),
-                  if (community.canEditWorkouts)
+                  if (community.canEditWorkouts && workout.status != 'archived')
                     Wrap(
                       spacing: 8,
                       children: [
@@ -405,41 +448,12 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                                 },
                           child: Text(strings.text('publish')),
                         ),
-                        if (workout.status != 'archived')
-                          TextButton(
-                            onPressed: _busy
-                                ? null
-                                : () async {
-                                    final confirmed = await showDialog<bool>(
-                                      context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: Text(strings.text('archiveConfirm')),
-                                        content: Text(strings.text('archiveHelp')),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.of(context).pop(false),
-                                            child: Text(strings.text('cancel')),
-                                          ),
-                                          FilledButton(
-                                            onPressed: () =>
-                                                Navigator.of(context).pop(true),
-                                            child: Text(strings.text('confirm')),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (confirmed == true && mounted) {
-                                      await _run(
-                                        () => ref.read(repositoryProvider).archiveWorkout(
-                                              community.id,
-                                              workout.id,
-                                            ),
-                                      );
-                                    }
-                                  },
-                            child: Text(strings.text('archive')),
-                          ),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _archive(community.id, workout.id),
+                          child: Text(strings.text('archive')),
+                        ),
                       ],
                     ),
                   ExpansionTile(
@@ -467,14 +481,39 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
     );
   }
 
+  Future<void> _archive(String communityId, String workoutId) async {
+    final strings = AdminStrings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.text('archiveConfirm')),
+        content: Text(strings.text('archiveHelp')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(strings.text('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings.text('confirm')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _run(
+        () =>
+            ref.read(repositoryProvider).archiveWorkout(communityId, workoutId),
+      );
+    }
+  }
+
   Future<void> _editWorkout(String communityId, [WorkoutDraft? workout]) async {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => WorkoutEditorDialog(
-        communityId: communityId,
-        workout: workout,
-      ),
+      builder: (_) =>
+          WorkoutEditorDialog(communityId: communityId, workout: workout),
     );
     if (saved == true && mounted) _reload();
   }
@@ -524,15 +563,17 @@ class _BrandingFormState extends State<BrandingForm> {
             validator: (value) => requiredValue(context, value),
           ),
           if (widget.community.logoPath != null)
-            SelectableText('${strings.text('logoPath')}: ${widget.community.logoPath}'),
+            SelectableText(
+              '${strings.text('logoPath')}: ${widget.community.logoPath}',
+            ),
           TextFormField(
             controller: _color,
             enabled: widget.enabled,
             decoration: InputDecoration(labelText: strings.text('color')),
             validator: (value) =>
                 RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value?.trim() ?? '')
-                    ? null
-                    : strings.text('colorInvalid'),
+                ? null
+                : strings.text('colorInvalid'),
           ),
           const SizedBox(height: 16),
           Align(
@@ -583,10 +624,9 @@ class _AddMemberDialogState extends ConsumerState<AddMemberDialog> {
       _failed = false;
     });
     try {
-      final token = await ref.read(repositoryProvider).createInvitation(
-            widget.communityId,
-            _email.text.trim(),
-          );
+      final token = await ref
+          .read(repositoryProvider)
+          .createInvitation(widget.communityId, _email.text.trim());
       if (mounted) setState(() => _token = token);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -601,25 +641,27 @@ class _AddMemberDialogState extends ConsumerState<AddMemberDialog> {
     return AlertDialog(
       title: Text(strings.text('inviteMember')),
       content: SizedBox(
-          width: 440,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _email,
-                enabled: !_busy && _token == null,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(labelText: strings.text('optionalEmail')),
+        width: 440,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _email,
+              enabled: !_busy && _token == null,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                labelText: strings.text('optionalEmail'),
               ),
-              if (_token != null) ...[
-                const SizedBox(height: 16),
-                Text(strings.text('invitation')),
-                SelectableText(_token!),
-                const SizedBox(height: 12),
-                Text(strings.text('inviteHelp')),
-              ],
-              if (_failed) Text(strings.text('error')),
+            ),
+            if (_token != null) ...[
+              const SizedBox(height: 16),
+              Text(strings.text('invitation')),
+              SelectableText(_token!),
+              const SizedBox(height: 12),
+              Text(strings.text('inviteHelp')),
             ],
+            if (_failed) Text(strings.text('error')),
+          ],
         ),
       ),
       actions: [
@@ -627,10 +669,11 @@ class _AddMemberDialogState extends ConsumerState<AddMemberDialog> {
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(strings.text(_token == null ? 'cancel' : 'done')),
         ),
-        if (_token == null) FilledButton(
-          onPressed: _busy ? null : _save,
-          child: Text(strings.text('save')),
-        ),
+        if (_token == null)
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(strings.text('save')),
+          ),
       ],
     );
   }
@@ -647,7 +690,8 @@ class WorkoutEditorDialog extends ConsumerStatefulWidget {
   final WorkoutDraft? workout;
 
   @override
-  ConsumerState<WorkoutEditorDialog> createState() => _WorkoutEditorDialogState();
+  ConsumerState<WorkoutEditorDialog> createState() =>
+      _WorkoutEditorDialogState();
 }
 
 class _WorkoutEditorDialogState extends ConsumerState<WorkoutEditorDialog> {
@@ -672,7 +716,8 @@ class _WorkoutEditorDialogState extends ConsumerState<WorkoutEditorDialog> {
             'notes': '',
             'incomplete': false,
           })
-        : const JsonEncoder.withIndent('  ').convert(widget.workout!.definition),
+        : const JsonEncoder.withIndent('  ')
+              .convert(widget.workout!.definition),
   );
   bool _busy = false;
   String? _error;
@@ -697,12 +742,17 @@ class _WorkoutEditorDialogState extends ConsumerState<WorkoutEditorDialog> {
       _error = null;
     });
     try {
-      await ref.read(repositoryProvider).saveDraft(
+      await ref
+          .read(repositoryProvider)
+          .saveDraft(
             widget.communityId,
             definition,
-            workoutId: widget.workout?.id,
+            workoutId: widget.workout?.backendWorkoutId,
+            expectedRevision: widget.workout?.draftRevision ?? 0,
           );
       if (mounted) Navigator.of(context).pop(true);
+    } on DraftConflict {
+      if (mounted) setState(() => _error = 'draftConflict');
     } catch (_) {
       if (mounted) setState(() => _error = 'error');
     } finally {
@@ -714,7 +764,9 @@ class _WorkoutEditorDialogState extends ConsumerState<WorkoutEditorDialog> {
   Widget build(BuildContext context) {
     final strings = AdminStrings.of(context);
     return AlertDialog(
-      title: Text(strings.text(widget.workout == null ? 'newWorkout' : 'editWorkout')),
+      title: Text(
+        strings.text(widget.workout == null ? 'newWorkout' : 'editWorkout'),
+      ),
       content: SizedBox(
         width: 780,
         height: MediaQuery.sizeOf(context).height * .6,
@@ -745,7 +797,9 @@ class _WorkoutEditorDialogState extends ConsumerState<WorkoutEditorDialog> {
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
                     strings.text(_error!),
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
             ],
@@ -794,9 +848,12 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
   Future<void> _publish() async {
     if (_busy || !_form.currentState!.validate()) return;
     try {
-      validateWorkoutJson(jsonEncode(widget.workout.definition));
+      validateWorkoutJson(
+        jsonEncode(widget.workout.definition),
+        forPublication: true,
+      );
     } catch (_) {
-      setState(() => _error = 'invalidJson');
+      setState(() => _error = 'invalidPublication');
       return;
     }
     setState(() {
@@ -804,12 +861,16 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
       _error = null;
     });
     try {
-      await ref.read(repositoryProvider).publishWorkout(
+      await ref
+          .read(repositoryProvider)
+          .publishWorkout(
             widget.communityId,
-            widget.workout.id,
+            widget.workout,
             parsePublicationTime(_schedule.text),
           );
       if (mounted) Navigator.of(context).pop(true);
+    } on DraftConflict {
+      if (mounted) setState(() => _error = 'draftConflict');
     } catch (_) {
       if (mounted) setState(() => _error = 'error');
     } finally {
@@ -834,7 +895,9 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
               TextFormField(
                 controller: _schedule,
                 enabled: !_busy,
-                decoration: InputDecoration(labelText: strings.text('schedule')),
+                decoration: InputDecoration(
+                  labelText: strings.text('schedule'),
+                ),
                 validator: (value) {
                   try {
                     parsePublicationTime(value ?? '');
@@ -845,6 +908,19 @@ class _PublishDialogState extends ConsumerState<PublishDialog> {
                 },
               ),
               if (_error != null) Text(strings.text(_error!)),
+              if (_error == 'draftConflict') ...[
+                const SizedBox(height: 12),
+                Text(strings.text('cachedDraft')),
+                SizedBox(
+                  height: 160,
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      const JsonEncoder.withIndent('  ')
+                          .convert(widget.workout.definition),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

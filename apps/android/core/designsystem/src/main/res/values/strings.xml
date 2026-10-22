@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OpenTraining+</string>
+    <string name="share_result_description">OpenTraining+ result</string>
+</resources>

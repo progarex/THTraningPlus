@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OpenTraining+ brand palette -->
+    <color name="ot_ink">#FF0B1220</color>
+    <color name="ot_ink_2">#FF16213A</color>
+    <color name="ot_ink_line">#FF24304A</color>
+    <color name="ot_signal">#FFFF5426</color>
+    <color name="ot_signal_pressed">#FFE0441A</color>
+    <color name="ot_chalk">#FFF4F5F7</color>
+    <color name="ot_white">#FFFFFFFF</color>
+    <color name="ot_volt">#FFD4FF3A</color>
+    <color name="ot_text_muted_light">#FF5B6475</color>
+    <color name="ot_text_muted_dark">#FF9AA3B5</color>
+    <color name="ot_divider_light">#FFE3E7ED</color>
+    <color name="ic_launcher_background">#FF0B1220</color>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curated_library">Workout library</string>
+    <string name="library_count">%1$d workouts · offline and ready</string>
+    <string name="library_search">Search names or movements</string>
+    <string name="library_all">All</string>
+    <string name="library_girl">Girls</string>
+    <string name="library_hero">Heroes</string>
+    <string name="library_classic">Classics</string>
+    <string name="library_hyrox">HYROX-style</string>
+    <string name="library_running">Running</string>
+    <string name="library_strength">Strength</string>
+    <string name="library_engine">Engine</string>
+    <string name="library_score_filter">Score type</string>
+    <string name="library_tag_filter">Duration / tag</string>
+    <string name="library_empty">No workouts match these filters.</string>
+    <string name="library_error">Could not open the workout library: %1$s</string>
+    <string name="library_retry">Retry</string>
+    <string name="library_back">Back to workouts</string>
+    <string name="library_male_rx">Male Rx</string>
+    <string name="library_female_rx">Female Rx</string>
+    <string name="library_read_only">Library prescription · read-only</string>
+    <string name="library_disclaimer">Not an official HYROX event.</string>
+    <string name="library_rounds">%1$d rounds</string>
+    <string name="library_cap">Time cap: %1$d s</string>
+    <string name="library_duration">Duration: %1$d s</string>
+    <string name="library_interval">Every %1$d s</string>
+    <string name="library_rest">Rest between rounds: %1$d s</string>
+    <string name="library_rep_scheme">Rep scheme: %1$s</string>
+    <string name="library_reps">%1$d reps</string>
+    <string name="library_bodyweight">%1$s × bodyweight</string>
+    <string name="library_box">Box: %1$s cm</string>
+    <string name="library_optional_vest">Optional vest: %1$s</string>
+</resources>

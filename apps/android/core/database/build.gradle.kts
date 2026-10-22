@@ -1,0 +1,21 @@
+plugins {
+    id("training.android.library")
+    alias(libs.plugins.ksp)
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+android {
+    sourceSets["androidTest"].assets.srcDir("schemas")
+}
+
+dependencies {
+    implementation(project(":core:domain"))
+    api(libs.room.runtime)
+    ksp(libs.room.compiler)
+    androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.test.runner)
+}

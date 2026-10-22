@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Requires androidx.core:core-splashscreen. Set as the launcher activity theme. -->
+    <style name="Theme.OpenTraining.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ot_ink</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.OpenTraining</item>
+    </style>
+</resources>

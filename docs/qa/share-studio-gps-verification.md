@@ -51,7 +51,8 @@ Interrupted-service recovery is not an actual OS process-kill/OEM test.
 
 The independent summary test passed metadata editing while preserving recorded
 facts and producing no synthetic workout result. It compares exported private
-snapshot pixels with the shared route-only renderer.
+snapshot pixels with the shared route renderer. With the opt-in OpenStreetMap
+basemap enabled, the same frozen tiles appear in summary, snapshot and Studio.
 
 Moving splits now use one domain implementation over accepted cumulative
 distance/moving counters. Ascent uses the same full-recorded policy in Summary
@@ -96,9 +97,26 @@ but the complete current light/dark / EN/ES set is not approved.
   branch, all four requested GPX fixture families and actual OS process death.
 - Complete the full API/device-size/locale matrix, including API29/30/31/33/34
   and the latest supported platform; these runs cover API26 and API35 only.
-- Configure an approved geographic tile source/cache and MapLibre
-  MapSnapshotter integration. The current neutral MapLibre/private canvas and
-  shared route-only PNG work offline; online/cached geographic maps are absent.
+- Opt-in OpenStreetMap basemap (off by default, with disclosure and
+  attribution). Run `RouteBasemapMathTest` (JVM) and `RouteBasemapRendererTest`
+  (fake provider: freeze, offline render, explicit failure, deletion on
+  disable). Then manually: enable the switch online, check tiles plus
+  attribution in the summary, the snapshot and the Studio Route PNG/video.
+  Enable airplane mode and confirm the frozen tiles still share, a new activity
+  shows an explicit "Map unavailable" with route-only fallback, and disabling
+  removes the tiles.
+- 2026-10-23, API35 emulator-5572: `RouteBasemapRendererTest` 5/5 passed with
+  a fake provider and no network: freeze, fresh cache hit with no request,
+  frozen-only Route card render, explicit failure keeping frozen tiles, offline
+  first capture error, and disable deletes the cache and frozen tiles.
+  `RouteBasemapLiveOsmTest` 1/1 passed against live OpenStreetMap after the
+  emulator network was restored. It downloaded the planned tiles (at most 30),
+  froze them, rendered the share card from frozen tiles with a throwing
+  no-network fetcher, and disable removed both directories. The total was
+  6/6 with exit code 0.
+  An earlier run with no emulator network failed only on the live test, with
+  the explicit "Network unavailable (UnknownHostException)" status. The manual
+  summary, snapshot and Studio PNG/video visual checks remain to be done.
 - Perform Pixel/Samsung/Xiaomi measured-distance, 20-minute locked gap,
   airplane-mode, pause and 60-minute battery protocols. No outdoor accuracy,
   OEM reliability, battery or mid-range export-time sign-off exists.
@@ -155,3 +173,5 @@ Follow-up result:
   not a relaxed recording or persistence assertion.
 - Clean GPS entry/live/confirmation captures were collected on both platforms.
   No complete new golden-image matrix or physical-device sign-off is implied.
+
+Live OpenStreetMap check (bounded, opt-in, needs device network): `.\gradlew.bat :feature:share:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=dev.trainingplus.feature.share.RouteBasemapLiveOsmTest -Pandroid.testInstrumentationRunnerArguments.liveOsm=true`. Without `liveOsm=true` the test is skipped.

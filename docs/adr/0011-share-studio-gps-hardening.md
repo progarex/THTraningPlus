@@ -74,11 +74,29 @@ separate confirmations. Touch lock requires long-press to unlock.
 
 After confirmed finish, show a reactive Activity Summary with separate moving
 and elapsed metrics, splits/elevation/pace, metadata editing and Studio sharing.
-MapLibre renders a bundled neutral, network-free style with the private route.
-No tile provider/key exists in this repository: do not silently send geographic
-tile requests to a third party. Configured cached/online styles can be integrated
-later; the route-only canvas, scale bar and metrics must work without them.
-Map/snapshot and Studio use the same privacy geometry, including endpoint trim.
+Geographic basemap (amended): the summary map, the saved snapshot and the Studio
+Route card draw the private route over OpenStreetMap standard raster tiles. They
+all use one Web Mercator fit (`RouteViewport`), so geography and route pixels
+match. The basemap is opt-in and off by default. A local switch shows a short
+disclosure: only tiles around the privacy-trimmed route are requested, so
+OpenStreetMap sees the viewed map area and the device IP address. The route
+itself is never uploaded.
+
+Requests follow the OSM tile usage policy:
+- HTTPS with an identifiable `OpenTrainingPlus-Android/<version> (<package>)` User-Agent.
+- At most two concurrent downloads and at most 30 tiles per route.
+- No prefetch or bulk download.
+- Cache-Control/Expires freshness with ETag/Last-Modified revalidation, a 7-day default, and a 40 MB LRU cache. Frozen captures have a separate 40 MB budget; the least recently captured activities are evicted first.
+
+Captured tiles are frozen per activity in app files. Renderers, PNG/video export
+and the snapshot read only these frozen files and never make network requests,
+so sharing works fully offline. Network and HTTP failures are shown explicitly.
+Saved or stale tiles stay visible; otherwise the view falls back to the route
+only on a dark canvas with a scale bar. "© OpenStreetMap contributors" is drawn
+wherever tile pixels appear. Turning the switch off deletes the cache and every
+frozen basemap. MapLibre (whose style had no sources) is no longer used for this
+view. Map/snapshot and Studio use the same privacy geometry, including endpoint
+trim.
 
 Measured kilometre splits are shared through `GpsSplits` in core/domain. They
 interpolate accepted cumulative distance/moving counters, not noisy route
@@ -87,11 +105,10 @@ index; unobserved boundaries are not interpolated across gaps. Legacy points
 without those counters have no measured moving splits. Summary and Studio also
 share the conservative full-recorded elevation policy.
 
-Implementation limitation: snapshots currently use the common private
-route-only renderer rather than MapLibre MapSnapshotter. Geometry consistency
-is pixel-tested between the shared snapshot helper and exported PNG, not a claim
-of tile-backed snapshot equivalence. Tile-backed MapSnapshotter integration
-remains an explicit acceptance gate alongside a configured tile source.
+Snapshots and Studio use the common `ShareCardRenderer.drawRoute` with the same
+frozen tiles, not MapLibre MapSnapshotter. Geometry consistency is pixel-tested
+between the snapshot helper and exported PNG. `RouteBasemapRendererTest`
+captures tiles through a fake provider and proves the renders read them offline.
 
 On API35, promote the media export service with the framework
 `startForeground` overload and the mediaProcessing type. The installed Core

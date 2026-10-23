@@ -15,7 +15,10 @@ fun loadPrivateRoute(
         RoutePrivacy.trim(store.route(trackId), metres = 200.0, zones = store.privacyZones())
     }
 
-/** Network-free snapshot: same aspect-preserving route projection as the Studio Route frame. */
+/**
+ * Network-free snapshot: same Web Mercator route fit as the summary and Studio Route frame.
+ * Draws only frozen basemap tiles already on disk (opt-in OpenStreetMap), never requests tiles.
+ */
 fun renderPrivateRouteSnapshot(
     context: Context,
     trackId: String,
@@ -34,6 +37,8 @@ fun renderPrivateRouteSnapshot(
             RectF(inset, inset, width - inset, height - inset),
             Color.rgb(255, 84, 38),
             7f * minOf(width, height) / 1080,
+            basemap = RouteBasemapStore(context).frozen(trackId, route),
+            basemapClip = RectF(0f, 0f, width.toFloat(), height.toFloat()),
         )
     }
 }

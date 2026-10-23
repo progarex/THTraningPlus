@@ -26,8 +26,10 @@ import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.domain.LibraryRules
 import dev.trainingplus.core.domain.TrackingRules
+import dev.trainingplus.core.domain.WorkoutSchemes
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
+import dev.trainingplus.core.model.Measure
 import dev.trainingplus.core.model.Prescription
 import dev.trainingplus.core.model.RxLoad
 import dev.trainingplus.core.model.ScoreType
@@ -60,6 +62,7 @@ internal fun WorkoutBuilderScreen(
     var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
     var inputs by rememberSaveable { mutableStateOf("{}") }
     var rounds by rememberSaveable { mutableStateOf("") }
+    var repScheme by rememberSaveable { mutableStateOf("") }
     var duration by rememberSaveable { mutableStateOf("") }
     var interval by rememberSaveable { mutableStateOf("") }
     var cap by rememberSaveable { mutableStateOf("") }
@@ -70,6 +73,9 @@ internal fun WorkoutBuilderScreen(
     val blocks = LibraryJson.decodeFromString<List<WorkoutBlock>>(blocksJson)
     val workoutFormat = WorkoutFormat.valueOf(format)
     val allowed = LibraryRules.allowedScores(workoutFormat, cap.isNotBlank())
+    val schemeEnabled =
+        workoutFormat == WorkoutFormat.FOR_TIME ||
+            (workoutFormat == WorkoutFormat.AMRAP && score == ScoreType.ROUNDS_REPS.name)
 
     fun input(key: String): String = fields[key]?.jsonPrimitive?.content ?: ""
 
@@ -85,12 +91,15 @@ internal fun WorkoutBuilderScreen(
 
     fun currentBlock(): WorkoutBlock {
         require(selected.isNotEmpty()) { "Add at least one movement." }
+        val scheme = if (schemeEnabled) WorkoutSchemes.parse(repScheme) else null
         val block =
             WorkoutBlock(
                 workoutFormat,
                 if (workoutFormat == WorkoutFormat.FOR_TIME && cap.isNotBlank()) ScoreType.TIME_OR_REPS else ScoreType.valueOf(score),
-                selected.map { key ->
-                    val load = input("$key-load")
+                selected.map { row ->
+                    val key = input("$row-movement")
+                    val movement = state.movements.getValue(key)
+                    val load = input("$row-load")
                     val kg =
                         if (load.isBlank()) {
                             null
@@ -99,9 +108,25 @@ internal fun WorkoutBuilderScreen(
                                 require(it.isFinite() && it > 0) { "Enter a positive load." }
                             } * if (state.preferences.unit == "lb") 0.45359237 else 1.0
                         }
-                    Prescription(key, reps = integer(input("$key-reps")), rxLoadKg = kg?.let { RxLoad(it, it) })
+                    val quantity = input("$row-reps")
+                    Prescription(
+                        key,
+                        reps = if (movement.measure == Measure.REPS && scheme == null) integer(quantity) else null,
+                        distanceM =
+                            if (movement.measure == Measure.DISTANCE && quantity.isNotBlank()) {
+                                requireNotNull(quantity.replace(',', '.').toDoubleOrNull()).also {
+                                    require(it.isFinite() && it > 0) { "Enter a positive distance in metres." }
+                                }
+                            } else {
+                                null
+                            },
+                        calories = if (movement.measure == Measure.CALORIES) integer(quantity) else null,
+                        durationSec = if (movement.measure == Measure.TIME) integer(quantity) else null,
+                        rxLoadKg = kg?.let { RxLoad(it, it) },
+                    )
                 },
-                rounds = integer(rounds),
+                rounds = if (scheme == null) integer(rounds) else null,
+                repScheme = scheme,
                 durationSec = integer(duration),
                 intervalSec = integer(interval),
                 timeCapSec = if (workoutFormat == WorkoutFormat.FOR_TIME) integer(cap) else null,
@@ -123,13 +148,13 @@ internal fun WorkoutBuilderScreen(
             gpsTracking = gps,
         ).also { TrackingRules.validateCustom(it, state.movements.keys) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("workout-builder"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OpenTrainingOutlinedButton(onClick = back, enabled = !state.saving) { Text(text("Back", "Volver")) }
         Text(text("Create a new workout", "Crear un entrenamiento"), style = MaterialTheme.typography.headlineMedium)
         MuscleEducationNote(spanish)
-        val overviewMovements = blocks.flatMap { it.items }.map { it.movement } + selected
+        val overviewMovements = blocks.flatMap { it.items }.map { it.movement } + selected.map { input("$it-movement") }
         if (overviewMovements.isNotEmpty()) WorkoutMuscleGroups(overviewMovements, spanish)
         OutlinedTextField(name, {
             name = it.take(100)
@@ -149,6 +174,7 @@ internal fun WorkoutBuilderScreen(
         }
         blocks.forEachIndexed { index, block ->
             Text("${index + 1} \u00b7 ${block.format} \u00b7 ${block.effectiveScoreType}")
+            block.repScheme?.let { Text(it.joinToString("-")) }
             block.items.forEach { item ->
                 Text(state.movements[item.movement]?.name(spanish) ?: item.movement, style = MaterialTheme.typography.titleSmall)
                 MuscleGroups(item.movement, spanish)
@@ -160,6 +186,7 @@ internal fun WorkoutBuilderScreen(
         BuilderChoice(text("Format", "Formato"), format, WorkoutFormat.entries.map { it.name }) {
             format = it
             cap = ""
+            repScheme = ""
             score = LibraryRules.allowedScores(WorkoutFormat.valueOf(it)).first().name
         }
         BuilderChoice(
@@ -168,7 +195,37 @@ internal fun WorkoutBuilderScreen(
             allowed.map {
                 it.name
             },
-        ) { score = it }
+        ) {
+            score = it
+            if (it != ScoreType.ROUNDS_REPS.name && workoutFormat != WorkoutFormat.FOR_TIME) repScheme = ""
+        }
+        if (schemeEnabled) {
+            OutlinedTextField(
+                repScheme,
+                { repScheme = it },
+                label = { Text(text("Rep scheme (optional)", "Esquema de repeticiones (opcional)")) },
+                supportingText = {
+                    Text(
+                        if (workoutFormat == WorkoutFormat.AMRAP) {
+                            text(
+                                "Ladder, e.g. 3-6-9-12-15-18: list every round you could reach. " +
+                                    "Score = completed rounds + reps into the next round.",
+                                "Escalera, p. ej. 3-6-9-12-15-18: escribe cada ronda que podr\u00edas alcanzar. " +
+                                    "Resultado = rondas completas + repeticiones de la siguiente.",
+                            )
+                        } else {
+                            text(
+                                "21-15-9 or 3-6-9: reps per movement per round; other quantities stay fixed. Leave blank for a chipper.",
+                                "21-15-9 o 3-6-9: repeticiones por movimiento y ronda; " +
+                                    "otras cantidades no cambian. Vac\u00edo para un chipper.",
+                            )
+                        },
+                    )
+                },
+                colors = trainingFieldColors(),
+                modifier = Modifier.testTag("builder-rep-scheme"),
+            )
+        }
         if (workoutFormat == WorkoutFormat.FOR_TIME) {
             NumericEntry(
                 text(
@@ -181,7 +238,9 @@ internal fun WorkoutBuilderScreen(
                 },
             )
         }
-        NumericEntry(text("Rounds / sets (optional)", "Rondas / series (opcional)"), rounds, { rounds = it })
+        if (!schemeEnabled || repScheme.isBlank()) {
+            NumericEntry(text("Rounds / sets (optional)", "Rondas / series (opcional)"), rounds, { rounds = it })
+        }
         NumericEntry(text("Duration in seconds (optional)", "Duraci\u00f3n en segundos (opcional)"), duration, { duration = it })
         NumericEntry(text("Interval in seconds (optional)", "Intervalo en segundos (opcional)"), interval, { interval = it })
         OutlinedTextField(
@@ -195,21 +254,52 @@ internal fun WorkoutBuilderScreen(
                 LibraryRules.searchable(it.name(spanish)).contains(LibraryRules.searchable(query.trim()))
             }.take(8).forEach { movement ->
                 OpenTrainingOutlinedButton(onClick = {
-                    if (movement.key !in selected) selected = selected + movement.key
+                    val row = UUID.randomUUID().toString()
+                    inputs = JsonObject(fields + ("$row-movement" to JsonPrimitive(movement.key))).toString()
+                    selected = selected + row
                     query = ""
                 }) {
                     Text(movement.name(spanish))
                 }
             }
         }
-        selected.forEach { key ->
-            Text(state.movements[key]?.name(spanish) ?: key, style = MaterialTheme.typography.titleMedium)
-            MuscleGroups(key, spanish)
-            NumericEntry(text("Prescribed reps", "Repeticiones prescritas"), input("$key-reps"), { update("$key-reps", it) })
-            if (state.movements[key]?.supportsLoad == true) {
-                NumericEntry("Rx (${state.preferences.unit})", input("$key-load"), { update("$key-load", it) })
+        selected.forEachIndexed { index, row ->
+            val key = input("$row-movement")
+            val movement = state.movements.getValue(key)
+            Column(Modifier.testTag("builder-row-$index"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${index + 1}. ${movement.name(spanish)}", style = MaterialTheme.typography.titleMedium)
+                MuscleGroups(key, spanish)
+                if (schemeEnabled && repScheme.isNotBlank() && movement.measure == Measure.REPS) {
+                    Text(text("Reps follow the scheme above.", "Las repeticiones siguen el esquema anterior."))
+                } else {
+                    val quantityLabel =
+                        when (movement.measure) {
+                            Measure.REPS -> text("Prescribed reps", "Repeticiones prescritas")
+                            Measure.DISTANCE -> text("Distance (metres)", "Distancia (metros)")
+                            Measure.CALORIES -> text("Calories", "Calor\u00edas")
+                            Measure.TIME -> text("Duration (seconds)", "Duraci\u00f3n (segundos)")
+                        }
+                    NumericEntry(quantityLabel, input("$row-reps"), { update("$row-reps", it) })
+                }
+                if (movement.supportsLoad) {
+                    NumericEntry("Rx (${state.preferences.unit})", input("$row-load"), { update("$row-load", it) })
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (index > 0) {
+                        OpenTrainingOutlinedButton(onClick = {
+                            selected = selected.toMutableList().apply { add(index - 1, removeAt(index)) }
+                        }) { Text(text("Move up", "Subir")) }
+                    }
+                    if (index < selected.lastIndex) {
+                        OpenTrainingOutlinedButton(onClick = {
+                            selected = selected.toMutableList().apply { add(index + 1, removeAt(index)) }
+                        }) { Text(text("Move down", "Bajar")) }
+                    }
+                }
+                OpenTrainingOutlinedButton(onClick = { selected = selected - row }) {
+                    Text(text("Remove movement", "Quitar movimiento"))
+                }
             }
-            OpenTrainingOutlinedButton(onClick = { selected = selected - key }) { Text(text("Remove movement", "Quitar movimiento")) }
         }
         (error ?: state.error)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         OpenTrainingOutlinedButton(onClick = {
@@ -219,6 +309,8 @@ internal fun WorkoutBuilderScreen(
                 blocksJson = LibraryJson.encodeToString(updated)
                 selected = emptyList()
                 inputs = "{}"
+                rounds = ""
+                repScheme = ""
                 error = null
             } catch (invalid: IllegalArgumentException) {
                 error = invalid.message ?: "Invalid block."

@@ -59,9 +59,15 @@ Public blocking functions, to invoke on IO:
 - `loadPrivateRoute(context, trackId): List<List<RoutePoint>>`
 - `renderPrivateRouteSnapshot(context, trackId, width = 1080, height = 1080): Bitmap`
 
-The snapshot caller owns bitmap recycling. The snapshot and Studio share the
-same route projection. No map tiles, network requests or persistent snapshot
-cache are used. `RoutePoint`, `PrivacyZone`, `RoutePrivacy` and `RouteElevation`
+The snapshot caller owns bitmap recycling. The summary map, the snapshot and
+Studio share one Web Mercator fit (`RouteViewport`). When the user opts in to the
+OpenStreetMap basemap (`RouteBasemapStore.enabled`, off by default), the summary
+calls `capture` on IO. That requests only the planned tiles around the
+privacy-trimmed route, with an identifiable User-Agent, header-based caching and
+a bounded count. It then freezes those tiles per activity. Renderers and exports
+only call `frozen` (file reads) and draw "© OpenStreetMap contributors". They
+never perform network requests. Disabling the basemap deletes the cache and all
+frozen tiles. `RoutePoint`, `PrivacyZone`, `RoutePrivacy` and `RouteElevation`
 are public. Geometry includes 200 m endpoint trimming, saved zones, crossing-zone
 protection and segment/gap breaks. Exports reload current facts/privacy, and
 refuse publication if privacy geometry changes while encoding.

@@ -99,12 +99,19 @@ class ActivitySummaryUiTest {
     fun legacyEstimateExplainsAssumptionsAndOpensOptionalLocalProfile() {
         openSummary()
         compose.onNodeWithTag("activity-summary").performScrollToNode(hasTestTag("energy-information"))
-        compose.onNodeWithText("70 kg reference example — not personalized").assertExists()
+        compose.onNodeWithTag("energy-amount").assertTextContains("kcal", substring = true)
+        compose.onNodeWithText("70 kg reference example — not personalized").assertDoesNotExist()
+        compose.onNodeWithText("Resting metabolism (separate)", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("energy-information").performClick()
-        compose.onNodeWithText("How this estimate works").assertIsDisplayed()
+        compose.onNodeWithText("Calorie estimate").assertIsDisplayed()
+        compose.onNodeWithTag("energy-short-explanation").assertTextContains("70 kg reference", substring = true)
+        compose.onNodeWithText("Active = (MET", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("energy-complete-profile").performClick()
         waitFor("Local account")
         compose.onNodeWithText("Optional metabolic profile").assertExists()
+        compose.onNodeWithTag("profile-energy-information").performScrollTo().performClick()
+        compose.onNodeWithText("Active kcal = (MET", substring = true).assertExists()
+        compose.onNodeWithTag("profile-energy-close").performClick()
         compose.onNodeWithTag("profile-age").performScrollTo()
         compose.onNodeWithTag("profile-age").performTextInput("30")
         compose.onNodeWithTag("profile-height").performScrollTo()
@@ -134,7 +141,8 @@ class ActivitySummaryUiTest {
         compose.onNodeWithText("Back").performScrollTo().performClick()
         waitFor("Test trail")
         compose.onNodeWithTag("activity-summary").performScrollToNode(hasTestTag("energy-information"))
-        compose.onNodeWithText("70 kg reference example — not personalized").assertExists()
+        compose.onNodeWithTag("energy-information").performClick()
+        compose.onNodeWithTag("energy-short-explanation").assertTextContains("70 kg reference", substring = true)
     }
 
     @Test

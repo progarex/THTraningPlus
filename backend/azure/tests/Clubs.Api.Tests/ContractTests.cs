@@ -128,6 +128,35 @@ public sealed class ContractTests
         new WorkoutValidator().Validate(workout);
     }
     [Fact]
+    public void RepSchemesRequireMatchingRoundsAndAllowAmrapLadders()
+    {
+        static JsonObject Scheme(string block) => JsonNode.Parse($$"""
+            {"id":"custom-ladder","name":"Ladder","category":"CUSTOM","tags":["custom"],"blocks":[{{block}}]}
+            """)!.AsObject();
+        const string items = "\"items\":[{\"movement\":\"thruster\"},{\"movement\":\"pull_up\"},{\"movement\":\"thruster\"}]";
+        var validator = new WorkoutValidator();
+        validator.Validate(Scheme($$"""{"format":"FOR_TIME","scoreType":"TIME","repScheme":[21,15,9],"rounds":3,{{items}}}"""));
+        validator.Validate(Scheme($$"""{"format":"FOR_TIME","scoreType":"TIME","repScheme":[3,6,9,12],{{items}}}"""));
+        validator.Validate(Scheme($$"""{"format":"AMRAP","scoreType":"ROUNDS_REPS","durationSec":720,"repScheme":[3,6,9,12,15],{{items}}}"""));
+        Assert.Throws<ApiException>(() => validator.Validate(Scheme($$"""{"format":"FOR_TIME","scoreType":"TIME","repScheme":[21,15,9],"rounds":2,{{items}}}""")));
+        Assert.Throws<ApiException>(() => validator.Validate(Scheme($$"""{"format":"AMRAP","scoreType":"ROUNDS_REPS","durationSec":720,"repScheme":[3,6],"rounds":3,{{items}}}""")));
+        Assert.Throws<ApiException>(() => validator.Validate(Scheme($$"""{"format":"AMRAP","scoreType":"ROUNDS_REPS","durationSec":720,{{items}}}""")));
+    }
+    [Fact]
+    public void RoundsRepsRequireRepsOnlyOnRepUnitRowsWithoutScheme()
+    {
+        static JsonObject Amrap(string extra, string items) => JsonNode.Parse($$"""
+            {"id":"custom-reps","name":"Reps","category":"CUSTOM","tags":["custom"],
+             "blocks":[{"format":"AMRAP","scoreType":"ROUNDS_REPS","durationSec":600{{extra}},"items":[{{items}}]}]}
+            """)!.AsObject();
+        var validator = new WorkoutValidator();
+        var library = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "contracts", "opentraining_workout_library.json")))!;
+        validator.Validate(library["workouts"]!.AsArray().Single(item => item!["id"]!.GetValue<string>() == "lagoon-motion")!.AsObject());
+        validator.Validate(Amrap("", """{"movement":"thruster","reps":10},{"movement":"plate_run","distanceM":200}"""));
+        validator.Validate(Amrap(""","repScheme":[3,6]""", """{"movement":"thruster"},{"movement":"plate_run","distanceM":200}"""));
+        Assert.Throws<ApiException>(() => validator.Validate(Amrap("", """{"movement":"thruster"},{"movement":"plate_run","distanceM":200}""")));
+    }
+    [Fact]
     public void ClubWritesRejectMassAssignmentAndNonIanaZones()
     {
         Assert.Throws<ApiException>(() => Input.Club(new JsonObject { ["isPlatformAdmin"] = true }, false, false));

@@ -10,7 +10,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.content.res.ResourcesCompat
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import dev.trainingplus.core.designsystem.R as BrandR
@@ -242,6 +241,8 @@ object ShareCardRenderer {
                         data.route,
                         RectF(frame.left + 36f, frame.top + 36f, frame.right - 36f, frame.bottom - 36f),
                         Color.rgb(255, 84, 38),
+                        basemap = data.basemap,
+                        basemapClip = frame,
                     )
                     if (data.route.isEmpty()) {
                         text(
@@ -367,38 +368,54 @@ object ShareCardRenderer {
         return listOf(Color.rgb(minR, minG, minB), Color.rgb(maxR, maxG, maxB))
     }
 
+    /** Shared Web Mercator fit; frozen basemap tiles (if any) are drawn beneath with attribution. */
     fun drawRoute(
         canvas: Canvas,
         segments: List<List<RoutePoint>>,
         bounds: RectF,
         color: Int,
         stroke: Float = 7f,
+        basemap: FrozenBasemap? = null,
+        basemapClip: RectF = bounds,
     ) {
         val points = segments.flatten()
         if (points.size < 2) return
-        val longitudeScale = cos(Math.toRadians(points.map { it.latitude }.average())).coerceAtLeast(0.01)
-        val minX = points.minOf { it.longitude * longitudeScale }
-        val maxX = points.maxOf { it.longitude * longitudeScale }
-        val minY = points.minOf { it.latitude }
-        val maxY = points.maxOf { it.latitude }
-        val scale = min(bounds.width() / (maxX - minX).coerceAtLeast(.00001), bounds.height() / (maxY - minY).coerceAtLeast(.00001))
+        val viewport =
+            RouteViewport.fit(
+                segments,
+                bounds.left,
+                bounds.top,
+                bounds.width(),
+                bounds.height(),
+                basemap?.zoom ?: BasemapPlanner.plan(segments)?.zoom ?: BasemapPlanner.MAX_ZOOM,
+            ) ?: return
+        if (basemap != null) RouteBasemapRenderer.drawTiles(canvas, basemap, viewport, basemapClip)
         val paint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                this.color = color
                 style = Paint.Style.STROKE
-                strokeWidth = stroke
                 strokeJoin = Paint.Join.ROUND
                 strokeCap = Paint.Cap.ROUND
             }
-        segments.forEach { segment ->
-            val path = Path()
-            segment.forEachIndexed { index, point ->
-                val x = (bounds.centerX() + (point.longitude * longitudeScale - (minX + maxX) / 2) * scale).toFloat()
-                val y = (bounds.centerY() - (point.latitude - (minY + maxY) / 2) * scale).toFloat()
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        val paths =
+            segments.map { segment ->
+                Path().apply {
+                    segment.forEachIndexed { index, point ->
+                        val x = viewport.x(point.longitude)
+                        val y = viewport.y(point.latitude)
+                        if (index == 0) moveTo(x, y) else lineTo(x, y)
+                    }
+                }
             }
-            canvas.drawPath(path, paint)
+        if (basemap != null) {
+            // White casing keeps the route legible over light and dark map features.
+            paint.color = Color.WHITE
+            paint.strokeWidth = stroke * 1.8f
+            paths.forEach { canvas.drawPath(it, paint) }
         }
+        paint.color = color
+        paint.strokeWidth = stroke
+        paths.forEach { canvas.drawPath(it, paint) }
+        if (basemap != null) RouteBasemapRenderer.drawAttribution(canvas, basemapClip, basemap.attribution)
     }
 }
 

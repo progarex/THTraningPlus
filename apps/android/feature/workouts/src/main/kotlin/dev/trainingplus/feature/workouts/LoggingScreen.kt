@@ -38,6 +38,7 @@ import dev.trainingplus.core.model.LogDraft
 import dev.trainingplus.core.model.RxSex
 import dev.trainingplus.core.model.ScoreType
 import dev.trainingplus.core.model.TrainingResult
+import dev.trainingplus.core.model.usesRepScheme
 import dev.trainingplus.feature.gps.EnergyEstimateCard
 import dev.trainingplus.feature.share.ShareResultAction
 
@@ -103,14 +104,30 @@ internal fun LoggingScreen(
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(block.effectiveScoreType.name.replace('_', ' '))
-                        block.repScheme?.let { Text(it.joinToString("-")) }
+                        block.repScheme?.let {
+                            Text("${label("Rep scheme", "Esquema de repeticiones")}: ${it.joinToString("-")}")
+                            Text(
+                                label(
+                                    "Repeat the ordered rows each round; reps follow the scheme, other quantities stay fixed.",
+                                    "Repite las filas en orden cada ronda; las repeticiones siguen el esquema " +
+                                        "y las otras cantidades no cambian.",
+                                ),
+                            )
+                        }
                         block.rounds?.let { Text("${label("Rounds / sets", "Rondas / series")}: $it") }
-                        block.items.forEach { item ->
+                        block.items.forEachIndexed { itemIndex, item ->
                             Text(
                                 buildString {
+                                    append("${itemIndex + 1}. ")
                                     append(state.movements.getValue(item.movement).name(spanish))
-                                    item.reps?.let { append(" \u00b7 $it reps") }
+                                    if (block.repScheme != null && item.usesRepScheme) {
+                                        append(" \u00b7 ${block.repScheme?.joinToString("-")} reps")
+                                    } else {
+                                        item.reps?.let { append(" \u00b7 $it reps") }
+                                    }
                                     item.distanceM?.let { append(" \u00b7 $it m") }
+                                    item.calories?.let { append(" \u00b7 $it cal") }
+                                    item.durationSec?.let { append(" \u00b7 $it s") }
                                     item.rxLoadKg?.let {
                                         val kg = if (state.profile?.rxSex == RxSex.FEMALE) it.female else it.male
                                         append(

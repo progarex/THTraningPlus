@@ -71,6 +71,7 @@ object TrackingRules {
         require(workout.id.startsWith("custom-") && workout.name.trim().length in 1..100) { "Enter a workout name (1-100 characters)." }
         require(workout.blocks.isNotEmpty()) { "Add at least one workout block." }
         workout.blocks.forEach { block ->
+            WorkoutSchemes.validate(block)
             require(block.effectiveScoreType in LibraryRules.allowedScores(block.format, block.timeCapSec != null))
             require(block.items.isNotEmpty() && block.items.all { it.movement in movementKeys })
             require(block.rounds == null || block.rounds?.let { it in 1..1000 } == true)
@@ -86,12 +87,15 @@ object TrackingRules {
             }
             block.items.forEach { item ->
                 require(item.reps == null || item.reps?.let { it in 1..100000 } == true)
+                require(item.distanceM == null || item.distanceM?.let { it.isFinite() && it > 0 } == true)
+                require(item.calories == null || item.calories?.let { it in 1..100000 } == true)
+                require(item.durationSec == null || item.durationSec?.let { it in 1..359999 } == true)
                 item.rxLoadKg?.let { require(it.male.isFinite() && it.female.isFinite() && it.male > 0 && it.female > 0) }
             }
             if ((block.effectiveScoreType == ScoreType.ROUNDS_REPS && block.format != WorkoutFormat.DEATH_BY) ||
                 block.effectiveScoreType == ScoreType.LOAD_SETS
             ) {
-                require(block.items.all { it.reps != null }) { "Enter reps for every movement to score rounds + reps." }
+                require(block.repsInRound(0) != null) { "Enter reps for every movement to score rounds + reps." }
             }
         }
     }

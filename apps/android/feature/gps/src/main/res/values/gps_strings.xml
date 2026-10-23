@@ -88,9 +88,13 @@
     <string name="gps_no_profile">No continuous reliable elevation measurements.</string>
     <string name="gps_private_route">Private route · endpoints and privacy zones hidden</string>
     <string name="gps_no_trace">No visible route points after privacy filtering.</string>
-    <string name="gps_route_only">Offline route canvas · no map tiles required</string>
-    <string name="gps_map_view">Native route view</string>
-    <string name="gps_canvas_view">Route canvas</string>
+    <string name="gps_basemap_toggle">OpenStreetMap basemap</string>
+    <string name="gps_basemap_disclosure">Off by default. When on, the app downloads only the OpenStreetMap map tiles around this route; OpenStreetMap sees the viewed map area and your IP address, never the route itself. Tiles are cached on this device and frozen per activity so sharing works offline. Turning it off deletes all saved tiles.</string>
+    <string name="gps_basemap_off">Map off · showing the private route only. Turn on the basemap to see streets.</string>
+    <string name="gps_basemap_loading">Loading OpenStreetMap tiles…</string>
+    <string name="gps_basemap_ready">Map data %1$s</string>
+    <string name="gps_basemap_partial">Some map tiles could not be refreshed (%1$s); showing saved tiles. Map data %2$s</string>
+    <string name="gps_basemap_failed">Map unavailable (%1$s); showing the private route only.</string>
     <string name="gps_color_pace">Colour route by pace</string>
     <string name="gps_snapshot">Save map snapshot for sharing</string>
     <string name="gps_snapshot_saved">Private map snapshot saved</string>

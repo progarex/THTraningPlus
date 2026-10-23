@@ -24,7 +24,7 @@ Room migration 8→9 adds nullable profile-snapshot and energy payload columns t
 `live_tracks` without replacing data. The GPS service captures the account once,
 at new activity creation. Finished activities freeze estimates both in the service
 and maintenance-worker finish path. Legacy tracks without a snapshot never use the
-current account: the UI labels a 70 kg reference example, and unknown moving time
+current account: the UI information dialog discloses a 70 kg reference, and unknown moving time
 remains unavailable. A persisted estimate remains unchanged if the activity sport
 or current account is subsequently edited.
 
@@ -68,5 +68,15 @@ Not calorimetry, diagnosis, a food prescription, an accurate measurement, or a
 fitness-specific prediction. No heart rate, terrain, mechanical efficiency,
 individual training response, or load-times-repetitions conversion is inferred.
 No physical-device, SQLite migration, or instrumentation pass is implied merely
-by source implementation. UI information/warning buttons expose bilingual
-disclaimers, recorded inputs, missing details, assumptions and references.
+by source implementation.
+
+## Compact display follow-up
+
+Workout and GPS cards show only rounded active kcal and an accessible information/
+warning icon. Gross energy and daily resting metabolism remain model facts, not
+additional activity metrics. Unavailable/linked/unsupported estimates show a dash,
+never a fabricated zero. The icon opens a short bilingual explanation including
+the reference-weight or incomplete-account warning when relevant, and links to
+Local account. Detailed MET/resting equations, applicability, sources, privacy
+and snapshot limitations are available under Settings > Local account > About
+calorie estimates, rather than repeated in every result.

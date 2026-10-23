@@ -19,6 +19,7 @@ object LibraryRules {
                     "Workout identity or blocks are missing."
                 }
                 workout.blocks.forEach { block ->
+                    WorkoutSchemes.validate(block)
                     require(block.items.isNotEmpty()) { "${workout.id}: empty block." }
                     block.items.forEach { item ->
                         require(item.movement in movements) { "${workout.id}: unknown movement ${item.movement}." }

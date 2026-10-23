@@ -120,6 +120,10 @@ object ScoreRules {
             }
             is PerformedScore.RoundsReps -> {
                 require(type == ScoreType.ROUNDS_REPS && score.rounds in 0..100000 && score.extraReps >= 0)
+                if (block.format != WorkoutFormat.DEATH_BY && block.repScheme != null && score.rounds == block.repScheme?.size) {
+                    require(score.extraReps == 0) { "All prescribed rounds are complete." }
+                    return
+                }
                 val roundSize = requireNotNull(block.repsInRound(score.rounds)) { "Missing reps-per-round prescription." }
                 require(score.extraReps < roundSize) { "Extra reps must be below $roundSize." }
             }
@@ -252,6 +256,8 @@ object ScoreRules {
             is PerformedScore.RoundsReps ->
                 if (block.format == WorkoutFormat.DEATH_BY) {
                     score.rounds.toDouble() * (score.rounds + 1) / 2 + score.extraReps
+                } else if (block.repScheme != null) {
+                    (0 until score.rounds).sumOf { requireNotNull(block.repsInRound(it)).toDouble() } + score.extraReps
                 } else {
                     score.rounds.toDouble() * requireNotNull(block.repsInRound(score.rounds)) + score.extraReps
                 }

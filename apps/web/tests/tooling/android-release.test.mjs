@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { parseDocument } from 'yaml';
 import { releaseConfiguration, verifyRelease } from '../../scripts/android-release.mjs';
 
@@ -79,6 +79,26 @@ async function releaseWorkflow() {
   assert.deepEqual(document.errors, []);
   return { source, workflow: document.toJS() };
 }
+
+test('reconciled build workflow retains all verification surfaces without duplicate workflows', async () => {
+  const root = new URL('../../../../.github/workflows/', import.meta.url);
+  const document = parseDocument(await readFile(new URL('build-app.yml', root), 'utf8'), { uniqueKeys: true });
+  assert.deepEqual(document.errors, []);
+  const workflow = document.toJS();
+  assert.deepEqual(Object.keys(workflow.jobs).sort(), ['admin', 'android', 'android-device-tests', 'backend', 'web']);
+  assert.deepEqual(workflow.jobs['android-device-tests'].strategy.matrix['api-level'], [26, 30, 34, 35]);
+  const android = JSON.stringify(workflow.jobs.android.steps);
+  assert.match(android, /jacocoTestCoverageVerification/);
+  assert.match(android, /ktlintCheck/);
+  assert.match(android, /Require the single committed Room baseline/);
+  const web = workflow.jobs.web.steps.map(step => step.run).filter(Boolean);
+  assert.ok(web.indexOf('npm run build') < web.indexOf('npm test'));
+  assert.ok(web.includes('npm run typecheck'));
+  for (const name of ['android.yml', 'admin.yml', 'backend.yml'])
+    await assert.rejects(access(new URL(name, root)), { code: 'ENOENT' });
+  assert.deepEqual(workflow.permissions, { contents: 'read' });
+  assert.ok(workflow.on.pull_request === null);
+});
 
 test('protected GitHub release uses environment-scoped OIDC and never deploys pull requests', async () => {
   const { source, workflow } = await releaseWorkflow();

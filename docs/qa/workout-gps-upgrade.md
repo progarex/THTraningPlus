@@ -154,3 +154,95 @@ Implementation references:
 [energy decision](../adr/0020-local-energy-estimates.md),
 [energy handoff](../handoffs/workout-insights-energy.md),
 [movement decisions and source provenance](../handoffs/workout-insights-movements.md).
+
+## Follow-up: workout schemes, compact calories and GPS maps
+
+Implementation plan:
+
+1. Trace workout creation, persistence, prescriptions and result logging together;
+   support descending schemes such as 21-15-9, increasing ladders, and repeated
+   movement positions in for-time/chipper workouts without deduplicating them.
+2. Show only approximate active kcal and the accessible information icon in
+   summaries. Keep the explanation short; detailed method/limitations belong in
+   Settings > Local account. Preserve unavailable, reference and linked-GPS states.
+3. Restore geographic route-map context in activity summaries and share outputs,
+   using bounded consented online map access with an offline fallback and frozen
+   local imagery for sharing. No raw route upload is introduced.
+4. Validate exact creation-to-logging semantics, repeated movement ordering,
+   calorie layout/navigation/localization and summary-to-share map behavior with
+   focused unit and API35 tests. Physical GPS accuracy remains a separate boundary.
+
+Calorie display intentionally shows only active energy, not gross expenditure
+or daily resting metabolism. Reference estimates disclose the 70 kg assumption
+in the short information dialog, which links to Local account. Editing optional
+profile details does not rewrite old result snapshots.
+
+Initial follow-up verification:
+
+- Workout producer: 84 domain and 75 workout JVM tests passed. API35
+  `WorkoutSchemesUiTest` passed 3/3 for descending scheme, finite increasing
+  ladder, and repeated chipper rows through creation, saving and logging.
+  Existing result content remained unchanged. Schemes list their rounds
+  explicitly (for example 3-6-9-12); an unbounded ladder is not inferred.
+- Web typecheck/build and 38 server, 26 client, 13 tooling tests passed,
+  including canonical schema-copy equality. No cloud deployment is part of
+  this feature task.
+- Existing unrelated workout-module formatting debt remains outside the
+  changed builder/logging files. New calorie account-screen line-length
+  violations were corrected, not waived.
+- GPS implementation and integrated calorie/map device acceptance still need
+  final compilation/execution; source edits alone are not acceptance evidence.
+
+### Final integrated follow-up results
+
+The following supersedes the initial pending checks above:
+
+- Android JUnit XML: domain 85, workouts 46, GPS 7 and share 30 tests,
+  zero failures/errors/skips (168 total). Counts are from final result files,
+  not accumulated across repeated or filtered producer runs.
+- Integrated debug/test assembly and app lint passed.
+- API35 combined `EnergyEstimateUiTest`, `ActivitySummaryUiTest` and
+  `WorkoutSchemesUiTest`: 10/10 passed. Covers compact kcal/status explanations
+  in EN/ES, detailed account help/navigation, unchanged historical reference,
+  summary grid/route, and create/save/log schemes and repeated chipper rows.
+  An initial test-only substring assertion was corrected and the full selector
+  rerun; no production behavior was bypassed to obtain the pass.
+- API35 `RouteBasemapRendererTest` plus opt-in `RouteBasemapLiveOsmTest`:
+  6/6 passed with real OSM access after restoring emulator Wi-Fi. Earlier
+  network-unreachable evidence is superseded. Covers live tile capture,
+  default-off consent, frozen/cache reuse, no-network share rendering, explicit
+  provider/offline errors, attribution and opt-out cache deletion.
+- Web server 40/client 28 tests passed; final production build/typecheck and
+  tooling 13/13 passed. Backend validator tests: 74 passed, 16 prerequisite
+  skips, zero failures. Canonical fixtures and generated schema copies validate.
+- GPS/domain/model ktlint passed. Workout/share module-wide ktlint still fails
+  on unrelated pre-existing Club/account files; latest report contains zero
+  violations in this task's touched production files. This is not a claim that
+  the full repository formatting gate passes.
+
+Maps are opt-in in the activity summary. OpenStreetMap receives tile areas/IP,
+not raw route uploads; cached/frozen imagery includes attribution. Without
+consent, connectivity or retained tiles, an explicitly labelled route-only
+fallback remains available. Viewed imagery is cached within bounded storage;
+old snapshots can be evicted. Sharing draws saved tiles locally.
+
+No commit, cloud deployment or newly signed production release was requested
+or performed for this follow-up. Debug APKs are local build outputs. Physical
+GPS accuracy, OEM lifecycle and the full Android/API/GPU matrix remain separate.
+
+## Main branch reconciliation
+
+All four GitHub branch heads were fetched and compared on 2026-10-23.
+`copilot/migrate-app-to-android` and `copilot/offline-first-training-app`
+were already ancestors of main. The remaining
+`copilot/remove-unneeded-workflows` commit is merged with history preserved.
+Its CI consolidation retains the newer Android checks/Room baseline/API matrix,
+includes current web build/typecheck/tests, and keeps the protected production
+release workflow separate. Duplicate standalone admin/backend/Android workflows
+are removed without discarding their verification jobs.
+
+The reconciliation includes the local workout-scheme, calorie and GPS-map
+implementation/test changes documented above. Web build/typecheck/full suites,
+Android targeted JVM/app lint/debug assembly and actionlint were rerun on main
+and passed. Existing unrelated module-wide ktlint failures remain as documented;
+no gates were removed or relaxed to hide them.

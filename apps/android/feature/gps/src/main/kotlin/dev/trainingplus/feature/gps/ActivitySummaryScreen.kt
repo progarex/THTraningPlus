@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,9 @@ import dev.trainingplus.core.domain.averageMovingSpeedKmh
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.feature.share.ActivityShareAction
+import dev.trainingplus.feature.share.BasemapCapture
+import dev.trainingplus.feature.share.FrozenBasemap
+import dev.trainingplus.feature.share.RouteBasemapStore
 import dev.trainingplus.feature.share.renderPrivateRouteSnapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -83,7 +87,6 @@ internal fun ActivitySummaryScreen(
     val data by source.collectAsStateWithLifecycle(ActivitySummaryData(null))
     val failure by model.error.collectAsStateWithLifecycle()
     var editing by rememberSaveable(id) { mutableStateOf(false) }
-    var canvasOnly by rememberSaveable(id) { mutableStateOf(true) }
     var details by rememberSaveable(id) { mutableStateOf(false) }
     var colorPace by rememberSaveable(id) { mutableStateOf(false) }
     var snapshotting by remember { mutableStateOf(false) }
@@ -125,6 +128,30 @@ internal fun ActivitySummaryScreen(
                 segment.map { MapCoordinate(it.latitude, it.longitude, paces[it.latitude to it.longitude]) }
             }
         }
+    val basemapStore = remember(context) { RouteBasemapStore(context) }
+    var basemapEnabled by remember(basemapStore) { mutableStateOf(false) }
+    var basemap by remember(id) { mutableStateOf<FrozenBasemap?>(null) }
+    var basemapResult by remember(id) { mutableStateOf<BasemapCapture?>(null) }
+    var basemapLoading by remember(id) { mutableStateOf(false) }
+    LaunchedEffect(basemapStore) { basemapEnabled = withContext(Dispatchers.IO) { basemapStore.enabled } }
+    LaunchedEffect(track?.id, data.privateRoute, basemapEnabled) {
+        val trackId = track?.id
+        basemapResult = null
+        if (!basemapEnabled || trackId == null || data.privateRoute.isEmpty()) {
+            basemap = null
+            return@LaunchedEffect
+        }
+        basemapLoading = true
+        try {
+            // Show already-frozen tiles immediately (offline), then refresh only the planned tiles.
+            basemap = withContext(Dispatchers.IO) { basemapStore.frozen(trackId, data.privateRoute) }
+            val result = withContext(Dispatchers.IO) { runCatching { basemapStore.capture(trackId, data.privateRoute) } }
+            basemapResult = result.getOrElse { BasemapCapture(0, 0, it.message ?: it.javaClass.simpleName) }
+            basemap = withContext(Dispatchers.IO) { basemapStore.frozen(trackId, data.privateRoute) }
+        } finally {
+            basemapLoading = false
+        }
+    }
     if (editing && track != null) {
         EditActivityDialog(track, spanish, model) { editing = false }
     }
@@ -194,11 +221,18 @@ internal fun ActivitySummaryScreen(
             item {
                 Text(resources.getString(R.string.gps_private_route), style = MaterialTheme.typography.titleMedium)
                 if (privateMap.any { it.size >= 2 }) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OpenTrainingOutlinedButton(onClick = { canvasOnly = !canvasOnly }) {
-                            Text(resources.getString(if (canvasOnly) R.string.gps_map_view else R.string.gps_canvas_view))
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Switch(
+                            basemapEnabled,
+                            {
+                                basemapEnabled = it
+                                scope.launch(Dispatchers.IO) { basemapStore.enabled = it }
+                            },
+                            Modifier.testTag("activity-basemap-toggle"),
+                        )
+                        Text(resources.getString(R.string.gps_basemap_toggle))
                     }
+                    Text(resources.getString(R.string.gps_basemap_disclosure), style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Switch(colorPace, { colorPace = it }, enabled = privateMap.flatten().any { it.pace != null })
                         Text(resources.getString(R.string.gps_color_pace))
@@ -206,12 +240,21 @@ internal fun ActivitySummaryScreen(
                     PrivateRouteMap(
                         privateMap,
                         colorPace,
-                        canvasOnly,
+                        basemap,
                         resources.getString(R.string.gps_private_route),
-                        onFailure = { model.report(IllegalStateException(resources.getString(R.string.gps_route_only), it)) },
                         modifier = Modifier.fillMaxWidth().height(300.dp).testTag("activity-private-map"),
                     )
-                    Text(resources.getString(R.string.gps_route_only), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        basemapStatus(resources, basemapEnabled, basemapLoading, basemap, basemapResult),
+                        Modifier.testTag("activity-basemap-status"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color =
+                            if (basemapEnabled && basemapResult?.error != null) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                    )
                     Text(resources.getString(R.string.gps_route_markers), style = MaterialTheme.typography.bodySmall)
                     OpenTrainingOutlinedButton(
                         onClick = {
@@ -489,4 +532,22 @@ private fun EditActivityDialog(
             OpenTrainingOutlinedButton(onClick = close, enabled = !saving) { Text(resources.getString(R.string.gps_cancel)) }
         },
     )
+}
+
+private fun basemapStatus(
+    resources: android.content.res.Resources,
+    enabled: Boolean,
+    loading: Boolean,
+    basemap: FrozenBasemap?,
+    result: BasemapCapture?,
+): String {
+    val error = result?.error
+    return when {
+        !enabled -> resources.getString(R.string.gps_basemap_off)
+        loading && basemap == null -> resources.getString(R.string.gps_basemap_loading)
+        error != null && basemap == null -> resources.getString(R.string.gps_basemap_failed, error)
+        error != null -> resources.getString(R.string.gps_basemap_partial, error, basemap?.attribution.orEmpty())
+        basemap != null -> resources.getString(R.string.gps_basemap_ready, basemap.attribution)
+        else -> resources.getString(R.string.gps_basemap_loading)
+    }
 }

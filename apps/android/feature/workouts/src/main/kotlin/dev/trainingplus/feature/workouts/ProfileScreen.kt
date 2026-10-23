@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -19,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,6 +109,7 @@ internal fun ProfileScreen(
     var ageAsOf by rememberSaveable(profile) { mutableStateOf(profile?.ageAsOf ?: java.time.LocalDate.now().toString()) }
     var height by rememberSaveable(profile) { mutableStateOf(profile?.heightCm?.toString() ?: "") }
     var intensity by rememberSaveable(profile) { mutableStateOf(profile?.trainingIntensity?.name) }
+    var energyHelp by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()
             .verticalScroll(rememberScrollState()).padding(24.dp),
@@ -176,6 +179,9 @@ internal fun ProfileScreen(
                     "El sexo metabólico es independiente de Rx. No son mediciones precisas.",
             ),
         )
+        TextButton(onClick = { energyHelp = true }, modifier = Modifier.testTag("profile-energy-information")) {
+            Text(wording(spanish, "About calorie estimates", "Sobre las calor\u00edas estimadas"))
+        }
         Text(wording(spanish, "Sex used by the resting equation", "Sexo usado en la fórmula de reposo"))
         listOf(null, MetabolicSex.MALE.name, MetabolicSex.FEMALE.name).forEach { option ->
             FilterChip(
@@ -304,4 +310,81 @@ internal fun ProfileScreen(
             )
         }
     }
+    if (energyHelp) {
+        ProfileEnergyExplanation(spanish) { energyHelp = false }
+    }
+}
+
+@Composable
+private fun ProfileEnergyExplanation(
+    spanish: Boolean,
+    close: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(wording(spanish, "About calorie estimates", "Sobre las calor\u00edas estimadas")) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).testTag("profile-energy-explanation"),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    wording(
+                        spanish,
+                        "The amount shown is approximate active energy, not a measurement, medical assessment or food target. " +
+                            "It excludes resting energy during exercise. Do not add daily resting metabolism to an activity's calories.",
+                        "El valor es energ\u00eda activa aproximada, no una medici\u00f3n, " +
+                            "evaluaci\u00f3n m\u00e9dica ni objetivo alimentario. " +
+                            "Excluye el reposo durante el ejercicio. No sumes el metabolismo diario a las calor\u00edas de una actividad.",
+                    ),
+                )
+                Text(
+                    wording(
+                        spanish,
+                        "Active kcal = (MET \u2212 1) \u00d7 bodyweight in kg \u00d7 performed hours. Adult Compendium METs are " +
+                            "general values. Missing weight uses a disclosed 70 kg reference, not a personalized value. " +
+                            "Missing demographics still allow estimates; missing actual duration or unsupported activities do not. " +
+                            "Linked GPS calories are not counted again in workout results.",
+                        "kcal activas = (MET \u2212 1) \u00d7 peso en kg \u00d7 horas realizadas. Los MET del Compendio adulto son " +
+                            "generales. Sin peso se usa una referencia de 70 kg, no un valor personal. Los datos incompletos " +
+                            "permiten estimar; sin duraci\u00f3n real o actividad compatible no. " +
+                            "Las calor\u00edas GPS vinculadas no se repiten.",
+                    ),
+                )
+                Text(
+                    wording(
+                        spanish,
+                        "Optional sex, age, its reference date and height support a separate adult resting estimate " +
+                            "(Mifflin\u2013St Jeor: 10 \u00d7 kg + 6.25 \u00d7 cm \u2212 5 \u00d7 age, +5 male / \u2212161 female). " +
+                            "They do not make exercise METs precise. Rx prescription is independent of metabolic sex.",
+                        "Sexo, edad, su fecha y altura opcionales permiten estimar el reposo adulto por separado " +
+                            "(Mifflin\u2013St Jeor: 10 \u00d7 kg + 6,25 \u00d7 cm \u2212 5 \u00d7 edad, " +
+                            "+5 masculino / \u2212161 femenino). " +
+                            "No hacen precisos los MET del ejercicio. " +
+                            "La prescripci\u00f3n Rx es independiente del sexo metab\u00f3lico.",
+                    ),
+                )
+                Text(
+                    wording(
+                        spanish,
+                        "METs cover ages 19\u201359; age 18 is approximate. Unknown age assumes an adult; recorded ages below " +
+                            "18 or above 59 are unsupported. Lifted load, repetitions and RPE are context, not a load \u00d7 reps " +
+                            "calorie formula. Heart rate, terrain, fitness and efficiency are not calibrated. Saved results keep " +
+                            "their original profile and assumptions; editing your account does not rewrite them. " +
+                            "All inputs are optional and local.",
+                        "Los MET cubren edades 19\u201359; a los 18 son aproximados. Sin edad se supone adulto; menores de 18 " +
+                            "o mayores de 59 no se admiten. Carga, repeticiones y RPE son contexto, no una f\u00f3rmula carga " +
+                            "\u00d7 repeticiones. No se calibra pulso, terreno, forma ni eficiencia. Los resultados conservan " +
+                            "su perfil y supuestos originales; editar la cuenta no los cambia. Todos los datos son opcionales y locales.",
+                    ),
+                )
+                Text("pacompendium.com \u00b7 Mifflin\u2013St Jeor (1990)", style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = close, modifier = Modifier.testTag("profile-energy-close")) {
+                Text(wording(spanish, "Close", "Cerrar"))
+            }
+        },
+    )
 }

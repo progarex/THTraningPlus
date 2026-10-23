@@ -18,6 +18,8 @@ data class ShareCardData(
     val personalRecord: Boolean = false,
     val notes: String = "",
     val clubProvenance: dev.trainingplus.core.model.ClubProvenance? = null,
+    /** Frozen OpenStreetMap tiles (local files only); null when the opt-in basemap is off or uncaptured. */
+    val basemap: FrozenBasemap? = null,
 )
 
 data class CardRow(val label: String, val value: String, val detail: String = "")

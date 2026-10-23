@@ -44,7 +44,7 @@ export const workoutBlockSchema = z.strictObject({
   format: z.enum(['FOR_TIME', 'AMRAP', 'EMOM', 'INTERVALS', 'TABATA', 'STRENGTH', 'MAX_REPS', 'DEATH_BY', 'ENDURANCE']),
   scoreType: z.enum(['TIME', 'TIME_OR_REPS', 'ROUNDS_REPS', 'ROUNDS', 'REPS', 'LOAD', 'LOAD_SETS', 'DISTANCE', 'DISTANCE_TIME', 'CALORIES', 'EACH_ROUND_REPS', 'EACH_ROUND_TIME', 'COMPLETION']),
   items: z.array(workoutItemSchema).min(1).max(100), rounds: positiveInt.max(1000).nullable().optional(),
-  repScheme: z.array(positiveInt).max(1000).nullable().optional(), timeCapSec: seconds, durationSec: seconds, intervalSec: seconds,
+  repScheme: z.array(positiveInt.max(100000)).min(1).max(1000).nullable().optional(), timeCapSec: seconds, durationSec: seconds, intervalSec: seconds,
   restBetweenRoundsSec: z.number().int().min(0).max(359999).nullable().optional(),
   splitsOptional: z.boolean().optional(), autoFillFromGps: z.boolean().optional(),
   label: z.string().max(100).nullable().optional(), note: z.string().max(2000).nullable().optional(),

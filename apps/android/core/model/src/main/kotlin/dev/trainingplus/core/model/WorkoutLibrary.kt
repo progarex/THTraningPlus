@@ -94,9 +94,25 @@ data class WorkoutBlock(
         if (format == WorkoutFormat.DEATH_BY) {
             completedRounds + 1
         } else {
-            items.takeIf { rows -> rows.all { it.reps != null } }?.sumOf { requireNotNull(it.reps) }
+            val schemeReps = repScheme?.getOrNull(completedRounds)
+            if (repScheme != null && schemeReps == null) {
+                null
+            } else {
+                items.takeIf { rows ->
+                    rows.all { it.reps != null || (schemeReps != null && it.usesRepScheme) }
+                }?.sumOf {
+                    if (schemeReps != null && it.usesRepScheme) {
+                        schemeReps
+                    } else {
+                        requireNotNull(it.reps)
+                    }
+                }
+            }
         }
 }
+
+val Prescription.usesRepScheme: Boolean
+    get() = distanceM == null && calories == null && durationSec == null
 
 @Serializable
 data class LibraryWorkout(

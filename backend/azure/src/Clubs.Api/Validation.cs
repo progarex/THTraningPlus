@@ -128,6 +128,9 @@ public sealed class WorkoutValidator
             };
             if (!allowed.Contains(score)) throw new ApiException(400, "INVALID_WORKOUT");
             if (format is "AMRAP" && block["durationSec"] is null) throw new ApiException(400, "INVALID_WORKOUT");
+            var schemeLength = block["repScheme"] is JsonArray scheme ? scheme.Count : 0;
+            if (schemeLength > 0 && block["rounds"] is not null && block["rounds"]!.GetValue<int>() != schemeLength)
+                throw new ApiException(400, "INVALID_WORKOUT");
             if ((format is "EMOM" or "INTERVALS" or "TABATA" || score is "LOAD_SETS" or "EACH_ROUND_REPS" or "EACH_ROUND_TIME") &&
                 block["rounds"] is null)
                 throw new ApiException(400, "INVALID_WORKOUT");
@@ -140,7 +143,8 @@ public sealed class WorkoutValidator
                     throw new ApiException(400, "INVALID_WORKOUT");
                 var field = measure switch { "REPS" => "reps", "DISTANCE" => "distanceM", "CALORIES" => "calories", "TIME" => "durationSec", _ => "" };
                 if (measures == 1 && item[field] is null) throw new ApiException(400, "INVALID_WORKOUT");
-                if (((score == "ROUNDS_REPS" && format != "DEATH_BY") || score == "LOAD_SETS") && item["reps"] is null)
+                if (((score == "ROUNDS_REPS" && format != "DEATH_BY") || score == "LOAD_SETS") && measure == "REPS" && item["reps"] is null &&
+                    !(schemeLength > 0 && measures == 0))
                     throw new ApiException(400, "INVALID_WORKOUT");
             }
         }

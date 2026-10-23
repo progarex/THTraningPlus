@@ -88,9 +88,13 @@
     <string name="gps_no_profile">No hay suficientes medidas de elevación continuas y fiables.</string>
     <string name="gps_private_route">Ruta privada · extremos y zonas privadas ocultos</string>
     <string name="gps_no_trace">No hay puntos visibles tras aplicar la privacidad.</string>
-    <string name="gps_route_only">Lienzo de ruta sin conexión · no necesita mapas</string>
-    <string name="gps_map_view">Vista nativa de ruta</string>
-    <string name="gps_canvas_view">Lienzo de ruta</string>
+    <string name="gps_basemap_toggle">Mapa base de OpenStreetMap</string>
+    <string name="gps_basemap_disclosure">Desactivado por defecto. Al activarlo, la app descarga solo las teselas de OpenStreetMap alrededor de esta ruta; OpenStreetMap ve el área del mapa y tu dirección IP, nunca la ruta. Las teselas se guardan en este dispositivo y se congelan por actividad para compartir sin conexión. Al desactivarlo se borran todas las teselas guardadas.</string>
+    <string name="gps_basemap_off">Mapa desactivado · solo se muestra la ruta privada. Activa el mapa base para ver calles.</string>
+    <string name="gps_basemap_loading">Cargando teselas de OpenStreetMap…</string>
+    <string name="gps_basemap_ready">Datos del mapa %1$s</string>
+    <string name="gps_basemap_partial">No se pudieron actualizar algunas teselas (%1$s); se muestran las guardadas. Datos del mapa %2$s</string>
+    <string name="gps_basemap_failed">Mapa no disponible (%1$s); solo se muestra la ruta privada.</string>
     <string name="gps_color_pace">Colorear ruta por ritmo</string>
     <string name="gps_snapshot">Guardar imagen privada del mapa</string>
     <string name="gps_snapshot_saved">Imagen privada del mapa guardada</string>

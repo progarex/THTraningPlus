@@ -11,6 +11,23 @@
   original seed. Choose format, compatible score type, movements and prescribed
   reps/loads; add multiple blocks and optionally mark the workout GPS-capable.
   GPS availability is displayed with a location icon, not automatically enabled.
+- For-time creation accepts an optional ordered rep scheme such as `21-15-9`
+  or an increasing ladder `3-6-9-12` (hyphens or commas). Every rep-based
+  movement follows those round counts; distance, calorie and timed rows keep
+  their own quantities. Leave the scheme blank for a chipper/one ordered pass,
+  or use rounds for a fixed repeated circuit. If rounds are also entered they
+  must equal the scheme length (Android, web and backend reject mismatches).
+- AMRAP blocks scored as rounds + reps also accept a finite ladder (for example
+  `3-6-9-12-15-18`): list every round that could be reached. The score is
+  completed ladder rounds plus reps into the next round; reps beyond the last
+  listed round are rejected. Other AMRAP score types keep fixed reps.
+- Movements can occur repeatedly in the same block with independent quantities
+  and loads. Move up/down and remove operate on the individual occurrence, not
+  its catalog movement ID. Logging shows numbered prescription rows and the
+  scheme, then records finish time or completed reps at the time cap as before.
+  Definitions, drafts and result snapshots reuse the existing ordered JSON
+  lists and optional `repScheme`; no Room version change or result rewrite is
+  needed. Seed definitions remain unchanged.
 - Live activity entry defaults to GPS off and offers manual logging. Enabling
   GPS and starting requests precise location and, on Android 13+, notification
   permission. Device GPS must be enabled. No background-location permission,

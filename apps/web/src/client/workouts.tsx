@@ -28,6 +28,7 @@ export function validWorkout(value: unknown, movements: Movement[]): value is Wo
     if (!formatScores[block.format].includes(block.scoreType)) return false;
     if (block.format === 'FOR_TIME' && block.scoreType === 'TIME_OR_REPS' && !block.timeCapSec) return false;
     if (block.format === 'AMRAP' && !block.durationSec) return false;
+    if (block.repScheme?.length && block.rounds != null && block.rounds !== block.repScheme.length) return false;
     if ((['EMOM', 'INTERVALS', 'TABATA'].includes(block.format) || ['LOAD_SETS', 'EACH_ROUND_REPS', 'EACH_ROUND_TIME'].includes(block.scoreType)) && !block.rounds) return false;
     return block.items.every(item => {
       const movement = movements.find(entry => entry.key === item.movement);

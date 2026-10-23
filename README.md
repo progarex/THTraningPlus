@@ -23,6 +23,11 @@ exact key and require backend acceptance before publishing artifacts.
 See [production environment/OIDC/signing setup](apps/web/README.md#connected-android-releases).
 Only existing resources in `rg-opentrainingplus` are targeted by default.
 
+Pull requests and pushes use the consolidated
+[Build app workflow](.github/workflows/build-app.yml), covering the current web
+app, native Android checks/device matrix and retained legacy admin/backend
+checks. Production deployment remains a separate manual workflow.
+
 [Code migration map](docs/migration/code-map.md),
 [data verification status](docs/migration/data-verification.md),
 [cost model](docs/finops/singleapp-cost-model.md) and

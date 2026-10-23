@@ -1,4 +1,4 @@
-name: Native Android (offline verification)
+name: Build app (offline verification)
 
 on:
   push:
@@ -10,11 +10,29 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: build-app-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
+  web:
+    name: Current web application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24'
+      - run: npm ci --no-fund
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+
+  android:
+    name: Android lint, tests, and APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -52,7 +70,8 @@ jobs:
           path: apps/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-  device-tests:
+  android-device-tests:
+    name: Android device tests (API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -91,3 +110,45 @@ jobs:
             apps/android/**/build/reports/androidTests/
             apps/android/**/build/outputs/connected_android_test_additional_output/
           if-no-files-found: warn
+
+  admin:
+    name: Web administration and Dart contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: subosito/flutter-action@v2.19.0
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - run: make platforms admin-dependencies admin-verify
+      - name: Compile web client without production credentials
+        working-directory: apps/admin
+        run: flutter build web
+
+  backend:
+    name: Backend authorization
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: training_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d training_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGDATABASE: training_test
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - run: make backend-test

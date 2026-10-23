@@ -145,6 +145,7 @@ internal fun loadStudio(
                 personalRecord = prBlocks.isNotEmpty(),
                 notes = track?.notes?.takeIf(String::isNotBlank) ?: result?.notes.orEmpty(),
                 clubProvenance = result?.clubProvenance,
+                basemap = if (gps && route.isNotEmpty()) RouteBasemapStore(context).frozen(requireNotNull(track).id, route) else null,
             ),
             zones,
             store.choices(gps),

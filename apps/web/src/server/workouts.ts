@@ -32,6 +32,7 @@ export function validateWorkout(value: Workout): void {
     const implicitRounds = (block.format === 'EMOM' && block.durationSec && block.intervalSec &&
       block.durationSec % block.intervalSec === 0) || (block.format === 'INTERVALS' && block.items.length > 1);
     if (!allowed[block.format]?.includes(block.scoreType) || (block.format === 'AMRAP' && !block.durationSec) ||
+      (block.repScheme?.length && block.rounds != null && block.rounds !== block.repScheme.length) ||
       ((['EMOM', 'INTERVALS', 'TABATA'].includes(block.format) || ['LOAD_SETS', 'EACH_ROUND_REPS', 'EACH_ROUND_TIME'].includes(block.scoreType)) && !block.rounds && !implicitRounds))
       fail(400, 'INVALID_WORKOUT');
     for (const item of block.items) {
@@ -41,7 +42,8 @@ export function validateWorkout(value: Workout): void {
       const timedStation = ['INTERVALS', 'TABATA', 'EMOM', 'ENDURANCE', 'AMRAP'].includes(block.format) && item.durationSec != null;
       if (!field || present.length > 1 || (present.length === 1 && item[field] == null && !timedStation) ||
         (item.rxLoadKg && item.relativeLoad) ||
-        (block.scoreType === 'LOAD_SETS' && !item.reps))
+        (((block.scoreType === 'ROUNDS_REPS' && block.format !== 'DEATH_BY') || block.scoreType === 'LOAD_SETS') &&
+          field === 'reps' && item.reps == null && !(block.repScheme?.length && present.length === 0)))
         fail(400, 'INVALID_WORKOUT');
     }
   }

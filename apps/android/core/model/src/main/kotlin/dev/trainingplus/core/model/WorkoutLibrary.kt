@@ -109,6 +109,7 @@ data class LibraryWorkout(
     val description: String? = null,
     val optionalVestKg: RxLoad? = null,
     val gpsTracking: Boolean = false,
+    val clubProvenance: ClubProvenance? = null,
 ) {
     val supportsGps: Boolean get() = gpsTracking || blocks.any { it.autoFillFromGps }
 }

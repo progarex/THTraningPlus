@@ -29,3 +29,10 @@ supabase/.temp/
 .tooling/
 .toolchain/
 .dart-toolchain-check/
+**/node_modules/
+apps/web/dist/
+apps/web/public/
+apps/web/src/generated/
+apps/web/.artifacts/
+apps/web/test-results/
+apps/web/*.tsbuildinfo

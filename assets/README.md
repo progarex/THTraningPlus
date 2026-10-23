@@ -41,3 +41,11 @@ Variants:
 - Volt is only for PR badges.
 - Keep clear space around the mark equal to the plus sign's height.
 - Fonts are SIL Open Font License; see `licenses/`.
+
+## Original workout library
+
+`opentraining_workout_library.json` is an original library, generated 2026-10-23, with no third-party benchmark names. It contains 61 original prescriptions (including one multi-block strength session, `three-lift-ledger`) and preserves the 66 generic movement IDs and their English/Spanish definitions. Workout names use the schema's single name field; descriptions and movement names are bilingual. Existing category strings remain compatible, but GIRL, HERO and HYROX_SIM are not used.
+
+Regenerate deterministically with `node tools/seed/generate-library.mjs`; verify generated output and every prescription against `contracts/workout.schema.json` with `node tools/seed/generate-library.mjs --check`. The generator uses AJV from the existing `apps/admin-web` dependencies. `tools/seed/movements.json` is the retained catalog source. Android `LibraryRulesTest` also decodes the complete asset and validates format/score combinations, positive quantities and movement references.
+
+Android Room baseline 10 discards all older databases (including their import markers), so the original seed is imported once on the next launch. The library wire schema and import marker remain version 1; neither is a content revision.

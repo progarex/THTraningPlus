@@ -1,5 +1,34 @@
 # OpenTraining+ — offline-first training journal
 
+## Online clubs platform
+
+The current target is the [single-origin application](apps/web/README.md):
+one Node 24/Fastify API and React SPA, username/password authentication,
+one Linux deployment ZIP, App Service F1 and Azure SQL free offer.
+See [ADR 0019](docs/adr/0019-web-sessions-and-android-app-keys.md),
+[phase gates](docs/milestones/singleapp-phase-gates.md) and the
+[integration contract](docs/migration/singleapp-contract.md).
+The latest target separates SQL-backed web cookie sessions under
+`/api/web/v1` from Android app-key/JWT requests under `/api/app/v1`.
+The [current verification report](docs/qa/platform-20261023.md) records the
+deployed web/SQL app, native Android cutover, real-SQL and live-device acceptance,
+and remaining independent release gates. Historical local-only statements below
+are not the current deployment status. Personal workouts/results remain local;
+no implicit upload is introduced.
+
+Deployment automation uses the protected, manually dispatched
+[GitHub Actions connected release](.github/workflows/release.yml): verify web/SQL,
+deploy web, derive its URL, build/sign Android with a generated key, register that
+exact key and require backend acceptance before publishing artifacts.
+See [production environment/OIDC/signing setup](apps/web/README.md#connected-android-releases).
+Only existing resources in `rg-opentrainingplus` are targeted by default.
+
+[Code migration map](docs/migration/code-map.md),
+[data verification status](docs/migration/data-verification.md),
+[cost model](docs/finops/singleapp-cost-model.md) and
+[human-only actions](docs/handoffs/outside-scope-actions.md) describe the current
+scope. Earlier Azure/Flutter/Supabase architecture below is historical.
+
 ## Native Android specification update
 
 The newly supplied Android build specification is authoritative, as confirmed
@@ -16,13 +45,17 @@ replacement or data upload is implemented by M0.
 
 See [architecture decisions](docs/adr/) and the
 [M0 milestone status](docs/milestones/M0.md) for scope, verification and blockers.
-The supplied 135-workout/66-movement library is now bundled and imported into
+The original generated 60-workout/66-movement library is bundled and imported into
 Room offline; see the [M1 library slice](docs/milestones/M1-library.md).
 This is not yet completion of the Logging v2 score-entry and PR requirements.
 The current Android app requires a local profile before entering the main UI.
-It includes a Home screen, search-only seeded/custom library, multi-block
+It includes a Home dashboard, instantly filtered seeded/custom library, multi-block
 workout creation, per-block logging, durable drafts, offline result history/PRs
-and profile/preferences editing in Settings. Home offers Free run, Hike, Bike,
+and profile/preferences editing in Settings. Category chips now show results
+without requiring search text, superseding the earlier search-only behavior.
+Home offers a last-session card and SQL-aggregated weekly statistics; Results
+has list/calendar views with reusable offline result sharing.
+Home also offers Free run, Hike, Bike,
 Walk and Trail run with optional foreground GPS recording, including while the
 screen is locked. GPS-capable definitions show a location icon.
 See [offline logging delivery](docs/milestones/offline-logging.md) for score
@@ -31,6 +64,8 @@ and backup workflows have been removed. The new builder and GPS recorder are
 described in [Home and GPS tracking](docs/milestones/home-gps.md); interval
 timers and export replacements are not yet delivered. Equipment mapping is
 [proposed for review](docs/data/equipment-mapping.proposed.json), not applied.
+See [the dashboard sprint report](docs/milestones/offline-dashboard-sprint.md)
+for delivery scope, QA evidence and outstanding acceptance gates.
 The remaining delivery notes below are historical and do not describe the
 current new-only Android feature surface.
 
@@ -178,14 +213,12 @@ Gradle wrapper, Kotlin sources, Compose screens, and Android manifest. The
 existing Supabase schema and the separate web administration application are
 unchanged; this migration does not add cloud synchronization.
 
-The Android journal uses the existing schema-version-2 local JSON document inside
-a transactional SQLite row. Original sample IDs and canonical integer quantities
-are preserved. Use an explicit JSON export from the legacy Flutter application,
-then import it in Android Settings and confirm replacement. Backups may contain
-private training data. The new application ID is `dev.trainingplus.journal`;
-Android does **not** automatically migrate another app's private database.
-Keep the old installation and a backup until the imported data is verified.
-Automatic Android backup is disabled; user-selected file export is intentional.
+The Android journal uses Room baseline 10. All pre-baseline data is disposable:
+older databases and downgrade databases are destructively recreated, including
+settings, user-created training data and the bundled-library import marker.
+The new original seed is imported once into the fresh database; no legacy JSON
+journal or historical Room migration chain is retained. Only the exported
+`10.json` schema is maintained. See [seed provenance and regeneration](assets/README.md#original-workout-library).
 
 The legacy Flutter implementation remains in `apps/mobile` as a migration and
 behavior reference, not a second Android entry point. No iOS delivery is claimed.

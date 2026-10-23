@@ -14,6 +14,7 @@ android {
 dependencies {
     implementation(project(":core:domain"))
     api(libs.room.runtime)
+    implementation(libs.work.runtime)
     ksp(libs.room.compiler)
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.androidx.junit)

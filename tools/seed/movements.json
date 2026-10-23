@@ -1,0 +1,464 @@
+[
+  {
+    "key": "thruster",
+    "nameEn": "Thruster",
+    "nameEs": "Thruster",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "pull_up",
+    "nameEn": "Pull-up",
+    "nameEs": "Dominada",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "strict_pull_up",
+    "nameEn": "Strict pull-up",
+    "nameEs": "Dominada estricta",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "c2b_pull_up",
+    "nameEn": "Chest-to-bar pull-up",
+    "nameEs": "Dominada pecho a barra",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "l_pull_up",
+    "nameEn": "L-pull-up",
+    "nameEs": "Dominada en L",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "jumping_pull_up",
+    "nameEn": "Jumping pull-up",
+    "nameEs": "Dominada con salto",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "burpee_pull_up",
+    "nameEn": "Burpee pull-up",
+    "nameEs": "Burpee con dominada",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "clean_and_jerk",
+    "nameEn": "Clean & jerk",
+    "nameEs": "Cargada y envión",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "power_clean_and_jerk",
+    "nameEn": "Power clean & jerk",
+    "nameEs": "Cargada de potencia y envión",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "snatch",
+    "nameEn": "Snatch",
+    "nameEs": "Arrancada",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "squat_snatch",
+    "nameEn": "Squat snatch",
+    "nameEs": "Arrancada completa",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "power_snatch",
+    "nameEn": "Power snatch",
+    "nameEs": "Arrancada de potencia",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "deadlift",
+    "nameEn": "Deadlift",
+    "nameEs": "Peso muerto",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "hspu",
+    "nameEn": "Handstand push-up",
+    "nameEs": "Flexión en pino",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "ring_hspu",
+    "nameEn": "Ring handstand push-up",
+    "nameEs": "Flexión en pino en anillas",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "squat_clean",
+    "nameEn": "Squat clean",
+    "nameEs": "Cargada completa",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "power_clean",
+    "nameEn": "Power clean",
+    "nameEs": "Cargada de potencia",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "hang_power_clean",
+    "nameEn": "Hang power clean",
+    "nameEs": "Cargada colgante de potencia",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "ring_dip",
+    "nameEn": "Ring dip",
+    "nameEs": "Fondo en anillas",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "run",
+    "nameEn": "Run",
+    "nameEs": "Carrera",
+    "measure": "DISTANCE",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "run_backwards",
+    "nameEn": "Backwards run",
+    "nameEs": "Carrera hacia atrás",
+    "measure": "DISTANCE",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "kb_swing",
+    "nameEn": "Kettlebell swing",
+    "nameEs": "Swing con kettlebell",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "wall_ball",
+    "nameEn": "Wall ball",
+    "nameEs": "Wall ball",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "double_under",
+    "nameEn": "Double-under",
+    "nameEs": "Doble salto a la comba",
+    "measure": "REPS",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "sit_up",
+    "nameEn": "Sit-up",
+    "nameEs": "Abdominal",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "ghd_sit_up",
+    "nameEn": "GHD sit-up",
+    "nameEs": "Abdominal en GHD",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "push_up",
+    "nameEn": "Push-up",
+    "nameEs": "Flexión",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "ring_push_up",
+    "nameEn": "Ring push-up",
+    "nameEs": "Flexión en anillas",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "air_squat",
+    "nameEn": "Air squat",
+    "nameEs": "Sentadilla",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "pistol",
+    "nameEn": "Pistol (alternating)",
+    "nameEs": "Pistol (alternas)",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "box_jump",
+    "nameEn": "Box jump",
+    "nameEs": "Salto al cajón",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "burpee_box_jump",
+    "nameEn": "Burpee box jump-over",
+    "nameEs": "Burpee con salto al cajón",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "box_step_up",
+    "nameEn": "Box step-up",
+    "nameEs": "Subida al cajón",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "row",
+    "nameEn": "Row",
+    "nameEs": "Remo",
+    "measure": "DISTANCE",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "row_cal",
+    "nameEn": "Row (calories)",
+    "nameEs": "Remo (calorías)",
+    "measure": "CALORIES",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "ski",
+    "nameEn": "SkiErg",
+    "nameEs": "SkiErg",
+    "measure": "DISTANCE",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "ski_cal",
+    "nameEn": "SkiErg (calories)",
+    "nameEs": "SkiErg (calorías)",
+    "measure": "CALORIES",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "bike_cal",
+    "nameEn": "Air bike (calories)",
+    "nameEs": "Air bike (calorías)",
+    "measure": "CALORIES",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "overhead_squat",
+    "nameEn": "Overhead squat",
+    "nameEs": "Sentadilla overhead",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "back_squat",
+    "nameEn": "Back squat",
+    "nameEs": "Sentadilla trasera",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "front_squat",
+    "nameEn": "Front squat",
+    "nameEs": "Sentadilla frontal",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "bench_press",
+    "nameEn": "Bench press",
+    "nameEs": "Press banca",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "strict_press",
+    "nameEn": "Strict press",
+    "nameEs": "Press estricto",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "push_press",
+    "nameEn": "Push press",
+    "nameEs": "Push press",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "push_jerk",
+    "nameEn": "Push jerk",
+    "nameEs": "Push jerk",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "sdhp",
+    "nameEn": "Sumo deadlift high-pull",
+    "nameEs": "Peso muerto sumo al mentón",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "muscle_up",
+    "nameEn": "Muscle-up",
+    "nameEs": "Muscle-up",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "burpee",
+    "nameEn": "Burpee",
+    "nameEs": "Burpee",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "bar_facing_burpee",
+    "nameEn": "Bar-facing burpee",
+    "nameEs": "Burpee frente a la barra",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "back_extension",
+    "nameEn": "Back extension",
+    "nameEs": "Extensión lumbar",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "kte",
+    "nameEn": "Knees-to-elbows",
+    "nameEs": "Rodillas a codos",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "t2b",
+    "nameEn": "Toes-to-bar",
+    "nameEs": "Pies a barra",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "rope_climb",
+    "nameEn": "Rope climb",
+    "nameEs": "Subida a la cuerda",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "jumping_jack",
+    "nameEn": "Jumping jack",
+    "nameEs": "Jumping jack",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "walking_lunge",
+    "nameEn": "Walking lunge",
+    "nameEs": "Zancada caminando",
+    "measure": "REPS",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "plate_oh_lunge",
+    "nameEn": "Overhead plate walking lunge",
+    "nameEs": "Zancada con disco sobre la cabeza",
+    "measure": "DISTANCE",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "db_squat_clean",
+    "nameEn": "Dumbbell squat clean",
+    "nameEs": "Cargada completa con mancuernas",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "db_split_clean",
+    "nameEn": "Dumbbell split clean",
+    "nameEs": "Cargada en tijera con mancuernas",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "db_burpee_deadlift",
+    "nameEn": "Dumbbell burpee deadlift",
+    "nameEs": "Burpee con peso muerto con mancuernas",
+    "measure": "REPS",
+    "category": "WEIGHTLIFTING"
+  },
+  {
+    "key": "plate_run",
+    "nameEn": "Run holding a plate",
+    "nameEs": "Carrera con disco",
+    "measure": "DISTANCE",
+    "category": "MONOSTRUCTURAL"
+  },
+  {
+    "key": "sled_push",
+    "nameEn": "Sled push",
+    "nameEs": "Empuje de trineo",
+    "measure": "DISTANCE",
+    "category": "STRONGMAN"
+  },
+  {
+    "key": "sled_pull",
+    "nameEn": "Sled pull",
+    "nameEs": "Arrastre de trineo",
+    "measure": "DISTANCE",
+    "category": "STRONGMAN"
+  },
+  {
+    "key": "burpee_broad_jump",
+    "nameEn": "Burpee broad jump",
+    "nameEs": "Burpee con salto horizontal",
+    "measure": "DISTANCE",
+    "category": "GYMNASTICS"
+  },
+  {
+    "key": "farmers_carry",
+    "nameEn": "Farmer's carry",
+    "nameEs": "Paseo del granjero",
+    "measure": "DISTANCE",
+    "category": "STRONGMAN"
+  },
+  {
+    "key": "sandbag_lunge",
+    "nameEn": "Sandbag lunge",
+    "nameEs": "Zancada con saco",
+    "measure": "DISTANCE",
+    "category": "STRONGMAN"
+  },
+  {
+    "key": "rest",
+    "nameEn": "Rest",
+    "nameEs": "Descanso",
+    "measure": "TIME",
+    "category": "REST"
+  }
+]

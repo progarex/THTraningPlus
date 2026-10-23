@@ -1,1 +1,2171 @@
-{  "schemaVersion": 1,  "units": {   "load": "kg",   "distance": "m",   "duration": "s",   "box": "cm"  },  "notes": "Rx loads are standard metric conversions of the published imperial standards (male/female). Verify benchmark standards before publishing to users. HYROX-style sims use Open loads and are not official HYROX events.",  "scoreTypes": [   "TIME",   "TIME_OR_REPS",   "ROUNDS_REPS",   "ROUNDS",   "REPS",   "LOAD",   "LOAD_SETS",   "DISTANCE",   "DISTANCE_TIME",   "CALORIES",   "EACH_ROUND_REPS",   "EACH_ROUND_TIME",   "COMPLETION"  ],  "movements": [   {    "key": "thruster",    "nameEn": "Thruster",    "nameEs": "Thruster",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "pull_up",    "nameEn": "Pull-up",    "nameEs": "Dominada",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "strict_pull_up",    "nameEn": "Strict pull-up",    "nameEs": "Dominada estricta",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "c2b_pull_up",    "nameEn": "Chest-to-bar pull-up",    "nameEs": "Dominada pecho a barra",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "l_pull_up",    "nameEn": "L-pull-up",    "nameEs": "Dominada en L",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "jumping_pull_up",    "nameEn": "Jumping pull-up",    "nameEs": "Dominada con salto",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "burpee_pull_up",    "nameEn": "Burpee pull-up",    "nameEs": "Burpee con dominada",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "clean_and_jerk",    "nameEn": "Clean & jerk",    "nameEs": "Cargada y envión",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "power_clean_and_jerk",    "nameEn": "Power clean & jerk",    "nameEs": "Cargada de potencia y envión",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "snatch",    "nameEn": "Snatch",    "nameEs": "Arrancada",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "squat_snatch",    "nameEn": "Squat snatch",    "nameEs": "Arrancada completa",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "power_snatch",    "nameEn": "Power snatch",    "nameEs": "Arrancada de potencia",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "deadlift",    "nameEn": "Deadlift",    "nameEs": "Peso muerto",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "hspu",    "nameEn": "Handstand push-up",    "nameEs": "Flexión en pino",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "ring_hspu",    "nameEn": "Ring handstand push-up",    "nameEs": "Flexión en pino en anillas",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "squat_clean",    "nameEn": "Squat clean",    "nameEs": "Cargada completa",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "power_clean",    "nameEn": "Power clean",    "nameEs": "Cargada de potencia",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "hang_power_clean",    "nameEn": "Hang power clean",    "nameEs": "Cargada colgante de potencia",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "ring_dip",    "nameEn": "Ring dip",    "nameEs": "Fondo en anillas",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "run",    "nameEn": "Run",    "nameEs": "Carrera",    "measure": "DISTANCE",    "category": "MONOSTRUCTURAL"   },   {    "key": "run_backwards",    "nameEn": "Backwards run",    "nameEs": "Carrera hacia atrás",    "measure": "DISTANCE",    "category": "MONOSTRUCTURAL"   },   {    "key": "kb_swing",    "nameEn": "Kettlebell swing",    "nameEs": "Swing con kettlebell",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "wall_ball",    "nameEn": "Wall ball",    "nameEs": "Wall ball",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "double_under",    "nameEn": "Double-under",    "nameEs": "Doble salto a la comba",    "measure": "REPS",    "category": "MONOSTRUCTURAL"   },   {    "key": "sit_up",    "nameEn": "Sit-up",    "nameEs": "Abdominal",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "ghd_sit_up",    "nameEn": "GHD sit-up",    "nameEs": "Abdominal en GHD",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "push_up",    "nameEn": "Push-up",    "nameEs": "Flexión",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "ring_push_up",    "nameEn": "Ring push-up",    "nameEs": "Flexión en anillas",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "air_squat",    "nameEn": "Air squat",    "nameEs": "Sentadilla",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "pistol",    "nameEn": "Pistol (alternating)",    "nameEs": "Pistol (alternas)",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "box_jump",    "nameEn": "Box jump",    "nameEs": "Salto al cajón",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "burpee_box_jump",    "nameEn": "Burpee box jump-over",    "nameEs": "Burpee con salto al cajón",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "box_step_up",    "nameEn": "Box step-up",    "nameEs": "Subida al cajón",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "row",    "nameEn": "Row",    "nameEs": "Remo",    "measure": "DISTANCE",    "category": "MONOSTRUCTURAL"   },   {    "key": "row_cal",    "nameEn": "Row (calories)",    "nameEs": "Remo (calorías)",    "measure": "CALORIES",    "category": "MONOSTRUCTURAL"   },   {    "key": "ski",    "nameEn": "SkiErg",    "nameEs": "SkiErg",    "measure": "DISTANCE",    "category": "MONOSTRUCTURAL"   },   {    "key": "ski_cal",    "nameEn": "SkiErg (calories)",    "nameEs": "SkiErg (calorías)",    "measure": "CALORIES",    "category": "MONOSTRUCTURAL"   },   {    "key": "bike_cal",    "nameEn": "Air bike (calories)",    "nameEs": "Air bike (calorías)",    "measure": "CALORIES",    "category": "MONOSTRUCTURAL"   },   {    "key": "overhead_squat",    "nameEn": "Overhead squat",    "nameEs": "Sentadilla overhead",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "back_squat",    "nameEn": "Back squat",    "nameEs": "Sentadilla trasera",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "front_squat",    "nameEn": "Front squat",    "nameEs": "Sentadilla frontal",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "bench_press",    "nameEn": "Bench press",    "nameEs": "Press banca",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "strict_press",    "nameEn": "Strict press",    "nameEs": "Press estricto",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "push_press",    "nameEn": "Push press",    "nameEs": "Push press",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "push_jerk",    "nameEn": "Push jerk",    "nameEs": "Push jerk",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "sdhp",    "nameEn": "Sumo deadlift high-pull",    "nameEs": "Peso muerto sumo al mentón",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "muscle_up",    "nameEn": "Muscle-up",    "nameEs": "Muscle-up",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "burpee",    "nameEn": "Burpee",    "nameEs": "Burpee",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "bar_facing_burpee",    "nameEn": "Bar-facing burpee",    "nameEs": "Burpee frente a la barra",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "back_extension",    "nameEn": "Back extension",    "nameEs": "Extensión lumbar",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "kte",    "nameEn": "Knees-to-elbows",    "nameEs": "Rodillas a codos",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "t2b",    "nameEn": "Toes-to-bar",    "nameEs": "Pies a barra",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "rope_climb",    "nameEn": "Rope climb",    "nameEs": "Subida a la cuerda",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "jumping_jack",    "nameEn": "Jumping jack",    "nameEs": "Jumping jack",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "walking_lunge",    "nameEn": "Walking lunge",    "nameEs": "Zancada caminando",    "measure": "REPS",    "category": "GYMNASTICS"   },   {    "key": "plate_oh_lunge",    "nameEn": "Overhead plate walking lunge",    "nameEs": "Zancada con disco sobre la cabeza",    "measure": "DISTANCE",    "category": "GYMNASTICS"   },   {    "key": "db_squat_clean",    "nameEn": "Dumbbell squat clean",    "nameEs": "Cargada completa con mancuernas",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "db_split_clean",    "nameEn": "Dumbbell split clean",    "nameEs": "Cargada en tijera con mancuernas",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "db_burpee_deadlift",    "nameEn": "Dumbbell burpee deadlift",    "nameEs": "Burpee con peso muerto con mancuernas",    "measure": "REPS",    "category": "WEIGHTLIFTING"   },   {    "key": "plate_run",    "nameEn": "Run holding a plate",    "nameEs": "Carrera con disco",    "measure": "DISTANCE",    "category": "MONOSTRUCTURAL"   },   {    "key": "sled_push",    "nameEn": "Sled push",    "nameEs": "Empuje de trineo",    "measure": "DISTANCE",    "category": "STRONGMAN"   },   {    "key": "sled_pull",    "nameEn": "Sled pull",    "nameEs": "Arrastre de trineo",    "measure": "DISTANCE",    "category": "STRONGMAN"   },   {    "key": "burpee_broad_jump",    "nameEn": "Burpee broad jump",    "nameEs": "Burpee con salto horizontal",    "measure": "DISTANCE",    "category": "GYMNASTICS"   },   {    "key": "farmers_carry",    "nameEn": "Farmer's carry",    "nameEs": "Paseo del granjero",    "measure": "DISTANCE",    "category": "STRONGMAN"   },   {    "key": "sandbag_lunge",    "nameEn": "Sandbag lunge",    "nameEs": "Zancada con saco",    "measure": "DISTANCE",    "category": "STRONGMAN"   },   {    "key": "rest",    "nameEn": "Rest",    "nameEs": "Descanso",    "measure": "TIME",    "category": "REST"   }  ],  "workouts": [   {    "id": "fran",    "name": "Fran",    "category": "GIRL",    "benchmarkKey": "fran",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "thruster",        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "pull_up"       }      ],      "repScheme": [       21,       15,       9      ]     }    ],    "tags": [     "couplet",     "short"    ]   },   {    "id": "grace",    "name": "Grace",    "category": "GIRL",    "benchmarkKey": "grace",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "clean_and_jerk",        "reps": 30,        "rxLoadKg": {         "male": 61,         "female": 43        }       }      ]     }    ],    "tags": [     "single",     "short"    ]   },   {    "id": "isabel",    "name": "Isabel",    "category": "GIRL",    "benchmarkKey": "isabel",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "snatch",        "reps": 30,        "rxLoadKg": {         "male": 61,         "female": 43        }       }      ]     }    ],    "tags": [     "single",     "short"    ]   },   {    "id": "diane",    "name": "Diane",    "category": "GIRL",    "benchmarkKey": "diane",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "deadlift",        "rxLoadKg": {         "male": 102,         "female": 70        }       },       {        "movement": "hspu"       }      ],      "repScheme": [       21,       15,       9      ]     }    ],    "tags": [     "couplet",     "short"    ]   },   {    "id": "elizabeth",    "name": "Elizabeth",    "category": "GIRL",    "benchmarkKey": "elizabeth",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "squat_clean",        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "ring_dip"       }      ],      "repScheme": [       21,       15,       9      ]     }    ],    "tags": [     "couplet",     "short"    ]   },   {    "id": "helen",    "name": "Helen",    "category": "GIRL",    "benchmarkKey": "helen",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "kb_swing",        "reps": 21,        "rxLoadKg": {         "male": 24,         "female": 16        }       },       {        "movement": "pull_up",        "reps": 12       }      ],      "rounds": 3     }    ],    "tags": [     "triplet",     "medium"    ]   },   {    "id": "karen",    "name": "Karen",    "category": "GIRL",    "benchmarkKey": "karen",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "wall_ball",        "reps": 150,        "rxLoadKg": {         "male": 9,         "female": 6        },        "note": "Target 3 m / 2.7 m"       }      ]     }    ],    "tags": [     "single",     "medium"    ]   },   {    "id": "annie",    "name": "Annie",    "category": "GIRL",    "benchmarkKey": "annie",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "double_under"       },       {        "movement": "sit_up"       }      ],      "repScheme": [       50,       40,       30,       20,       10      ]     }    ],    "tags": [     "couplet",     "short"    ]   },   {    "id": "cindy",    "name": "Cindy",    "category": "GIRL",    "benchmarkKey": "cindy",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "pull_up",        "reps": 5       },       {        "movement": "push_up",        "reps": 10       },       {        "movement": "air_squat",        "reps": 15       }      ],      "durationSec": 1200     }    ],    "tags": [     "triplet",     "long",     "bodyweight"    ]   },   {    "id": "mary",    "name": "Mary",    "category": "GIRL",    "benchmarkKey": "mary",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "hspu",        "reps": 5       },       {        "movement": "pistol",        "reps": 10       },       {        "movement": "pull_up",        "reps": 15       }      ],      "durationSec": 1200     }    ],    "tags": [     "triplet",     "long",     "bodyweight"    ]   },   {    "id": "chelsea",    "name": "Chelsea",    "category": "GIRL",    "benchmarkKey": "chelsea",    "blocks": [     {      "format": "EMOM",      "scoreType": "ROUNDS",      "items": [       {        "movement": "pull_up",        "reps": 5       },       {        "movement": "push_up",        "reps": 10       },       {        "movement": "air_squat",        "reps": 15       }      ],      "durationSec": 1800,      "intervalSec": 60,      "note": "Score = minutes completed (max 30)"     }    ],    "tags": [     "bodyweight",     "long"    ]   },   {    "id": "angie",    "name": "Angie",    "category": "GIRL",    "benchmarkKey": "angie",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "pull_up",        "reps": 100       },       {        "movement": "push_up",        "reps": 100       },       {        "movement": "sit_up",        "reps": 100       },       {        "movement": "air_squat",        "reps": 100       }      ],      "note": "Complete all reps of each movement before moving on"     }    ],    "tags": [     "chipper",     "bodyweight"    ]   },   {    "id": "barbara",    "name": "Barbara",    "category": "GIRL",    "benchmarkKey": "barbara",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "pull_up",        "reps": 20       },       {        "movement": "push_up",        "reps": 30       },       {        "movement": "sit_up",        "reps": 40       },       {        "movement": "air_squat",        "reps": 50       }      ],      "rounds": 5,      "restBetweenRoundsSec": 180,      "splitsOptional": true,      "note": "Rest 3 minutes between rounds; score total work time"     }    ],    "tags": [     "bodyweight",     "long"    ]   },   {    "id": "candy",    "name": "Candy",    "category": "GIRL",    "benchmarkKey": "candy",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "pull_up",        "reps": 20       },       {        "movement": "push_up",        "reps": 40       },       {        "movement": "air_squat",        "reps": 60       }      ],      "rounds": 5     }    ],    "tags": [     "bodyweight",     "long"    ]   },   {    "id": "maggie",    "name": "Maggie",    "category": "GIRL",    "benchmarkKey": "maggie",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "hspu",        "reps": 20       },       {        "movement": "pull_up",        "reps": 40       },       {        "movement": "pistol",        "reps": 60       }      ],      "rounds": 5     }    ],    "tags": [     "bodyweight",     "long"    ]   },   {    "id": "eva",    "name": "Eva",    "category": "GIRL",    "benchmarkKey": "eva",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 800       },       {        "movement": "kb_swing",        "reps": 30,        "rxLoadKg": {         "male": 32,         "female": 24        }       },       {        "movement": "pull_up",        "reps": 30       }      ],      "rounds": 5     }    ],    "tags": [     "triplet",     "long"    ]   },   {    "id": "kelly",    "name": "Kelly",    "category": "GIRL",    "benchmarkKey": "kelly",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "box_jump",        "reps": 30,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "wall_ball",        "reps": 30,        "rxLoadKg": {         "male": 9,         "female": 6        }       }      ],      "rounds": 5     }    ],    "tags": [     "triplet",     "long"    ]   },   {    "id": "jackie",    "name": "Jackie",    "category": "GIRL",    "benchmarkKey": "jackie",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "thruster",        "reps": 50,        "rxLoadKg": {         "male": 20,         "female": 15        }       },       {        "movement": "pull_up",        "reps": 30       }      ]     }    ],    "tags": [     "triplet",     "medium"    ]   },   {    "id": "nancy",    "name": "Nancy",    "category": "GIRL",    "benchmarkKey": "nancy",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "overhead_squat",        "reps": 15,        "rxLoadKg": {         "male": 43,         "female": 29        }       }      ],      "rounds": 5     }    ],    "tags": [     "couplet",     "medium"    ]   },   {    "id": "linda",    "name": "Linda",    "category": "GIRL",    "benchmarkKey": "linda",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "deadlift",        "relativeLoad": {         "of": "BODYWEIGHT",         "factor": 1.5        }       },       {        "movement": "bench_press",        "relativeLoad": {         "of": "BODYWEIGHT",         "factor": 1.0        }       },       {        "movement": "squat_clean",        "relativeLoad": {         "of": "BODYWEIGHT",         "factor": 0.75        }       }      ],      "repScheme": [       10,       9,       8,       7,       6,       5,       4,       3,       2,       1      ]     }    ],    "tags": [     "triplet",     "heavy"    ],    "description": "Also known as “Three Bars of Death”"   },   {    "id": "lynne",    "name": "Lynne",    "category": "GIRL",    "benchmarkKey": "lynne",    "blocks": [     {      "format": "MAX_REPS",      "scoreType": "REPS",      "items": [       {        "movement": "bench_press",        "relativeLoad": {         "of": "BODYWEIGHT",         "factor": 1.0        },        "note": "Max reps"       },       {        "movement": "pull_up",        "note": "Max reps"       }      ],      "rounds": 5,      "note": "5 rounds for max reps, no time component; score total reps"     }    ],    "tags": [     "couplet"    ]   },   {    "id": "amanda",    "name": "Amanda",    "category": "GIRL",    "benchmarkKey": "amanda",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "muscle_up"       },       {        "movement": "squat_snatch",        "rxLoadKg": {         "male": 61,         "female": 43        }       }      ],      "repScheme": [       9,       7,       5      ]     }    ],    "tags": [     "couplet",     "short"    ]   },   {    "id": "gwen",    "name": "Gwen",    "category": "GIRL",    "benchmarkKey": "gwen",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "clean_and_jerk"       }      ],      "repScheme": [       15,       12,       9      ],      "note": "Unbroken touch-and-go sets, rest as needed; same load every set; score = load"     }    ],    "tags": [     "heavy"    ]   },   {    "id": "nicole",    "name": "Nicole",    "category": "GIRL",    "benchmarkKey": "nicole",    "blocks": [     {      "format": "AMRAP",      "scoreType": "REPS",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "pull_up",        "note": "Max reps"       }      ],      "durationSec": 1200,      "note": "Score = total pull-ups"     }    ],    "tags": [     "couplet",     "long"    ]   },   {    "id": "hope",    "name": "Hope",    "category": "GIRL",    "benchmarkKey": "hope",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "REPS",      "items": [       {        "movement": "burpee",        "durationSec": 60       },       {        "movement": "power_snatch",        "durationSec": 60,        "rxLoadKg": {         "male": 34,         "female": 25        }       },       {        "movement": "box_jump",        "durationSec": 60,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "thruster",        "durationSec": 60,        "rxLoadKg": {         "male": 34,         "female": 25        }       },       {        "movement": "c2b_pull_up",        "durationSec": 60       }      ],      "rounds": 3,      "restBetweenRoundsSec": 60,      "note": "1 minute per station; score = total reps"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "grettel",    "name": "Grettel",    "category": "GIRL",    "benchmarkKey": "grettel",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "power_clean_and_jerk",        "reps": 3,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "bar_facing_burpee",        "reps": 3       }      ],      "rounds": 10     }    ],    "tags": [     "couplet",     "medium"    ]   },   {    "id": "ingrid",    "name": "Ingrid",    "category": "GIRL",    "benchmarkKey": "ingrid",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "snatch",        "reps": 3,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "bar_facing_burpee",        "reps": 3       }      ],      "rounds": 10     }    ],    "tags": [     "couplet",     "medium"    ]   },   {    "id": "ellen",    "name": "Ellen",    "category": "GIRL",    "benchmarkKey": "ellen",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "burpee",        "reps": 20       },       {        "movement": "kb_swing",        "reps": 21,        "rxLoadKg": {         "male": 24,         "female": 16        }       },       {        "movement": "thruster",        "reps": 12,        "rxLoadKg": {         "male": 43,         "female": 29        }       }      ],      "rounds": 3     }    ],    "tags": [     "triplet",     "medium"    ]   },   {    "id": "nasty_girls",    "name": "Nasty Girls",    "category": "GIRL",    "benchmarkKey": "nasty_girls",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "air_squat",        "reps": 50       },       {        "movement": "muscle_up",        "reps": 7       },       {        "movement": "hang_power_clean",        "reps": 10,        "rxLoadKg": {         "male": 61,         "female": 43        }       }      ],      "rounds": 3     }    ],    "tags": [     "triplet",     "medium"    ]   },   {    "id": "christine",    "name": "Christine",    "category": "GIRL",    "benchmarkKey": "christine",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "row",        "distanceM": 500       },       {        "movement": "deadlift",        "reps": 12,        "relativeLoad": {         "of": "BODYWEIGHT",         "factor": 1.0        }       },       {        "movement": "box_jump",        "reps": 21,        "rxBoxCm": {         "male": 50,         "female": 50        }       }      ],      "rounds": 3     }    ],    "tags": [     "triplet",     "medium"    ]   },   {    "id": "murph",    "name": "Murph",    "category": "HERO",    "benchmarkKey": "murph",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1609       },       {        "movement": "pull_up",        "reps": 100       },       {        "movement": "push_up",        "reps": 200       },       {        "movement": "air_squat",        "reps": 300       },       {        "movement": "run",        "distanceM": 1609       }      ],      "splitsOptional": true,      "note": "Partition pull-ups, push-ups and squats as needed"     }    ],    "tags": [     "chipper",     "long"    ],    "optionalVestKg": {     "male": 9,     "female": 6    }   },   {    "id": "dt",    "name": "DT",    "category": "HERO",    "benchmarkKey": "dt",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "deadlift",        "reps": 12,        "rxLoadKg": {         "male": 70,         "female": 48        }       },       {        "movement": "hang_power_clean",        "reps": 9,        "rxLoadKg": {         "male": 70,         "female": 48        }       },       {        "movement": "push_jerk",        "reps": 6,        "rxLoadKg": {         "male": 70,         "female": 48        }       }      ],      "rounds": 5     }    ],    "tags": [     "barbell",     "medium"    ]   },   {    "id": "michael",    "name": "Michael",    "category": "HERO",    "benchmarkKey": "michael",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 800       },       {        "movement": "back_extension",        "reps": 50       },       {        "movement": "sit_up",        "reps": 50       }      ],      "rounds": 3     }    ],    "tags": [     "long"    ]   },   {    "id": "badger",    "name": "Badger",    "category": "HERO",    "benchmarkKey": "badger",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "squat_clean",        "reps": 30,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "pull_up",        "reps": 30       },       {        "movement": "run",        "distanceM": 800       }      ],      "rounds": 3     }    ],    "tags": [     "long"    ]   },   {    "id": "jt",    "name": "JT",    "category": "HERO",    "benchmarkKey": "jt",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "hspu"       },       {        "movement": "ring_dip"       },       {        "movement": "push_up"       }      ],      "repScheme": [       21,       15,       9      ]     }    ],    "tags": [     "bodyweight",     "short"    ]   },   {    "id": "nate",    "name": "Nate",    "category": "HERO",    "benchmarkKey": "nate",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "muscle_up",        "reps": 2       },       {        "movement": "hspu",        "reps": 4       },       {        "movement": "kb_swing",        "reps": 8,        "rxLoadKg": {         "male": 32,         "female": 24        }       }      ],      "durationSec": 1200     }    ],    "tags": [     "long"    ]   },   {    "id": "randy",    "name": "Randy",    "category": "HERO",    "benchmarkKey": "randy",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "power_snatch",        "reps": 75,        "rxLoadKg": {         "male": 34,         "female": 25        }       }      ]     }    ],    "tags": [     "single",     "short"    ]   },   {    "id": "ryan",    "name": "Ryan",    "category": "HERO",    "benchmarkKey": "ryan",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "muscle_up",        "reps": 7       },       {        "movement": "burpee",        "reps": 21,        "note": "Touch a target 30 cm above max reach"       }      ],      "rounds": 5     }    ],    "tags": [     "couplet"    ]   },   {    "id": "josh",    "name": "Josh",    "category": "HERO",    "benchmarkKey": "josh",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "overhead_squat",        "reps": 21,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "pull_up",        "reps": 42       },       {        "movement": "overhead_squat",        "reps": 15,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "pull_up",        "reps": 30       },       {        "movement": "overhead_squat",        "reps": 9,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "pull_up",        "reps": 18       }      ]     }    ],    "tags": [     "couplet"    ]   },   {    "id": "daniel",    "name": "Daniel",    "category": "HERO",    "benchmarkKey": "daniel",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "pull_up",        "reps": 50       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "thruster",        "reps": 21,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "run",        "distanceM": 800       },       {        "movement": "thruster",        "reps": 21,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "pull_up",        "reps": 50       }      ]     }    ],    "tags": [     "chipper"    ]   },   {    "id": "jason",    "name": "Jason",    "category": "HERO",    "benchmarkKey": "jason",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "air_squat",        "reps": 100       },       {        "movement": "muscle_up",        "reps": 5       },       {        "movement": "air_squat",        "reps": 75       },       {        "movement": "muscle_up",        "reps": 10       },       {        "movement": "air_squat",        "reps": 50       },       {        "movement": "muscle_up",        "reps": 15       },       {        "movement": "air_squat",        "reps": 25       },       {        "movement": "muscle_up",        "reps": 20       }      ]     }    ],    "tags": [     "bodyweight"    ]   },   {    "id": "nutts",    "name": "Nutts",    "category": "HERO",    "benchmarkKey": "nutts",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "hspu",        "reps": 10       },       {        "movement": "deadlift",        "reps": 15,        "rxLoadKg": {         "male": 113,         "female": 75        }       },       {        "movement": "box_jump",        "reps": 25,        "rxBoxCm": {         "male": 76,         "female": 61        }       },       {        "movement": "pull_up",        "reps": 50       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 9,         "female": 6        }       },       {        "movement": "double_under",        "reps": 200       },       {        "movement": "plate_run",        "distanceM": 400,        "rxLoadKg": {         "male": 20,         "female": 10        }       }      ]     }    ],    "tags": [     "chipper",     "long"    ]   },   {    "id": "the_seven",    "name": "The Seven",    "category": "HERO",    "benchmarkKey": "the_seven",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "hspu",        "reps": 7       },       {        "movement": "thruster",        "reps": 7,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "kte",        "reps": 7       },       {        "movement": "deadlift",        "reps": 7,        "rxLoadKg": {         "male": 111,         "female": 75        }       },       {        "movement": "burpee",        "reps": 7       },       {        "movement": "kb_swing",        "reps": 7,        "rxLoadKg": {         "male": 32,         "female": 24        }       },       {        "movement": "pull_up",        "reps": 7       }      ],      "rounds": 7     }    ],    "tags": [     "long"    ]   },   {    "id": "kalsu",    "name": "Kalsu",    "category": "HERO",    "benchmarkKey": "kalsu",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "thruster",        "reps": 100,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "burpee",        "reps": 5,        "note": "Every minute on the minute, starting at 0:00"       }      ],      "note": "Start with 5 burpees, then thrusters; perform 5 burpees at the top of every minute until 100 thrusters are done"     }    ],    "tags": [     "long",     "heavy"    ]   },   {    "id": "chad",    "name": "Chad",    "category": "HERO",    "benchmarkKey": "chad",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "box_step_up",        "reps": 1000,        "rxLoadKg": {         "male": 20,         "female": 15        },        "rxBoxCm": {         "male": 50,         "female": 50        },        "note": "Wearing a ruck/vest"       }      ]     }    ],    "tags": [     "long",     "endurance"    ]   },   {    "id": "lumberjack_20",    "name": "Lumberjack 20",    "category": "HERO",    "benchmarkKey": "lumberjack_20",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "deadlift",        "reps": 20,        "rxLoadKg": {         "male": 125,         "female": 84        }       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "kb_swing",        "reps": 20,        "rxLoadKg": {         "male": 32,         "female": 24        }       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "overhead_squat",        "reps": 20,        "rxLoadKg": {         "male": 52,         "female": 34        }       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "burpee",        "reps": 20       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "c2b_pull_up",        "reps": 20       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "box_jump",        "reps": 20,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "db_squat_clean",        "reps": 20,        "rxLoadKg": {         "male": 22.5,         "female": 15        }       },       {        "movement": "run",        "distanceM": 400       }      ]     }    ],    "tags": [     "chipper",     "long"    ]   },   {    "id": "griff",    "name": "Griff",    "category": "HERO",    "benchmarkKey": "griff",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 800       },       {        "movement": "run_backwards",        "distanceM": 400       },       {        "movement": "run",        "distanceM": 800       },       {        "movement": "run_backwards",        "distanceM": 400       }      ]     }    ],    "tags": [     "running"    ]   },   {    "id": "jerry",    "name": "Jerry",    "category": "HERO",    "benchmarkKey": "jerry",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1609       },       {        "movement": "row",        "distanceM": 2000       },       {        "movement": "run",        "distanceM": 1609       }      ],      "splitsOptional": true     }    ],    "tags": [     "endurance"    ]   },   {    "id": "hansen",    "name": "Hansen",    "category": "HERO",    "benchmarkKey": "hansen",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "kb_swing",        "reps": 30,        "rxLoadKg": {         "male": 32,         "female": 24        }       },       {        "movement": "burpee",        "reps": 30       },       {        "movement": "ghd_sit_up",        "reps": 30       }      ],      "rounds": 5     }    ],    "tags": [     "long"    ]   },   {    "id": "bull",    "name": "Bull",    "category": "HERO",    "benchmarkKey": "bull",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "double_under",        "reps": 200       },       {        "movement": "overhead_squat",        "reps": 50,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "pull_up",        "reps": 50       },       {        "movement": "run",        "distanceM": 1609       }      ],      "rounds": 2     }    ],    "tags": [     "long"    ]   },   {    "id": "holleyman",    "name": "Holleyman",    "category": "HERO",    "benchmarkKey": "holleyman",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "wall_ball",        "reps": 5,        "rxLoadKg": {         "male": 9,         "female": 6        }       },       {        "movement": "hspu",        "reps": 3       },       {        "movement": "power_clean",        "reps": 1,        "rxLoadKg": {         "male": 102,         "female": 70        }       }      ],      "rounds": 30     }    ],    "tags": [     "long"    ]   },   {    "id": "glen",    "name": "Glen",    "category": "HERO",    "benchmarkKey": "glen",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "clean_and_jerk",        "reps": 30,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "run",        "distanceM": 1609       },       {        "movement": "rope_climb",        "reps": 10       },       {        "movement": "run",        "distanceM": 1609       },       {        "movement": "burpee",        "reps": 100       }      ]     }    ],    "tags": [     "chipper",     "long"    ]   },   {    "id": "tommy_v",    "name": "Tommy V",    "category": "HERO",    "benchmarkKey": "tommy_v",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "thruster",        "reps": 21,        "rxLoadKg": {         "male": 52,         "female": 34        }       },       {        "movement": "rope_climb",        "reps": 12       },       {        "movement": "thruster",        "reps": 15,        "rxLoadKg": {         "male": 52,         "female": 34        }       },       {        "movement": "rope_climb",        "reps": 9       },       {        "movement": "thruster",        "reps": 9,        "rxLoadKg": {         "male": 52,         "female": 34        }       },       {        "movement": "rope_climb",        "reps": 6       }      ]     }    ],    "tags": [     "couplet"    ]   },   {    "id": "mr_joshua",    "name": "Mr. Joshua",    "category": "HERO",    "benchmarkKey": "mr_joshua",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "ghd_sit_up",        "reps": 30       },       {        "movement": "deadlift",        "reps": 15,        "rxLoadKg": {         "male": 113,         "female": 75        }       }      ],      "rounds": 5     }    ],    "tags": [     "long"    ]   },   {    "id": "whitten",    "name": "Whitten",    "category": "HERO",    "benchmarkKey": "whitten",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "kb_swing",        "reps": 22,        "rxLoadKg": {         "male": 32,         "female": 24        }       },       {        "movement": "box_jump",        "reps": 22,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "burpee",        "reps": 22       },       {        "movement": "wall_ball",        "reps": 22,        "rxLoadKg": {         "male": 9,         "female": 6        }       }      ],      "rounds": 5     }    ],    "tags": [     "long"    ]   },   {    "id": "mcghee",    "name": "McGhee",    "category": "HERO",    "benchmarkKey": "mcghee",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "deadlift",        "reps": 5,        "rxLoadKg": {         "male": 125,         "female": 84        }       },       {        "movement": "push_up",        "reps": 13       },       {        "movement": "box_jump",        "reps": 9,        "rxBoxCm": {         "male": 60,         "female": 50        }       }      ],      "durationSec": 1800     }    ],    "tags": [     "long"    ]   },   {    "id": "blake",    "name": "Blake",    "category": "HERO",    "benchmarkKey": "blake",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "plate_oh_lunge",        "distanceM": 30,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "box_jump",        "reps": 30,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "wall_ball",        "reps": 20,        "rxLoadKg": {         "male": 9,         "female": 6        }       },       {        "movement": "hspu",        "reps": 10       }      ],      "rounds": 4     }    ],    "tags": [     "long"    ]   },   {    "id": "danny",    "name": "Danny",    "category": "HERO",    "benchmarkKey": "danny",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "box_jump",        "reps": 30,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "push_press",        "reps": 20,        "rxLoadKg": {         "male": 52,         "female": 34        }       },       {        "movement": "pull_up",        "reps": 30       }      ],      "durationSec": 1200     }    ],    "tags": [     "long"    ]   },   {    "id": "garrett",    "name": "Garrett",    "category": "HERO",    "benchmarkKey": "garrett",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "air_squat",        "reps": 75       },       {        "movement": "ring_hspu",        "reps": 25       },       {        "movement": "l_pull_up",        "reps": 25       }      ],      "rounds": 3     }    ],    "tags": [     "bodyweight",     "long"    ]   },   {    "id": "wittman",    "name": "Wittman",    "category": "HERO",    "benchmarkKey": "wittman",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "kb_swing",        "reps": 15,        "rxLoadKg": {         "male": 24,         "female": 16        }       },       {        "movement": "power_clean",        "reps": 15,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "box_jump",        "reps": 15,        "rxBoxCm": {         "male": 60,         "female": 50        }       }      ],      "rounds": 7     }    ],    "tags": [     "long"    ]   },   {    "id": "erin",    "name": "Erin",    "category": "HERO",    "benchmarkKey": "erin",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "db_split_clean",        "reps": 15,        "rxLoadKg": {         "male": 20,         "female": 15        }       },       {        "movement": "pull_up",        "reps": 21       }      ],      "rounds": 5     }    ],    "tags": [     "couplet"    ]   },   {    "id": "luce",    "name": "Luce",    "category": "HERO",    "benchmarkKey": "luce",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "muscle_up",        "reps": 10       },       {        "movement": "air_squat",        "reps": 100       }      ],      "rounds": 3     }    ],    "tags": [     "long"    ],    "optionalVestKg": {     "male": 9,     "female": 6    }   },   {    "id": "moore",    "name": "Moore",    "category": "HERO",    "benchmarkKey": "moore",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "rope_climb",        "reps": 1       },       {        "movement": "run",        "distanceM": 400       },       {        "movement": "hspu",        "note": "Max reps"       }      ],      "durationSec": 1200     }    ],    "tags": [     "long"    ]   },   {    "id": "small",    "name": "Small",    "category": "HERO",    "benchmarkKey": "small",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "burpee",        "reps": 50       },       {        "movement": "box_jump",        "reps": 50,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "run",        "distanceM": 800       }      ],      "rounds": 3     }    ],    "tags": [     "long"    ]   },   {    "id": "tumilson",    "name": "Tumilson",    "category": "HERO",    "benchmarkKey": "tumilson",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 200       },       {        "movement": "db_burpee_deadlift",        "reps": 11,        "rxLoadKg": {         "male": 27.5,         "female": 20        }       }      ],      "rounds": 8     }    ],    "tags": [     "couplet"    ]   },   {    "id": "clovis",    "name": "Clovis",    "category": "HERO",    "benchmarkKey": "clovis",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 16093       },       {        "movement": "burpee_pull_up",        "reps": 150       }      ],      "splitsOptional": true,      "note": "Partition as needed"     }    ],    "tags": [     "endurance",     "long"    ]   },   {    "id": "manion",    "name": "Manion",    "category": "HERO",    "benchmarkKey": "manion",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "back_squat",        "reps": 29,        "rxLoadKg": {         "male": 61,         "female": 43        }       }      ],      "rounds": 7     }    ],    "tags": [     "couplet",     "long"    ]   },   {    "id": "coe",    "name": "Coe",    "category": "HERO",    "benchmarkKey": "coe",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "thruster",        "reps": 10,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "ring_push_up",        "reps": 10       }      ],      "rounds": 10     }    ],    "tags": [     "couplet"    ]   },   {    "id": "roy",    "name": "Roy",    "category": "HERO",    "benchmarkKey": "roy",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "deadlift",        "reps": 15,        "rxLoadKg": {         "male": 102,         "female": 70        }       },       {        "movement": "box_jump",        "reps": 20,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "pull_up",        "reps": 25       }      ],      "rounds": 5     }    ],    "tags": [     "long"    ]   },   {    "id": "abbate",    "name": "Abbate",    "category": "HERO",    "benchmarkKey": "abbate",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1609       },       {        "movement": "clean_and_jerk",        "reps": 21,        "rxLoadKg": {         "male": 70,         "female": 48        }       },       {        "movement": "run",        "distanceM": 800       },       {        "movement": "clean_and_jerk",        "reps": 21,        "rxLoadKg": {         "male": 70,         "female": 48        }       },       {        "movement": "run",        "distanceM": 1609       }      ]     }    ],    "tags": [     "long"    ]   },   {    "id": "wood",    "name": "Wood",    "category": "HERO",    "benchmarkKey": "wood",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "burpee_box_jump",        "reps": 10,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "sdhp",        "reps": 10,        "rxLoadKg": {         "male": 43,         "female": 29        }       },       {        "movement": "thruster",        "reps": 10,        "rxLoadKg": {         "male": 43,         "female": 29        }       }      ],      "rounds": 5,      "restBetweenRoundsSec": 60     }    ],    "tags": [     "long"    ]   },   {    "id": "jack",    "name": "Jack",    "category": "HERO",    "benchmarkKey": "jack",    "blocks": [     {      "format": "AMRAP",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "push_press",        "reps": 10,        "rxLoadKg": {         "male": 52,         "female": 34        }       },       {        "movement": "kb_swing",        "reps": 10,        "rxLoadKg": {         "male": 24,         "female": 16        }       },       {        "movement": "box_jump",        "reps": 10,        "rxBoxCm": {         "male": 60,         "female": 50        }       }      ],      "durationSec": 1200     }    ],    "tags": [     "long"    ]   },   {    "id": "hotshots_19",    "name": "Hotshots 19",    "category": "HERO",    "benchmarkKey": "hotshots_19",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "air_squat",        "reps": 30       },       {        "movement": "power_clean",        "reps": 19,        "rxLoadKg": {         "male": 61,         "female": 43        }       },       {        "movement": "strict_pull_up",        "reps": 7       },       {        "movement": "run",        "distanceM": 400       }      ],      "rounds": 6     }    ],    "tags": [     "long"    ]   },   {    "id": "fight_gone_bad",    "name": "Fight Gone Bad",    "category": "CLASSIC",    "benchmarkKey": "fight_gone_bad",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "REPS",      "items": [       {        "movement": "wall_ball",        "durationSec": 60,        "rxLoadKg": {         "male": 9,         "female": 6        }       },       {        "movement": "sdhp",        "durationSec": 60,        "rxLoadKg": {         "male": 34,         "female": 25        }       },       {        "movement": "box_jump",        "durationSec": 60,        "rxBoxCm": {         "male": 50,         "female": 50        }       },       {        "movement": "push_press",        "durationSec": 60,        "rxLoadKg": {         "male": 34,         "female": 25        }       },       {        "movement": "row_cal",        "durationSec": 60       }      ],      "rounds": 3,      "restBetweenRoundsSec": 60,      "note": "1 minute per station; score = total reps + calories"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "filthy_fifty",    "name": "Filthy Fifty",    "category": "CLASSIC",    "benchmarkKey": "filthy_fifty",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "box_jump",        "reps": 50,        "rxBoxCm": {         "male": 60,         "female": 50        }       },       {        "movement": "jumping_pull_up",        "reps": 50       },       {        "movement": "kb_swing",        "reps": 50,        "rxLoadKg": {         "male": 16,         "female": 12        }       },       {        "movement": "walking_lunge",        "reps": 50       },       {        "movement": "kte",        "reps": 50       },       {        "movement": "push_press",        "reps": 50,        "rxLoadKg": {         "male": 20,         "female": 15        }       },       {        "movement": "back_extension",        "reps": 50       },       {        "movement": "wall_ball",        "reps": 50,        "rxLoadKg": {         "male": 9,         "female": 6        }       },       {        "movement": "burpee",        "reps": 50       },       {        "movement": "double_under",        "reps": 50       }      ]     }    ],    "tags": [     "chipper",     "long"    ]   },   {    "id": "tabata_something_else",    "name": "Tabata Something Else",    "category": "CLASSIC",    "benchmarkKey": "tabata_something_else",    "blocks": [     {      "format": "TABATA",      "scoreType": "EACH_ROUND_REPS",      "items": [       {        "movement": "pull_up"       },       {        "movement": "push_up"       },       {        "movement": "sit_up"       },       {        "movement": "air_squat"       }      ],      "rounds": 32,      "intervalSec": 30,      "note": "8 × (20 s on / 10 s off) per movement; score = total reps"     }    ],    "tags": [     "tabata",     "bodyweight"    ]   },   {    "id": "death_by_pull_ups",    "name": "Death by Pull-ups",    "category": "CLASSIC",    "benchmarkKey": "death_by_pull_ups",    "blocks": [     {      "format": "DEATH_BY",      "scoreType": "ROUNDS_REPS",      "items": [       {        "movement": "pull_up",        "note": "1 rep in minute 1, 2 in minute 2, …"       }      ],      "intervalSec": 60,      "note": "Continue until you can't complete the minute's reps; score = last full minute + reps in the failed minute"     }    ],    "tags": [     "emom",     "bodyweight"    ]   },   {    "id": "crossfit_total",    "name": "CrossFit Total",    "category": "CLASSIC",    "benchmarkKey": "crossfit_total",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "back_squat",        "reps": 1       }      ],      "label": "A · Back squat 1RM",      "note": "3 attempts"     },     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "strict_press",        "reps": 1       }      ],      "label": "B · Strict press 1RM",      "note": "3 attempts"     },     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "deadlift",        "reps": 1       }      ],      "label": "C · Deadlift 1RM",      "note": "3 attempts"     }    ],    "tags": [     "strength",     "test"    ],    "description": "Total = sum of the three best lifts (computed)"   },   {    "id": "hyrox_full_sim",    "name": "Full Race Simulation",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_full_sim",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "ski",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_push",        "distanceM": 50,        "rxLoadKg": {         "male": 152,         "female": 102        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_pull",        "distanceM": 50,        "rxLoadKg": {         "male": 103,         "female": 78        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "burpee_broad_jump",        "distanceM": 80       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "farmers_carry",        "distanceM": 200,        "rxLoadKg": {         "male": 24,         "female": 16        },        "note": "Load per hand"       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sandbag_lunge",        "distanceM": 100,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 6,         "female": 4        },        "note": "Target 3 m / 2.7 m"       }      ],      "splitsOptional": true,      "note": "HYROX-style simulation at Open loads (sled weights include the sled). Not an official HYROX event."     }    ],    "tags": [     "race-sim",     "long"    ]   },   {    "id": "hyrox_half_a",    "name": "Half Sim · Stations 1–4",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_half_a",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "ski",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_push",        "distanceM": 50,        "rxLoadKg": {         "male": 152,         "female": 102        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_pull",        "distanceM": 50,        "rxLoadKg": {         "male": 103,         "female": 78        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "burpee_broad_jump",        "distanceM": 80       }      ],      "splitsOptional": true,      "note": "HYROX-style simulation at Open loads (sled weights include the sled). Not an official HYROX event."     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_half_b",    "name": "Half Sim · Stations 5–8",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_half_b",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "farmers_carry",        "distanceM": 200,        "rxLoadKg": {         "male": 24,         "female": 16        },        "note": "Load per hand"       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sandbag_lunge",        "distanceM": 100,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 6,         "female": 4        },        "note": "Target 3 m / 2.7 m"       }      ],      "splitsOptional": true,      "note": "HYROX-style simulation at Open loads (sled weights include the sled). Not an official HYROX event."     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_stations_only",    "name": "Stations Only",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_stations_only",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "ski",        "distanceM": 1000       },       {        "movement": "sled_push",        "distanceM": 50,        "rxLoadKg": {         "male": 152,         "female": 102        }       },       {        "movement": "sled_pull",        "distanceM": 50,        "rxLoadKg": {         "male": 103,         "female": 78        }       },       {        "movement": "burpee_broad_jump",        "distanceM": 80       },       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "farmers_carry",        "distanceM": 200,        "rxLoadKg": {         "male": 24,         "female": 16        },        "note": "Load per hand"       },       {        "movement": "sandbag_lunge",        "distanceM": 100,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 6,         "female": 4        },        "note": "Target 3 m / 2.7 m"       }      ],      "splitsOptional": true,      "note": "All 8 stations back to back, no runs"     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_quarter_sim",    "name": "Quarter Sim",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_quarter_sim",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 500       },       {        "movement": "ski",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 500       },       {        "movement": "burpee_broad_jump",        "distanceM": 80       },       {        "movement": "run",        "distanceM": 500       },       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 500       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 6,         "female": 4        },        "note": "Target 3 m / 2.7 m"       }      ],      "splitsOptional": true,      "note": "500 m runs · SkiErg, BBJ, Row, Wall balls"     }    ],    "tags": [     "race-sim",     "short"    ]   },   {    "id": "hyrox_wall_ball_finish",    "name": "The Finish Line",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_wall_ball_finish",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sandbag_lunge",        "distanceM": 100,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 6,         "female": 4        }       }      ],      "splitsOptional": true     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_sled_runs",    "name": "Sled Sandwich",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_sled_runs",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_push",        "distanceM": 50,        "rxLoadKg": {         "male": 152,         "female": 102        }       },       {        "movement": "sled_pull",        "distanceM": 50,        "rxLoadKg": {         "male": 103,         "female": 78        }       }      ],      "rounds": 4,      "splitsOptional": true     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_compromised_runs",    "name": "Compromised Runs",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_compromised_runs",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 500       },       {        "movement": "wall_ball",        "reps": 25,        "rxLoadKg": {         "male": 6,         "female": 4        }       }      ],      "rounds": 8,      "splitsOptional": true     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_lunge_carry",    "name": "Carry & Lunge",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_lunge_carry",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "sandbag_lunge",        "distanceM": 50,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "farmers_carry",        "distanceM": 100,        "rxLoadKg": {         "male": 24,         "female": 16        }       }      ],      "rounds": 4,      "splitsOptional": true     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_erg_engine",    "name": "Erg Engine",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_erg_engine",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "ski",        "distanceM": 500       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "row",        "distanceM": 500       }      ],      "rounds": 3,      "splitsOptional": true     }    ],    "tags": [     "race-sim",     "long"    ]   },   {    "id": "hyrox_emom_40",    "name": "Station EMOM 40",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_emom_40",    "blocks": [     {      "format": "EMOM",      "scoreType": "ROUNDS",      "items": [       {        "movement": "ski_cal",        "calories": 15       },       {        "movement": "row_cal",        "calories": 15       },       {        "movement": "burpee_broad_jump",        "distanceM": 10       },       {        "movement": "wall_ball",        "reps": 20,        "rxLoadKg": {         "male": 6,         "female": 4        }       },       {        "movement": "rest",        "durationSec": 60       }      ],      "durationSec": 2400,      "intervalSec": 60,      "note": "Rotate one station per minute, 8 cycles; score = minutes completed"     }    ],    "tags": [     "emom"    ]   },   {    "id": "hyrox_bbj_intervals",    "name": "Broad Jump Repeats",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_bbj_intervals",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "burpee_broad_jump",        "distanceM": 40       }      ],      "rounds": 5,      "splitsOptional": true     }    ],    "tags": [     "race-sim"    ]   },   {    "id": "hyrox_doubles_sim",    "name": "Doubles Simulation",    "category": "HYROX_SIM",    "benchmarkKey": "hyrox_doubles_sim",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "ski",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_push",        "distanceM": 50,        "rxLoadKg": {         "male": 152,         "female": 102        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sled_pull",        "distanceM": 50,        "rxLoadKg": {         "male": 103,         "female": 78        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "burpee_broad_jump",        "distanceM": 80       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "row",        "distanceM": 1000       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "farmers_carry",        "distanceM": 200,        "rxLoadKg": {         "male": 24,         "female": 16        },        "note": "Load per hand"       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "sandbag_lunge",        "distanceM": 100,        "rxLoadKg": {         "male": 20,         "female": 10        }       },       {        "movement": "run",        "distanceM": 1000       },       {        "movement": "wall_ball",        "reps": 100,        "rxLoadKg": {         "male": 6,         "female": 4        },        "note": "Target 3 m / 2.7 m"       }      ],      "splitsOptional": true,      "note": "Partners run together and split station work freely. HYROX-style simulation at Open loads (sled weights include the sled). Not an official HYROX event."     }    ],    "tags": [     "race-sim",     "partner"    ]   },   {    "id": "run_1mile_tt",    "name": "1 Mile Time Trial",    "category": "RUNNING",    "benchmarkKey": "run_1mile_tt",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1609       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_1k_tt",    "name": "1 km Time Trial",    "category": "RUNNING",    "benchmarkKey": "run_1k_tt",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_3k_tt",    "name": "3 km Time Trial",    "category": "RUNNING",    "benchmarkKey": "run_3k_tt",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 3000       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_5k_tt",    "name": "5 km Time Trial",    "category": "RUNNING",    "benchmarkKey": "run_5k_tt",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 5000       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_10k_tt",    "name": "10 km Time Trial",    "category": "RUNNING",    "benchmarkKey": "run_10k_tt",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 10000       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_half_marathon",    "name": "Half Marathon",    "category": "RUNNING",    "benchmarkKey": "run_half_marathon",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 21097       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_marathon",    "name": "Marathon",    "category": "RUNNING",    "benchmarkKey": "run_marathon",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "TIME",      "items": [       {        "movement": "run",        "distanceM": 42195       }      ],      "splitsOptional": true,      "autoFillFromGps": true     }    ],    "tags": [     "time-trial"    ]   },   {    "id": "run_cooper_test",    "name": "Cooper Test (12 min)",    "category": "RUNNING",    "benchmarkKey": "run_cooper_test",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "DISTANCE",      "items": [       {        "movement": "run",        "durationSec": 720       }      ],      "autoFillFromGps": true,      "note": "Run as far as possible in 12 minutes"     }    ],    "tags": [     "test"    ]   },   {    "id": "run_8x400",    "name": "8 × 400 m",    "category": "RUNNING",    "benchmarkKey": "run_8x400",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 400       }      ],      "rounds": 8,      "restBetweenRoundsSec": 90,      "autoFillFromGps": true,      "note": "At 5k pace or faster"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_12x400",    "name": "12 × 400 m",    "category": "RUNNING",    "benchmarkKey": "run_12x400",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 400       }      ],      "rounds": 12,      "restBetweenRoundsSec": 60,      "autoFillFromGps": true,      "note": "At 3k–5k pace"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_10x200",    "name": "10 × 200 m",    "category": "RUNNING",    "benchmarkKey": "run_10x200",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 200       }      ],      "rounds": 10,      "restBetweenRoundsSec": 60,      "autoFillFromGps": true,      "note": "Fast, relaxed form"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_6x800",    "name": "6 × 800 m",    "category": "RUNNING",    "benchmarkKey": "run_6x800",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 800       }      ],      "rounds": 6,      "restBetweenRoundsSec": 120,      "autoFillFromGps": true,      "note": "At 5k pace"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_yasso_800s",    "name": "Yasso 800s",    "category": "RUNNING",    "benchmarkKey": "run_yasso_800s",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 800       }      ],      "rounds": 10,      "restBetweenRoundsSec": 240,      "autoFillFromGps": true,      "note": "Equal-time jog recovery; marathon predictor"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_5x1k",    "name": "5 × 1 km",    "category": "RUNNING",    "benchmarkKey": "run_5x1k",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 1000       }      ],      "rounds": 5,      "restBetweenRoundsSec": 120,      "autoFillFromGps": true,      "note": "At 10k pace"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_4x1mile",    "name": "4 × 1 Mile",    "category": "RUNNING",    "benchmarkKey": "run_4x1mile",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 1609       }      ],      "rounds": 4,      "restBetweenRoundsSec": 180,      "autoFillFromGps": true,      "note": "At half-marathon to 10k pace"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_3x2k",    "name": "3 × 2 km",    "category": "RUNNING",    "benchmarkKey": "run_3x2k",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 2000       }      ],      "rounds": 3,      "restBetweenRoundsSec": 180,      "autoFillFromGps": true,      "note": "Threshold"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_pyramid",    "name": "Pyramid 400–1600",    "category": "RUNNING",    "benchmarkKey": "run_pyramid",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "EACH_ROUND_TIME",      "items": [       {        "movement": "run",        "distanceM": 400       },       {        "movement": "run",        "distanceM": 800       },       {        "movement": "run",        "distanceM": 1200       },       {        "movement": "run",        "distanceM": 1600       },       {        "movement": "run",        "distanceM": 1200       },       {        "movement": "run",        "distanceM": 800       },       {        "movement": "run",        "distanceM": 400       }      ],      "restBetweenRoundsSec": 90,      "autoFillFromGps": true,      "note": "90 s jog between reps"     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_30_30",    "name": "30/30 × 20",    "category": "RUNNING",    "benchmarkKey": "run_30_30",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "DISTANCE",      "items": [       {        "movement": "run",        "durationSec": 30,        "note": "Hard"       },       {        "movement": "rest",        "durationSec": 30,        "note": "Jog"       }      ],      "rounds": 20,      "autoFillFromGps": true     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_fartlek_1_1",    "name": "Fartlek 10 × 1/1",    "category": "RUNNING",    "benchmarkKey": "run_fartlek_1_1",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "DISTANCE",      "items": [       {        "movement": "run",        "durationSec": 60,        "note": "Hard"       },       {        "movement": "rest",        "durationSec": 60,        "note": "Easy jog"       }      ],      "rounds": 10,      "autoFillFromGps": true     }    ],    "tags": [     "intervals"    ]   },   {    "id": "run_hill_repeats",    "name": "Hill Repeats 8 × 60 s",    "category": "RUNNING",    "benchmarkKey": "run_hill_repeats",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "COMPLETION",      "items": [       {        "movement": "run",        "durationSec": 60,        "note": "Uphill, hard"       },       {        "movement": "rest",        "durationSec": 90,        "note": "Walk/jog down"       }      ],      "rounds": 8,      "autoFillFromGps": true     }    ],    "tags": [     "hills"    ]   },   {    "id": "run_tempo_20",    "name": "Tempo 20 min",    "category": "RUNNING",    "benchmarkKey": "run_tempo_20",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "DISTANCE_TIME",      "items": [       {        "movement": "run",        "durationSec": 1200,        "note": "Comfortably hard"       }      ],      "autoFillFromGps": true,      "note": "Add 10 min warm-up and cool-down"     }    ],    "tags": [     "tempo"    ]   },   {    "id": "run_threshold_3x10",    "name": "Threshold 3 × 10 min",    "category": "RUNNING",    "benchmarkKey": "run_threshold_3x10",    "blocks": [     {      "format": "INTERVALS",      "scoreType": "DISTANCE_TIME",      "items": [       {        "movement": "run",        "durationSec": 600,        "note": "Threshold pace"       }      ],      "rounds": 3,      "restBetweenRoundsSec": 120,      "autoFillFromGps": true     }    ],    "tags": [     "tempo"    ]   },   {    "id": "run_progression_45",    "name": "Progression Run 45 min",    "category": "RUNNING",    "benchmarkKey": "run_progression_45",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "DISTANCE_TIME",      "items": [       {        "movement": "run",        "durationSec": 2700,        "note": "Start easy, finish at tempo"       }      ],      "autoFillFromGps": true     }    ],    "tags": [     "aerobic"    ]   },   {    "id": "run_long_90",    "name": "Long Run 90 min",    "category": "RUNNING",    "benchmarkKey": "run_long_90",    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "DISTANCE_TIME",      "items": [       {        "movement": "run",        "durationSec": 5400,        "note": "Easy, conversational"       }      ],      "autoFillFromGps": true     }    ],    "tags": [     "aerobic",     "long"    ]   },   {    "id": "run_easy_30",    "name": "Easy Run 30 min",    "category": "RUNNING",    "benchmarkKey": null,    "blocks": [     {      "format": "ENDURANCE",      "scoreType": "DISTANCE_TIME",      "items": [       {        "movement": "run",        "durationSec": 1800,        "note": "Zone 2"       }      ],      "autoFillFromGps": true     }    ],    "tags": [     "aerobic",     "recovery"    ]   },   {    "id": "back_squat_1rm",    "name": "Back Squat 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "back_squat_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "back_squat",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "front_squat_1rm",    "name": "Front Squat 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "front_squat_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "front_squat",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "deadlift_1rm",    "name": "Deadlift 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "deadlift_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "deadlift",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "strict_press_1rm",    "name": "Strict Press 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "strict_press_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "strict_press",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "push_press_1rm",    "name": "Push Press 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "push_press_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "push_press",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "bench_press_1rm",    "name": "Bench Press 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "bench_press_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "bench_press",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "power_clean_1rm",    "name": "Power Clean 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "power_clean_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "power_clean",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "squat_clean_1rm",    "name": "Clean 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "squat_clean_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "squat_clean",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "snatch_1rm",    "name": "Snatch 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "snatch_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "snatch",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "clean_and_jerk_1rm",    "name": "Clean & Jerk 1RM",    "category": "STRENGTH_TEST",    "benchmarkKey": "clean_and_jerk_1rm",    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD",      "items": [       {        "movement": "clean_and_jerk",        "reps": 1       }      ],      "note": "Build to a 1-rep max"     }    ],    "tags": [     "1rm"    ]   },   {    "id": "back_squat_5x5",    "name": "Back Squat 5 × 5",    "category": "STRENGTH_TEST",    "benchmarkKey": null,    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD_SETS",      "items": [       {        "movement": "back_squat",        "reps": 5       }      ],      "rounds": 5,      "restBetweenRoundsSec": 150     }    ],    "tags": [     "volume"    ]   },   {    "id": "deadlift_5x3",    "name": "Deadlift 5 × 3",    "category": "STRENGTH_TEST",    "benchmarkKey": null,    "blocks": [     {      "format": "STRENGTH",      "scoreType": "LOAD_SETS",      "items": [       {        "movement": "deadlift",        "reps": 3       }      ],      "rounds": 5,      "restBetweenRoundsSec": 180     }    ],    "tags": [     "volume"    ]   },   {    "id": "max_strict_pull_ups",    "name": "Max Strict Pull-ups",    "category": "STRENGTH_TEST",    "benchmarkKey": "max_strict_pull_ups",    "blocks": [     {      "format": "MAX_REPS",      "scoreType": "REPS",      "items": [       {        "movement": "strict_pull_up",        "note": "One unbroken set"       }      ]     }    ],    "tags": [     "gymnastics-test"    ]   },   {    "id": "max_unbroken_du",    "name": "Max Unbroken Double-unders",    "category": "STRENGTH_TEST",    "benchmarkKey": "max_unbroken_du",    "blocks": [     {      "format": "MAX_REPS",      "scoreType": "REPS",      "items": [       {        "movement": "double_under",        "note": "One unbroken set"       }      ]     }    ],    "tags": [     "gymnastics-test"    ]   },   {    "id": "row_2k",    "name": "2,000 m Row",    "category": "ENGINE",    "benchmarkKey": "row_2k",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "row",        "distanceM": 2000       }      ],      "splitsOptional": true     }    ],    "tags": [     "erg",     "test"    ]   },   {    "id": "row_500",    "name": "500 m Row",    "category": "ENGINE",    "benchmarkKey": "row_500",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "row",        "distanceM": 500       }      ]     }    ],    "tags": [     "erg",     "test"    ]   },   {    "id": "ski_1k",    "name": "1,000 m SkiErg",    "category": "ENGINE",    "benchmarkKey": "ski_1k",    "blocks": [     {      "format": "FOR_TIME",      "scoreType": "TIME",      "items": [       {        "movement": "ski",        "distanceM": 1000       }      ]     }    ],    "tags": [     "erg",     "test"    ]   },   {    "id": "bike_max_cal_1min",    "name": "Max Calories · 1 min Bike",    "category": "ENGINE",    "benchmarkKey": "bike_max_cal_1min",    "blocks": [     {      "format": "AMRAP",      "scoreType": "CALORIES",      "items": [       {        "movement": "bike_cal",        "durationSec": 60       }      ],      "durationSec": 60     }    ],    "tags": [     "erg",     "test"    ]   },   {    "id": "row_max_cal_10min",    "name": "Max Calories · 10 min Row",    "category": "ENGINE",    "benchmarkKey": "row_max_cal_10min",    "blocks": [     {      "format": "AMRAP",      "scoreType": "CALORIES",      "items": [       {        "movement": "row_cal",        "durationSec": 600       }      ],      "durationSec": 600     }    ],    "tags": [     "erg"    ]   }  ] }
+{
+  "schemaVersion": 1,
+  "units": {
+    "load": "kg",
+    "distance": "m",
+    "duration": "s",
+    "box": "cm"
+  },
+  "notes": "Original library, generated 2026-10-23. No third-party benchmark names. English names and bilingual descriptions; localized movement names are retained. Scale prescriptions to ability.",
+  "scoreTypes": [
+    "TIME",
+    "TIME_OR_REPS",
+    "ROUNDS_REPS",
+    "ROUNDS",
+    "REPS",
+    "LOAD",
+    "LOAD_SETS",
+    "DISTANCE",
+    "DISTANCE_TIME",
+    "CALORIES",
+    "EACH_ROUND_REPS",
+    "EACH_ROUND_TIME",
+    "COMPLETION"
+  ],
+  "movements": [
+    {
+      "key": "thruster",
+      "nameEn": "Thruster",
+      "nameEs": "Thruster",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "pull_up",
+      "nameEn": "Pull-up",
+      "nameEs": "Dominada",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "strict_pull_up",
+      "nameEn": "Strict pull-up",
+      "nameEs": "Dominada estricta",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "c2b_pull_up",
+      "nameEn": "Chest-to-bar pull-up",
+      "nameEs": "Dominada pecho a barra",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "l_pull_up",
+      "nameEn": "L-pull-up",
+      "nameEs": "Dominada en L",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "jumping_pull_up",
+      "nameEn": "Jumping pull-up",
+      "nameEs": "Dominada con salto",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "burpee_pull_up",
+      "nameEn": "Burpee pull-up",
+      "nameEs": "Burpee con dominada",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "clean_and_jerk",
+      "nameEn": "Clean & jerk",
+      "nameEs": "Cargada y envión",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "power_clean_and_jerk",
+      "nameEn": "Power clean & jerk",
+      "nameEs": "Cargada de potencia y envión",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "snatch",
+      "nameEn": "Snatch",
+      "nameEs": "Arrancada",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "squat_snatch",
+      "nameEn": "Squat snatch",
+      "nameEs": "Arrancada completa",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "power_snatch",
+      "nameEn": "Power snatch",
+      "nameEs": "Arrancada de potencia",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "deadlift",
+      "nameEn": "Deadlift",
+      "nameEs": "Peso muerto",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "hspu",
+      "nameEn": "Handstand push-up",
+      "nameEs": "Flexión en pino",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "ring_hspu",
+      "nameEn": "Ring handstand push-up",
+      "nameEs": "Flexión en pino en anillas",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "squat_clean",
+      "nameEn": "Squat clean",
+      "nameEs": "Cargada completa",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "power_clean",
+      "nameEn": "Power clean",
+      "nameEs": "Cargada de potencia",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "hang_power_clean",
+      "nameEn": "Hang power clean",
+      "nameEs": "Cargada colgante de potencia",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "ring_dip",
+      "nameEn": "Ring dip",
+      "nameEs": "Fondo en anillas",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "run",
+      "nameEn": "Run",
+      "nameEs": "Carrera",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "run_backwards",
+      "nameEn": "Backwards run",
+      "nameEs": "Carrera hacia atrás",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "kb_swing",
+      "nameEn": "Kettlebell swing",
+      "nameEs": "Swing con kettlebell",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "wall_ball",
+      "nameEn": "Wall ball",
+      "nameEs": "Wall ball",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "double_under",
+      "nameEn": "Double-under",
+      "nameEs": "Doble salto a la comba",
+      "measure": "REPS",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "sit_up",
+      "nameEn": "Sit-up",
+      "nameEs": "Abdominal",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "ghd_sit_up",
+      "nameEn": "GHD sit-up",
+      "nameEs": "Abdominal en GHD",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "push_up",
+      "nameEn": "Push-up",
+      "nameEs": "Flexión",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "ring_push_up",
+      "nameEn": "Ring push-up",
+      "nameEs": "Flexión en anillas",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "air_squat",
+      "nameEn": "Air squat",
+      "nameEs": "Sentadilla",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "pistol",
+      "nameEn": "Pistol (alternating)",
+      "nameEs": "Pistol (alternas)",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "box_jump",
+      "nameEn": "Box jump",
+      "nameEs": "Salto al cajón",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "burpee_box_jump",
+      "nameEn": "Burpee box jump-over",
+      "nameEs": "Burpee con salto al cajón",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "box_step_up",
+      "nameEn": "Box step-up",
+      "nameEs": "Subida al cajón",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "row",
+      "nameEn": "Row",
+      "nameEs": "Remo",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "row_cal",
+      "nameEn": "Row (calories)",
+      "nameEs": "Remo (calorías)",
+      "measure": "CALORIES",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "ski",
+      "nameEn": "SkiErg",
+      "nameEs": "SkiErg",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "ski_cal",
+      "nameEn": "SkiErg (calories)",
+      "nameEs": "SkiErg (calorías)",
+      "measure": "CALORIES",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "bike_cal",
+      "nameEn": "Air bike (calories)",
+      "nameEs": "Air bike (calorías)",
+      "measure": "CALORIES",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "overhead_squat",
+      "nameEn": "Overhead squat",
+      "nameEs": "Sentadilla overhead",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "back_squat",
+      "nameEn": "Back squat",
+      "nameEs": "Sentadilla trasera",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "front_squat",
+      "nameEn": "Front squat",
+      "nameEs": "Sentadilla frontal",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "bench_press",
+      "nameEn": "Bench press",
+      "nameEs": "Press banca",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "strict_press",
+      "nameEn": "Strict press",
+      "nameEs": "Press estricto",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "push_press",
+      "nameEn": "Push press",
+      "nameEs": "Push press",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "push_jerk",
+      "nameEn": "Push jerk",
+      "nameEs": "Push jerk",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "sdhp",
+      "nameEn": "Sumo deadlift high-pull",
+      "nameEs": "Peso muerto sumo al mentón",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "muscle_up",
+      "nameEn": "Muscle-up",
+      "nameEs": "Muscle-up",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "burpee",
+      "nameEn": "Burpee",
+      "nameEs": "Burpee",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "bar_facing_burpee",
+      "nameEn": "Bar-facing burpee",
+      "nameEs": "Burpee frente a la barra",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "back_extension",
+      "nameEn": "Back extension",
+      "nameEs": "Extensión lumbar",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "kte",
+      "nameEn": "Knees-to-elbows",
+      "nameEs": "Rodillas a codos",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "t2b",
+      "nameEn": "Toes-to-bar",
+      "nameEs": "Pies a barra",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "rope_climb",
+      "nameEn": "Rope climb",
+      "nameEs": "Subida a la cuerda",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "jumping_jack",
+      "nameEn": "Jumping jack",
+      "nameEs": "Jumping jack",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "walking_lunge",
+      "nameEn": "Walking lunge",
+      "nameEs": "Zancada caminando",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "plate_oh_lunge",
+      "nameEn": "Overhead plate walking lunge",
+      "nameEs": "Zancada con disco sobre la cabeza",
+      "measure": "DISTANCE",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "db_squat_clean",
+      "nameEn": "Dumbbell squat clean",
+      "nameEs": "Cargada completa con mancuernas",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "db_split_clean",
+      "nameEn": "Dumbbell split clean",
+      "nameEs": "Cargada en tijera con mancuernas",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "db_burpee_deadlift",
+      "nameEn": "Dumbbell burpee deadlift",
+      "nameEs": "Burpee con peso muerto con mancuernas",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "plate_run",
+      "nameEn": "Run holding a plate",
+      "nameEs": "Carrera con disco",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "sled_push",
+      "nameEn": "Sled push",
+      "nameEs": "Empuje de trineo",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "sled_pull",
+      "nameEn": "Sled pull",
+      "nameEs": "Arrastre de trineo",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "burpee_broad_jump",
+      "nameEn": "Burpee broad jump",
+      "nameEs": "Burpee con salto horizontal",
+      "measure": "DISTANCE",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "farmers_carry",
+      "nameEn": "Farmer's carry",
+      "nameEs": "Paseo del granjero",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "sandbag_lunge",
+      "nameEn": "Sandbag lunge",
+      "nameEs": "Zancada con saco",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "rest",
+      "nameEn": "Rest",
+      "nameEs": "Descanso",
+      "measure": "TIME",
+      "category": "REST"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "amber-circuit",
+      "name": "Amber Circuit",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "thruster",
+              "reps": 12,
+              "rxLoadKg": {
+                "male": 30,
+                "female": 22.5
+              }
+            },
+            {
+              "movement": "pull_up",
+              "reps": 8
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Amber Circuit / Circuito ámbar. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cedar-steps",
+      "name": "Cedar Steps",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "box_step_up",
+              "reps": 9
+            },
+            {
+              "movement": "kb_swing",
+              "reps": 9
+            },
+            {
+              "movement": "sit_up",
+              "reps": 9
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Cedar Steps / Pasos de cedro. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "copper-crossing",
+      "name": "Copper Crossing",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME_OR_REPS",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 200
+            },
+            {
+              "movement": "push_up",
+              "reps": 10
+            },
+            {
+              "movement": "air_squat",
+              "reps": 10
+            }
+          ],
+          "rounds": 5,
+          "timeCapSec": 1020
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Copper Crossing / Cruce de cobre. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "pebble-carry",
+      "name": "Pebble Carry",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "farmers_carry",
+              "distanceM": 200
+            },
+            {
+              "movement": "burpee",
+              "reps": 11
+            },
+            {
+              "movement": "db_squat_clean",
+              "reps": 11
+            }
+          ],
+          "rounds": 3
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Pebble Carry / Porteo de guijarros. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "ridge-relay",
+      "name": "Ridge Relay",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 200
+            },
+            {
+              "movement": "wall_ball",
+              "reps": 12
+            },
+            {
+              "movement": "box_jump",
+              "reps": 12
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Ridge Relay / Relevo de cresta. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "willow-rings",
+      "name": "Willow Rings",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME_OR_REPS",
+          "items": [
+            {
+              "movement": "ring_push_up",
+              "reps": 13
+            },
+            {
+              "movement": "ring_dip",
+              "reps": 13
+            },
+            {
+              "movement": "walking_lunge",
+              "reps": 13
+            }
+          ],
+          "rounds": 5,
+          "timeCapSec": 1200
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Willow Rings / Anillas del sauce. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "dune-traverse",
+      "name": "Dune Traverse",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "sled_push",
+              "distanceM": 200
+            },
+            {
+              "movement": "sled_pull",
+              "distanceM": 200
+            },
+            {
+              "movement": "sandbag_lunge",
+              "distanceM": 200
+            },
+            {
+              "movement": "burpee_broad_jump",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 3
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Dune Traverse / Travesía de dunas. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "harbor-ladder",
+      "name": "Harbor Ladder",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "hang_power_clean",
+              "reps": 15
+            },
+            {
+              "movement": "t2b",
+              "reps": 15
+            },
+            {
+              "movement": "double_under",
+              "reps": 15
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Harbor Ladder / Escalera del puerto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "slate-ascent",
+      "name": "Slate Ascent",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME_OR_REPS",
+          "items": [
+            {
+              "movement": "power_snatch",
+              "reps": 16
+            },
+            {
+              "movement": "bar_facing_burpee",
+              "reps": 16
+            },
+            {
+              "movement": "overhead_squat",
+              "reps": 16
+            },
+            {
+              "movement": "snatch",
+              "reps": 16
+            }
+          ],
+          "rounds": 5,
+          "timeCapSec": 1380
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Slate Ascent / Ascenso de pizarra. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "birch-passage",
+      "name": "Birch Passage",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "run_backwards",
+              "distanceM": 200
+            },
+            {
+              "movement": "jumping_pull_up",
+              "reps": 17
+            },
+            {
+              "movement": "back_extension",
+              "reps": 17
+            }
+          ],
+          "rounds": 3
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Birch Passage / Paso del abedul. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "meadow-loop",
+      "name": "Meadow Loop",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "push_up",
+              "reps": 10
+            },
+            {
+              "movement": "air_squat",
+              "reps": 10
+            },
+            {
+              "movement": "sit_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 600
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Meadow Loop / Vuelta de pradera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "orchard-rhythm",
+      "name": "Orchard Rhythm",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "kb_swing",
+              "reps": 10
+            },
+            {
+              "movement": "box_jump",
+              "reps": 10
+            },
+            {
+              "movement": "run",
+              "distanceM": 200
+            }
+          ],
+          "durationSec": 720
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Orchard Rhythm / Ritmo del huerto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "tidewheel",
+      "name": "Tidewheel",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "row_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 840
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Tidewheel / Rueda de marea. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "fern-flow",
+      "name": "Fern Flow",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "db_split_clean",
+              "reps": 10
+            },
+            {
+              "movement": "burpee_box_jump",
+              "reps": 10
+            },
+            {
+              "movement": "c2b_pull_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 960
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Fern Flow / Flujo de helecho. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "quartz-pulse",
+      "name": "Quartz Pulse",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 1080
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Quartz Pulse / Pulso de cuarzo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "moss-circuit",
+      "name": "Moss Circuit",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "strict_pull_up",
+              "reps": 10
+            },
+            {
+              "movement": "pistol",
+              "reps": 10
+            },
+            {
+              "movement": "push_press",
+              "reps": 10
+            }
+          ],
+          "durationSec": 1200
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Moss Circuit / Circuito de musgo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cloudmill",
+      "name": "Cloudmill",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "ski_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 1320
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Cloudmill / Molino de nubes. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "acorn-rounds",
+      "name": "Acorn Rounds",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "sdhp",
+              "reps": 10
+            },
+            {
+              "movement": "kte",
+              "reps": 10
+            },
+            {
+              "movement": "box_step_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 1440
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Acorn Rounds / Rondas de bellota. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "summit-weave",
+      "name": "Summit Weave",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "burpee_pull_up",
+              "reps": 10
+            },
+            {
+              "movement": "db_burpee_deadlift",
+              "reps": 10
+            },
+            {
+              "movement": "walking_lunge",
+              "reps": 10
+            }
+          ],
+          "durationSec": 1560
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Summit Weave / Trama de cumbre. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "lagoon-motion",
+      "name": "Lagoon Motion",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "ghd_sit_up",
+              "reps": 10
+            },
+            {
+              "movement": "l_pull_up",
+              "reps": 10
+            },
+            {
+              "movement": "plate_run",
+              "distanceM": 200
+            },
+            {
+              "movement": "plate_oh_lunge",
+              "distanceM": 200
+            }
+          ],
+          "durationSec": 1680
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Lagoon Motion / Movimiento de laguna. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "pine-minutes",
+      "name": "Pine Minutes",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "power_clean",
+              "reps": 6
+            },
+            {
+              "movement": "push_up",
+              "reps": 6
+            }
+          ],
+          "durationSec": 720,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Pine Minutes / Minutos de pino. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "reed-cadence",
+      "name": "Reed Cadence",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "row_cal",
+              "calories": 6
+            },
+            {
+              "movement": "air_squat",
+              "reps": 6
+            }
+          ],
+          "durationSec": 840,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Reed Cadence / Cadencia de juncos. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "coral-clock",
+      "name": "Coral Clock",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 6
+            },
+            {
+              "movement": "sit_up",
+              "reps": 6
+            }
+          ],
+          "durationSec": 960,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Coral Clock / Reloj de coral. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "flint-practice",
+      "name": "Flint Practice",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "hspu",
+              "reps": 6
+            },
+            {
+              "movement": "front_squat",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1080,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Flint Practice / Práctica de sílex. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cove-rotation",
+      "name": "Cove Rotation",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "ski_cal",
+              "calories": 6
+            },
+            {
+              "movement": "wall_ball",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1200,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Cove Rotation / Rotación de cala. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "alder-balance",
+      "name": "Alder Balance",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "ring_hspu",
+              "reps": 6
+            },
+            {
+              "movement": "muscle_up",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1320,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Alder Balance / Equilibrio del aliso. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "basin-tempo",
+      "name": "Basin Tempo",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "rope_climb",
+              "reps": 6
+            },
+            {
+              "movement": "power_clean_and_jerk",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1440,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Basin Tempo / Tempo de cuenca. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "glade-turns",
+      "name": "Glade Turns",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "jumping_jack",
+              "reps": 6
+            },
+            {
+              "movement": "rest",
+              "durationSec": 6
+            }
+          ],
+          "durationSec": 1560,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Glade Turns / Giros del claro. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "estuary-repeats",
+      "name": "Estuary Repeats",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 5,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Estuary Repeats / Repeticiones del estuario. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "delta-drive",
+      "name": "Delta Drive",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_TIME",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 6,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Delta Drive / Impulso del delta. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "sandstone-bursts",
+      "name": "Sandstone Bursts",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 12
+            }
+          ],
+          "rounds": 7,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Sandstone Bursts / Ráfagas de arenisca. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "hollow-sprints",
+      "name": "Hollow Sprints",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_TIME",
+          "items": [
+            {
+              "movement": "plate_run",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Hollow Sprints / Sprints de la hondonada. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cascade-sets",
+      "name": "Cascade Sets",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "ski",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 9,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Cascade Sets / Series de cascada. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "timber-waves",
+      "name": "Timber Waves",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_TIME",
+          "items": [
+            {
+              "movement": "burpee",
+              "reps": 12
+            },
+            {
+              "movement": "kb_swing",
+              "reps": 12
+            }
+          ],
+          "rounds": 10,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Timber Waves / Olas de madera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "dawn-sparks",
+      "name": "Dawn Sparks",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "air_squat",
+              "reps": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Dawn Sparks / Chispas del alba. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "twilight-push",
+      "name": "Twilight Push",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "push_up",
+              "reps": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Twilight Push / Empuje del crepúsculo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "leafbeat",
+      "name": "Leafbeat",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "sit_up",
+              "reps": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Leafbeat / Latido de hojas. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "rainbeat",
+      "name": "Rainbeat",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Rainbeat / Latido de lluvia. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "granite-foundation",
+      "name": "Granite Foundation",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "back_squat",
+              "reps": 3
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Granite Foundation / Base de granito. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "iron-horizon",
+      "name": "Iron Horizon",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "deadlift",
+              "reps": 4
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Iron Horizon / Horizonte de hierro. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "stone-arch",
+      "name": "Stone Arch",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "bench_press",
+              "reps": 5
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Stone Arch / Arco de piedra. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "oak-column",
+      "name": "Oak Column",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "strict_press",
+              "reps": 3
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Oak Column / Columna de roble. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "peak-balance",
+      "name": "Peak Balance",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "squat_snatch",
+              "reps": 4
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Peak Balance / Equilibrio de cima. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "river-lift",
+      "name": "River Lift",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "squat_clean",
+              "reps": 5
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "River Lift / Alzada del río. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "basalt-drive",
+      "name": "Basalt Drive",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "push_jerk",
+              "reps": 3
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Basalt Drive / Empuje de basalto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "anchor-lift",
+      "name": "Anchor Lift",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "clean_and_jerk",
+              "reps": 4
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Anchor Lift / Alzada del ancla. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "drift-press",
+      "name": "Drift Press",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "push_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 120
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Drift Press / Press a la deriva. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "canopy-reach",
+      "name": "Canopy Reach",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "pull_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 180
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Canopy Reach / Alcance del dosel. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "prairie-spring",
+      "name": "Prairie Spring",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "burpee",
+              "reps": 10
+            }
+          ],
+          "durationSec": 240
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Prairie Spring / Salto de pradera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "brook-swing",
+      "name": "Brook Swing",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "kb_swing",
+              "reps": 10
+            }
+          ],
+          "durationSec": 300
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Brook Swing / Swing del arroyo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "ember-rise",
+      "name": "Ember Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "thruster",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Ember Rise / Ascenso de brasa. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "spruce-rise",
+      "name": "Spruce Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "box_jump",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Spruce Rise / Ascenso de abeto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "valley-rise",
+      "name": "Valley Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "burpee",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Valley Rise / Ascenso del valle. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "marsh-rise",
+      "name": "Marsh Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "air_squat",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Marsh Rise / Ascenso de marisma. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "coastal-stride",
+      "name": "Coastal Stride",
+      "category": "RUNNING",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 3000
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Coastal Stride / Zancada costera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "canal-glide",
+      "name": "Canal Glide",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "DISTANCE_TIME",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 2500
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Canal Glide / Deslizamiento del canal. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "open-horizon",
+      "name": "Open Horizon",
+      "category": "RUNNING",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "DISTANCE",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 400
+            }
+          ],
+          "durationSec": 2400
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Open Horizon / Horizonte abierto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "lake-cruise",
+      "name": "Lake Cruise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "DISTANCE",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 250
+            }
+          ],
+          "durationSec": 2700
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Lake Cruise / Crucero del lago. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "windward-ride",
+      "name": "Windward Ride",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 2400
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Windward Ride / Pedaleo a barlovento. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "snowline-glide",
+      "name": "Snowline Glide",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "ski",
+              "distanceM": 2000
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Snowline Glide / Deslizamiento de nieve. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "three-lift-ledger",
+      "name": "Three Lift Ledger",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "back_squat",
+              "reps": 1
+            }
+          ],
+          "rounds": 3,
+          "restBetweenRoundsSec": 180,
+          "note": "Best single within three attempts. / Mejor repetición única en tres intentos."
+        },
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "strict_press",
+              "reps": 1
+            }
+          ],
+          "rounds": 3,
+          "restBetweenRoundsSec": 180,
+          "note": "Best single within three attempts. / Mejor repetición única en tres intentos."
+        },
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "deadlift",
+              "reps": 1
+            }
+          ],
+          "rounds": 3,
+          "restBetweenRoundsSec": 180,
+          "note": "Best single within three attempts. / Mejor repetición única en tres intentos."
+        }
+      ],
+      "tags": [
+        "long",
+        "strength",
+        "barbell"
+      ],
+      "description": "Three Lift Ledger / Registro de tres levantamientos. Record your best single on each lift; the session total is the sum. / Registra tu mejor repetición única en cada levantamiento; el total es la suma."
+    }
+  ]
+}

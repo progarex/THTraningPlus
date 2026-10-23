@@ -128,6 +128,9 @@ internal fun WorkoutBuilderScreen(
     ) {
         OpenTrainingOutlinedButton(onClick = back, enabled = !state.saving) { Text(text("Back", "Volver")) }
         Text(text("Create a new workout", "Crear un entrenamiento"), style = MaterialTheme.typography.headlineMedium)
+        MuscleEducationNote(spanish)
+        val overviewMovements = blocks.flatMap { it.items }.map { it.movement } + selected
+        if (overviewMovements.isNotEmpty()) WorkoutMuscleGroups(overviewMovements, spanish)
         OutlinedTextField(name, {
             name = it.take(100)
         }, label = { Text(text("Workout name", "Nombre del entrenamiento")) }, colors = trainingFieldColors())
@@ -146,6 +149,10 @@ internal fun WorkoutBuilderScreen(
         }
         blocks.forEachIndexed { index, block ->
             Text("${index + 1} \u00b7 ${block.format} \u00b7 ${block.effectiveScoreType}")
+            block.items.forEach { item ->
+                Text(state.movements[item.movement]?.name(spanish) ?: item.movement, style = MaterialTheme.typography.titleSmall)
+                MuscleGroups(item.movement, spanish)
+            }
             OpenTrainingOutlinedButton(onClick = {
                 blocksJson = LibraryJson.encodeToString(blocks.filterIndexed { other, _ -> other != index })
             }) { Text(text("Remove block", "Quitar bloque")) }
@@ -196,9 +203,10 @@ internal fun WorkoutBuilderScreen(
             }
         }
         selected.forEach { key ->
-            Text(state.movements.getValue(key).name(spanish), style = MaterialTheme.typography.titleMedium)
+            Text(state.movements[key]?.name(spanish) ?: key, style = MaterialTheme.typography.titleMedium)
+            MuscleGroups(key, spanish)
             NumericEntry(text("Prescribed reps", "Repeticiones prescritas"), input("$key-reps"), { update("$key-reps", it) })
-            if (state.movements.getValue(key).supportsLoad) {
+            if (state.movements[key]?.supportsLoad == true) {
                 NumericEntry("Rx (${state.preferences.unit})", input("$key-load"), { update("$key-load", it) })
             }
             OpenTrainingOutlinedButton(onClick = { selected = selected - key }) { Text(text("Remove movement", "Quitar movimiento")) }

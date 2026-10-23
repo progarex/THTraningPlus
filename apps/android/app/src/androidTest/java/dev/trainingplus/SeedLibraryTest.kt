@@ -33,13 +33,13 @@ class SeedLibraryTest {
         .bufferedReader(Charsets.UTF_8).use { it.readText() }
 
     @Test
-    fun firstLaunchImports135WorkoutsAnd66MovementsExactlyOnceWithoutChangingSettings() {
+    fun firstLaunchImportsAssetExactlyOnceWithoutChangingSettings() {
         val original = """{"locale":"es","unit":"lb","theme":"light"}"""
         database.settings().write(AppSettingsRow(payload = original))
         assertTrue(BundledLibrary.importOnce(database, ::source))
         assertFalse(BundledLibrary.importOnce(database) { error("Seed must not be reread after import") })
-        assertEquals(135, database.library().workouts().size)
-        assertEquals(66, database.library().movements().size)
+        assertEquals(LibraryRules.decode(source()).workouts.size, database.library().workouts().size)
+        assertEquals(LibraryRules.decode(source()).movements.size, database.library().movements().size)
         assertEquals(original, database.settings().read())
         assertEquals(1, database.library().seedVersion())
     }
@@ -72,17 +72,17 @@ class SeedLibraryTest {
             search = database.library().workouts().associate { it.id to it.searchText },
         )
         val movement = library.movements.first { it.key == "air_squat" }
-        for (query in listOf("fran", movement.nameEn, movement.nameEs, "SENTADILLA")) {
+        for (query in listOf("amber", movement.nameEn, movement.nameEs, "SENTADILLA")) {
             val duration = measureNanoTime {
                 val results = state.find(query, null, null, null)
                 assertTrue("No results for $query", results.isNotEmpty())
-                if (query == "fran") assertTrue(results.any { it.id == "fran" })
+                if (query == "amber") assertTrue(results.any { it.id == "amber-circuit" })
             }
             assertTrue("Search '$query' took ${duration / 1_000_000} ms", duration < 500_000_000)
         }
-        val filtered = state.find("fran", "GIRL", "TIME", "short")
-        assertTrue(filtered.any { it.id == "fran" })
-        assertTrue(state.find("fran", "ENGINE", null, null).isEmpty())
+        val filtered = state.find("amber", "CLASSIC", "TIME", "short")
+        assertTrue(filtered.any { it.id == "amber-circuit" })
+        assertTrue(state.find("amber", "ENGINE", null, null).isEmpty())
         assertEquals("sentadilla", LibraryRules.searchable("SENTADILLA"))
     }
 }

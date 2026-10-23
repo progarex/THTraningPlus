@@ -1,0 +1,102 @@
+{
+  "label": "CloudFinOps",
+  "phase": "P0",
+  "dateUtc": "2026-10-22",
+  "approval": "READ_ONLY_P0_ONLY",
+  "subscriptionId": "96db13cc-0d0b-45b7-816b-db6851d0be92",
+  "cli": "C:\\Users\\CristianLiberona\\.azure-tools\\cli-2.91.0\\bin\\az.cmd",
+  "sourceSpec": "Owner single-app mission and supplied 447-line attachment; newest owner restrictions prevail, including no paid upgrade and declined local DB setup.",
+  "latestOwnerLocalDbDecision": {
+    "setup": "DECLINED; user reports command/service/path checks confirm no Docker or local SQL",
+    "nextWork": "After Lead marks P0 complete, continue P1 build/tests not requiring SQL",
+    "sqlExecutionAndRestoreValidation": "UNVERIFIED; no fake result or use of old Azure DB as substitute",
+    "oldRgIndifference": "Not itemized teardown approval, backup waiver or authorization for Azure changes"
+  },
+  "method": {
+    "freshArmReadStartedUtc": "2026-10-22T21:02:03.5145080Z",
+    "resourceListApiVersion": "2021-04-01",
+    "sqlMetadataApiVersion": "2023-08-01",
+    "locksApiVersion": "2016-09-01",
+    "workspaceApiVersion": "2023-09-01",
+    "scope": "Exact old RG metadata; exact proposed new RG existence only; old RG CostManagement semantic-read POST.",
+    "noAzureMutation": true,
+    "noSqlConnectionOrWakeRequest": true,
+    "noSettingsSecretsGraphOrOutsideRgBillingRead": true,
+    "nullMeaning": "Not exposed or not queried; never zero cost or absence.",
+    "priorEvidence": "docs/finops/rg-inventory.json, metadataSnapshotUtc 2026-10-22T19:42:56Z",
+    "priorEvidenceWarning": "Prior child metadata, tags, creation times and dependencies reused with provenance, not freshly revalidated. Old KEEP dispositions are superseded by preserve-until-P4, not authorization to delete."
+  },
+  "oldResourceGroup": {
+    "name": "rg-opentrainingplus-dev",
+    "id": "/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev",
+    "locationPrior": "westeurope",
+    "freshGenericListResourceCount": 13,
+    "freshGenericListNextLinkObserved": null,
+    "freshGenericListNextLinkNote": "Projection did not retain pagination metadata; count matches prior 13-resource inventory. Provider-internal children are not an exhaustiveness claim.",
+    "freshRgLocks": [],
+    "lockCoverage": "RG locks endpoint returned []; inherited subscription locks, deny assignments and per-provider deletion constraints not exhaustively verified.",
+    "dispositionAllResources": "PRESERVE_UNCHANGED_UNTIL_ALL_P4_GATES_AND_WRITTEN_OWNER_APPROVAL",
+    "resources": [
+      {"name":"stotlogoqyp4vgtbdj","type":"Microsoft.Storage/storageAccounts","location":"westeurope","sku":{"name":"Standard_LRS","tier":"Standard"},"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Storage/storageAccounts/stotlogoqyp4vgtbdj","dataHeld":"Prior ARM confirms private logos container; blob contents, count, size and personal data not queried."},
+      {"name":"log-opentraining-qyp4vgtbdj","type":"Microsoft.OperationalInsights/workspaces","location":"westeurope","sku":{"name":"PerGB2018"},"skuSource":"Fresh provider GET; generic resource list returned null SKU.","retentionDays":30,"dailyQuotaGb":0.1,"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.OperationalInsights/workspaces/log-opentraining-qyp4vgtbdj","dataHeld":"Telemetry may exist; log rows and volume not queried."},
+      {"name":"swa-opentraining-qyp4vgtbdj","type":"Microsoft.Web/staticSites","location":"westeurope","sku":{"name":"Free","tier":"Free"},"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Web/staticSites/swa-opentraining-qyp4vgtbdj","dataHeld":"Deployed SPA/assets; actual artifact, settings and runtime content not queried."},
+      {"name":"plan-opentraining-qyp4vgtbdj","type":"Microsoft.Web/serverFarms","location":"westeurope","sku":{"name":"FC1","tier":"FlexConsumption","family":"FC","capacity":0,"size":"FC1"},"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Web/serverFarms/plan-opentraining-qyp4vgtbdj","dataHeld":"Hosting/control-plane configuration, no business-data query."},
+      {"name":"stothostqyp4vgtbdj","type":"Microsoft.Storage/storageAccounts","location":"westeurope","sku":{"name":"Standard_LRS","tier":"Standard"},"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Storage/storageAccounts/stothostqyp4vgtbdj","dataHeld":"Prior container metadata: azure-webjobs-hosts, azure-webjobs-secrets, deployments. Contents never read; credentials may be present."},
+      {"name":"appi-opentraining-qyp4vgtbdj","type":"Microsoft.Insights/components","location":"westeurope","sku":null,"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Insights/components/appi-opentraining-qyp4vgtbdj","dataHeld":"Telemetry configuration; events and potentially personal telemetry not queried."},
+      {"name":"Failure Anomalies - appi-opentraining-qyp4vgtbdj","type":"microsoft.alertsmanagement/smartDetectorAlertRules","location":"global","sku":null,"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/microsoft.alertsmanagement/smartDetectorAlertRules/Failure Anomalies - appi-opentraining-qyp4vgtbdj","dataHeld":"Alert configuration; prior external action-group reference only, no recipient data queried."},
+      {"name":"sql-opentraining-7s4tvvgebg","type":"Microsoft.Sql/servers","location":"northeurope","sku":null,"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Sql/servers/sql-opentraining-7s4tvvgebg","dataHeld":"Logical server/auth/network metadata; prior Azure-AD-only authentication true; no login/user data queried."},
+      {"name":"sql-opentraining-7s4tvvgebg/master","type":"Microsoft.Sql/servers/databases","location":"northeurope","sku":{"name":"GP_SYSTEM","tier":"System","family":"SYSTEM","capacity":4},"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Sql/servers/sql-opentraining-7s4tvvgebg/databases/master","dataHeld":"System database; objects and principals not queried."},
+      {"name":"sql-opentraining-7s4tvvgebg/opentraining","type":"Microsoft.Sql/servers/databases","location":"northeurope","sku":{"name":"GP_S_Gen5","tier":"GeneralPurpose","family":"Gen5","capacity":2},"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Sql/servers/sql-opentraining-7s4tvvgebg/databases/opentraining","freshObserved":{"status":"Online","useFreeLimit":true,"freeLimitExhaustionBehavior":"AutoPause","autoPauseDelayMinutes":60,"minCapacity":0.5,"maxSizeBytes":34359738368},"priorObservedStatus":"Paused","statusWarning":"Fresh ARM state differs from prior report; no SQL connection or wake was attempted and cause is unknown.","dataHeld":"Repository-declared application accounts/sessions, clubs, workouts and related business data; tables, row counts, bytes and PII not queried."},
+      {"name":"func-opentraining-qyp4vgtbdj","type":"Microsoft.Web/sites","location":"westeurope","kind":"functionapp,linux","sku":null,"effectivePlanSku":"FC1 (prior live serverFarmId dependency)","id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Web/sites/func-opentraining-qyp4vgtbdj","dataHeld":"Code/runtime/configuration; app settings, keys and endpoint not queried."},
+      {"name":"ag-opentraining-owners","type":"Microsoft.Insights/actiongroups","location":"global","sku":null,"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Insights/actiongroups/ag-opentraining-owners","dataHeld":"Notification configuration; recipients/channel personal data not queried."},
+      {"name":"opentraining-sql-free-70-percent-used","type":"Microsoft.Insights/metricalerts","location":"global","sku":null,"id":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev/providers/Microsoft.Insights/metricalerts/opentraining-sql-free-70-percent-used","dataHeld":"Prior SQL free_amount_remaining <= 30000 Minimum alert metadata; no SQL data query."}
+    ]
+  },
+  "newResourceGroup": {
+    "proposedName": "rg-opentrainingplus",
+    "freshGetApiVersion": "2021-04-01",
+    "freshGetResult": "HTTP 404 ResourceGroupNotFound",
+    "existsAtObservation": false,
+    "creationAuthority": "HUMAN_OWNER_ONLY; team may not create RG or grant roles",
+    "deploymentAuthority": "NOT_GRANTED; existing broad operator role is not deployment authorization",
+    "futureRole": "Contributor b24988ac-6180-42a0-ab88-20f7382dd24c at exact new RG only, existing owner-supplied deployment principal",
+    "futureTeamCreatesOnlyAfter": ["P0 complete","P1 complete","P2 explicitly approved","human-created RG and exact-RG Contributor identity verified","strict whole-footprint EUR5 P2 cost gate satisfied"]
+  },
+  "dependenciesFromPriorSameDayEvidence": [
+    {"from":"func-opentraining-qyp4vgtbdj","to":"plan-opentraining-qyp4vgtbdj","evidence":"Prior live serverFarmId"},
+    {"from":"func-opentraining-qyp4vgtbdj","to":"stothostqyp4vgtbdj/deployments","evidence":"Prior live deployment storage URI"},
+    {"from":"appi-opentraining-qyp4vgtbdj","to":"log-opentraining-qyp4vgtbdj","evidence":"Prior live WorkspaceResourceId"},
+    {"from":"Failure Anomalies - appi-opentraining-qyp4vgtbdj","to":"appi-opentraining-qyp4vgtbdj","evidence":"Prior live alert scope"},
+    {"from":"opentraining-sql-free-70-percent-used","to":["sql-opentraining-7s4tvvgebg/opentraining","ag-opentraining-owners"],"evidence":"Prior live metric alert"},
+    {"from":"func-opentraining-qyp4vgtbdj","to":["SQL","logos","Application Insights"],"evidence":"Repository declarations plus scoped RBAC metadata, not runtime/settings verification"}
+  ],
+  "priorSupplementalMetadata": {
+    "source": "rg-inventory.json supplementalResources; 14 records, not 14 extra independent billable services",
+    "items": ["4 private blob containers","AllowAzureServices SQL firewall rule","ActiveDirectory SQL administrator","Default Azure-AD-only authentication=true","7-day SQL short-term retention policy","6 in-RG role assignments"],
+    "principalResolutionPerformed": false,
+    "backupExistsOrRestoresVerified": false,
+    "completeChildOrConsumerInventory": false
+  },
+  "outsideScopeDependencies": [
+    {"reference":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourcegroups/terrahybrid-rg/providers/microsoft.insights/actiongroups/application insights smart detection","source":"Prior in-scope smart-detector metadata","destinationQueried":false,"disposition":"LEAVE_UNTOUCHED_OWNER_REVIEW_ONLY"},
+    {"reference":"Existing USD10 subscription budget","source":"Prior handoff only; budget id and current configuration not verified","destinationQueried":false,"disposition":"LEAVE_UNTOUCHED_NOT_EUR5_CAP"}
+  ],
+  "actualCost": {
+    "scope":"/subscriptions/96db13cc-0d0b-45b7-816b-db6851d0be92/resourceGroups/rg-opentrainingplus-dev",
+    "apiVersion":"2025-03-01",
+    "method":"POST semantic read",
+    "request":{"type":"ActualCost","timeframe":"Custom","timePeriod":{"from":"2026-09-22T21:02:30Z","to":"2026-10-22T21:02:30Z"},"dataset":{"granularity":"None","aggregation":{"totalCost":{"name":"Cost","function":"Sum"}},"grouping":[{"type":"Dimension","name":"ResourceId"}]}},
+    "firstAttempt":"HTTP429 TooManyRequests",
+    "boundedRetry":"SUCCEEDED, CLI exit 0",
+    "response":{"columns":[{"name":"Cost","type":"Number"},{"name":"ResourceId","type":"String"},{"name":"Currency","type":"String"}],"rows":[],"nextLink":null},
+    "total":null,
+    "perResourceMonthlyAmounts":null,
+    "currency":null,
+    "interpretation":"No returned billing rows. Actual spend and currency UNKNOWN, not zero. No outside-RG billing was queried."
+  },
+  "gates": {
+    "localP1":"After Lead marks P0 complete, build/tests not requiring SQL may proceed. Local SQL setup declined; SQL executions/restores explicitly unverified, old Azure DB never a proxy. Cloud cost proof is not a P1 blocker.",
+    "P2":"BLOCKED: strict EUR5 whole-footprint cap not proven; no resource creation authorized.",
+    "P4":"BLOCKED: SQL bacpac and scripted exports both locally test-restored, redacted settings backup, successful new P3 with 48h observation and written owner approval all NOT DONE."
+  }
+}

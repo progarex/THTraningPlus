@@ -8,6 +8,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
@@ -42,14 +44,23 @@ class OfflineLoggingUiTest {
         compose.onNodeWithText("Save local account").performScrollTo().performClick()
         compose.onNodeWithText("Enter a name (1-80 characters).").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Your name").performScrollTo().performTextInput("Offline athlete")
+        compose.runOnIdle {
+            compose.activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(compose.activity.window.decorView.windowToken, 0)
+        }
+        compose.waitUntil(5000) {
+            !requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView))
+                .isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+        }
         compose.onNodeWithText("Save local account").performScrollTo().performClick()
         waitFor("Find a workout")
     }
 
-    private fun openFran() {
+    private fun openAmberCircuit() {
         compose.onNodeWithText("Find a workout").performClick()
-        compose.onNodeWithText("Search names or movements").performTextInput("fran")
-        compose.onNodeWithText("Fran").performScrollTo().performClick()
+        compose.onNodeWithText("Search names or movements").performTextInput("amber")
+        waitFor("Amber Circuit")
+        compose.onNodeWithText("Amber Circuit").performScrollTo().performClick()
         compose.onNodeWithText("Log result").performScrollTo().performClick()
         waitFor("Time (digits)")
     }
@@ -60,22 +71,31 @@ class OfflineLoggingUiTest {
     }
 
     @Test
-    fun accountIsRequiredAndFranDraftResultPrAndProfileSurviveRecreation() {
+    fun accountIsRequiredAndAmberCircuitDraftResultPrAndProfileSurviveRecreation() {
         createAccount()
-        openFran()
+        openAmberCircuit()
         compose.onNodeWithText("Time (digits)").performScrollTo().performTextInput("432")
         compose.onNodeWithTag("log-form").performScrollToNode(hasText("Back (keep draft)"))
         compose.onNodeWithText("Back (keep draft)").performClick()
         compose.activityRule.scenario.recreate()
-        waitFor("Resume draft: Fran")
-        compose.onNodeWithText("Resume draft: Fran").performScrollTo().performClick()
+        waitFor("Find a workout")
+        compose.onNodeWithTag("home-feed").performScrollToNode(hasText("Resume draft: Amber Circuit"))
+        compose.onNodeWithText("Resume draft: Amber Circuit").performClick()
         compose.onNodeWithText("4:32").performScrollTo().assertIsDisplayed()
         saveResult()
         waitFor("Result saved on this device")
+        val savedDatabase = JournalDatabase.open(InstrumentationRegistry.getInstrumentation().targetContext)
+        val savedId = try { savedDatabase.training().results().single().id } finally { savedDatabase.close() }
+        compose.onNodeWithContentDescription("Share result, Amber Circuit").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("share-result-sheet")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("share-session-$savedId").assertExists()
+        compose.onNodeWithTag("share-close").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("share-result-sheet")).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("4:32").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("PR · Personal record").performScrollTo().assertIsDisplayed()
         compose.activityRule.scenario.recreate()
-        waitFor("Results & personal records")
+        // Scroll position is restored, so the list header may be off-screen and uncomposed.
+        waitFor("4:32")
         compose.onNodeWithText("4:32").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Log again").performScrollTo().performClick()
         compose.onNodeWithText("Last: 4:32").performScrollTo().assertIsDisplayed()
@@ -112,7 +132,7 @@ class OfflineLoggingUiTest {
     @Test
     fun saveRejectsImpossibleTimeWithoutCreatingAResult() {
         createAccount()
-        openFran()
+        openAmberCircuit()
         compose.onNodeWithText("Time (digits)").performScrollTo().performTextInput("460")
         saveResult()
         waitFor("Minutes and seconds must be below 60.")

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -35,18 +36,41 @@ class WorkoutLibraryUiTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun offlineLibraryCanSearchFranAndShowItsOriginalPrescription() {
+    fun offlineLibraryCanSearchAmberCircuitAndShowItsOriginalPrescription() {
         compose.waitUntil(15_000) {
             compose.onAllNodes(hasText("Find a workout")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Find a workout").performClick()
-        compose.onNodeWithText("Fran").assertDoesNotExist()
-        compose.onNodeWithText("Search names or movements").performTextInput("fran")
-        compose.onNodeWithText("Fran").performScrollTo().performClick()
+        compose.onNodeWithText("Search names or movements").performTextInput("amber")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Amber Circuit")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Amber Circuit").performScrollTo().performClick()
         compose.onNodeWithText("Library prescription · read-only").assertIsDisplayed()
-        compose.onNodeWithText("Rep scheme: 21-15-9").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("4 rounds").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Thruster").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("43 kg").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("30 kg").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun workoutMusclesUseLocalizedStableMovementMetadataAndOptionalOverview() {
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasText("Find a workout")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Find a workout").performClick()
+        compose.onNodeWithText("Search names or movements").performTextInput("meadow")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText("Meadow Loop")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Meadow Loop").performScrollTo().performClick()
+        compose.onNodeWithTag("muscle-groups-push_up").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Primary: Chest, Triceps").assertIsDisplayed()
+        compose.onNodeWithTag("workout-muscles-overview").assertDoesNotExist()
+        compose.onNodeWithTag("workout-muscles-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("workout-muscles-overview").performScrollTo().assertIsDisplayed()
+        val model = androidx.lifecycle.ViewModelProvider(compose.activity)[dev.trainingplus.feature.workouts.LibraryViewModel::class.java]
+        compose.runOnIdle { model.updatePreference("locale", "es") }
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText("Principales: Pectorales, Tríceps")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("muscle-groups-push_up").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Principales: Pectorales, Tríceps").assertIsDisplayed()
     }
 
     @Test

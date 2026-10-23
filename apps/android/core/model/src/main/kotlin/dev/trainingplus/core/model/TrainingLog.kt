@@ -10,11 +10,23 @@ data class LocalProfile(
     val name: String,
     val rxSex: RxSex = RxSex.MALE,
     val bodyweightKg: Double? = null,
+    val metabolicSex: MetabolicSex? = null,
+    val ageYears: Int? = null,
+    val ageAsOf: String? = null,
+    val heightCm: Double? = null,
+    val trainingIntensity: TrainingIntensity? = null,
 ) {
     init {
         require(name.trim().length in 1..80) { "Enter a name (1-80 characters)." }
         require(bodyweightKg == null || (bodyweightKg.isFinite() && bodyweightKg in 1.0..500.0)) {
             "Bodyweight must be between 1 and 500 kg."
+        }
+        require(ageYears == null || ageYears in 1..120) { "Age must be between 1 and 120." }
+        require(heightCm == null || (heightCm.isFinite() && heightCm in 50.0..250.0)) {
+            "Height must be between 50 and 250 cm."
+        }
+        require(ageAsOf == null || runCatching { java.time.LocalDate.parse(ageAsOf) }.isSuccess) {
+            "Age date must use YYYY-MM-DD."
         }
     }
 }
@@ -75,7 +87,16 @@ data class LogDraft(
     val notes: String = "",
     val pounds: Boolean = false,
     val trackId: String? = null,
-)
+    val startedAt: Long? = null,
+    val endedAt: Long? = null,
+    val zoneId: String? = null,
+    val performedDurationMinutes: String = "",
+    val clubProvenance: ClubProvenance? = workout.clubProvenance,
+) {
+    init {
+        require(clubProvenance == workout.clubProvenance) { "Draft club attribution must match its workout snapshot." }
+    }
+}
 
 @Serializable
 data class BlockResult(
@@ -95,4 +116,14 @@ data class TrainingResult(
     val rpe: Int? = null,
     val notes: String = "",
     val trackId: String? = null,
-)
+    val startedAt: Long? = null,
+    val endedAt: Long? = null,
+    val zoneId: String? = null,
+    val energyEstimate: EnergyEstimate? = null,
+    val performedDurationSec: Long? = null,
+    val clubProvenance: ClubProvenance? = workout.clubProvenance,
+) {
+    init {
+        require(clubProvenance == workout.clubProvenance) { "Result club attribution must match its workout snapshot." }
+    }
+}

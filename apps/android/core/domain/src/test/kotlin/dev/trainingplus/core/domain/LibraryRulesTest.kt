@@ -12,25 +12,39 @@ class LibraryRulesTest {
     private val source = File(requireNotNull(System.getProperty("library.seed"))).readText()
 
     @Test
-    fun suppliedSeedHasExactly135WorkoutsAnd66LocalizedMovements() {
+    fun originalSeedCoversEveryFormatScoreAndLocalizedMovement() {
         val library = LibraryRules.decode(source)
-        assertEquals(135, library.workouts.size)
+        assertTrue(library.workouts.isNotEmpty())
+        assertEquals(library.workouts.size, library.workouts.map { it.id }.distinct().size)
         assertEquals(66, library.movements.size)
         assertTrue(library.movements.all { it.nameEn.isNotBlank() && it.nameEs.isNotBlank() })
-        assertEquals(30, library.workouts.count { it.category == "GIRL" })
-        assertEquals(43, library.workouts.count { it.category == "HERO" })
-        assertEquals(13, library.workouts.count { it.category == "HYROX_SIM" })
-        val cindy = library.workouts.single { it.id == "cindy" }
-        assertEquals(30, cindy.blocks.single().repsInRound(0))
-        val intervals = library.workouts.single { it.id == "run_30_30" }.blocks.single()
-        assertEquals(ScoreType.DISTANCE, intervals.scoreType)
+        assertTrue(library.workouts.none { it.category in setOf("GIRL", "HERO", "HYROX_SIM") || it.benchmarkKey != null })
+        val blocks = library.workouts.flatMap { it.blocks }
+        assertEquals(WorkoutFormat.entries.toSet(), blocks.map { it.format }.toSet())
+        assertEquals(ScoreType.entries.toSet(), blocks.map { it.effectiveScoreType }.toSet())
+        blocks.forEach { block ->
+            assertTrue(block.effectiveScoreType in LibraryRules.allowedScores(block.format, block.timeCapSec != null))
+            block.items.forEach { item ->
+                val movement = library.movements.single { it.key == item.movement }
+                val quantity =
+                    when (movement.measure) {
+                        dev.trainingplus.core.model.Measure.REPS -> item.reps?.toDouble()
+                        dev.trainingplus.core.model.Measure.DISTANCE -> item.distanceM
+                        dev.trainingplus.core.model.Measure.CALORIES -> item.calories?.toDouble()
+                        dev.trainingplus.core.model.Measure.TIME -> item.durationSec?.toDouble()
+                    }
+                assertTrue(quantity != null && quantity > 0, item.movement)
+            }
+        }
+        val meadow = library.workouts.single { it.id == "meadow-loop" }
+        assertEquals(30, meadow.blocks.single().repsInRound(0))
     }
 
     @Test
     fun capsSelectRepsOrTimeWithoutChangingTheSeed() {
-        val fran = LibraryRules.decode(source).workouts.single { it.id == "fran" }.blocks.single()
-        assertEquals(ScoreType.TIME, fran.effectiveScoreType)
-        assertEquals(ScoreType.TIME_OR_REPS, fran.copy(timeCapSec = 600).effectiveScoreType)
+        val amber = LibraryRules.decode(source).workouts.single { it.id == "amber-circuit" }.blocks.single()
+        assertEquals(ScoreType.TIME, amber.effectiveScoreType)
+        assertEquals(ScoreType.TIME_OR_REPS, amber.copy(timeCapSec = 600).effectiveScoreType)
         assertEquals(setOf(ScoreType.TIME_OR_REPS), LibraryRules.allowedScores(WorkoutFormat.FOR_TIME, true))
     }
 

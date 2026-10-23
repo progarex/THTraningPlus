@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingTextButton
+import dev.trainingplus.core.domain.EnergyEstimates
+import dev.trainingplus.core.domain.ScoreFormatter
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.model.BlockResult
 import dev.trainingplus.core.model.Division
@@ -36,6 +38,8 @@ import dev.trainingplus.core.model.LogDraft
 import dev.trainingplus.core.model.RxSex
 import dev.trainingplus.core.model.ScoreType
 import dev.trainingplus.core.model.TrainingResult
+import dev.trainingplus.feature.gps.EnergyEstimateCard
+import dev.trainingplus.feature.share.ShareResultAction
 
 @Composable
 internal fun LoggingScreen(
@@ -66,6 +70,7 @@ internal fun LoggingScreen(
                 enabled = !state.saving,
             ) { Text(label("Back (keep draft)", "Volver (conservar borrador)")) }
             Text(draft.workout.name, style = MaterialTheme.typography.headlineMedium)
+            dev.trainingplus.feature.share.ClubBranding(draft.clubProvenance, spanish)
             Text(label("Log result", "Registrar resultado"), style = MaterialTheme.typography.titleLarge)
             Text(label("Draft saved on this device as you type.", "El borrador se guarda en este dispositivo mientras escribes."))
             if (draft.trackId != null) {
@@ -237,6 +242,30 @@ internal fun LoggingScreen(
             }
         }
         item {
+            if (draft.trackId == null) {
+                OutlinedTextField(
+                    draft.performedDurationMinutes,
+                    { change(draft.copy(performedDurationMinutes = it.take(10))) },
+                    colors = trainingFieldColors(),
+                    label = {
+                        Text(
+                            label("Actual session duration in minutes (optional)", "Duración real de sesión en minutos (opcional)"),
+                        )
+                    },
+                    supportingText = {
+                        Text(
+                            label(
+                                "Record performed time, including normal set rests. " +
+                                    "Never a prescribed cap or save time. Used for energy estimates.",
+                                "Registra el tiempo realizado, incluidos descansos normales. " +
+                                    "No el límite prescrito ni la hora de guardado. Para estimar energía.",
+                            ),
+                        )
+                    },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             Text(label("RPE 1-10 (optional)", "RPE 1-10 (opcional)"))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (1..10).forEach { rpe ->
@@ -263,6 +292,7 @@ internal fun LoggingScreen(
                 colors = trainingFieldColors(),
                 label = { Text(label("Date (YYYY-MM-DD)", "Fecha (AAAA-MM-DD)")) },
                 singleLine = true,
+                readOnly = draft.trackId != null,
                 modifier = Modifier.fillMaxWidth(),
             )
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -301,6 +331,9 @@ internal fun ResultHistory(
     state: LibraryState,
     delete: (String) -> Unit,
     repeat: (dev.trainingplus.core.model.LibraryWorkout) -> Unit,
+    detail: (String) -> Unit = {},
+    onlyId: String? = null,
+    completeProfile: (() -> Unit)? = null,
 ) {
     val spanish = state.preferences.locale == "es"
     val pounds = state.preferences.unit == "lb"
@@ -333,25 +366,32 @@ internal fun ResultHistory(
             }
         }
         items(
-            state.results.sortedWith(
+            state.results.filter { onlyId == null || it.id == onlyId }.sortedWith(
                 compareByDescending<TrainingResult> {
                     it.date
                 }.thenByDescending { it.savedAt },
             ),
             key = { it.id },
         ) { result ->
-            Card(Modifier.fillMaxWidth()) {
+            Card(onClick = { detail(result.id) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.lastSavedId == result.id) {
                         Text(
                             wording(spanish, "Result saved on this device", "Resultado guardado en este dispositivo"),
                         )
                     }
-                    Text(result.workout.name, style = MaterialTheme.typography.titleLarge)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(result.workout.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                        ShareResultAction(result.id, result.workout.name, spanish, pounds)
+                    }
+                    dev.trainingplus.feature.share.ClubBranding(result.clubProvenance, spanish)
                     Text("${result.date} \u00b7 ${result.profile.rxSex.name} Rx")
                     result.blocks.forEachIndexed { index, block ->
                         Text("${result.workout.blocks[index].label ?: "${index + 1}"} \u00b7 ${block.division.name.replace('_', ' ')}")
-                        Text(ScoreRules.summary(block.score, pounds), style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            ScoreFormatter.block(result.workout.blocks[index], block.score, pounds, spanish),
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
                         if (ScoreRules.isPr(
                                 result,
                                 index,
@@ -375,8 +415,10 @@ internal fun ResultHistory(
                             )
                         }
                     }
+                    if (result.blocks.size > 1) Text(ScoreFormatter.session(result, pounds, spanish))
                     result.rpe?.let { Text("RPE $it / 10") }
                     if (result.notes.isNotBlank()) Text(result.notes)
+                    EnergyEstimateCard(EnergyEstimates.forResult(result), spanish, completeProfile = completeProfile)
                     Row {
                         OpenTrainingTextButton(
                             onClick = { repeat(result.workout) },

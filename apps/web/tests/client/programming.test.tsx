@@ -1,0 +1,122 @@
+import '@testing-library/jest-dom/vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Api } from '../../src/client/api';
+import { Programming } from '../../src/client/programming';
+import { LocaleProvider } from '../../src/client/locale';
+import type { Club, Wod } from '../../src/client/models';
+
+const club: Club = { id: 'club-one', name: 'Training Club', city: 'Madrid', timeZone: 'Europe/Madrid', description: '', isListed: true, archived: false, version: 'club-version', hasLogo: false };
+const wod: Wod = { id: 'wod-one', clubId: club.id, date: '2026-10-19', title: 'Monday training', track: 'WOD', sortOrder: 1, notes: 'Keep moving', status: 'PUBLISHED', publishAt: null, version: 'source-version', workout: { id: 'workout-one', name: 'Training', category: 'CUSTOM', tags: [], blocks: [{ format: 'FOR_TIME', scoreType: 'TIME', items: [{ movement: 'air_squat', reps: 10 }] }] } };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); });
+
+it('opens a date-specific duplicate form without mutating until confirmed', async () => {
+  const events = userEvent.setup();
+  const transport = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => init?.method === 'POST' ? json({ ...wod, id: 'copy-one', date: '2026-10-28', status: 'DRAFT' }, 201) : json({ items: [wod], nextCursor: null }));
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await events.click(await screen.findByRole('button', { name: /Duplicate workout/ }));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByText(/Monday training/)).toBeInTheDocument();
+  expect(within(dialog).getByText(/2026-10-19/)).toBeInTheDocument();
+  expect(transport.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0);
+  const date = within(dialog).getByLabelText('Destination club date');
+  await events.clear(date); await events.type(date, '2026-10-28');
+  await events.click(within(dialog).getByRole('button', { name: 'Create draft copy' }));
+  expect(await screen.findByRole('status')).toHaveTextContent(/draft/);
+  const write = transport.mock.calls.find(([, init]) => init?.method === 'POST');
+  expect(write?.[0]).toBe('/api/web/v1/owner/wods/wod-one/duplicate');
+  expect(JSON.parse(String(write?.[1]?.body))).toEqual({ date: '2026-10-28' });
+  expect(new Headers(write?.[1]?.headers).get('If-Match')).toBe('"source-version"');
+});
+
+it('does not retry stale source duplication and keeps the version error visible', async () => {
+  const events = userEvent.setup();
+  const transport = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => init?.method === 'POST' ? json({ code: 'VERSION_MISMATCH' }, 412) : json({ items: [wod], nextCursor: null }));
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await events.click(await screen.findByRole('button', { name: /Duplicate workout/ }));
+  const dialog = await screen.findByRole('dialog');
+  await events.click(within(dialog).getByRole('button', { name: 'Create draft copy' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('This record changed. Reload before editing again.');
+  expect(transport.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+});
+it('provides Spanish copy controls and cancellation never writes', async () => {
+  localStorage.setItem('ot-language', 'es');
+  const events = userEvent.setup();
+  const transport = vi.fn<typeof fetch>().mockImplementation(async () => json({ items: [wod], nextCursor: null }));
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await events.click(await screen.findByRole('button', { name: /Duplicar entrenamiento/ }));
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByLabelText('Fecha de destino del club')).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Crear copia en borrador' })).toBeInTheDocument();
+  await events.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(transport.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  await events.click(screen.getByRole('button', { name: 'Copiar semana' }));
+  const week = await screen.findByRole('dialog');
+  expect(within(week).getByLabelText('Inicio de siete días de origen')).toBeInTheDocument();
+  expect(within(week).getByLabelText('Inicio de siete días de destino')).toBeInTheDocument();
+  expect(within(week).getByRole('button', { name: 'Revisar copia de siete días' })).toBeInTheDocument();
+});
+it('reviews a fresh complete source week and sends every source version before creating drafts', async () => {
+  const events = userEvent.setup();
+  const second = { ...wod, id: 'wod-two', date: '2026-10-22', title: 'Thursday training', version: 'second-source-version', status: 'SCHEDULED' };
+  const transport = vi.fn<typeof fetch>().mockImplementation(async (url, init) => {
+    if (init?.method === 'POST') return json({ items: [{ ...wod, id: 'draft-one', status: 'DRAFT', publishAt: null }, { ...second, id: 'draft-two', status: 'DRAFT', publishAt: null }], nextCursor: null });
+    return json({ items: String(url).includes('limit=100') ? [wod, second] : [wod], nextCursor: null });
+  });
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await screen.findByRole('button', { name: /Duplicate workout/ });
+  await events.click(screen.getByRole('button', { name: 'Copy week' }));
+  const dialog = await screen.findByRole('dialog');
+  const source = within(dialog).getByLabelText('Source seven-day start');
+  const destination = within(dialog).getByLabelText('Destination seven-day start');
+  await events.clear(source); await events.type(source, '2026-10-19');
+  await events.clear(destination); await events.type(destination, '2026-10-26');
+  await events.click(within(dialog).getByRole('button', { name: 'Review seven-day copy' }));
+  expect(await within(dialog).findByText('Draft copies to create: 2')).toBeInTheDocument();
+  expect(within(dialog).getByText(/Thursday training → 2026-10-29/)).toBeInTheDocument();
+  expect(transport.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  await events.click(within(dialog).getByRole('button', { name: 'Copy week as drafts' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('New draft copies created: 2 · 2026-10-26 – 2026-11-01');
+  expect(transport.mock.calls.some(([url]) => String(url).endsWith('/wods?from=2026-10-19&to=2026-10-25&limit=100'))).toBe(true);
+  const write = transport.mock.calls.find(([, init]) => init?.method === 'POST');
+  expect(write?.[0]).toBe('/api/web/v1/owner/clubs/club-one/wods/copy-week');
+  expect(JSON.parse(String(write?.[1]?.body))).toEqual({ sourceFrom: '2026-10-19', targetFrom: '2026-10-26', sourceVersions: [{ id: wod.id, version: wod.version }, { id: second.id, version: second.version }] });
+  expect(new Headers(write?.[1]?.headers).has('If-Match')).toBe(false);
+});
+it('rejects paginated source weeks rather than making a partial copy', async () => {
+  const events = userEvent.setup();
+  const transport = vi.fn<typeof fetch>().mockImplementation(async (url) => json({ items: [wod], nextCursor: String(url).includes('limit=100') ? 'more-source-workouts' : null }));
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await events.click(screen.getByRole('button', { name: 'Copy week' }));
+  const dialog = await screen.findByRole('dialog');
+  await events.click(within(dialog).getByRole('button', { name: 'Review seven-day copy' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('No partial copy was made.');
+  expect(within(dialog).queryByRole('button', { name: 'Copy week as drafts' })).not.toBeInTheDocument();
+  expect(transport.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+});
+it('requires a fresh week review after a source version conflict without mutation retries', async () => {
+  const events = userEvent.setup();
+  const transport = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => init?.method === 'POST' ? json({ code: 'VERSION_MISMATCH' }, 412) : json({ items: [wod], nextCursor: null }));
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await events.click(screen.getByRole('button', { name: 'Copy week' }));
+  const dialog = await screen.findByRole('dialog');
+  await events.click(within(dialog).getByRole('button', { name: 'Review seven-day copy' }));
+  await events.click(await within(dialog).findByRole('button', { name: 'Copy week as drafts' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('This record changed.');
+  expect(within(dialog).queryByRole('button', { name: 'Copy week as drafts' })).not.toBeInTheDocument();
+  expect(transport.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+});
+it('makes an empty source week and zero-copy result explicit', async () => {
+  const events = userEvent.setup();
+  const transport = vi.fn<typeof fetch>().mockImplementation(async () => json({ items: [], nextCursor: null }));
+  render(<LocaleProvider><Programming api={new Api(transport)} club={club} /></LocaleProvider>);
+  await events.click(screen.getByRole('button', { name: 'Copy week' }));
+  const dialog = await screen.findByRole('dialog');
+  await events.click(within(dialog).getByRole('button', { name: 'Review seven-day copy' }));
+  expect(await within(dialog).findByText('The source week is empty. No workouts will be created.')).toBeInTheDocument();
+  await events.click(within(dialog).getByRole('button', { name: 'Copy week as drafts' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('New draft copies created: 0');
+});

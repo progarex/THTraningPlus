@@ -1,0 +1,26 @@
+<resources>
+    <!-- Role: Location Engineer -->
+    <string name="gps_channel">Live GPS activities</string>
+    <string name="gps_notification_title">OpenTraining+ · Live tracking</string>
+    <string name="gps_starting">Restoring GPS activity…</string>
+    <string name="gps_active">GPS active</string>
+    <string name="gps_engine_paused">Paused</string>
+    <string name="gps_engine_auto_paused">Auto-paused</string>
+    <string name="gps_engine_discarded">Discarded · undo available for 10 seconds</string>
+    <string name="gps_progress">%1$d m · %2$ds · %3$s</string>
+    <string name="gps_engine_pause">Pause</string>
+    <string name="gps_engine_resume">Resume</string>
+    <string name="gps_engine_finish">Stop…</string>
+    <string name="gps_engine_undo">Undo</string>
+    <string name="gps_precise_required">Precise location permission is required. Enable it and resume your saved activity.</string>
+    <string name="gps_visible_required">Open the activity screen before starting or recovering GPS tracking.</string>
+    <string name="gps_start_restricted">Android could not start GPS tracking. Open the app and try again; your saved activity is retained.</string>
+    <string name="gps_engine_interrupted">GPS tracking was interrupted. Your saved activity is retained; open the app to resume.</string>
+    <string name="gps_signal_unavailable">Waiting for a fresh GPS signal. Your saved route is retained.</string>
+    <string name="gps_workout_unsupported">This workout does not support GPS.</string>
+    <string name="gps_profile_required">Create your local account before starting GPS tracking.</string>
+    <string name="gps_undo_expired">The undo window has expired.</string>
+    <string name="gps_other_activity">Finish or discard the other active activity first.</string>
+    <string name="gps_pause_reminder">Your activity has been paused for two hours. Resume or save it in the app.</string>
+    <string name="gps_pause_saved">Your paused activity was saved at its pause time after 24 hours.</string>
+</resources>

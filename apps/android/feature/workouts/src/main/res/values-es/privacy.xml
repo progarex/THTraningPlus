@@ -1,0 +1,13 @@
+﻿<resources>
+    <string name="online_disabled">Las funciones en línea están desactivadas. Configura APP_API_BASE_URL y APP_API_KEY para conectarte.</string>
+    <string name="secure_session">Tu sesión está cifrada en este dispositivo. Cierra sesión para eliminarla.</string>
+    <string name="export_data">Exportar mis datos</string>
+    <string name="delete_local">Eliminar todos los datos locales</string>
+    <string name="delete_local_confirm">¿Eliminar permanentemente tu perfil local, resultados, borradores, entrenamientos personalizados y datos GPS? Finaliza antes cualquier sesión GPS activa. No elimina tu cuenta en línea ni los archivos exportados.</string>
+    <string name="delete_online">Eliminar cuenta en línea</string>
+    <string name="delete_online_confirm">¿Eliminar permanentemente tu cuenta en línea y membresías? No se puede deshacer. No elimina los entrenamientos locales ni los archivos exportados.</string>
+    <string name="data_cancel">Cancelar</string>
+    <string name="export_complete">Datos exportados. Protege este archivo: contiene información personal.</string>
+    <string name="delete_complete">Datos locales eliminados.</string>
+    <string name="data_failed">No se pudo completar la acción. Finaliza cualquier sesión GPS activa y vuelve a intentarlo.</string>
+</resources>

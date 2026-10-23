@@ -1,4 +1,4 @@
-name: Native Android
+name: Native Android (offline verification)
 
 on:
   push:
@@ -30,19 +30,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4.4.0
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Lint, JVM tests, and debug APK
-        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug --no-daemon
+      - name: Lint, JVM tests, and debug/release builds
+        run: ./gradlew lintDebug testDebugUnitTest :core:domain:test :core:domain:jacocoTestCoverageVerification :core:model:test :app:detekt ktlintCheck :app:assembleDebug :app:assembleRelease --no-daemon
+      - name: Require the single committed Room baseline
+        run: |
+          test "$(find core/database/schemas -name '*.json' | wc -l)" -eq 1
+          test -f core/database/schemas/dev.trainingplus.core.database.JournalDatabase/10.json
+          git diff --exit-code -- core/database/schemas
+          test -z "$(git ls-files --others --exclude-standard core/database/schemas)"
       - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: android-reports
           path: |
-            apps/android/app/build/reports/
-            apps/android/app/build/test-results/
+            apps/android/**/build/reports/
+            apps/android/**/build/test-results/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4.6.2
         with:
-          name: training-plus-debug
+          name: opentraining-plus-offline-debug
           path: apps/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -52,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 35]
+        api-level: [26, 30, 34, 35]
     defaults:
       run:
         working-directory: apps/android
@@ -76,10 +82,12 @@ jobs:
           arch: x86_64
           disable-animations: true
           working-directory: apps/android
-          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon
+          script: ./gradlew :core:database:connectedDebugAndroidTest :app:connectedDebugAndroidTest --no-daemon
       - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: android-device-reports-${{ matrix.api-level }}
-          path: apps/android/app/build/reports/androidTests/
+          path: |
+            apps/android/**/build/reports/androidTests/
+            apps/android/**/build/outputs/connected_android_test_additional_output/
           if-no-files-found: warn

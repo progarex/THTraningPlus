@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_NOT_APPROVED",
+  "source": "Developer proposal; not supplied by the workout-library author.",
+  "semantics": "Each movement must satisfy ONE alternative. Every equipment item within that alternative is required. Empty equipment means no portable apparatus, not zero space or safety requirements.",
+  "optionalWorkoutEquipment": {
+    "optionalVestKg": "weight_vest",
+    "note": "Optional vest is never a mandatory movement-level requirement."
+  },
+  "groups": [
+    {
+      "movements": ["thruster", "clean_and_jerk", "power_clean_and_jerk", "snatch", "squat_snatch", "power_snatch", "deadlift", "squat_clean", "power_clean", "hang_power_clean", "overhead_squat", "front_squat", "strict_press", "push_press", "push_jerk", "sdhp"],
+      "alternatives": [{"equipment": ["barbell", "plates"]}],
+      "reviewNote": "Assumes canonical barbell variants. Dumbbell/kettlebell substitutions must be represented explicitly, not silently treated as Rx."
+    },
+    {
+      "movements": ["back_squat"],
+      "alternatives": [{"equipment": ["barbell", "plates", "squat_rack"]}]
+    },
+    {
+      "movements": ["bench_press"],
+      "alternatives": [{"equipment": ["barbell", "plates", "bench", "bench_rack"]}]
+    },
+    {
+      "movements": ["pull_up", "strict_pull_up", "c2b_pull_up", "l_pull_up", "burpee_pull_up", "kte", "t2b"],
+      "alternatives": [{"equipment": ["pull_up_bar"]}]
+    },
+    {
+      "movements": ["jumping_pull_up"],
+      "alternatives": [{"equipment": ["pull_up_bar", "box"]}],
+      "reviewNote": "A height-adjustable low bar might avoid the box; confirm desired facility assumptions."
+    },
+    {
+      "movements": ["hspu"],
+      "alternatives": [{"equipment": ["wall"]}],
+      "reviewNote": "Assumes wall-supported Rx rather than freestanding handstand push-ups."
+    },
+    {
+      "movements": ["ring_hspu", "ring_dip", "ring_push_up"],
+      "alternatives": [{"equipment": ["gymnastics_rings", "ring_anchor"]}]
+    },
+    {
+      "movements": ["muscle_up"],
+      "alternatives": [
+        {"equipment": ["gymnastics_rings", "ring_anchor"]},
+        {"equipment": ["pull_up_bar"]}
+      ],
+      "reviewNote": "Seed does not distinguish ring from bar muscle-up. Equipment availability must not claim these variants have identical Rx/PR semantics."
+    },
+    {
+      "movements": ["run", "run_backwards", "sit_up", "push_up", "air_squat", "pistol", "burpee", "jumping_jack", "walking_lunge", "burpee_broad_jump", "rest"],
+      "alternatives": [{"equipment": []}],
+      "reviewNote": "Requires a suitable route/floor/space. These are environment requirements, not apparatus filters."
+    },
+    {
+      "movements": ["kb_swing"],
+      "alternatives": [{"equipment": ["kettlebell"]}]
+    },
+    {
+      "movements": ["wall_ball"],
+      "alternatives": [{"equipment": ["medicine_ball", "wall_ball_target"]}]
+    },
+    {
+      "movements": ["double_under"],
+      "alternatives": [{"equipment": ["jump_rope"]}]
+    },
+    {
+      "movements": ["ghd_sit_up"],
+      "alternatives": [{"equipment": ["ghd"]}]
+    },
+    {
+      "movements": ["box_jump", "burpee_box_jump", "box_step_up"],
+      "alternatives": [{"equipment": ["box"]}],
+      "reviewNote": "Any external load in a particular workout adds to the base box requirement."
+    },
+    {
+      "movements": ["row", "row_cal"],
+      "alternatives": [{"equipment": ["rowing_ergometer"]}]
+    },
+    {
+      "movements": ["ski", "ski_cal"],
+      "alternatives": [{"equipment": ["ski_ergometer"]}]
+    },
+    {
+      "movements": ["bike_cal"],
+      "alternatives": [{"equipment": ["air_bike"]}]
+    },
+    {
+      "movements": ["bar_facing_burpee"],
+      "alternatives": [{"equipment": ["barbell", "plates"]}]
+    },
+    {
+      "movements": ["back_extension"],
+      "alternatives": [{"equipment": ["ghd"]}, {"equipment": ["roman_chair"]}],
+      "reviewNote": "Seed does not specify apparatus; confirm before assigning a hard requirement."
+    },
+    {
+      "movements": ["rope_climb"],
+      "alternatives": [{"equipment": ["climbing_rope", "rope_anchor"]}]
+    },
+    {
+      "movements": ["plate_oh_lunge", "plate_run"],
+      "alternatives": [{"equipment": ["weight_plate"]}]
+    },
+    {
+      "movements": ["db_squat_clean", "db_split_clean", "db_burpee_deadlift"],
+      "alternatives": [{"equipment": ["dumbbells"]}]
+    },
+    {
+      "movements": ["sled_push"],
+      "alternatives": [{"equipment": ["sled", "plates", "sled_track"]}]
+    },
+    {
+      "movements": ["sled_pull"],
+      "alternatives": [{"equipment": ["sled", "plates", "sled_rope", "sled_track"]}],
+      "reviewNote": "Assumes HYROX-style rope pull, not a harness drag."
+    },
+    {
+      "movements": ["farmers_carry"],
+      "alternatives": [
+        {"equipment": ["kettlebells"]},
+        {"equipment": ["dumbbells"]},
+        {"equipment": ["farmers_handles", "plates"]}
+      ],
+      "reviewNote": "Confirm whether HYROX prescriptions must require the kettlebell variant."
+    },
+    {
+      "movements": ["sandbag_lunge"],
+      "alternatives": [{"equipment": ["sandbag"]}]
+    }
+  ],
+  "filterPolicyForReview": {
+    "availableEquipment": "Show workouts only if every movement has a satisfiable alternative; add equipment from explicit workout overrides.",
+    "equipmentTag": "A different mode: show workouts mentioning a selected apparatus. Do not confuse this with available-equipment matching.",
+    "unresolvedVariant": "Do not automatically alter Rx status or combine PR histories for equipment alternatives.",
+    "status": "No equipment filter or mapping is applied in the app until approved."
+  }
+}

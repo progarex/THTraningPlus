@@ -1,0 +1,201 @@
+name: Connected web and Android release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: connected-production-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-opentrainingplus' }}
+      WEB_APP: ${{ vars.AZURE_WEB_APP || 'app-opentrainingplus-myc54bm7r6-r2' }}
+      ANDROID_VERSION: '1.0.0'
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Initialize private release paths
+        run: |
+          echo "OTP_RELEASE_CONFIG_FILE=$RUNNER_TEMP/android-release.json" >> "$GITHUB_ENV"
+          echo "OTP_RELEASE_MANIFEST_FILE=$RUNNER_TEMP/verified-release/release.json" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/android-release.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3.2.2
+      - uses: gradle/actions/setup-gradle@v4.4.0
+        with:
+          cache-disabled: true
+      - name: Check protected environment configuration
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing production environment configuration: $name"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          mkdir -p "$RUNNER_TEMP/verified-release/web" "$RUNNER_TEMP/verified-release/android"
+      - name: Verify real SQL, web and Linux package before deployment
+        working-directory: apps/web
+        env:
+          SQL_TEST_SERVER: 127.0.0.1
+          SQL_TEST_PORT: '1433'
+          SQL_TEST_USER: sa
+          SQL_TEST_DATABASE: opentrainingplus_test_release_${{ github.run_id }}_${{ github.run_attempt }}
+          SQL_TEST_ENCRYPT: 'false'
+          SQL_TEST_TRUST_SERVER_CERTIFICATE: 'true'
+          SQL_IMAGE: mcr.microsoft.com/mssql/server@sha256:cf8f0ab2ebe61feec2eed2629061a07d247f791c2a8ddda74a4ac9f06a291718
+        run: |
+          set -euo pipefail
+          SQL_TEST_PASSWORD="Ci-$(openssl rand -hex 24)"
+          export SQL_TEST_PASSWORD
+          echo "::add-mask::$SQL_TEST_PASSWORD"
+          npm ci --no-fund
+          trap 'docker rm -f otplus-release-sql >/dev/null' EXIT
+          docker run -d --name otplus-release-sql -p 127.0.0.1:1433:1433 \
+            --memory 3g --cpus 2 -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
+            -e MSSQL_SA_PASSWORD="$SQL_TEST_PASSWORD" "$SQL_IMAGE"
+          node scripts/wait-for-test-sql.mjs
+          npm run build
+          npm run typecheck
+          npm test
+          npm run test:sql
+          npm run package
+      - name: Sign in to Azure with GitHub OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy web and export actual deployed origin
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(find apps/web/.artifacts -maxdepth 1 -name '*.zip')
+          test "${#packages[@]}" -eq 1
+          zip="${packages[0]}"
+          cp "$zip" "${zip}.sha256" "$RUNNER_TEMP/verified-release/web/"
+          az webapp deploy -g "$RG" -n "$WEB_APP" --src-path "$zip" --type zip --output none
+          az webapp restart -g "$RG" -n "$WEB_APP"
+          host=$(az webapp show -g "$RG" -n "$WEB_APP" --query defaultHostName -o tsv)
+          test -n "$host"
+          curl --fail --retry 3 --retry-delay 10 --max-time 120 \
+            -H 'Accept: text/html' "https://$host/" -o /dev/null
+          echo "OTP_WEB_ORIGIN=https://$host" >> "$GITHUB_ENV"
+      - name: Generate key once for this Android release
+        env:
+          OTP_ANDROID_VERSION: ${{ env.ANDROID_VERSION }}
+          OTP_ENVIRONMENT: production
+          OTP_BUILD_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          node apps/web/scripts/android-release.mjs
+      - name: Build and verify signed Android with generated key and deployed URL
+        working-directory: apps/android
+        env:
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export ORG_GRADLE_PROJECT_APP_API_BASE_URL ORG_GRADLE_PROJECT_APP_API_KEY
+          ORG_GRADLE_PROJECT_APP_API_BASE_URL=$(node -p 'JSON.parse(require("fs").readFileSync(process.env.OTP_RELEASE_CONFIG_FILE)).baseUrl')
+          ORG_GRADLE_PROJECT_APP_API_KEY=$(node -p 'JSON.parse(require("fs").readFileSync(process.env.OTP_RELEASE_CONFIG_FILE)).key')
+          echo "::add-mask::$ORG_GRADLE_PROJECT_APP_API_KEY"
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest :core:domain:test :core:model:test \
+            ktlintCheck :app:lintDebug :app:detekt :app:assembleRelease :app:bundleRelease \
+            -PREQUIRE_ONLINE_RELEASE=true --no-daemon --no-configuration-cache
+          mapfile -t apks < <(find app/build/outputs/apk/release -name '*.apk')
+          test "${#apks[@]}" -eq 1
+          apk="${apks[0]}"
+          [[ "$apk" != *unsigned* ]]
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          test -n "$apksigner"
+          "$apksigner" verify "$apk"
+          export OTP_SIGNED_APK="$apk"
+          node --input-type=module -e '
+            import {execFileSync} from "node:child_process";
+            const dex=execFileSync("unzip",["-p",process.env.OTP_SIGNED_APK,"classes*.dex"],{maxBuffer:64*1024*1024});
+            for(const name of ["ORG_GRADLE_PROJECT_APP_API_BASE_URL","ORG_GRADLE_PROJECT_APP_API_KEY"])
+              if(!dex.includes(Buffer.from(process.env[name]))) throw new Error("APK does not contain the configured release identity");
+            console.log("Signed APK embeds the exact deployed URL and build key");'
+          cp "$apk" "$RUNNER_TEMP/verified-release/android/"
+          cp app/build/outputs/bundle/release/*.aab "$RUNNER_TEMP/verified-release/android/"
+          cd "$RUNNER_TEMP/verified-release"
+          sha256sum android/*.apk android/*.aab release.json > android-release.sha256
+      - name: Register exact Android key using federated operator and verify backend acceptance
+        env:
+          SQL_AUTHENTICATION: access-token
+          NODE_ENV: development
+        run: |
+          set -euo pipefail
+          export SQL_SERVER SQL_DATABASE APP_KEY_PEPPER SQL_ACCESS_TOKEN OTPLUS_APP_KEY OTPLUS_APP_KEY_LABEL
+          settings=$(az webapp config appsettings list -g "$RG" -n "$WEB_APP" -o json)
+          SQL_SERVER=$(printf '%s' "$settings" | jq -er '.[] | select(.name=="SQL_SERVER") | .value')
+          SQL_DATABASE=$(printf '%s' "$settings" | jq -er '.[] | select(.name=="SQL_DATABASE") | .value')
+          APP_KEY_PEPPER=$(printf '%s' "$settings" | jq -er '.[] | select(.name=="APP_KEY_PEPPER") | .value')
+          echo "::add-mask::$APP_KEY_PEPPER"
+          unset settings
+          SQL_ACCESS_TOKEN=$(az account get-access-token --resource https://database.windows.net/ --query accessToken -o tsv)
+          echo "::add-mask::$SQL_ACCESS_TOKEN"
+          OTPLUS_APP_KEY=$(jq -er .key "$OTP_RELEASE_CONFIG_FILE")
+          echo "::add-mask::$OTPLUS_APP_KEY"
+          OTPLUS_APP_KEY_LABEL=$(jq -er .label "$OTP_RELEASE_CONFIG_FILE")
+          ip=$(curl --fail --silent --show-error --max-time 20 https://api.ipify.org)
+          server="${SQL_SERVER%%.*}"
+          rule="github-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "OTP_SQL_SERVER=$server" >> "$GITHUB_ENV"
+          echo "OTP_SQL_FIREWALL_RULE=$rule" >> "$GITHUB_ENV"
+          az sql server firewall-rule create -g "$RG" -s "$server" -n "$rule" --start-ip-address "$ip" --end-ip-address "$ip" -o none
+          node apps/web/dist/server/cli.js register-app-key
+          node --input-type=module -e '
+            import {readFile} from "node:fs/promises";
+            import {verifyRelease} from "./apps/web/scripts/android-release.mjs";
+            await verifyRelease(JSON.parse(await readFile(process.env.OTP_RELEASE_CONFIG_FILE,"utf8")));
+            console.log("ANDROID_RELEASE_ACCEPTED");'
+      - name: Remove temporary SQL firewall access
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -n "${OTP_SQL_FIREWALL_RULE:-}" ]; then
+            az sql server firewall-rule delete -g "$RG" -s "$OTP_SQL_SERVER" -n "$OTP_SQL_FIREWALL_RULE" -o none
+          fi
+      - name: Publish only the signed, registered Android release and web package
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: verified-web-android-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove temporary plaintext release configuration and signing key
+        if: always()
+        run: |
+          rm -f "$OTP_RELEASE_CONFIG_FILE" "$ANDROID_KEYSTORE_FILE"

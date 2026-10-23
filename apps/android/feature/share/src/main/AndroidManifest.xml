@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Graphics &amp; Media Engineer: delegated capture; no storage/camera/location permissions. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application>
+        <service
+            android:name=".StudioExportService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|mediaProcessing" />
+        <provider
+            android:name=".StudioFileProvider"
+            android:authorities="${applicationId}.share.studio"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/studio_paths" />
+        </provider>
+    </application>
+</manifest>

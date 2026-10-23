@@ -1,0 +1,19 @@
+{
+  "version": "2.0",
+  "extensions": { "http": { "routePrefix": "api" } },
+  "logging": {
+    "logLevel": {
+      "default": "Warning",
+      "Host.Results": "None",
+      "Host.Aggregator": "None",
+      "Function": "None",
+      "OpenTraining.Clubs.Api.DependencyDiagnostics": "Warning"
+    },
+    "applicationInsights": {
+      "samplingSettings": { "isEnabled": true, "maxTelemetryItemsPerSecond": 1 },
+      "enableLiveMetricsFilters": true,
+      "enableDependencyTracking": false,
+      "httpAutoCollectionOptions": { "enableHttpTriggerExtendedInfoCollection": false }
+    }
+  }
+}

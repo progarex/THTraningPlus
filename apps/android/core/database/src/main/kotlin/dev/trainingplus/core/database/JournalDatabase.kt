@@ -1,0 +1,106 @@
+package dev.trainingplus.core.database
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabaseCorruptException
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+
+@Database(
+    entities = [
+        LibraryMovementRow::class,
+        LibraryWorkoutRow::class,
+        LibraryMetadataRow::class,
+        AppSettingsRow::class,
+        LocalProfileRow::class,
+        TrainingResultRow::class,
+        LogDraftRow::class,
+        CustomWorkoutRow::class,
+        LiveTrackRow::class,
+        TrackPointRow::class,
+        SessionSportRow::class,
+    ],
+    version = 10,
+    exportSchema = true,
+)
+abstract class JournalDatabase : RoomDatabase() {
+    abstract fun library(): LibraryDao
+
+    abstract fun settings(): AppSettingsDao
+
+    abstract fun training(): TrainingDao
+
+    abstract fun tracking(): TrackingDao
+
+    abstract fun dashboard(): DashboardDao
+
+    companion object {
+        fun open(
+            context: Context,
+            name: String = "journal.db",
+        ): JournalDatabase =
+            Room
+                .databaseBuilder(context.applicationContext, JournalDatabase::class.java, name)
+                .enableMultiInstanceInvalidation()
+                .openHelperFactory(PreservingOpenHelperFactory)
+                // Covers upgrades and downgrades; adding ...OnDowngrade() would re-require upgrade migrations.
+                .fallbackToDestructiveMigration(dropAllTables = true)
+                .addCallback(
+                    object : Callback() {
+                        override fun onOpen(db: SupportSQLiteDatabase) {
+                            db.query("PRAGMA quick_check").use { cursor ->
+                                if (!cursor.moveToFirst() || cursor.getString(0) != "ok") {
+                                    throw SQLiteDatabaseCorruptException(
+                                        "Journal integrity check failed. Original data was preserved.",
+                                    )
+                                }
+                            }
+                        }
+                    },
+                ).build()
+    }
+}
+
+// Android's default corruption handler deletes database files; never use it for user journals.
+private object PreservingOpenHelperFactory : SupportSQLiteOpenHelper.Factory {
+    override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
+        val delegate = configuration.callback
+        val callback =
+            object : SupportSQLiteOpenHelper.Callback(delegate.version) {
+                override fun onConfigure(db: SupportSQLiteDatabase) = delegate.onConfigure(db)
+
+                override fun onCreate(db: SupportSQLiteDatabase) = delegate.onCreate(db)
+
+                override fun onUpgrade(
+                    db: SupportSQLiteDatabase,
+                    oldVersion: Int,
+                    newVersion: Int,
+                ) = delegate.onUpgrade(db, oldVersion, newVersion)
+
+                override fun onDowngrade(
+                    db: SupportSQLiteDatabase,
+                    oldVersion: Int,
+                    newVersion: Int,
+                ) = delegate.onDowngrade(db, oldVersion, newVersion)
+
+                override fun onOpen(db: SupportSQLiteDatabase) = delegate.onOpen(db)
+
+                override fun onCorruption(db: SupportSQLiteDatabase) {
+                    throw SQLiteDatabaseCorruptException(
+                        "Journal database is damaged; original files were preserved.",
+                    )
+                }
+            }
+        return FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration
+                .builder(configuration.context)
+                .name(configuration.name)
+                .callback(callback)
+                .noBackupDirectory(configuration.useNoBackupDirectory)
+                .build(),
+        )
+    }
+}

@@ -1,0 +1,26 @@
+<resources>
+    <!-- Role: Location Engineer -->
+    <string name="gps_channel">Actividades GPS en curso</string>
+    <string name="gps_notification_title">OpenTraining+ · Seguimiento en directo</string>
+    <string name="gps_starting">Restaurando actividad GPS…</string>
+    <string name="gps_active">GPS activo</string>
+    <string name="gps_engine_paused">En pausa</string>
+    <string name="gps_engine_auto_paused">Pausa automática</string>
+    <string name="gps_engine_discarded">Descartada · puedes deshacer durante 10 segundos</string>
+    <string name="gps_progress">%1$d m · %2$ds · %3$s</string>
+    <string name="gps_engine_pause">Pausar</string>
+    <string name="gps_engine_resume">Reanudar</string>
+    <string name="gps_engine_finish">Detener…</string>
+    <string name="gps_engine_undo">Deshacer</string>
+    <string name="gps_precise_required">Se necesita ubicación precisa. Actívala y reanuda la actividad guardada.</string>
+    <string name="gps_visible_required">Abre la pantalla de actividad antes de iniciar o recuperar el seguimiento GPS.</string>
+    <string name="gps_start_restricted">Android no pudo iniciar el GPS. Abre la aplicación e inténtalo de nuevo; tu actividad sigue guardada.</string>
+    <string name="gps_engine_interrupted">Se interrumpió el GPS. Tu actividad sigue guardada; abre la aplicación para reanudarla.</string>
+    <string name="gps_signal_unavailable">Esperando una señal GPS reciente. Tu ruta sigue guardada.</string>
+    <string name="gps_workout_unsupported">Este entrenamiento no admite GPS.</string>
+    <string name="gps_profile_required">Crea tu cuenta local antes de iniciar el seguimiento GPS.</string>
+    <string name="gps_undo_expired">Ha caducado el plazo para deshacer.</string>
+    <string name="gps_other_activity">Finaliza o descarta primero la otra actividad activa.</string>
+    <string name="gps_pause_reminder">Tu actividad lleva dos horas en pausa. Reanúdala o guárdala en la aplicación.</string>
+    <string name="gps_pause_saved">Tras 24 horas, se guardó tu actividad con la hora de la pausa.</string>
+</resources>

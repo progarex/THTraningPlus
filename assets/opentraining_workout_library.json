@@ -1,0 +1,2171 @@
+{
+  "schemaVersion": 1,
+  "units": {
+    "load": "kg",
+    "distance": "m",
+    "duration": "s",
+    "box": "cm"
+  },
+  "notes": "Original library, generated 2026-10-23. No third-party benchmark names. English names and bilingual descriptions; localized movement names are retained. Scale prescriptions to ability.",
+  "scoreTypes": [
+    "TIME",
+    "TIME_OR_REPS",
+    "ROUNDS_REPS",
+    "ROUNDS",
+    "REPS",
+    "LOAD",
+    "LOAD_SETS",
+    "DISTANCE",
+    "DISTANCE_TIME",
+    "CALORIES",
+    "EACH_ROUND_REPS",
+    "EACH_ROUND_TIME",
+    "COMPLETION"
+  ],
+  "movements": [
+    {
+      "key": "thruster",
+      "nameEn": "Thruster",
+      "nameEs": "Thruster",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "pull_up",
+      "nameEn": "Pull-up",
+      "nameEs": "Dominada",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "strict_pull_up",
+      "nameEn": "Strict pull-up",
+      "nameEs": "Dominada estricta",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "c2b_pull_up",
+      "nameEn": "Chest-to-bar pull-up",
+      "nameEs": "Dominada pecho a barra",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "l_pull_up",
+      "nameEn": "L-pull-up",
+      "nameEs": "Dominada en L",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "jumping_pull_up",
+      "nameEn": "Jumping pull-up",
+      "nameEs": "Dominada con salto",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "burpee_pull_up",
+      "nameEn": "Burpee pull-up",
+      "nameEs": "Burpee con dominada",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "clean_and_jerk",
+      "nameEn": "Clean & jerk",
+      "nameEs": "Cargada y envión",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "power_clean_and_jerk",
+      "nameEn": "Power clean & jerk",
+      "nameEs": "Cargada de potencia y envión",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "snatch",
+      "nameEn": "Snatch",
+      "nameEs": "Arrancada",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "squat_snatch",
+      "nameEn": "Squat snatch",
+      "nameEs": "Arrancada completa",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "power_snatch",
+      "nameEn": "Power snatch",
+      "nameEs": "Arrancada de potencia",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "deadlift",
+      "nameEn": "Deadlift",
+      "nameEs": "Peso muerto",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "hspu",
+      "nameEn": "Handstand push-up",
+      "nameEs": "Flexión en pino",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "ring_hspu",
+      "nameEn": "Ring handstand push-up",
+      "nameEs": "Flexión en pino en anillas",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "squat_clean",
+      "nameEn": "Squat clean",
+      "nameEs": "Cargada completa",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "power_clean",
+      "nameEn": "Power clean",
+      "nameEs": "Cargada de potencia",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "hang_power_clean",
+      "nameEn": "Hang power clean",
+      "nameEs": "Cargada colgante de potencia",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "ring_dip",
+      "nameEn": "Ring dip",
+      "nameEs": "Fondo en anillas",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "run",
+      "nameEn": "Run",
+      "nameEs": "Carrera",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "run_backwards",
+      "nameEn": "Backwards run",
+      "nameEs": "Carrera hacia atrás",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "kb_swing",
+      "nameEn": "Kettlebell swing",
+      "nameEs": "Swing con kettlebell",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "wall_ball",
+      "nameEn": "Wall ball",
+      "nameEs": "Wall ball",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "double_under",
+      "nameEn": "Double-under",
+      "nameEs": "Doble salto a la comba",
+      "measure": "REPS",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "sit_up",
+      "nameEn": "Sit-up",
+      "nameEs": "Abdominal",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "ghd_sit_up",
+      "nameEn": "GHD sit-up",
+      "nameEs": "Abdominal en GHD",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "push_up",
+      "nameEn": "Push-up",
+      "nameEs": "Flexión",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "ring_push_up",
+      "nameEn": "Ring push-up",
+      "nameEs": "Flexión en anillas",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "air_squat",
+      "nameEn": "Air squat",
+      "nameEs": "Sentadilla",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "pistol",
+      "nameEn": "Pistol (alternating)",
+      "nameEs": "Pistol (alternas)",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "box_jump",
+      "nameEn": "Box jump",
+      "nameEs": "Salto al cajón",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "burpee_box_jump",
+      "nameEn": "Burpee box jump-over",
+      "nameEs": "Burpee con salto al cajón",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "box_step_up",
+      "nameEn": "Box step-up",
+      "nameEs": "Subida al cajón",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "row",
+      "nameEn": "Row",
+      "nameEs": "Remo",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "row_cal",
+      "nameEn": "Row (calories)",
+      "nameEs": "Remo (calorías)",
+      "measure": "CALORIES",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "ski",
+      "nameEn": "SkiErg",
+      "nameEs": "SkiErg",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "ski_cal",
+      "nameEn": "SkiErg (calories)",
+      "nameEs": "SkiErg (calorías)",
+      "measure": "CALORIES",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "bike_cal",
+      "nameEn": "Air bike (calories)",
+      "nameEs": "Air bike (calorías)",
+      "measure": "CALORIES",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "overhead_squat",
+      "nameEn": "Overhead squat",
+      "nameEs": "Sentadilla overhead",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "back_squat",
+      "nameEn": "Back squat",
+      "nameEs": "Sentadilla trasera",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "front_squat",
+      "nameEn": "Front squat",
+      "nameEs": "Sentadilla frontal",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "bench_press",
+      "nameEn": "Bench press",
+      "nameEs": "Press banca",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "strict_press",
+      "nameEn": "Strict press",
+      "nameEs": "Press estricto",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "push_press",
+      "nameEn": "Push press",
+      "nameEs": "Push press",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "push_jerk",
+      "nameEn": "Push jerk",
+      "nameEs": "Push jerk",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "sdhp",
+      "nameEn": "Sumo deadlift high-pull",
+      "nameEs": "Peso muerto sumo al mentón",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "muscle_up",
+      "nameEn": "Muscle-up",
+      "nameEs": "Muscle-up",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "burpee",
+      "nameEn": "Burpee",
+      "nameEs": "Burpee",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "bar_facing_burpee",
+      "nameEn": "Bar-facing burpee",
+      "nameEs": "Burpee frente a la barra",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "back_extension",
+      "nameEn": "Back extension",
+      "nameEs": "Extensión lumbar",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "kte",
+      "nameEn": "Knees-to-elbows",
+      "nameEs": "Rodillas a codos",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "t2b",
+      "nameEn": "Toes-to-bar",
+      "nameEs": "Pies a barra",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "rope_climb",
+      "nameEn": "Rope climb",
+      "nameEs": "Subida a la cuerda",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "jumping_jack",
+      "nameEn": "Jumping jack",
+      "nameEs": "Jumping jack",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "walking_lunge",
+      "nameEn": "Walking lunge",
+      "nameEs": "Zancada caminando",
+      "measure": "REPS",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "plate_oh_lunge",
+      "nameEn": "Overhead plate walking lunge",
+      "nameEs": "Zancada con disco sobre la cabeza",
+      "measure": "DISTANCE",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "db_squat_clean",
+      "nameEn": "Dumbbell squat clean",
+      "nameEs": "Cargada completa con mancuernas",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "db_split_clean",
+      "nameEn": "Dumbbell split clean",
+      "nameEs": "Cargada en tijera con mancuernas",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "db_burpee_deadlift",
+      "nameEn": "Dumbbell burpee deadlift",
+      "nameEs": "Burpee con peso muerto con mancuernas",
+      "measure": "REPS",
+      "category": "WEIGHTLIFTING"
+    },
+    {
+      "key": "plate_run",
+      "nameEn": "Run holding a plate",
+      "nameEs": "Carrera con disco",
+      "measure": "DISTANCE",
+      "category": "MONOSTRUCTURAL"
+    },
+    {
+      "key": "sled_push",
+      "nameEn": "Sled push",
+      "nameEs": "Empuje de trineo",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "sled_pull",
+      "nameEn": "Sled pull",
+      "nameEs": "Arrastre de trineo",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "burpee_broad_jump",
+      "nameEn": "Burpee broad jump",
+      "nameEs": "Burpee con salto horizontal",
+      "measure": "DISTANCE",
+      "category": "GYMNASTICS"
+    },
+    {
+      "key": "farmers_carry",
+      "nameEn": "Farmer's carry",
+      "nameEs": "Paseo del granjero",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "sandbag_lunge",
+      "nameEn": "Sandbag lunge",
+      "nameEs": "Zancada con saco",
+      "measure": "DISTANCE",
+      "category": "STRONGMAN"
+    },
+    {
+      "key": "rest",
+      "nameEn": "Rest",
+      "nameEs": "Descanso",
+      "measure": "TIME",
+      "category": "REST"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "amber-circuit",
+      "name": "Amber Circuit",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "thruster",
+              "reps": 12,
+              "rxLoadKg": {
+                "male": 30,
+                "female": 22.5
+              }
+            },
+            {
+              "movement": "pull_up",
+              "reps": 8
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Amber Circuit / Circuito ámbar. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cedar-steps",
+      "name": "Cedar Steps",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "box_step_up",
+              "reps": 9
+            },
+            {
+              "movement": "kb_swing",
+              "reps": 9
+            },
+            {
+              "movement": "sit_up",
+              "reps": 9
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Cedar Steps / Pasos de cedro. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "copper-crossing",
+      "name": "Copper Crossing",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME_OR_REPS",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 200
+            },
+            {
+              "movement": "push_up",
+              "reps": 10
+            },
+            {
+              "movement": "air_squat",
+              "reps": 10
+            }
+          ],
+          "rounds": 5,
+          "timeCapSec": 1020
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Copper Crossing / Cruce de cobre. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "pebble-carry",
+      "name": "Pebble Carry",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "farmers_carry",
+              "distanceM": 200
+            },
+            {
+              "movement": "burpee",
+              "reps": 11
+            },
+            {
+              "movement": "db_squat_clean",
+              "reps": 11
+            }
+          ],
+          "rounds": 3
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Pebble Carry / Porteo de guijarros. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "ridge-relay",
+      "name": "Ridge Relay",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 200
+            },
+            {
+              "movement": "wall_ball",
+              "reps": 12
+            },
+            {
+              "movement": "box_jump",
+              "reps": 12
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Ridge Relay / Relevo de cresta. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "willow-rings",
+      "name": "Willow Rings",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME_OR_REPS",
+          "items": [
+            {
+              "movement": "ring_push_up",
+              "reps": 13
+            },
+            {
+              "movement": "ring_dip",
+              "reps": 13
+            },
+            {
+              "movement": "walking_lunge",
+              "reps": 13
+            }
+          ],
+          "rounds": 5,
+          "timeCapSec": 1200
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Willow Rings / Anillas del sauce. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "dune-traverse",
+      "name": "Dune Traverse",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "sled_push",
+              "distanceM": 200
+            },
+            {
+              "movement": "sled_pull",
+              "distanceM": 200
+            },
+            {
+              "movement": "sandbag_lunge",
+              "distanceM": 200
+            },
+            {
+              "movement": "burpee_broad_jump",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 3
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Dune Traverse / Travesía de dunas. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "harbor-ladder",
+      "name": "Harbor Ladder",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "hang_power_clean",
+              "reps": 15
+            },
+            {
+              "movement": "t2b",
+              "reps": 15
+            },
+            {
+              "movement": "double_under",
+              "reps": 15
+            }
+          ],
+          "rounds": 4
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Harbor Ladder / Escalera del puerto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "slate-ascent",
+      "name": "Slate Ascent",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME_OR_REPS",
+          "items": [
+            {
+              "movement": "power_snatch",
+              "reps": 16
+            },
+            {
+              "movement": "bar_facing_burpee",
+              "reps": 16
+            },
+            {
+              "movement": "overhead_squat",
+              "reps": 16
+            },
+            {
+              "movement": "snatch",
+              "reps": 16
+            }
+          ],
+          "rounds": 5,
+          "timeCapSec": 1380
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Slate Ascent / Ascenso de pizarra. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "birch-passage",
+      "name": "Birch Passage",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "FOR_TIME",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "run_backwards",
+              "distanceM": 200
+            },
+            {
+              "movement": "jumping_pull_up",
+              "reps": 17
+            },
+            {
+              "movement": "back_extension",
+              "reps": 17
+            }
+          ],
+          "rounds": 3
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Birch Passage / Paso del abedul. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "meadow-loop",
+      "name": "Meadow Loop",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "push_up",
+              "reps": 10
+            },
+            {
+              "movement": "air_squat",
+              "reps": 10
+            },
+            {
+              "movement": "sit_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 600
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Meadow Loop / Vuelta de pradera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "orchard-rhythm",
+      "name": "Orchard Rhythm",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "kb_swing",
+              "reps": 10
+            },
+            {
+              "movement": "box_jump",
+              "reps": 10
+            },
+            {
+              "movement": "run",
+              "distanceM": 200
+            }
+          ],
+          "durationSec": 720
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Orchard Rhythm / Ritmo del huerto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "tidewheel",
+      "name": "Tidewheel",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "row_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 840
+        }
+      ],
+      "tags": [
+        "short",
+        "circuit"
+      ],
+      "description": "Tidewheel / Rueda de marea. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "fern-flow",
+      "name": "Fern Flow",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "db_split_clean",
+              "reps": 10
+            },
+            {
+              "movement": "burpee_box_jump",
+              "reps": 10
+            },
+            {
+              "movement": "c2b_pull_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 960
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Fern Flow / Flujo de helecho. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "quartz-pulse",
+      "name": "Quartz Pulse",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 1080
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Quartz Pulse / Pulso de cuarzo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "moss-circuit",
+      "name": "Moss Circuit",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "strict_pull_up",
+              "reps": 10
+            },
+            {
+              "movement": "pistol",
+              "reps": 10
+            },
+            {
+              "movement": "push_press",
+              "reps": 10
+            }
+          ],
+          "durationSec": 1200
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Moss Circuit / Circuito de musgo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cloudmill",
+      "name": "Cloudmill",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "ski_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 1320
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Cloudmill / Molino de nubes. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "acorn-rounds",
+      "name": "Acorn Rounds",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "sdhp",
+              "reps": 10
+            },
+            {
+              "movement": "kte",
+              "reps": 10
+            },
+            {
+              "movement": "box_step_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 1440
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Acorn Rounds / Rondas de bellota. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "summit-weave",
+      "name": "Summit Weave",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "burpee_pull_up",
+              "reps": 10
+            },
+            {
+              "movement": "db_burpee_deadlift",
+              "reps": 10
+            },
+            {
+              "movement": "walking_lunge",
+              "reps": 10
+            }
+          ],
+          "durationSec": 1560
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Summit Weave / Trama de cumbre. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "lagoon-motion",
+      "name": "Lagoon Motion",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "ghd_sit_up",
+              "reps": 10
+            },
+            {
+              "movement": "l_pull_up",
+              "reps": 10
+            },
+            {
+              "movement": "plate_run",
+              "distanceM": 200
+            },
+            {
+              "movement": "plate_oh_lunge",
+              "distanceM": 200
+            }
+          ],
+          "durationSec": 1680
+        }
+      ],
+      "tags": [
+        "medium",
+        "circuit"
+      ],
+      "description": "Lagoon Motion / Movimiento de laguna. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "pine-minutes",
+      "name": "Pine Minutes",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "power_clean",
+              "reps": 6
+            },
+            {
+              "movement": "push_up",
+              "reps": 6
+            }
+          ],
+          "durationSec": 720,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Pine Minutes / Minutos de pino. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "reed-cadence",
+      "name": "Reed Cadence",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "row_cal",
+              "calories": 6
+            },
+            {
+              "movement": "air_squat",
+              "reps": 6
+            }
+          ],
+          "durationSec": 840,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Reed Cadence / Cadencia de juncos. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "coral-clock",
+      "name": "Coral Clock",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 6
+            },
+            {
+              "movement": "sit_up",
+              "reps": 6
+            }
+          ],
+          "durationSec": 960,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Coral Clock / Reloj de coral. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "flint-practice",
+      "name": "Flint Practice",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "hspu",
+              "reps": 6
+            },
+            {
+              "movement": "front_squat",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1080,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Flint Practice / Práctica de sílex. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cove-rotation",
+      "name": "Cove Rotation",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "ski_cal",
+              "calories": 6
+            },
+            {
+              "movement": "wall_ball",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1200,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Cove Rotation / Rotación de cala. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "alder-balance",
+      "name": "Alder Balance",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "ring_hspu",
+              "reps": 6
+            },
+            {
+              "movement": "muscle_up",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1320,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Alder Balance / Equilibrio del aliso. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "basin-tempo",
+      "name": "Basin Tempo",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "COMPLETION",
+          "items": [
+            {
+              "movement": "rope_climb",
+              "reps": 6
+            },
+            {
+              "movement": "power_clean_and_jerk",
+              "reps": 6
+            }
+          ],
+          "durationSec": 1440,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Basin Tempo / Tempo de cuenca. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "glade-turns",
+      "name": "Glade Turns",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "EMOM",
+          "scoreType": "ROUNDS",
+          "items": [
+            {
+              "movement": "jumping_jack",
+              "reps": 6
+            },
+            {
+              "movement": "rest",
+              "durationSec": 6
+            }
+          ],
+          "durationSec": 1560,
+          "intervalSec": 60,
+          "note": "Alternate listed movements each minute; rest for the remainder. / Alterna los movimientos cada minuto y descansa el tiempo restante."
+        }
+      ],
+      "tags": [
+        "medium",
+        "pacing"
+      ],
+      "description": "Glade Turns / Giros del claro. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "estuary-repeats",
+      "name": "Estuary Repeats",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 5,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Estuary Repeats / Repeticiones del estuario. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "delta-drive",
+      "name": "Delta Drive",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_TIME",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 6,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Delta Drive / Impulso del delta. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "sandstone-bursts",
+      "name": "Sandstone Bursts",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 12
+            }
+          ],
+          "rounds": 7,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Sandstone Bursts / Ráfagas de arenisca. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "hollow-sprints",
+      "name": "Hollow Sprints",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_TIME",
+          "items": [
+            {
+              "movement": "plate_run",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Hollow Sprints / Sprints de la hondonada. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "cascade-sets",
+      "name": "Cascade Sets",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "ski",
+              "distanceM": 200
+            }
+          ],
+          "rounds": 9,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Cascade Sets / Series de cascada. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "timber-waves",
+      "name": "Timber Waves",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "INTERVALS",
+          "scoreType": "EACH_ROUND_TIME",
+          "items": [
+            {
+              "movement": "burpee",
+              "reps": 12
+            },
+            {
+              "movement": "kb_swing",
+              "reps": 12
+            }
+          ],
+          "rounds": 10,
+          "intervalSec": 120,
+          "restBetweenRoundsSec": 60
+        }
+      ],
+      "tags": [
+        "medium",
+        "intervals"
+      ],
+      "description": "Timber Waves / Olas de madera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "dawn-sparks",
+      "name": "Dawn Sparks",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "air_squat",
+              "reps": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Dawn Sparks / Chispas del alba. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "twilight-push",
+      "name": "Twilight Push",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "push_up",
+              "reps": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Twilight Push / Empuje del crepúsculo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "leafbeat",
+      "name": "Leafbeat",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "EACH_ROUND_REPS",
+          "items": [
+            {
+              "movement": "sit_up",
+              "reps": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Leafbeat / Latido de hojas. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "rainbeat",
+      "name": "Rainbeat",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "TABATA",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 10
+            }
+          ],
+          "rounds": 8,
+          "intervalSec": 20,
+          "restBetweenRoundsSec": 10
+        }
+      ],
+      "tags": [
+        "short",
+        "intervals"
+      ],
+      "description": "Rainbeat / Latido de lluvia. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "granite-foundation",
+      "name": "Granite Foundation",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "back_squat",
+              "reps": 3
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Granite Foundation / Base de granito. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "iron-horizon",
+      "name": "Iron Horizon",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "deadlift",
+              "reps": 4
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Iron Horizon / Horizonte de hierro. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "stone-arch",
+      "name": "Stone Arch",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "bench_press",
+              "reps": 5
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Stone Arch / Arco de piedra. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "oak-column",
+      "name": "Oak Column",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "strict_press",
+              "reps": 3
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Oak Column / Columna de roble. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "peak-balance",
+      "name": "Peak Balance",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "squat_snatch",
+              "reps": 4
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Peak Balance / Equilibrio de cima. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "river-lift",
+      "name": "River Lift",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "squat_clean",
+              "reps": 5
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "River Lift / Alzada del río. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "basalt-drive",
+      "name": "Basalt Drive",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD_SETS",
+          "items": [
+            {
+              "movement": "push_jerk",
+              "reps": 3
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Basalt Drive / Empuje de basalto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "anchor-lift",
+      "name": "Anchor Lift",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "clean_and_jerk",
+              "reps": 4
+            }
+          ],
+          "rounds": 5,
+          "restBetweenRoundsSec": 150,
+          "note": "Build gradually with controlled technique; record working loads. / Aumenta progresivamente con técnica controlada y registra las cargas."
+        }
+      ],
+      "tags": [
+        "medium",
+        "strength",
+        "barbell"
+      ],
+      "description": "Anchor Lift / Alzada del ancla. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "drift-press",
+      "name": "Drift Press",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "push_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 120
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Drift Press / Press a la deriva. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "canopy-reach",
+      "name": "Canopy Reach",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "pull_up",
+              "reps": 10
+            }
+          ],
+          "durationSec": 180
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Canopy Reach / Alcance del dosel. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "prairie-spring",
+      "name": "Prairie Spring",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "burpee",
+              "reps": 10
+            }
+          ],
+          "durationSec": 240
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Prairie Spring / Salto de pradera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "brook-swing",
+      "name": "Brook Swing",
+      "category": "CLASSIC",
+      "blocks": [
+        {
+          "format": "MAX_REPS",
+          "scoreType": "REPS",
+          "items": [
+            {
+              "movement": "kb_swing",
+              "reps": 10
+            }
+          ],
+          "durationSec": 300
+        }
+      ],
+      "tags": [
+        "short",
+        "capacity"
+      ],
+      "description": "Brook Swing / Swing del arroyo. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "ember-rise",
+      "name": "Ember Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "thruster",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Ember Rise / Ascenso de brasa. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "spruce-rise",
+      "name": "Spruce Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "box_jump",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Spruce Rise / Ascenso de abeto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "valley-rise",
+      "name": "Valley Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "burpee",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Valley Rise / Ascenso del valle. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "marsh-rise",
+      "name": "Marsh Rise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "DEATH_BY",
+          "scoreType": "ROUNDS_REPS",
+          "items": [
+            {
+              "movement": "air_squat",
+              "reps": 1
+            }
+          ],
+          "intervalSec": 60,
+          "note": "Start with one rep; add one rep each minute until unable to finish. / Empieza con una repetición y añade una cada minuto hasta no poder completar."
+        }
+      ],
+      "tags": [
+        "medium",
+        "ladder"
+      ],
+      "description": "Marsh Rise / Ascenso de marisma. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "coastal-stride",
+      "name": "Coastal Stride",
+      "category": "RUNNING",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 3000
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Coastal Stride / Zancada costera. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "canal-glide",
+      "name": "Canal Glide",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "DISTANCE_TIME",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 2500
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Canal Glide / Deslizamiento del canal. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "open-horizon",
+      "name": "Open Horizon",
+      "category": "RUNNING",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "DISTANCE",
+          "items": [
+            {
+              "movement": "run",
+              "distanceM": 400
+            }
+          ],
+          "durationSec": 2400
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Open Horizon / Horizonte abierto. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "lake-cruise",
+      "name": "Lake Cruise",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "DISTANCE",
+          "items": [
+            {
+              "movement": "row",
+              "distanceM": 250
+            }
+          ],
+          "durationSec": 2700
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Lake Cruise / Crucero del lago. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "windward-ride",
+      "name": "Windward Ride",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "AMRAP",
+          "scoreType": "CALORIES",
+          "items": [
+            {
+              "movement": "bike_cal",
+              "calories": 10
+            }
+          ],
+          "durationSec": 2400
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Windward Ride / Pedaleo a barlovento. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "snowline-glide",
+      "name": "Snowline Glide",
+      "category": "ENGINE",
+      "blocks": [
+        {
+          "format": "ENDURANCE",
+          "scoreType": "TIME",
+          "items": [
+            {
+              "movement": "ski",
+              "distanceM": 2000
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "long",
+        "endurance"
+      ],
+      "description": "Snowline Glide / Deslizamiento de nieve. Choose a sustainable pace and scale load or complexity to your ability. / Elige un ritmo sostenible y adapta la carga o dificultad a tu capacidad."
+    },
+    {
+      "id": "three-lift-ledger",
+      "name": "Three Lift Ledger",
+      "category": "STRENGTH_TEST",
+      "blocks": [
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "back_squat",
+              "reps": 1
+            }
+          ],
+          "rounds": 3,
+          "restBetweenRoundsSec": 180,
+          "note": "Best single within three attempts. / Mejor repetición única en tres intentos."
+        },
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "strict_press",
+              "reps": 1
+            }
+          ],
+          "rounds": 3,
+          "restBetweenRoundsSec": 180,
+          "note": "Best single within three attempts. / Mejor repetición única en tres intentos."
+        },
+        {
+          "format": "STRENGTH",
+          "scoreType": "LOAD",
+          "items": [
+            {
+              "movement": "deadlift",
+              "reps": 1
+            }
+          ],
+          "rounds": 3,
+          "restBetweenRoundsSec": 180,
+          "note": "Best single within three attempts. / Mejor repetición única en tres intentos."
+        }
+      ],
+      "tags": [
+        "long",
+        "strength",
+        "barbell"
+      ],
+      "description": "Three Lift Ledger / Registro de tres levantamientos. Record your best single on each lift; the session total is the sum. / Registra tu mejor repetición única en cada levantamiento; el total es la suma."
+    }
+  ]
+}

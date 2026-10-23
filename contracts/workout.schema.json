@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://opentraining.example/contracts/workout.schema.json",
+  "title": "OpenTraining+ LibraryWorkout v1",
+  "description": "Tech Lead: wire schema derived from the existing Kotlin LibraryWorkout model. Format/score and movement-measure semantics require the same domain validation as Android.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "category", "blocks", "tags"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "name": {"type": "string", "minLength": 1, "maxLength": 100},
+    "category": {"type": "string", "minLength": 1, "maxLength": 50},
+    "benchmarkKey": {"type": ["string", "null"], "maxLength": 100},
+    "blocks": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"$ref": "#/definitions/block"}},
+    "tags": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 100}},
+    "description": {"type": ["string", "null"], "maxLength": 10000},
+    "optionalVestKg": {"anyOf": [{"$ref": "#/definitions/sexPair"}, {"type": "null"}]},
+    "gpsTracking": {"type": "boolean", "default": false}
+  },
+  "definitions": {
+    "sexPair": {
+      "type": "object", "additionalProperties": false, "required": ["male", "female"],
+      "properties": {"male": {"type": "number", "exclusiveMinimum": 0}, "female": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "relativeLoad": {
+      "type": "object", "additionalProperties": false, "required": ["of", "factor"],
+      "properties": {"of": {"type": "string", "minLength": 1, "maxLength": 100}, "factor": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "item": {
+      "type": "object", "additionalProperties": false, "required": ["movement"],
+      "properties": {
+        "movement": {"type": "string", "minLength": 1, "maxLength": 100},
+        "reps": {"type": ["integer", "null"], "minimum": 1, "maximum": 100000},
+        "distanceM": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "calories": {"type": ["integer", "null"], "minimum": 1},
+        "durationSec": {"type": ["integer", "null"], "minimum": 1, "maximum": 359999},
+        "rxLoadKg": {"anyOf": [{"$ref": "#/definitions/sexPair"}, {"type": "null"}]},
+        "rxBoxCm": {"anyOf": [{"$ref": "#/definitions/sexPair"}, {"type": "null"}]},
+        "relativeLoad": {"anyOf": [{"$ref": "#/definitions/relativeLoad"}, {"type": "null"}]},
+        "note": {"type": ["string", "null"], "maxLength": 2000}
+      }
+    },
+    "block": {
+      "type": "object", "additionalProperties": false, "required": ["format", "scoreType", "items"],
+      "properties": {
+        "format": {"enum": ["FOR_TIME", "AMRAP", "EMOM", "INTERVALS", "TABATA", "STRENGTH", "MAX_REPS", "DEATH_BY", "ENDURANCE"]},
+        "scoreType": {"enum": ["TIME", "TIME_OR_REPS", "ROUNDS_REPS", "ROUNDS", "REPS", "LOAD", "LOAD_SETS", "DISTANCE", "DISTANCE_TIME", "CALORIES", "EACH_ROUND_REPS", "EACH_ROUND_TIME", "COMPLETION"]},
+        "items": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/definitions/item"}},
+        "rounds": {"type": ["integer", "null"], "minimum": 1, "maximum": 1000},
+        "repScheme": {"type": ["array", "null"], "items": {"type": "integer", "minimum": 1}, "maxItems": 1000},
+        "timeCapSec": {"type": ["integer", "null"], "minimum": 1, "maximum": 359999},
+        "durationSec": {"type": ["integer", "null"], "minimum": 1, "maximum": 359999},
+        "intervalSec": {"type": ["integer", "null"], "minimum": 1, "maximum": 359999},
+        "restBetweenRoundsSec": {"type": ["integer", "null"], "minimum": 0, "maximum": 359999},
+        "splitsOptional": {"type": "boolean", "default": false},
+        "autoFillFromGps": {"type": "boolean", "default": false},
+        "label": {"type": ["string", "null"], "maxLength": 100},
+        "note": {"type": ["string", "null"], "maxLength": 2000}
+      }
+    }
+  }
+}

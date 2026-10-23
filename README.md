@@ -1,13 +1,82 @@
-# Training+ — offline-first training journal
+# OpenTraining+ — offline-first training journal
 
-Independent personal training software. No affiliation with Terra Hybrid,
-CrossFit, or HYROX is implied. Do not import third-party content or branding
-without permission.
+## Online clubs platform
+
+The current target is the [single-origin application](apps/web/README.md):
+one Node 24/Fastify API and React SPA, username/password authentication,
+one Linux deployment ZIP, App Service F1 and Azure SQL free offer.
+See [ADR 0019](docs/adr/0019-web-sessions-and-android-app-keys.md),
+[phase gates](docs/milestones/singleapp-phase-gates.md) and the
+[integration contract](docs/migration/singleapp-contract.md).
+The latest target separates SQL-backed web cookie sessions under
+`/api/web/v1` from Android app-key/JWT requests under `/api/app/v1`.
+The [current verification report](docs/qa/platform-20261023.md) records the
+deployed web/SQL app, native Android cutover, real-SQL and live-device acceptance,
+and remaining independent release gates. Historical local-only statements below
+are not the current deployment status. Personal workouts/results remain local;
+no implicit upload is introduced.
+
+Deployment automation uses the protected, manually dispatched
+[GitHub Actions connected release](.github/workflows/release.yml): verify web/SQL,
+deploy web, derive its URL, build/sign Android with a generated key, register that
+exact key and require backend acceptance before publishing artifacts.
+See [production environment/OIDC/signing setup](apps/web/README.md#connected-android-releases).
+Only existing resources in `rg-opentrainingplus` are targeted by default.
+
+[Code migration map](docs/migration/code-map.md),
+[data verification status](docs/migration/data-verification.md),
+[cost model](docs/finops/singleapp-cost-model.md) and
+[human-only actions](docs/handoffs/outside-scope-actions.md) describe the current
+scope. Earlier Azure/Flutter/Supabase architecture below is historical.
+
+## Native Android specification update
+
+The newly supplied Android build specification is authoritative, as confirmed
+by the user. The subsequent fresh-start decision explicitly replaces legacy
+Android workflows and deletes legacy training data, retaining settings and the
+new seeded library. See [the reset decision](docs/adr/0009-new-only-training-data.md).
+The app is now **OpenTraining+**, using the original logos,
+Android icons, Archivo/Inter fonts and orange/ink palette supplied in
+[assets](assets/). See [the branding decision](docs/adr/0006-opentraining-brand-assets.md).
+The historical architecture and delivery notes below describe the legacy
+implementation, not the target architecture. In particular, Supabase and manual
+conflict selection are superseded for the new Android online layer; no backend
+replacement or data upload is implemented by M0.
+
+See [architecture decisions](docs/adr/) and the
+[M0 milestone status](docs/milestones/M0.md) for scope, verification and blockers.
+The original generated 60-workout/66-movement library is bundled and imported into
+Room offline; see the [M1 library slice](docs/milestones/M1-library.md).
+This is not yet completion of the Logging v2 score-entry and PR requirements.
+The current Android app requires a local profile before entering the main UI.
+It includes a Home dashboard, instantly filtered seeded/custom library, multi-block
+workout creation, per-block logging, durable drafts, offline result history/PRs
+and profile/preferences editing in Settings. Category chips now show results
+without requiring search text, superseding the earlier search-only behavior.
+Home offers a last-session card and SQL-aggregated weekly statistics; Results
+has list/calendar views with reusable offline result sharing.
+Home also offers Free run, Hike, Bike,
+Walk and Trail run with optional foreground GPS recording, including while the
+screen is locked. GPS-capable definitions show a location icon.
+See [offline logging delivery](docs/milestones/offline-logging.md) for score
+rules, persistence and remaining scope. Old logging, timers, builders, history
+and backup workflows have been removed. The new builder and GPS recorder are
+described in [Home and GPS tracking](docs/milestones/home-gps.md); interval
+timers and export replacements are not yet delivered. Equipment mapping is
+[proposed for review](docs/data/equipment-mapping.proposed.json), not applied.
+See [the dashboard sprint report](docs/milestones/offline-dashboard-sprint.md)
+for delivery scope, QA evidence and outstanding acceptance gates.
+The remaining delivery notes below are historical and do not describe the
+current new-only Android feature surface.
+
+Independent personal training software. No affiliation with third-party sport
+organizations is implied. Do not import third-party content without permission.
 
 ## Delivery status and blockers
 
 This repository started with only a README. It did not contain an existing
 application, maintenance SQL, authorized movement/workout seeds, or branding.
+The OpenTraining+ brand pack has since been supplied and integrated into Android.
 The requested **100 movements and 141 workouts are not available**. Any included
 original examples are development samples, not a substitute for that library.
 No Supabase project credentials or deployment have been supplied.
@@ -123,7 +192,8 @@ The final status of each feature is recorded after implementation and validation
 | Communities, scoped roles, web administration and publication | Server/admin slices implemented, including revision-bound draft/publication; no mobile community download/feed integration |
 | Durable outbox, incremental pulls, conflicts and account isolation | Server revision/pull primitives; durable mobile sync engine and conflict UI outstanding |
 | Optional personal cloud sync and revocable public links | Server primitives only; no mobile opt-in sync/publication UI |
-| Complete authorized 100/141 seed library and branding | Blocked: source/permission absent |
+| Complete authorized 100/141 seed library | Blocked: source/permission absent |
+| OpenTraining+ Android branding | Supplied assets integrated; see ADR 0006 |
 | Android release readiness | Native Gradle project and CI/device-test workflows provided; successful APK/device verification and release signing still required |
 
 Outstanding production work also includes percentage/RPE and variant-specific
@@ -143,14 +213,12 @@ Gradle wrapper, Kotlin sources, Compose screens, and Android manifest. The
 existing Supabase schema and the separate web administration application are
 unchanged; this migration does not add cloud synchronization.
 
-The Android journal uses the existing schema-version-2 local JSON document inside
-a transactional SQLite row. Original sample IDs and canonical integer quantities
-are preserved. Use an explicit JSON export from the legacy Flutter application,
-then import it in Android Settings and confirm replacement. Backups may contain
-private training data. The new application ID is `dev.trainingplus.journal`;
-Android does **not** automatically migrate another app's private database.
-Keep the old installation and a backup until the imported data is verified.
-Automatic Android backup is disabled; user-selected file export is intentional.
+The Android journal uses Room baseline 10. All pre-baseline data is disposable:
+older databases and downgrade databases are destructively recreated, including
+settings, user-created training data and the bundled-library import marker.
+The new original seed is imported once into the fresh database; no legacy JSON
+journal or historical Room migration chain is retained. Only the exported
+`10.json` schema is maintained. See [seed provenance and regeneration](assets/README.md#original-workout-library).
 
 The legacy Flutter implementation remains in `apps/mobile` as a migration and
 behavior reference, not a second Android entry point. No iOS delivery is claimed.
@@ -244,6 +312,19 @@ make verify
 make android
 make android-test # attached API 26+ emulator/device required
 ```
+
+On Windows, use PowerShell and the checked-in Gradle wrapper instead of Make:
+
+```powershell
+.\apps\android\gradlew.bat -p apps\android :app:assembleDebug
+.\apps\android\gradlew.bat -p apps\android :app:lintDebug :app:testDebugUnitTest
+```
+
+Set `JAVA_HOME` to your JDK installation and `ANDROID_HOME` to your Android SDK
+directory before running these commands. In Android Studio's SDK Manager, install
+Android SDK Platform 35 and Android SDK Build-Tools 35.0.0. The first build
+downloads Gradle and project dependencies. In VS Code, **Terminal > Run Build
+Task > Build Android debug APK** runs the same debug build.
 
 The debug APK is written to `apps/android/app/build/outputs/apk/debug/`.
 It is not a signed production release. Do not check signing keys, local SDK

@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers Builds: publishes the static website in apps/site (see docs/website.md).
+  "name": "opentrainingplus",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./apps/site",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

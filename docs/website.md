@@ -39,7 +39,10 @@ Option B, Wrangler CLI:
 npx wrangler pages deploy apps/site --project-name opentrainingplus
 ```
 
-Option C, Git integration: connect the repository, leave the framework preset at **None** and the build command empty, and set the build output directory to `apps/site`.
+Option C, Git integration (current setup: project `opentrainingplus` connected to `progarex/THTraningPlus`, production branch `main`). Every push to `main` redeploys.
+
+- **Workers project** (Cloudflare's default for new Git imports): the root [`wrangler.jsonc`](../wrangler.jsonc) publishes `apps/site` as static assets. Settings › Build: root directory `/`, build command empty, deploy command `npx wrangler deploy`. URL: `https://opentrainingplus.<account>.workers.dev`.
+- **Pages project**: Settings › Builds & deployments: framework preset **None**, build command empty, build output directory `apps/site`, root directory empty. URL: `https://opentrainingplus.pages.dev`. Pages ignores `wrangler.jsonc`.
 
 Optional: add a custom domain under the project's **Custom domains** tab.
 

@@ -88,6 +88,13 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); line-height: 1.15; margin: 0 0 12p
 .card:nth-child(4n+3) { border-top: 3px solid var(--volt); }
 .card:nth-child(4n+4) { border-top: 3px solid var(--violet); }
 
+.shots { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; margin: 0; padding: 4px 4px 18px; scrollbar-color: var(--line) transparent; }
+.shots:focus-visible { outline: 2px solid var(--volt); outline-offset: 4px; border-radius: 8px; }
+.shots li { flex: 0 0 240px; scroll-snap-align: start; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid var(--line); background: var(--ink2); }
+.shots figcaption { color: var(--muted); font-size: .88rem; line-height: 1.4; margin-top: 10px; }
+
 .free { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
 .free .box { background: var(--ink2); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
 .free .box h3 { margin-top: 0; }

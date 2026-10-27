@@ -1,6 +1,7 @@
 package dev.trainingplus.feature.share
 
 import android.content.Context
+import dev.trainingplus.core.domain.DistanceFormat
 import dev.trainingplus.core.domain.ScoreFormatter
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.model.PerformedScore
@@ -44,7 +45,7 @@ internal fun loadStudio(
                         resources.getString(R.string.studio_unknown)
                     }
                 listOf(
-                    CardStat(resources.getString(R.string.studio_distance), String.format(locale, "%.2f km", recorded.distanceM / 1000)),
+                    CardStat(resources.getString(R.string.studio_distance), DistanceFormat.display(recorded.distanceM, spanish)),
                     CardStat(
                         resources.getString(if (moving == null) R.string.studio_elapsed else R.string.studio_moving),
                         duration((moving ?: recorded.elapsedMs) / 1000),

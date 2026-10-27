@@ -1,5 +1,7 @@
 package dev.trainingplus.feature.workouts
 
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -43,13 +45,24 @@ data class ClubMembershipSnapshot(val profile: MemberProfile, val memberships: L
 sealed interface ClubAccess {
     val membership: ClubMembership?
 
-    data object Unknown : ClubAccess { override val membership: ClubMembership? = null }
-    data object None : ClubAccess { override val membership: ClubMembership? = null }
+    data object Unknown : ClubAccess {
+        override val membership: ClubMembership? = null
+    }
+
+    data object None : ClubAccess {
+        override val membership: ClubMembership? = null
+    }
+
     data class Approved(override val membership: ClubMembership) : ClubAccess
+
     data class Manager(override val membership: ClubMembership?) : ClubAccess
+
     data class Pending(override val membership: ClubMembership) : ClubAccess
+
     data class Cooldown(override val membership: ClubMembership, val retryAt: Instant) : ClubAccess
+
     data class Rejected(override val membership: ClubMembership) : ClubAccess
+
     data class Ended(override val membership: ClubMembership) : ClubAccess
 
     /** Published WODs are only requested after approval (or for club managers). */
@@ -82,7 +95,10 @@ object ClubMembershipCodec {
 
     fun validHandle(raw: String): Boolean = raw.length <= 100 && HANDLE.matches(normalizeHandle(raw))
 
-    fun requestBody(handle: String, message: String): ByteArray {
+    fun requestBody(
+        handle: String,
+        message: String,
+    ): ByteArray {
         val normalized = normalizeHandle(handle)
         val text = message.trim()
         if (handle.length > 100 || !HANDLE.matches(normalized) || text.length > MESSAGE_LIMIT) {
@@ -99,8 +115,7 @@ object ClubMembershipCodec {
         return buildJsonObject { put("clubId", clubId?.let(::JsonPrimitive) ?: JsonNull) }.toString().toByteArray(Charsets.UTF_8)
     }
 
-    private fun uuid(value: String): String =
-        value.also { require(UUID.fromString(it).toString().equals(it, true)) }
+    private fun uuid(value: String): String = value.also { require(UUID.fromString(it).toString().equals(it, true)) }
 
     private fun JsonObject.text(key: String): String = getValue(key).jsonPrimitive.also { require(it.isString) }.content
 
@@ -147,12 +162,13 @@ object ClubMembershipCodec {
                 401 -> MembershipFailure.SIGN_IN_REQUIRED
                 403 -> MembershipFailure.FORBIDDEN
                 404 -> MembershipFailure.NOT_FOUND
-                409 -> when (problemCode(response.body)) {
-                    "COOLDOWN_ACTIVE" -> MembershipFailure.COOLDOWN_ACTIVE
-                    "HANDLE_TAKEN", "USERNAME_TAKEN" -> MembershipFailure.HANDLE_TAKEN
-                    "CLUB_ARCHIVED" -> MembershipFailure.CLUB_ARCHIVED
-                    else -> MembershipFailure.INVALID_RESPONSE
-                }
+                409 ->
+                    when (problemCode(response.body)) {
+                        "COOLDOWN_ACTIVE" -> MembershipFailure.COOLDOWN_ACTIVE
+                        "HANDLE_TAKEN", "USERNAME_TAKEN" -> MembershipFailure.HANDLE_TAKEN
+                        "CLUB_ARCHIVED" -> MembershipFailure.CLUB_ARCHIVED
+                        else -> MembershipFailure.INVALID_RESPONSE
+                    }
                 412, 428 -> MembershipFailure.VERSION_CONFLICT
                 429 -> MembershipFailure.RATE_LIMITED
                 else -> MembershipFailure.UNAVAILABLE
@@ -161,7 +177,11 @@ object ClubMembershipCodec {
         )
 
     /** Derives access from server data only; an unknown snapshot never unlocks the feed. */
-    fun access(clubId: String, snapshot: ClubMembershipSnapshot?, now: Instant = Instant.now()): ClubAccess {
+    fun access(
+        clubId: String,
+        snapshot: ClubMembershipSnapshot?,
+        now: Instant = Instant.now(),
+    ): ClubAccess {
         snapshot ?: return ClubAccess.Unknown
         val history = snapshot.memberships.filter { it.clubId == clubId }.sortedByDescending(ClubMembership::createdAt)
         history.firstOrNull { it.status == MembershipStatus.APPROVED }?.let { return ClubAccess.Approved(it) }
@@ -177,7 +197,12 @@ object ClubMembershipCodec {
 
 /** Membership onboarding over the existing authenticated account client (refresh and session invalidation included). */
 class ClubMembershipApi(private val client: PasswordAccountClient) {
-    private fun call(method: String, path: String, body: ByteArray? = null, version: String? = null): AccountHttpResponse =
+    private fun call(
+        method: String,
+        path: String,
+        body: ByteArray? = null,
+        version: String? = null,
+    ): AccountHttpResponse =
         try {
             client.request(method, path, body, version)
         } catch (_: IOException) {
@@ -201,24 +226,41 @@ class ClubMembershipApi(private val client: PasswordAccountClient) {
         val profile = parse { ClubMembershipCodec.profile(me.body) }
         val list = call("GET", "/me/memberships")
         if (list.status != 200) throw ClubMembershipCodec.failure(list)
-        val items = parse { ClubMembershipCodec.memberships(list.body).also { items -> require(items.all { it.userId == profile.userId }) } }
+        val items =
+            parse {
+                ClubMembershipCodec.memberships(list.body).also {
+                        items ->
+                    require(items.all { it.userId == profile.userId })
+                }
+            }
         return ClubMembershipSnapshot(profile, items)
     }
 
-    fun requestJoin(clubId: String, handle: String, message: String): ClubMembership {
+    fun requestJoin(
+        clubId: String,
+        handle: String,
+        message: String,
+    ): ClubMembership {
         require(UUID.fromString(clubId).toString().equals(clubId, true))
         val body = ClubMembershipCodec.requestBody(handle, message)
         val response = call("POST", "/clubs/$clubId/membership-requests", body)
         if (response.status != 201) throw ClubMembershipCodec.failure(response)
         return parse {
             ClubMembershipCodec.membership(Json.parseToJsonElement(response.body).jsonObject).also {
-                require(it.clubId == clubId && it.status == MembershipStatus.PENDING && it.handle == ClubMembershipCodec.normalizeHandle(handle))
+                require(
+                    it.clubId == clubId &&
+                        it.status == MembershipStatus.PENDING &&
+                        it.handle == ClubMembershipCodec.normalizeHandle(handle),
+                )
             }
         }
     }
 
     /** Uses the user row version as If-Match so concurrent account changes surface as [MembershipFailure.VERSION_CONFLICT]. */
-    fun setFavourite(clubId: String?, profile: MemberProfile): MemberProfile {
+    fun setFavourite(
+        clubId: String?,
+        profile: MemberProfile,
+    ): MemberProfile {
         val response = call("PUT", "/me/favourite-club", ClubMembershipCodec.favouriteBody(clubId), profile.version)
         if (response.status != 200) throw ClubMembershipCodec.failure(response)
         return parse {

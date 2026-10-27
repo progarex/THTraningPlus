@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -14,7 +15,6 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.trainingplus.feature.share.BasemapPlanner
 import dev.trainingplus.feature.share.FrozenBasemap
 import dev.trainingplus.feature.share.RouteBasemapRenderer
@@ -60,6 +60,7 @@ internal fun PrivateRouteMap(
     val paces = all.mapNotNull { it.pace }
     val minimum = paces.minOrNull() ?: 0.0
     val maximum = paces.maxOrNull() ?: 1.0
+    val scaleTextSize = MaterialTheme.typography.labelSmall.fontSize
     Canvas(modifier.semantics { contentDescription = description }.fillMaxSize()) {
         drawRect(Color(0xFF0B1220))
         val padding = 28.dp.toPx()
@@ -104,7 +105,7 @@ internal fun PrivateRouteMap(
                 at.y - 6.dp.toPx(),
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = if (basemap != null) android.graphics.Color.rgb(34, 34, 34) else android.graphics.Color.rgb(244, 245, 247)
-                    textSize = 12.sp.toPx()
+                    textSize = scaleTextSize.toPx()
                 },
             )
             if (basemap != null) RouteBasemapRenderer.drawAttribution(it.nativeCanvas, frame, basemap.attribution)

@@ -108,4 +108,47 @@ class StudioRendererTest {
             photo.recycle()
         }
     }
+
+    @Test fun inkOverlayUsesDarkLogoOnTransparentAndWhitePhotoBackgroundsEvenInSystemDarkMode() {
+        val configuration =
+            android.content.res.Configuration(context.resources.configuration).apply {
+                uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    android.content.res.Configuration.UI_MODE_NIGHT_YES
+            }
+        val darkContext = context.createConfigurationContext(configuration)
+        val photo = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        try {
+            for (kind in listOf(BackgroundKind.TRANSPARENT, BackgroundKind.PHOTO)) {
+                val bitmap =
+                    ShareCardRenderer.render(
+                        darkContext,
+                        fixture,
+                        Background(kind, inkText = true),
+                        AspectRatio.SQUARE,
+                        ShareLayout.OVERLAY_MINIMAL,
+                        photo = photo,
+                    )
+                try {
+                    val logoWidth = 378
+                    val logoHeight = (logoWidth * 132f / 799f).toInt()
+                    val top = bitmap.height - 68 - logoHeight
+                    var darkPixels = 0
+                    for (y in top until top + logoHeight) for (x in 72 until 72 + logoWidth) {
+                        val pixel = bitmap.getPixel(x, y)
+                        if (Color.alpha(pixel) > 240 && Color.red(pixel) < 45 &&
+                            Color.green(pixel) < 45 && Color.blue(pixel) < 45
+                        ) {
+                            darkPixels++
+                        }
+                    }
+                    assertTrue("$kind logo must be dark instead of white", darkPixels > 500)
+                    if (kind == BackgroundKind.PHOTO) assertEquals(Color.WHITE, bitmap.getPixel(65, top - 7))
+                } finally {
+                    bitmap.recycle()
+                }
+            }
+        } finally {
+            photo.recycle()
+        }
+    }
 }

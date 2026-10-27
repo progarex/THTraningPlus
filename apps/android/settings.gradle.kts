@@ -12,6 +12,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroup("cz.adaptech.tesseract4android") }
+        }
     }
 }
 
@@ -21,6 +25,7 @@ include(
     ":core:model",
     ":core:domain",
     ":core:database",
+    ":core:featureflags",
     ":core:datastore",
     ":core:network",
     ":core:sync",
@@ -34,4 +39,6 @@ include(
     ":feature:gps",
     ":feature:share",
     ":feature:community",
+    ":feature:competition",
+    ":feature:support",
 )

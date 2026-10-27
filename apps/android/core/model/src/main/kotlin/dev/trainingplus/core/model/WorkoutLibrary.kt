@@ -1,5 +1,7 @@
 package dev.trainingplus.core.model
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -86,6 +88,10 @@ data class WorkoutBlock(
     val autoFillFromGps: Boolean = false,
     val label: String? = null,
     val note: String? = null,
+    // Scanned "quick log" block: no movement rows, the workout text lives in the description and results are never ranked.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val freeform: Boolean = false,
 ) {
     val effectiveScoreType: ScoreType
         get() = if (format == WorkoutFormat.FOR_TIME && timeCapSec != null) ScoreType.TIME_OR_REPS else scoreType

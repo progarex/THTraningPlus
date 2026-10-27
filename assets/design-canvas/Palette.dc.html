@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colour and type tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Barlow+Semi+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 880px; height: 1020px; box-sizing: border-box; padding: 48px; background: #FFFFFF; color: #111418; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A82F0D;">Tokens</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em;">Colour and type</h1>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #565B63; max-width: 640px;">One accent, pulled from the orange plus in the logo. Replace the mustard #9C6200 everywhere. Every text pair below passes WCAG AA (4.5:1).</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div style="display: grid; grid-template-columns: 170px 1fr 150px 150px; gap: 16px; font-size: 12px; font-weight: 600; color: #565B63; padding: 0 0 6px; border-bottom: 1px solid #E4E1DB;">
+<span>Token</span><span>Use for</span><span>Light</span><span>Dark</span>
+</div>
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="12">
+<div style="display: grid; grid-template-columns: 170px 1fr 150px 150px; gap: 16px; align-items: center; font-size: 14px;">
+<span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 600;">{{t.name}}</span>
+<span style="color: #565B63;">{{t.use}}</span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="{{t.lightSw}}"></span><span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{t.light}}</span></span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="{{t.darkSw}}"></span><span style="font-family: ui-monospace, Menlo, monospace; font-size: 13px;">{{t.dark}}</span></span>
+</div>
+</sc-for>
+<p style="margin: 6px 0 0; font-size: 13px; color: #565B63;">Brand plus stays #F04E23 in both modes. Never put text in it: it fails contrast as a text colour on white (about 3.6:1).</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 14px;">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700;">Typefaces</h2>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<span style="font-size: 12px; font-weight: 600; color: #565B63;">UI · Inter 400 / 500 / 600 / 700</span>
+<span style="font-size: 22px; font-weight: 600;">Good morning, Cristian</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<span style="font-size: 12px; font-weight: 600; color: #565B63;">Numbers · Barlow Semi Condensed 600, tabular figures</span>
+<span style="font-family: 'Barlow Semi Condensed', sans-serif; font-variant-numeric: tabular-nums; font-size: 44px; line-height: 46px; font-weight: 600;">6:15:44  13.14 km</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #565B63;">Both are free Google Fonts. Fallback: SF Pro (iOS) and Roboto (Android) if you prefer system fonts; keep tabular numerals either way.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700;">Type scale</h2>
+<sc-for list="{{scale}}" as="s" hint-placeholder-count="7">
+<div style="display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; border-bottom: 1px solid #ECEAE5; padding-bottom: 8px;">
+<span style="font-size: 12px; color: #565B63; font-family: ui-monospace, Menlo, monospace;">{{s.spec}}</span>
+<span style="{{s.style}}">{{s.name}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (c) => 'width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.12); background: ' + c + ';';
+    const rows = [
+      ['--bg', 'Screen background', '#F6F5F2', '#0E1013'],
+      ['--card', 'Cards, sheets', '#FFFFFF', '#181B20'],
+      ['--muted', 'Chips, segmented track, icon buttons', '#ECEAE5', '#22262C'],
+      ['--line', 'Card borders, dividers', '#E4E1DB', '#2A2E35'],
+      ['--ink', 'Primary text, logo', '#111418', '#F3F2EF'],
+      ['--ink2', 'Labels, secondary text', '#565B63', '#A6ABB3'],
+      ['--ember', 'Primary button, active state', '#C93A12', '#FF6A3D'],
+      ['--on-ember', 'Text/icons on ember', '#FFFFFF', '#1A0A04'],
+      ['--ember-soft', 'Tinted icon tiles, selected nav', '#FCE9E2', '#3A1E15'],
+      ['--ember-ink', 'Links, text on ember-soft', '#A82F0D', '#FF8A63'],
+      ['--up / --up-soft', 'Increase chip', '#17704F', '#4CC08F'],
+      ['--down / --down-soft', 'Decrease chip (not red: less is not failure)', '#9A4A00', '#F0A35A']
+    ];
+    const tokens = rows.map(([name, use, light, dark]) => ({ name, use, light, dark, lightSw: sw(light), darkSw: sw(dark) }));
+    const f = 'font-family: Inter, sans-serif; ';
+    const n = "font-family: 'Barlow Semi Condensed', sans-serif; font-variant-numeric: tabular-nums; ";
+    const scale = [
+      ['Metric XL', '48/48 Barlow', n + 'font-size: 40px; line-height: 44px; font-weight: 600;'],
+      ['Metric', '34/38 Barlow', n + 'font-size: 30px; line-height: 34px; font-weight: 600;'],
+      ['Title', '28/34 Inter 700', f + 'font-size: 24px; line-height: 30px; font-weight: 700;'],
+      ['Section', '18/24 Inter 700', f + 'font-size: 18px; line-height: 24px; font-weight: 700;'],
+      ['Body', '15–16/22 Inter 400', f + 'font-size: 16px; line-height: 22px;'],
+      ['Label', '13/18 Inter 500', f + 'font-size: 13px; line-height: 18px; font-weight: 500;'],
+      ['Caption', '12/16 Inter 500', f + 'font-size: 12px; line-height: 16px; font-weight: 500;']
+    ].map(([name, spec, style]) => ({ name, spec, style }));
+    return { tokens, scale };
+  }
+}
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@ data class SearchUiState(
     val results: List<LibraryWorkout> = emptyList(),
 )
 
+internal val EXPANSION_CATEGORIES = setOf("GIRL", "HERO", "HYROX_SIM", "FUNCTIONAL", "BODYBUILDING", "CALISTHENICS", "CYCLING", "ROWING")
+
 @OptIn(FlowPreview::class)
 class SearchViewModel(private val saved: SavedStateHandle) : ViewModel() {
     private val library = MutableStateFlow(LibraryState())
@@ -129,7 +131,10 @@ class SearchViewModel(private val saved: SavedStateHandle) : ViewModel() {
     }
 
     fun deepLink(category: String?) {
-        require(category == null || category in setOf("GIRL", "HERO", "CLASSIC", "HYROX_SIM", "RUNNING", "STRENGTH_TEST", "ENGINE"))
+        require(
+            category == null || category in
+                setOf("GIRL", "HERO", "CLASSIC", "HYROX_SIM", "RUNNING", "STRENGTH_TEST", "ENGINE") + EXPANSION_CATEGORIES,
+        )
         saved["category"] = category
         saved["selected"] = null
         linkRequest.value += 1

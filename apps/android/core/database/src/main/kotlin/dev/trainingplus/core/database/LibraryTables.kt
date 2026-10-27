@@ -46,4 +46,22 @@ interface LibraryDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     fun markImported(row: LibraryMetadataRow)
+
+    @Query("SELECT version FROM library_metadata WHERE id = :id")
+    fun markerVersion(id: String): Int?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    fun insertMissingWorkouts(rows: List<LibraryWorkoutRow>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    fun insertMissingMovements(rows: List<LibraryMovementRow>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun markVersion(row: LibraryMetadataRow)
+
+    @Query("SELECT * FROM library_workouts ORDER BY id")
+    fun allWorkouts(): List<LibraryWorkoutRow>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertWorkouts(rows: List<LibraryWorkoutRow>)
 }

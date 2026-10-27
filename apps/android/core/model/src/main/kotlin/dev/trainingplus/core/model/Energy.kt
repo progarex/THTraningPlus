@@ -23,6 +23,8 @@ data class EnergyInputs(
     val ageAsOf: String? = null,
     val heightCm: Double? = null,
     val intensity: TrainingIntensity? = null,
+    val distanceM: Double? = null,
+    val runningKcalPerKgKm: Double? = null,
 )
 
 @Serializable

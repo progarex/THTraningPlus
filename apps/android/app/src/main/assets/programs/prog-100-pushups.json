@@ -1,0 +1,364 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-100-pushups-push-up-volume-practice",
+        "name": "Build to 100 Push-Ups · Push-up volume",
+        "category": "CALISTHENICS",
+        "description": "Volume day: spread the day's push-up target across small, crisp sets with a squat break in between. Stop each set 2-3 reps before failure and rest as long as you need. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-100-pushups",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Push-up volume",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Keep every rep clean and stop each set before form breaks down.",
+            "items": [
+              {
+                "movement": "push_up",
+                "reps": 10
+              },
+              {
+                "movement": "air_squat",
+                "reps": 15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-100-pushups-push-up-strength-session",
+        "name": "Build to 100 Push-Ups · Push-up strength",
+        "category": "CALISTHENICS",
+        "description": "Strength day: 5 comfortable sets of push-ups with long rests, plus narrow-hand push-ups. Lower slowly, keep a straight line from head to heels and stop with 2-3 good reps left. Use an incline if needed. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-100-pushups",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Push-up strength",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 5,
+            "note": "Slow lowering; full range; 2-3 reps in reserve.",
+            "items": [
+              {
+                "movement": "push_up",
+                "reps": 8
+              },
+              {
+                "movement": "diamond_push_up",
+                "reps": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-100-pushups-technique-and-trunk-session",
+        "name": "Build to 100 Push-Ups · Ladder & trunk",
+        "category": "CALISTHENICS",
+        "description": "Capacity ladder with trunk work: climb the prescribed push-up ladder (use an incline variation if needed) and finish each round with hollow rocks to build a rigid plank position. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-100-pushups",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Ladder & trunk",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 3,
+            "note": "Repeat the ladder only while form is stable.",
+            "items": [
+              {
+                "movement": "push_up",
+                "reps": 7
+              },
+              {
+                "movement": "hollow_rock",
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-100-pushups-recovery-and-quality-session",
+        "name": "Build to 100 Push-Ups · Final push-up test",
+        "category": "CALISTHENICS",
+        "description": "Final test: after an easy warm-up, perform one technically clean set of push-ups and log your reps. Stop as soon as your hips sag or the range shortens; do not force 100. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-100-pushups",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Final push-up test",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 1,
+            "note": "One clean max set; log the reps you complete.",
+            "items": [
+              {
+                "movement": "push_up",
+                "reps": 20
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-100-pushups",
+        "name": "Build to 100 Push-Ups",
+        "description": "A progressive bodyweight plan emphasizing sound movement quality, manageable volume, and gradual capacity building. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "STRENGTH",
+        "level": "BEGINNER",
+        "weeks": 6,
+        "sessionsPerWeek": 3,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-100-pushups-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-100-pushups-push-up-volume-practice",
+            "title": "Push-up volume · Week 1",
+            "notes": "Accumulate 15 clean push-ups in small submaximal sets; rest before failure.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-100-pushups-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-100-pushups-push-up-strength-session",
+            "title": "Push-up strength · Week 1",
+            "notes": "Strength practice: 5 comfortable sets, stopping with 2–3 good reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-100-pushups-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-100-pushups-technique-and-trunk-session",
+            "title": "Ladder & trunk · Week 1",
+            "notes": "Capacity ladder: 5, 7, 9 reps (or an incline variation); repeat only while form is stable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-100-pushups-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-100-pushups-push-up-volume-practice",
+            "title": "Push-up volume · Week 2",
+            "notes": "Accumulate 20 clean push-ups in small submaximal sets; rest before failure.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-100-pushups-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-100-pushups-push-up-strength-session",
+            "title": "Push-up strength · Week 2",
+            "notes": "Strength practice: 5 comfortable sets, stopping with 2–3 good reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-100-pushups-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-100-pushups-technique-and-trunk-session",
+            "title": "Ladder & trunk · Week 2",
+            "notes": "Capacity ladder: 5, 7, 9 reps (or an incline variation); repeat only while form is stable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-100-pushups-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-100-pushups-push-up-volume-practice",
+            "title": "Push-up volume · Week 3",
+            "notes": "Accumulate 25 clean push-ups in small submaximal sets; rest before failure.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-100-pushups-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-100-pushups-push-up-strength-session",
+            "title": "Push-up strength · Week 3",
+            "notes": "Strength practice: 5 comfortable sets, stopping with 2–3 good reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-100-pushups-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-100-pushups-technique-and-trunk-session",
+            "title": "Ladder & trunk · Week 3",
+            "notes": "Capacity ladder: 5, 7, 9 reps (or an incline variation); repeat only while form is stable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-100-pushups-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-100-pushups-push-up-volume-practice",
+            "title": "Push-up volume · Week 4",
+            "notes": "Accumulate 30 clean push-ups in small submaximal sets; rest before failure.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-100-pushups-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-100-pushups-push-up-strength-session",
+            "title": "Push-up strength · Week 4",
+            "notes": "Strength practice: 5 comfortable sets, stopping with 2–3 good reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-100-pushups-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-100-pushups-technique-and-trunk-session",
+            "title": "Ladder & trunk · Week 4",
+            "notes": "Capacity ladder: 5, 7, 9 reps (or an incline variation); repeat only while form is stable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-100-pushups-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-100-pushups-push-up-volume-practice",
+            "title": "Push-up volume · Week 5",
+            "notes": "Accumulate 35 clean push-ups in small submaximal sets; rest before failure.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-100-pushups-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-100-pushups-push-up-strength-session",
+            "title": "Push-up strength · Week 5",
+            "notes": "Strength practice: 5 comfortable sets, stopping with 2–3 good reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-100-pushups-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-100-pushups-technique-and-trunk-session",
+            "title": "Ladder & trunk · Week 5",
+            "notes": "Capacity ladder: 5, 7, 9 reps (or an incline variation); repeat only while form is stable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-100-pushups-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-100-pushups-push-up-volume-practice",
+            "title": "Push-up volume · Week 6",
+            "notes": "Accumulate 40 clean push-ups in small submaximal sets; rest before failure.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-100-pushups-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-100-pushups-push-up-strength-session",
+            "title": "Push-up strength · Week 6",
+            "notes": "Strength practice: 5 comfortable sets, stopping with 2–3 good reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-100-pushups-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-100-pushups-recovery-and-quality-session",
+            "title": "Final push-up test · Week 6",
+            "notes": "After an easy warm-up, test one technically clean set; stop when form changes. Do not force 100.",
+            "suggestedDayOfWeek": "FRIDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

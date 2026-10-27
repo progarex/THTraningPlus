@@ -1,0 +1,874 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-first-marathon-easy-aerobic-run",
+        "name": "Your first marathon · Easy run",
+        "category": "RUNNING",
+        "description": "Easy 5-8 km at conversational effort to build aerobic base. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Easy run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Conversational effort.",
+            "items": [
+              {
+                "movement": "easy_jog",
+                "distanceM": 6500
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-marathon-interval-session",
+        "name": "Your first marathon · Tempo run",
+        "category": "RUNNING",
+        "description": "Controlled tempo repeats: comfortably hard efforts with easy jog recoveries, as listed in the session notes. Hold back enough to keep every repeat even. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Tempo run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Comfortably hard repeats with easy jog recoveries.",
+            "items": [
+              {
+                "movement": "tempo_run",
+                "distanceM": 8000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-marathon-long-endurance-run",
+        "name": "Your first marathon · Long run",
+        "category": "RUNNING",
+        "description": "The weekly long run at conversational effort, building toward race distance with cutback weeks. Use only fueling and hydration you have practised. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Long run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Conversational effort; practise fueling.",
+            "items": [
+              {
+                "movement": "long_run",
+                "distanceM": 18000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-marathon-recovery-run",
+        "name": "Your first marathon · Recovery run",
+        "category": "RUNNING",
+        "description": "Very easy recovery run to keep the legs moving between key sessions. Replace it with rest if you feel tired. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Recovery run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Very easy; rest if tired.",
+            "items": [
+              {
+                "movement": "recovery_jog",
+                "distanceM": 5000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-marathon-tempo-or-hill-session",
+        "name": "Your first marathon · Marathon race day",
+        "category": "RUNNING",
+        "description": "Race day: run the marathon at a patient, practised pace with your rehearsed fueling and hydration plan. Start slower than goal pace for the first kilometres. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Marathon race day",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Patient pacing; practised fueling.",
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 42195
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-first-marathon",
+        "name": "Your first marathon",
+        "description": "A gradual endurance plan with easy aerobic work and planned progression; adjust pace and distance to current capacity. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "RUNNING",
+        "level": "INTERMEDIATE",
+        "weeks": 18,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-first-marathon-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 1",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 1",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 1",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 1",
+            "notes": "Long run about 10 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 2",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 2",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 2",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 2",
+            "notes": "Long run about 12 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 3",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 3",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 3",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 3",
+            "notes": "Long run about 14 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 4",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 4",
+            "notes": "Deload/taper: 3 × 5 min steady with generous easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 4",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 4",
+            "notes": "Cutback long run about 11 km at easy effort; reduce other volume too.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 5",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 5",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 5",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 5",
+            "notes": "Long run about 16 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 6",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 6",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 6",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 6",
+            "notes": "Long run about 18 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 7",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 7",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 7",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 7",
+            "notes": "Cutback long run about 14 km at easy effort; reduce other volume too.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 8",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 8",
+            "notes": "Deload/taper: 3 × 5 min steady with generous easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 8",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 8",
+            "notes": "Long run about 20 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w9-s1",
+            "week": 9,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 9",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w9-s2",
+            "week": 9,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 9",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w9-s3",
+            "week": 9,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 9",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w9-s4",
+            "week": 9,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 9",
+            "notes": "Long run about 22 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w10-s1",
+            "week": 10,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 10",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w10-s2",
+            "week": 10,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 10",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w10-s3",
+            "week": 10,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 10",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w10-s4",
+            "week": 10,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 10",
+            "notes": "Cutback long run about 16 km at easy effort; reduce other volume too.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w11-s1",
+            "week": 11,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 11",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w11-s2",
+            "week": 11,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 11",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w11-s3",
+            "week": 11,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 11",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w11-s4",
+            "week": 11,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 11",
+            "notes": "Long run about 24 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w12-s1",
+            "week": 12,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 12",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w12-s2",
+            "week": 12,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 12",
+            "notes": "Deload/taper: 3 × 5 min steady with generous easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w12-s3",
+            "week": 12,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 12",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w12-s4",
+            "week": 12,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 12",
+            "notes": "Long run about 26 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w13-s1",
+            "week": 13,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 13",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w13-s2",
+            "week": 13,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 13",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w13-s3",
+            "week": 13,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 13",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w13-s4",
+            "week": 13,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 13",
+            "notes": "Cutback long run about 20 km at easy effort; reduce other volume too.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w14-s1",
+            "week": 14,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 14",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w14-s2",
+            "week": 14,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 14",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w14-s3",
+            "week": 14,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 14",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w14-s4",
+            "week": 14,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 14",
+            "notes": "Long run about 28 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w15-s1",
+            "week": 15,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 15",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w15-s2",
+            "week": 15,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 15",
+            "notes": "Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveries.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w15-s3",
+            "week": 15,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 15",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w15-s4",
+            "week": 15,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 15",
+            "notes": "Long run about 30 km at conversational effort; use only familiar hydration and fueling.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w16-s1",
+            "week": 16,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 16",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w16-s2",
+            "week": 16,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 16",
+            "notes": "Deload/taper: 3 × 5 min steady with generous easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w16-s3",
+            "week": 16,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 16",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w16-s4",
+            "week": 16,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 16",
+            "notes": "Cutback long run about 22 km at easy effort; reduce other volume too.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w17-s1",
+            "week": 17,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 17",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w17-s2",
+            "week": 17,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 17",
+            "notes": "Deload/taper: 3 × 5 min steady with generous easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w17-s3",
+            "week": 17,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 17",
+            "notes": "Recovery run 4–7 km very easy, or replace with rest if tired.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w17-s4",
+            "week": 17,
+            "index": 4,
+            "workoutId": "wk-first-marathon-long-endurance-run",
+            "title": "Long run · Week 17",
+            "notes": "Cutback long run about 16 km at easy effort; reduce other volume too.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-first-marathon-w18-s1",
+            "week": 18,
+            "index": 1,
+            "workoutId": "wk-first-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 18",
+            "notes": "20 min easy jog.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-marathon-w18-s2",
+            "week": 18,
+            "index": 2,
+            "workoutId": "wk-first-marathon-interval-session",
+            "title": "Tempo run · Week 18",
+            "notes": "15–20 min easy with 4 relaxed strides.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-marathon-w18-s3",
+            "week": 18,
+            "index": 3,
+            "workoutId": "wk-first-marathon-recovery-run",
+            "title": "Recovery run · Week 18",
+            "notes": "Rest, or a 15-20 min very easy shakeout; prepare gear and familiar fueling.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-marathon-w18-s4",
+            "week": 18,
+            "index": 4,
+            "workoutId": "wk-first-marathon-tempo-or-hill-session",
+            "title": "Marathon race day · Week 18",
+            "notes": "Race day: complete the marathon at a patient, practiced pace; use a familiar fueling and hydration plan.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

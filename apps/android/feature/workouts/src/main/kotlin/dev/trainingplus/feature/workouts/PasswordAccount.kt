@@ -1,4 +1,6 @@
-﻿package dev.trainingplus.feature.workouts
+package dev.trainingplus.feature.workouts
+
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -48,15 +50,20 @@ fun interface AccountTransport {
         version: String?,
     ): AccountHttpResponse = request(method, path, body, authorization)
 
-    fun download(path: String, authorization: String): AccountBinaryResponse =
-        throw IOException("Binary transport unavailable")
+    fun download(
+        path: String,
+        authorization: String,
+    ): AccountBinaryResponse = throw IOException("Binary transport unavailable")
 }
 
 class PasswordAccountTransport(
     private val config: OnlineApiConfig = OnlineApiConfig.configured(),
     private val openConnection: (URI) -> HttpURLConnection = { it.toURL().openConnection() as HttpURLConnection },
 ) : AccountTransport {
-    override fun download(path: String, authorization: String): AccountBinaryResponse {
+    override fun download(
+        path: String,
+        authorization: String,
+    ): AccountBinaryResponse {
         check(config.enabled) { "Online features are not configured" }
         require(path.matches(Regex("/clubs/[0-9a-fA-F-]{36}/logo")))
         val connection = openConnection(URI(config.baseUrl + path))
@@ -73,19 +80,22 @@ class PasswordAccountTransport(
             val status = connection.responseCode
             if (status != 200) return AccountBinaryResponse(status)
             require(connection.contentLengthLong <= 102400) { "Club logo too large" }
-            val bytes = connection.inputStream.use { input ->
-                val output = ByteArrayOutputStream()
-                val buffer = ByteArray(4096)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    require(output.size() + count <= 102400) { "Club logo too large" }
-                    output.write(buffer, 0, count)
+            val bytes =
+                connection.inputStream.use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(4096)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        require(output.size() + count <= 102400) { "Club logo too large" }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
                 }
-                output.toByteArray()
-            }
             return AccountBinaryResponse(
-                status, bytes, connection.contentType.orEmpty().substringBefore(';').trim(),
+                status,
+                bytes,
+                connection.contentType.orEmpty().substringBefore(';').trim(),
                 connection.getHeaderField("ETag")?.removePrefix("W/")?.trim('"'),
             )
         } finally {
@@ -135,9 +145,14 @@ class PasswordAccountTransport(
                     while (true) {
                         val count = input.read(buffer)
                         if (count < 0) break
-                        val limit = if (path.startsWith("/clubs") || path.contains("/wods") || path == "/me" ||
-                            path == "/me/memberships" || path == "/me/favourite-club"
-                        ) 2_097_152 else 65_536
+                        val limit =
+                            if (path.startsWith("/clubs") || path.contains("/wods") || path == "/me" ||
+                                path == "/me/memberships" || path == "/me/favourite-club"
+                            ) {
+                                2_097_152
+                            } else {
+                                65_536
+                            }
                         if (output.size() + count > limit) throw IOException("Account response too large")
                         output.write(buffer, 0, count)
                     }

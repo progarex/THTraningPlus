@@ -1,6 +1,7 @@
 plugins {
     id("training.android.library")
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 ksp {

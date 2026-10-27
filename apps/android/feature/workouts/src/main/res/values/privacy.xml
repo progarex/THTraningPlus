@@ -3,7 +3,8 @@
     <string name="secure_session">Your session is encrypted on this device. Sign out to remove it.</string>
     <string name="export_data">Export my data</string>
     <string name="delete_local">Delete all local data</string>
-    <string name="delete_local_confirm">Permanently delete your local profile, results, drafts, custom workouts and GPS data? Finish any active GPS session first. This does not delete your online account or previously exported files.</string>
+    <string name="delete_local_confirm">Permanently delete your local profile, results, drafts, scan photos, custom workouts, recording metadata and GPS data? Finish active GPS sessions and competition recordings first. This does not delete your online account, published videos in your gallery or previously exported files.</string>
+    <string name="export_media_note">JSON exports contain training data, not scan photos or video files. Share competition videos separately from Competition recording.</string>
     <string name="delete_online">Delete online account</string>
     <string name="delete_online_confirm">Permanently delete your online account and memberships? This cannot be undone. Local training and exported files are not deleted.</string>
     <string name="data_cancel">Cancel</string>

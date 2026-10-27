@@ -40,7 +40,8 @@ class EnergyPersistenceTest {
         try {
             val track = requireNotNull(reopened.tracking().track("old"))
             assertEquals(60.0, track.energyEstimate().inputs.bodyweightKg)
-            assertEquals(390.0, track.energyEstimate().activeKcal!!, 0.001)
+            // Running uses the distance-based cost (1 kcal/kg/km): 60 kg over the frozen 1 km.
+            assertEquals(60.0, track.energyEstimate().activeKcal!!, 0.001)
         } finally {
             reopened.close()
         }

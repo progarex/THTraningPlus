@@ -65,6 +65,7 @@ class LiveClubMemberWodTest {
     val liveGuard = object : ExternalResource() {
         override fun before() {
             assumeTrue("Live member WOD acceptance requires liveMemberWod=true", arguments.getString("liveMemberWod") == "true")
+        assumeTrue("Online features are disabled in this build", dev.trainingplus.core.featureflags.FeatureFlags.ONLINE_ENABLED)
             // AGP reinstalls the instrumented app per run; seed a minimal local profile only when none exists.
             val database = JournalDatabase.open(InstrumentationRegistry.getInstrumentation().targetContext)
             try {

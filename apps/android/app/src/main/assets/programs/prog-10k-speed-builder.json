@@ -1,0 +1,405 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-10k-speed-builder-easy-aerobic-run",
+        "name": "10K Speed Builder · Easy run + strides",
+        "category": "RUNNING",
+        "description": "Easy 35-45 min conversational run, finishing with four relaxed 20-second strides if you feel fresh. Strides are quick but smooth, never all-out. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-10k-speed-builder",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Easy run + strides",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Conversational; strides optional.",
+            "items": [
+              {
+                "movement": "easy_jog",
+                "distanceM": 7000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-10k-speed-builder-interval-session",
+        "name": "10K Speed Builder · 10K-effort intervals",
+        "category": "RUNNING",
+        "description": "Quality session: repeats of about 3 minutes at controlled 10K effort with 2 minutes of easy jogging between. Aim for even splits; stop the session if pace drops sharply. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-10k-speed-builder",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "10K-effort intervals",
+            "format": "INTERVALS",
+            "scoreType": "EACH_ROUND_TIME",
+            "rounds": 6,
+            "intervalSec": 180,
+            "restBetweenRoundsSec": 120,
+            "note": "About 3 min at 10K effort; 2 min easy jog between.",
+            "items": [
+              {
+                "movement": "track_repeat",
+                "distanceM": 800
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-10k-speed-builder-long-endurance-run",
+        "name": "10K Speed Builder · Long easy run",
+        "category": "RUNNING",
+        "description": "The week's long run at a relaxed, conversational pace. Resist turning it into a tempo run; the goal is time on feet. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-10k-speed-builder",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Long easy run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Relaxed pace; not a tempo run.",
+            "items": [
+              {
+                "movement": "long_run",
+                "distanceM": 10000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-10k-speed-builder-recovery-run",
+        "name": "10K Speed Builder · 10K time trial",
+        "category": "RUNNING",
+        "description": "End-of-plan 10K time trial after a short taper. Run the first kilometres controlled, then build toward the finish; do not sprint the opening. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-10k-speed-builder",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "10K time trial",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Controlled start; build gradually.",
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 10000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-10k-speed-builder",
+        "name": "10K Speed Builder",
+        "description": "A gradual endurance plan with easy aerobic work and planned progression; adjust pace and distance to current capacity. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "RUNNING",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 3,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-10k-speed-builder-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 1",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 1",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 1",
+            "notes": "Long easy run 8 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 2",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 2",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 2",
+            "notes": "Long easy run 9 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 3",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 3",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 3",
+            "notes": "Long easy run 10 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 4",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 4",
+            "notes": "Deload: 5 × 2 min comfortably fast with full recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 4",
+            "notes": "Long easy run 11 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 5",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 5",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 5",
+            "notes": "Long easy run 12 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 6",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 6",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 6",
+            "notes": "Long easy run 12 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 7",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 7",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-long-endurance-run",
+            "title": "Long easy run · Week 7",
+            "notes": "Long easy run 12 km; avoid turning it into a tempo run.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-10k-speed-builder-easy-aerobic-run",
+            "title": "Easy run + strides · Week 8",
+            "notes": "Easy 35–45 min conversational run; add four relaxed strides if fresh.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-10k-speed-builder-interval-session",
+            "title": "10K-effort intervals · Week 8",
+            "notes": "5–8 × 3 min at controlled 10K effort with 2 min easy recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-10k-speed-builder-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-10k-speed-builder-recovery-run",
+            "title": "10K time trial · Week 8",
+            "notes": "Taper and complete a controlled 10K time trial; do not sprint the opening kilometres.",
+            "suggestedDayOfWeek": "FRIDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -32,7 +32,10 @@ test('unit: secure configuration, missing dependencies and explicit loopback coo
   assert.equal(insecureLoopback(loadConfig({ NODE_ENV: 'production', PUBLIC_ORIGIN: 'https://localhost' })), false);
 });
 test('unit: source-mode dev and compiled server resolve the same built SPA directory', () => {
-  assert.equal(defaultPublicDirectory(), fileURLToPath(new URL('../../dist/public', import.meta.url)));
+  const expected = fileURLToPath(new URL('../../dist/public', import.meta.url));
+  assert.equal(defaultPublicDirectory(), expected);
+  assert.equal(defaultPublicDirectory(new URL('../../src/server/app.ts', import.meta.url).href), expected);
+  assert.equal(defaultPublicDirectory(new URL('../../dist/server/app.js', import.meta.url).href), expected);
 });
 test('unit: account normalization is distinct from per-club handle and rejects privilege injection', () => {
   assert.equal(usernameSchema.parse(' ＡLICE '), 'alice');

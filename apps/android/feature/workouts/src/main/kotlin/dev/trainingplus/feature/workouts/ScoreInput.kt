@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
+import dev.trainingplus.core.domain.DistanceFormat
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.model.ScoreDraft
 import dev.trainingplus.core.model.ScoreType
@@ -44,7 +46,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
-private val MicrowaveTime =
+internal val MicrowaveTime =
     VisualTransformation { value ->
         val formatted = if (value.text.isEmpty()) "" else ScoreRules.previewTime(value.text)
         val positions = formatted.indices.filter { formatted[it].isDigit() }.takeLast(value.length)
@@ -165,6 +167,7 @@ internal fun ScoreInput(
     pounds: Boolean,
     female: Boolean,
     spanish: Boolean,
+    distanceLocked: Boolean = false,
     change: (ScoreDraft) -> Unit,
 ) {
     fun label(
@@ -204,7 +207,7 @@ internal fun ScoreInput(
         }
         when (type) {
             ScoreType.TIME ->
-                NumericEntry(label("Time (digits)", "Tiempo (d\u00edgitos)"), raw.primary, {
+                NumericEntry(label("Time (mm:ss)", "Tiempo (mm:ss)"), raw.primary, {
                     change(raw.copy(primary = it))
                 }, time = true)
             ScoreType.TIME_OR_REPS -> {
@@ -221,8 +224,8 @@ internal fun ScoreInput(
                 NumericEntry(
                     if (raw.finished) {
                         label(
-                            "Time (digits)",
-                            "Tiempo (d\u00edgitos)",
+                            "Time (mm:ss)",
+                            "Tiempo (mm:ss)",
                         )
                     } else {
                         label("Reps completed", "Repeticiones completadas")
@@ -249,28 +252,38 @@ internal fun ScoreInput(
                     step = increment,
                 )
             ScoreType.DISTANCE, ScoreType.DISTANCE_TIME -> {
-                Row {
-                    listOf("m", "km", "mi").forEach { item ->
-                        FilterChip(
-                            raw.distanceUnit == item,
-                            {
-                                val amount = raw.primary.replace(',', '.').toDoubleOrNull()
-                                val converted =
-                                    amount?.let {
-                                        BigDecimal.valueOf(it * ScoreRules.metresPerUnit(raw.distanceUnit) / ScoreRules.metresPerUnit(item))
-                                            .stripTrailingZeros().toPlainString()
-                                    }
-                                change(raw.copy(distanceUnit = item, primary = converted ?: raw.primary))
-                            },
-                            label = { Text(item) },
-                        )
+                if (distanceLocked) {
+                    Text(
+                        "${label("GPS distance (read-only)", "Distancia GPS (solo lectura)")}: " +
+                            (raw.primary.toDoubleOrNull()?.let { DistanceFormat.display(it, spanish) } ?: "\u2014"),
+                        modifier = Modifier.testTag("gps-distance-locked"),
+                    )
+                } else {
+                    Row {
+                        listOf("m", "km", "mi").forEach { item ->
+                            FilterChip(
+                                raw.distanceUnit == item,
+                                {
+                                    val amount = raw.primary.replace(',', '.').toDoubleOrNull()
+                                    val converted =
+                                        amount?.let {
+                                            BigDecimal.valueOf(
+                                                it * ScoreRules.metresPerUnit(raw.distanceUnit) / ScoreRules.metresPerUnit(item),
+                                            )
+                                                .stripTrailingZeros().toPlainString()
+                                        }
+                                    change(raw.copy(distanceUnit = item, primary = converted ?: raw.primary))
+                                },
+                                label = { Text(item) },
+                            )
+                        }
                     }
+                    NumericEntry("${label("Distance", "Distancia")} (${raw.distanceUnit})", raw.primary, {
+                        change(raw.copy(primary = it))
+                    })
                 }
-                NumericEntry("${label("Distance", "Distancia")} (${raw.distanceUnit})", raw.primary, {
-                    change(raw.copy(primary = it))
-                })
                 if (type == ScoreType.DISTANCE_TIME) {
-                    NumericEntry(label("Time (digits)", "Tiempo (d\u00edgitos)"), raw.secondary, {
+                    NumericEntry(label("Time (mm:ss)", "Tiempo (mm:ss)"), raw.secondary, {
                         change(raw.copy(secondary = it))
                     }, time = true)
                 }

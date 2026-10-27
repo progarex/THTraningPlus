@@ -32,6 +32,7 @@
     <string name="dashboard_yesterday">Yesterday</string>
     <string name="history_list">List</string>
     <string name="history_calendar">Calendar</string>
+    <string name="history_records">Personal bests</string>
     <string name="history_no_sessions">No sessions</string>
     <string name="history_month">%1$s · %2$d sessions</string>
     <string name="history_day_description">%1$s, %2$d sessions%3$s</string>

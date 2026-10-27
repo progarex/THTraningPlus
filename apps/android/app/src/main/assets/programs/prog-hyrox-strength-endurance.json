@@ -1,0 +1,564 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+        "name": "HYROX Strength and Endurance · Aerobic run intervals",
+        "category": "HYROX_SIM",
+        "description": "Aerobic running mixed with SkiErg and wall balls for 2 rounds. Run at a steady, controlled effort and keep station technique crisp; scale loads and range as needed. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-hyrox-strength-endurance",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "note": "Steady, controlled effort; scale station loads to ability.",
+            "label": "Aerobic run intervals",
+            "timeCapSec": 2400,
+            "rounds": 2,
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 400
+              },
+              {
+                "movement": "ski",
+                "distanceM": 300
+              },
+              {
+                "reps": 12,
+                "movement": "wall_ball"
+              }
+            ],
+            "scoreType": "TIME_OR_REPS",
+            "format": "FOR_TIME"
+          }
+        ]
+      },
+      {
+        "id": "wk-hyrox-strength-endurance-station-technique-and-strength",
+        "name": "HYROX Strength and Endurance · Station strength & technique",
+        "category": "HYROX_SIM",
+        "description": "Station practice: sled push, sled pull and farmers carry for 2 rounds. Focus on body position and efficient technique rather than speed; choose loads you can move without stopping. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-hyrox-strength-endurance",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "note": "Technique first; choose loads you can move steadily.",
+            "label": "Station strength & technique",
+            "timeCapSec": 2400,
+            "rounds": 2,
+            "items": [
+              {
+                "movement": "sled_push",
+                "distanceM": 20
+              },
+              {
+                "movement": "sled_pull",
+                "distanceM": 20
+              },
+              {
+                "movement": "farmers_carry",
+                "distanceM": 40
+              }
+            ],
+            "scoreType": "TIME_OR_REPS",
+            "format": "FOR_TIME"
+          }
+        ]
+      },
+      {
+        "id": "wk-hyrox-strength-endurance-compromised-running-session",
+        "name": "HYROX Strength and Endurance · Compromised running",
+        "category": "HYROX_SIM",
+        "description": "Running straight out of burpee broad jumps and sandbag lunges to practise holding pace on tired legs. Settle into your rhythm within the first 200 m of each run. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-hyrox-strength-endurance",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "note": "Find your running rhythm quickly after each station.",
+            "label": "Compromised running",
+            "timeCapSec": 2400,
+            "rounds": 2,
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 600
+              },
+              {
+                "movement": "burpee_broad_jump",
+                "distanceM": 20
+              },
+              {
+                "movement": "sandbag_lunge",
+                "distanceM": 20
+              }
+            ],
+            "scoreType": "TIME_OR_REPS",
+            "format": "FOR_TIME"
+          }
+        ]
+      },
+      {
+        "id": "wk-hyrox-strength-endurance-race-specific-endurance",
+        "name": "HYROX Strength and Endurance · Race-specific endurance",
+        "category": "HYROX_SIM",
+        "description": "Longer race-style block: run, row and wall balls for 2 rounds at projected race effort. Pace evenly and practise breathing through the stations. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-hyrox-strength-endurance",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "note": "Even, race-like effort; no surges.",
+            "label": "Race-specific endurance",
+            "timeCapSec": 2400,
+            "rounds": 2,
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 800
+              },
+              {
+                "movement": "row",
+                "distanceM": 500
+              },
+              {
+                "reps": 15,
+                "movement": "wall_ball"
+              }
+            ],
+            "scoreType": "TIME_OR_REPS",
+            "format": "FOR_TIME"
+          }
+        ]
+      },
+      {
+        "id": "wk-hyrox-strength-endurance-pacing-and-transitions",
+        "name": "HYROX Strength and Endurance · Pacing & transitions",
+        "category": "HYROX_SIM",
+        "description": "Taper rehearsal: short runs, farmers carries and burpees to practise smooth transitions and calm pacing. Keep it controlled and finish fresh. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-hyrox-strength-endurance",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "note": "Rehearse transitions calmly; finish fresh.",
+            "label": "Pacing & transitions",
+            "timeCapSec": 2400,
+            "rounds": 2,
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 500
+              },
+              {
+                "movement": "farmers_carry",
+                "distanceM": 50
+              },
+              {
+                "reps": 10,
+                "movement": "burpee"
+              }
+            ],
+            "scoreType": "TIME_OR_REPS",
+            "format": "FOR_TIME"
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-hyrox-strength-endurance",
+        "name": "HYROX Strength and Endurance",
+        "description": "A progressive mix of running, station skills, strength-endurance, and pacing with lighter recovery weeks. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "HYROX",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-hyrox-strength-endurance-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 1",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 1",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 1",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 1",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 2",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 2",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 2",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 2",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 3",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 3",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 3",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 3",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 4",
+            "notes": "Deload: reduce station and running volume about 20%; rehearse transitions without chasing speed.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 4",
+            "notes": "Deload: reduce station and running volume about 20%; rehearse transitions without chasing speed.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 4",
+            "notes": "Deload: reduce station and running volume about 20%; rehearse transitions without chasing speed.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 4",
+            "notes": "Deload: reduce station and running volume about 20%; rehearse transitions without chasing speed.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 5",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 5",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 5",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 5",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 6",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 6",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 6",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 6",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 7",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 7",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 7",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-race-specific-endurance",
+            "title": "Race-specific endurance · Week 7",
+            "notes": "Progress running and station work modestly; practise even compromised-running pace and crisp technique.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-hyrox-strength-endurance-aerobic-run-intervals",
+            "title": "Aerobic run intervals · Week 8",
+            "notes": "Taper: reduce total work, keep brief race-pace touches and finish with a controlled rehearsal.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-hyrox-strength-endurance-station-technique-and-strength",
+            "title": "Station strength & technique · Week 8",
+            "notes": "Taper: reduce total work, keep brief race-pace touches and finish with a controlled rehearsal.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-hyrox-strength-endurance-compromised-running-session",
+            "title": "Compromised running · Week 8",
+            "notes": "Taper: reduce total work, keep brief race-pace touches and finish with a controlled rehearsal.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-hyrox-strength-endurance-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-hyrox-strength-endurance-pacing-and-transitions",
+            "title": "Pacing & transitions · Week 8",
+            "notes": "Taper: reduce total work, keep brief race-pace touches and finish with a controlled rehearsal.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

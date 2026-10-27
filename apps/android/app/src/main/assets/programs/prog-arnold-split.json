@@ -1,0 +1,841 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-arnold-split-primary-lift-session",
+        "name": "Classic Six-Day Bodybuilding Split · Chest & back A",
+        "category": "BODYBUILDING",
+        "description": "Chest and back pairing: bench press supersetted with barbell rows, 4 sets of 10. Use moderate loads, a controlled lowering phase and 1-2 reps in reserve; rest about 90 sec between pairs. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Chest & back A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Alternate the press and the row; rest about 90 sec between pairs.",
+            "items": [
+              {
+                "movement": "bench_press",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 50
+                }
+              },
+              {
+                "movement": "barbell_row",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 50
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-arnold-split-secondary-lift-session",
+        "name": "Classic Six-Day Bodybuilding Split · Shoulders & arms A",
+        "category": "BODYBUILDING",
+        "description": "Shoulders and arms: standing strict press followed by barbell curls, 4 sets of 10-12. Keep your ribs down on the press, avoid swinging the curl and stop every set short of failure. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Shoulders & arms A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Strict form; no swinging or leaning back.",
+            "items": [
+              {
+                "movement": "strict_press",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 20,
+                  "male": 30
+                }
+              },
+              {
+                "movement": "barbell_curl",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 12,
+                  "male": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-arnold-split-volume-and-accessory-session",
+        "name": "Classic Six-Day Bodybuilding Split · Legs A",
+        "category": "BODYBUILDING",
+        "description": "Squat-focused leg day: back squats for 4 sets of 10 plus walking lunges. Use a steady tempo, full comfortable depth and loads that leave 2 reps in reserve. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Legs A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Controlled tempo; keep knees tracking over the toes.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-arnold-split-technique-and-deload-session",
+        "name": "Classic Six-Day Bodybuilding Split · Chest & back B",
+        "category": "BODYBUILDING",
+        "description": "Second chest and back day with different angles: dips, lat pulldowns and cable rows for 4 sets of 10-12. Moderate effort, smooth reps and a full stretch at the bottom of each pull. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Chest & back B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Scale dips with a band or bench dips as needed.",
+            "items": [
+              {
+                "movement": "parallel_bar_dip",
+                "reps": 10
+              },
+              {
+                "movement": "lat_pulldown",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              },
+              {
+                "movement": "cable_row",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-arnold-split-strength-progression-session",
+        "name": "Classic Six-Day Bodybuilding Split · Shoulders & arms B",
+        "category": "BODYBUILDING",
+        "description": "Lighter shoulder and arm volume: push press, close-grip bench press and curls, 4 sets of 8-12. Prioritise smooth reps and shoulder comfort over load. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Shoulders & arms B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Moderate loads; keep 2 reps in reserve.",
+            "items": [
+              {
+                "movement": "push_press",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              },
+              {
+                "movement": "close_grip_bench_press",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "barbell_curl",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 12,
+                  "male": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-arnold-split-hypertrophy-session",
+        "name": "Classic Six-Day Bodybuilding Split · Legs B",
+        "category": "BODYBUILDING",
+        "description": "Hinge-focused leg day: Romanian deadlifts, leg press and walking lunges for 4 sets of 10-12. Keep a neutral back on the hinge and work at a moderate, repeatable effort. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Legs B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Neutral back on every hinge; moderate effort.",
+            "items": [
+              {
+                "movement": "romanian_deadlift",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              },
+              {
+                "movement": "leg_press",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 60,
+                  "male": 100
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-arnold-split-training-max-check",
+        "name": "Classic Six-Day Bodybuilding Split · Legs deload",
+        "category": "BODYBUILDING",
+        "description": "Final-week deload for the legs: two easy sets of squats and Romanian deadlifts at light loads. Move well, stay far from fatigue and use the session to recover before the next block. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-arnold-split",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Legs deload",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 2,
+            "note": "Deload: about half the usual sets at light loads.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "romanian_deadlift",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-arnold-split",
+        "name": "Classic Six-Day Bodybuilding Split",
+        "description": "A structured resistance plan using repeatable sets, conservative progression, and periodic lighter training. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "STRENGTH",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 6,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-arnold-split-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 1",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 1",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 1",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 1",
+            "notes": "Chest/back B: vary angles and use moderate repetitions.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w1-s5",
+            "week": 1,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 1",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w1-s6",
+            "week": 1,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 1",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 2",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 2",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 2",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 2",
+            "notes": "Chest/back B: vary angles and use moderate repetitions.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w2-s5",
+            "week": 2,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 2",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w2-s6",
+            "week": 2,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 2",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 3",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 3",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 3",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 3",
+            "notes": "Chest/back B: vary angles and use moderate repetitions.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w3-s5",
+            "week": 3,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 3",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w3-s6",
+            "week": 3,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 3",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 4",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 4",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 4",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 4",
+            "notes": "Chest/back B: vary angles and use moderate repetitions. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w4-s5",
+            "week": 4,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 4",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w4-s6",
+            "week": 4,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 4",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 5",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 5",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 5",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 5",
+            "notes": "Chest/back B: vary angles and use moderate repetitions.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w5-s5",
+            "week": 5,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 5",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w5-s6",
+            "week": 5,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 5",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 6",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 6",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 6",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 6",
+            "notes": "Chest/back B: vary angles and use moderate repetitions.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w6-s5",
+            "week": 6,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 6",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w6-s6",
+            "week": 6,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 6",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 7",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 7",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 7",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 7",
+            "notes": "Chest/back B: vary angles and use moderate repetitions.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w7-s5",
+            "week": 7,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 7",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w7-s6",
+            "week": 7,
+            "index": 6,
+            "workoutId": "wk-arnold-split-hypertrophy-session",
+            "title": "Legs B · Week 7",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-arnold-split-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-arnold-split-primary-lift-session",
+            "title": "Chest & back A · Week 8",
+            "notes": "Chest/back A: pair a press with a pull; moderate volume. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-arnold-split-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-arnold-split-secondary-lift-session",
+            "title": "Shoulders & arms A · Week 8",
+            "notes": "Shoulders/arms A: press and arm accessories; avoid failure. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-arnold-split-volume-and-accessory-session",
+            "title": "Legs A · Week 8",
+            "notes": "Legs A: squat and unilateral pattern, controlled tempo. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-arnold-split-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-arnold-split-technique-and-deload-session",
+            "title": "Chest & back B · Week 8",
+            "notes": "Chest/back B: vary angles and use moderate repetitions. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-arnold-split-w8-s5",
+            "week": 8,
+            "index": 5,
+            "workoutId": "wk-arnold-split-strength-progression-session",
+            "title": "Shoulders & arms B · Week 8",
+            "notes": "Shoulders/arms B: lighter shoulder and arm volume. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-arnold-split-w8-s6",
+            "week": 8,
+            "index": 6,
+            "workoutId": "wk-arnold-split-training-max-check",
+            "title": "Legs deload · Week 8",
+            "notes": "Legs B: moderate squat/hinge accessories; recover well. Deload: reduce total sets about 25%.",
+            "suggestedDayOfWeek": "SATURDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

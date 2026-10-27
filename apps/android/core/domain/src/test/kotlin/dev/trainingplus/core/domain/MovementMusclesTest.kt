@@ -14,12 +14,14 @@ class MovementMusclesTest {
     @Test
     fun sidecarCoversExactlyTheCanonicalAndLocalMovementIdsWithoutTypos() {
         val expectedIds = library.movements.map { it.key }.toSet() + TrackingRules.movements.map { it.key }
-        assertEquals(1, MovementMuscles.VERSION)
+        assertEquals(3, MovementMuscles.VERSION)
         assertEquals(70, expectedIds.size)
-        assertEquals(expectedIds, MovementMuscles.entries.keys)
+        assertEquals(expectedIds + ExpansionLibrary.movements.map { it.key }, MovementMuscles.entries.keys)
         val prescribedIds =
             (library.workouts + TrackingRules.activities).flatMap { it.blocks }.flatMap { it.items }.map { it.movement }.toSet()
         assertTrue(MovementMuscles.entries.keys.containsAll(prescribedIds))
+        val catalogIds = expectedIds + ExpansionLibrary.movements.map { it.key }
+        assertTrue(catalogIds.all { MovementMuscles.forMovement(it).status != MuscleMappingStatus.UNKNOWN })
         assertTrue(
             TrackingRules.activities.all { activity ->
                 activity.blocks.flatMap { it.items }.all { MovementMuscles.entries.containsKey(it.movement) }
@@ -68,8 +70,8 @@ class MovementMusclesTest {
             assertTrue(profile.primary.isEmpty())
             assertTrue(profile.secondary.isEmpty())
         }
-        assertEquals(MuscleMappingStatus.UNKNOWN, MovementMuscles.forMovement("snatch").status)
-        assertEquals(MuscleMappingStatus.UNKNOWN, MovementMuscles.forMovement("outdoor-trail-run").status)
+        assertEquals(MuscleMappingStatus.REVIEWED, MovementMuscles.forMovement("snatch").status)
+        assertEquals(MuscleMappingStatus.REVIEWED, MovementMuscles.forMovement("outdoor-trail-run").status)
         assertEquals(MuscleMappingStatus.REVIEWED, MovementMuscles.forMovement("outdoor-bike").status)
     }
 
@@ -86,7 +88,7 @@ class MovementMusclesTest {
         assertFalse(MuscleGroup.SHOULDERS in MovementMuscles.forMovement("kb_swing").primary)
         assertTrue(MuscleGroup.SHOULDERS in MovementMuscles.forMovement("plate_oh_lunge").secondary)
         assertFalse(MuscleGroup.SHOULDERS in MovementMuscles.forMovement("walking_lunge").secondary)
-        assertEquals(MuscleMappingStatus.UNKNOWN, MovementMuscles.forMovement("bike_cal").status)
+        assertEquals(MuscleMappingStatus.REVIEWED, MovementMuscles.forMovement("bike_cal").status)
     }
 
     @Test
@@ -102,6 +104,28 @@ class MovementMusclesTest {
         assertEquals(overview, MovementMuscles.overview(ids.reversed()))
         assertEquals(WorkoutMuscleOverview(emptySet(), emptySet(), 0), MovementMuscles.overview(listOf("rest")))
         assertEquals(WorkoutMuscleOverview(emptySet(), emptySet(), 0), MovementMuscles.overview(emptyList()))
+    }
+
+    @Test
+    fun sessionOverviewCombinesBlocksExcludesRestAndLetsPrimaryWin() {
+        val result =
+            MovementMuscles.forSession(
+                listOf(
+                    dev.trainingplus.core.model.WorkoutBlock(
+                        format = dev.trainingplus.core.model.WorkoutFormat.FOR_TIME,
+                        scoreType = dev.trainingplus.core.model.ScoreType.TIME,
+                        items =
+                            listOf(
+                                dev.trainingplus.core.model.Prescription("push_up"),
+                                dev.trainingplus.core.model.Prescription("strict_press"),
+                                dev.trainingplus.core.model.Prescription("rest"),
+                            ),
+                    ),
+                ),
+            )
+        assertEquals(setOf(MuscleGroup.CHEST, MuscleGroup.TRICEPS, MuscleGroup.SHOULDERS), result.primary)
+        assertEquals(setOf(MuscleGroup.CORE, MuscleGroup.UPPER_BACK), result.secondary)
+        assertEquals(0, result.unknownMovements)
     }
 
     @Test

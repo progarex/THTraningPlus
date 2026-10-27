@@ -1,24 +1,27 @@
 package dev.trainingplus.feature.workouts
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import dev.trainingplus.core.designsystem.OpenTrainingSheet
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Workouts-module shortcut for the shared [OpenTrainingSheet] (slide-up panel with title and "X"). */
 @Composable
 internal fun LocalizedBottomSheet(
+    title: String,
     onDismissRequest: () -> Unit,
+    tag: String = "options-sheet",
+    closeTag: String = "$tag-close",
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-    ModalBottomSheet(onDismissRequest = onDismissRequest) {
-        CompositionLocalProvider(LocalContext provides context, LocalConfiguration provides configuration) {
-            content()
-        }
-    }
+    dev.trainingplus.core.designsystem.LocalizedBottomSheet(
+        title = title,
+        onDismissRequest = onDismissRequest,
+        closeLabel = stringResource(R.string.search_close),
+        tag = tag,
+        closeTag = closeTag,
+        scrollable = scrollable,
+        content = content,
+    )
 }

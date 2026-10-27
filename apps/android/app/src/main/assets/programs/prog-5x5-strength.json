@@ -1,0 +1,446 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-5x5-strength-primary-lift-session",
+        "name": "Beginner 5×5 Strength · Squat & bench day",
+        "category": "STRENGTH_TEST",
+        "description": "Heavy day for two main lifts: back squat and bench press, 4 working sets of 5. Pick a load you can move with crisp technique and 1-3 reps in reserve, and add a small increment only after every set felt solid. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-5x5-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Squat & bench day",
+            "note": "Leave 1-3 reps in reserve on every set; rest 2-3 min between heavy sets.",
+            "rounds": 4,
+            "items": [
+              {
+                "reps": 5,
+                "movement": "back_squat",
+                "rxLoadKg": {
+                  "female": 40,
+                  "male": 60
+                }
+              },
+              {
+                "reps": 5,
+                "movement": "bench_press",
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              }
+            ],
+            "scoreType": "LOAD_SETS",
+            "format": "STRENGTH"
+          }
+        ]
+      },
+      {
+        "id": "wk-5x5-strength-secondary-lift-session",
+        "name": "Beginner 5×5 Strength · Deadlift & press day",
+        "category": "STRENGTH_TEST",
+        "description": "Deadlift and standing strict press, 4 working sets of 5. Brace before every rep, keep the bar close on the pull and your ribs down on the press, and stop each set with 1-3 reps in reserve. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-5x5-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Deadlift & press day",
+            "note": "Leave 1-3 reps in reserve on every set; rest 2-3 min between heavy sets.",
+            "rounds": 4,
+            "items": [
+              {
+                "reps": 5,
+                "movement": "deadlift",
+                "rxLoadKg": {
+                  "female": 55,
+                  "male": 80
+                }
+              },
+              {
+                "reps": 5,
+                "movement": "strict_press",
+                "rxLoadKg": {
+                  "female": 20,
+                  "male": 30
+                }
+              }
+            ],
+            "scoreType": "LOAD_SETS",
+            "format": "STRENGTH"
+          }
+        ]
+      },
+      {
+        "id": "wk-5x5-strength-volume-and-accessory-session",
+        "name": "Beginner 5×5 Strength · Volume & accessory day",
+        "category": "STRENGTH_TEST",
+        "description": "Moderate-load volume: front squats and pull-ups, 4 sets of 8 with a controlled tempo. Scale pull-ups with a band or ring rows and rest about 90 sec between sets; effort should feel challenging but never grinding. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-5x5-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Volume & accessory day",
+            "note": "Controlled tempo; rest about 90 sec. Scale pull-ups with a band or ring rows.",
+            "rounds": 4,
+            "items": [
+              {
+                "reps": 8,
+                "movement": "front_squat",
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "reps": 8,
+                "movement": "pull_up"
+              }
+            ],
+            "scoreType": "LOAD_SETS",
+            "format": "STRENGTH"
+          }
+        ]
+      },
+      {
+        "id": "wk-5x5-strength-technique-and-deload-session",
+        "name": "Beginner 5×5 Strength · Light technique day",
+        "category": "STRENGTH_TEST",
+        "description": "Reduced-load session: bench press and walking lunges, 4 sets of 8-10 at roughly 60-70% of your recent working weights. Rehearse positions and bar path and let your body recover; you should finish fresher than you started. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-5x5-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Light technique day",
+            "note": "Light loads, perfect positions; finish feeling fresh.",
+            "rounds": 4,
+            "items": [
+              {
+                "reps": 8,
+                "movement": "bench_press",
+                "rxLoadKg": {
+                  "female": 27.5,
+                  "male": 40
+                }
+              },
+              {
+                "reps": 10,
+                "movement": "walking_lunge"
+              }
+            ],
+            "scoreType": "LOAD_SETS",
+            "format": "STRENGTH"
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-5x5-strength",
+        "name": "Beginner 5×5 Strength",
+        "description": "A structured resistance plan using repeatable sets, conservative progression, and periodic lighter training. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "STRENGTH",
+        "level": "BEGINNER",
+        "weeks": 8,
+        "sessionsPerWeek": 3,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-5x5-strength-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-volume-and-accessory-session",
+            "title": "Volume & accessory day · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-5x5-strength-primary-lift-session",
+            "title": "Squat & bench day · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-5x5-strength-secondary-lift-session",
+            "title": "Deadlift & press day · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-5x5-strength-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-5x5-strength-technique-and-deload-session",
+            "title": "Light technique day · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "FRIDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

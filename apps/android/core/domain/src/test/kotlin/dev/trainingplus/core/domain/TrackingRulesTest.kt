@@ -51,7 +51,7 @@ class TrackingRulesTest {
     fun prefillUsesMeasuredDistanceAndTimeButNeverInventsBlockSplits() {
         val workout = TrackingRules.activities.first()
         val input = TrackingRules.prefill(workout, 272000, 1200.5).single()
-        assertEquals("1200.5", input.primary)
+        assertEquals("1201", input.primary)
         assertEquals("432", input.secondary)
         assertEquals("", TrackingRules.prefill(workout, 272000, 0.0).single().primary)
         val multiple = workout.copy(blocks = workout.blocks + workout.blocks)

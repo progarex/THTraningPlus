@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="curated_library">Biblioteca de entrenamientos</string>
-    <string name="library_count">%1$d entrenamientos · disponibles sin conexión</string>
+    <string name="library_count">%1$d entrenamientos listos</string>
     <string name="library_search">Buscar nombres o ejercicios</string>
     <string name="library_all">Todos</string>
     <string name="library_girl">Girls</string>
     <string name="library_hero">Héroes</string>
     <string name="library_classic">Clásicos</string>
-    <string name="library_hyrox">Estilo HYROX</string>
+    <string name="library_hyrox">HYROX y DEKA</string>
     <string name="library_running">Carrera</string>
     <string name="library_strength">Fuerza</string>
     <string name="library_engine">Resistencia</string>
+    <string name="library_functional">Funcional</string>
+    <string name="library_bodybuilding">Culturismo</string>
+    <string name="library_calisthenics">Calistenia</string>
+    <string name="library_cycling">Ciclismo</string>
+    <string name="library_rowing">Remo</string>
     <string name="library_score_filter">Tipo de puntuación</string>
     <string name="library_tag_filter">Duración / etiqueta</string>
     <string name="library_empty">No hay entrenamientos con estos filtros.</string>
@@ -20,12 +25,12 @@
     <string name="library_male_rx">Rx masculino</string>
     <string name="library_female_rx">Rx femenino</string>
     <string name="library_read_only">Prescripción de biblioteca · solo lectura</string>
-    <string name="library_disclaimer">No es un evento oficial de HYROX.</string>
+    <string name="library_disclaimer">Simulación no oficial; sin afiliación con HYROX ni DEKA.</string>
     <string name="library_rounds">%1$d rondas</string>
-    <string name="library_cap">Tiempo límite: %1$d s</string>
-    <string name="library_duration">Duración: %1$d s</string>
-    <string name="library_interval">Cada %1$d s</string>
-    <string name="library_rest">Descanso entre rondas: %1$d s</string>
+    <string name="library_cap">Tiempo límite: %1$s</string>
+    <string name="library_duration">Duración: %1$s</string>
+    <string name="library_interval">Cada %1$s</string>
+    <string name="library_rest">Descanso entre rondas: %1$s</string>
     <string name="library_rep_scheme">Esquema de repeticiones: %1$s</string>
     <string name="library_reps">%1$d repeticiones</string>
     <string name="library_bodyweight">%1$s × peso corporal</string>

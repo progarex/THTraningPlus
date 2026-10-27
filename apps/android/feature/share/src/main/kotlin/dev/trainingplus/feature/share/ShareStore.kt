@@ -49,11 +49,7 @@ internal class ShareStore(context: Context) : AutoCloseable {
                         name ->
                     AspectRatio.entries.find { it.name == name }
                 } ?: AspectRatio.STORY,
-            background =
-                saved?.get("background")?.jsonPrimitive?.content?.let {
-                        name ->
-                    BackgroundKind.entries.find { it.name == name }
-                } ?: BackgroundKind.INK,
+            background = BackgroundKind.fromStored(saved?.get("background")?.jsonPrimitive?.content),
         )
     }
 

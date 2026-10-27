@@ -37,7 +37,10 @@ Policy review: 2026-10-22. Written before implementation.
   declare each type and provide user-triggered feature explanation and video;
   local file export/processing is listed under dataSync.
 
-The target remains API35; this is not a claim of API37 policy compliance.
+The app targets API36 (Android 16), the Google Play minimum for new apps and
+updates from 2026-08-31. On large screens (smallest width 600 dp or more)
+Android 16 ignores the competition recorder's temporary orientation lock; phones
+still honour it.
 OS sticky restart is not a promise after force-stop, reboot or OEM battery kill.
 
 ## External release checklist (not submitted)

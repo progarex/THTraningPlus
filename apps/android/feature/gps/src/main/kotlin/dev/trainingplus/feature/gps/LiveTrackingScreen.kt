@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,12 +16,10 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,6 +42,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.trainingplus.core.database.LiveTrackRow
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
+import dev.trainingplus.core.designsystem.OpenTrainingSheet
+import dev.trainingplus.core.domain.DistanceFormat
+import dev.trainingplus.core.domain.LibraryRules
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.TrackingRules
 import dev.trainingplus.core.model.LibraryJson
@@ -52,6 +52,7 @@ import dev.trainingplus.core.model.LibraryWorkout
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.encodeToString
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 @Composable
 fun LiveTrackingScreen(
@@ -62,6 +63,8 @@ fun LiveTrackingScreen(
     manual: (LibraryWorkout) -> Unit,
     logTrack: (LiveTrackRow) -> Unit,
     completeProfile: () -> Unit,
+    availableWorkouts: List<LibraryWorkout> = emptyList(),
+    chooseWorkout: (LibraryWorkout?) -> Unit = {},
 ) {
     val model: TrackingViewModel = viewModel()
     val resources = gpsResources(spanish)
@@ -81,6 +84,7 @@ fun LiveTrackingScreen(
     var confirmFinish by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable(active?.id) { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
     val snackbars = remember { SnackbarHostState() }
 
     fun command(action: () -> Unit) {
@@ -249,7 +253,7 @@ fun LiveTrackingScreen(
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             val activity = LibraryJson.decodeFromString<LibraryWorkout>(active.workoutPayload)
                             Text(active.title ?: TrackingRules.activityName(activity, spanish), style = MaterialTheme.typography.titleLarge)
-                            Text("${active.distanceM.toInt()} m · ${ScoreRules.clock(active.elapsedMs / 1000)}")
+                            Text("${DistanceFormat.display(active.distanceM, spanish)} · ${ScoreRules.clock(active.elapsedMs / 1000)}")
                             Text(
                                 resources.getString(
                                     when {
@@ -297,41 +301,45 @@ fun LiveTrackingScreen(
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     var options by remember { mutableStateOf(false) }
-                                    Box {
-                                        IconButton(
-                                            onClick = { options = true },
-                                            enabled = pendingFinish == null,
-                                            modifier = Modifier.testTag("tracking-options"),
+                                    IconButton(
+                                        onClick = { options = true },
+                                        enabled = pendingFinish == null,
+                                        modifier = Modifier.testTag("tracking-options"),
+                                    ) {
+                                        Icon(Icons.Default.MoreVert, resources.getString(R.string.gps_options))
+                                    }
+                                    if (options) {
+                                        OpenTrainingSheet(
+                                            title = resources.getString(R.string.gps_options),
+                                            onClose = { options = false },
+                                            closeLabel = resources.getString(R.string.gps_cancel),
+                                            tag = "tracking-options-sheet",
                                         ) {
-                                            Icon(Icons.Default.MoreVert, resources.getString(R.string.gps_options))
-                                        }
-                                        DropdownMenu(options, { options = false }) {
                                             if (active.status != "PAUSED") {
-                                                DropdownMenuItem(
-                                                    text = { Text(resources.getString(R.string.gps_pause)) },
+                                                OpenTrainingOutlinedButton(
                                                     onClick = {
                                                         options = false
                                                         command { GpsTrackingService.pause(context) }
                                                     },
-                                                    modifier = Modifier.testTag("tracking-pause"),
-                                                )
+                                                    modifier = Modifier.fillMaxWidth().testTag("tracking-pause"),
+                                                ) { Text(resources.getString(R.string.gps_pause)) }
                                             }
-                                            DropdownMenuItem(
-                                                text = { Text(resources.getString(R.string.gps_lock)) },
+                                            OpenTrainingOutlinedButton(
                                                 onClick = {
                                                     options = false
                                                     locked = true
                                                 },
-                                                modifier = Modifier.testTag("tracking-lock"),
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(resources.getString(R.string.gps_discard)) },
+                                                modifier = Modifier.fillMaxWidth().testTag("tracking-lock"),
+                                            ) { Text(resources.getString(R.string.gps_lock)) }
+                                            OpenTrainingOutlinedButton(
                                                 onClick = {
                                                     options = false
                                                     confirmDiscard = true
                                                 },
-                                                modifier = Modifier.testTag("tracking-discard"),
-                                            )
+                                                modifier = Modifier.fillMaxWidth().testTag("tracking-discard"),
+                                            ) {
+                                                Text(resources.getString(R.string.gps_discard), color = MaterialTheme.colorScheme.error)
+                                            }
                                         }
                                     }
                                 }
@@ -341,6 +349,9 @@ fun LiveTrackingScreen(
                 }
             } else if (workout != null) {
                 item {
+                    OpenTrainingOutlinedButton(onClick = { chooseWorkout(null) }) {
+                        Text(if (spanish) "Elegir otra actividad" else "Choose another activity")
+                    }
                     Text(TrackingRules.activityName(workout, spanish), style = MaterialTheme.typography.titleLarge)
                     if (workout.supportsGps) {
                         val sport = workout.id.removePrefix("live-")
@@ -362,13 +373,53 @@ fun LiveTrackingScreen(
                     }
                 }
             } else {
-                item { Text(resources.getString(R.string.gps_no_activity)) }
+                item {
+                    Text(if (spanish) "Nueva sesión" else "New session", style = MaterialTheme.typography.titleLarge)
+                    OutlinedTextField(
+                        query,
+                        { query = it },
+                        label = { Text(if (spanish) "Buscar actividades en vivo" else "Search live activities") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("live-activity-search"),
+                    )
+                }
+                val activities =
+                    (TrackingRules.activities + availableWorkouts.filter { it.supportsGps })
+                        .distinctBy { it.id }.filter {
+                            LibraryRules.searchable(
+                                it.name + " " + TrackingRules.activityName(it, spanish) + " " + it.tags.joinToString(" "),
+                            )
+                                .contains(LibraryRules.searchable(query.trim()))
+                        }
+                val (sports, sessions) = activities.partition { it.category == "LIVE" }
+                if (sports.isNotEmpty()) {
+                    item(key = "live-sports") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(if (spanish) "Deportes" else "Sports", style = MaterialTheme.typography.titleMedium)
+                            LiveSportGrid(sports, spanish, { if (spanish) "GPS · libre" else "GPS · open" }, chooseWorkout)
+                        }
+                    }
+                }
+                if (sessions.isNotEmpty()) {
+                    item(key = "live-gps-sessions-heading") {
+                        Text(if (spanish) "Sesiones con GPS" else "GPS sessions", style = MaterialTheme.typography.titleMedium)
+                    }
+                    items(sessions.chunked(SESSION_CHUNK), key = { chunk -> "live-gps-${chunk.first().id}" }) { chunk ->
+                        LiveSportGrid(chunk, spanish, { sessionSubtitle(it, spanish) }, chooseWorkout)
+                    }
+                }
+                if (activities.isEmpty()) item { Text(if (spanish) "No hay actividades coincidentes." else "No matching activities.") }
+            }
+            if (tracks.any { it.status == "FINISHED" }) {
+                item {
+                    Text(if (spanish) "Sesiones anteriores" else "Previous sessions", style = MaterialTheme.typography.titleLarge)
+                }
             }
             items(tracks.filter { it.status == "FINISHED" }, key = { it.id }) { track ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(track.title ?: TrackingRules.activityName(LibraryJson.decodeFromString(track.workoutPayload), spanish))
-                        Text("${track.distanceM.toInt()} m · ${ScoreRules.clock(track.elapsedMs / 1000)}")
+                        Text("${DistanceFormat.display(track.distanceM, spanish)} · ${ScoreRules.clock(track.elapsedMs / 1000)}")
                         Button(
                             onClick = { model.summary(track.id) },
                             modifier = Modifier.testTag("tracking-view-summary-${track.id}"),

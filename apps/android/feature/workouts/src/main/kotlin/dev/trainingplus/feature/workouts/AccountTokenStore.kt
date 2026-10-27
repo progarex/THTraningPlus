@@ -1,5 +1,7 @@
 package dev.trainingplus.feature.workouts
 
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
+
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties

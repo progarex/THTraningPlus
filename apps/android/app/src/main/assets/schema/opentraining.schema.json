@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opentraining.app/schema/opentraining.schema.json",
+  "title": "OpenTraining+ exchange file",
+  "description": "Schema version 1 of the OpenTraining+ exchange envelope (.otjson). Used for backups, sharing, built-in programs and AI-generated content. The app also accepts a bare {\"contents\": ...}, {\"workouts\": [...]}, or a single workout or program object, and extracts the first JSON object from surrounding text. Text longer than the documented limits is truncated and control characters are removed on import.",
+  "type": "object",
+  "required": ["format", "contents"],
+  "properties": {
+    "format": { "const": "opentraining" },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1, "default": 1 },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "app": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "version": { "type": "string", "maxLength": 40 }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "reviewed": { "type": "boolean", "description": "false for content that no coach has reviewed (AI output, seeds awaiting review)." },
+        "source": { "type": "string", "maxLength": 60, "description": "Where the file came from, for example \"ai\" or \"backup\"." },
+        "title": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "contents": { "$ref": "#/$defs/contents" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,90}$", "description": "UUIDs are recommended. Ids are remapped on import when they clash." },
+    "rxLoad": {
+      "type": "object",
+      "required": ["male", "female"],
+      "properties": {
+        "male": { "type": "number", "minimum": 0, "maximum": 1000 },
+        "female": { "type": "number", "minimum": 0, "maximum": 1000 }
+      }
+    },
+    "contents": {
+      "type": "object",
+      "properties": {
+        "workouts": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/workout" } },
+        "programs": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/program" } },
+        "results": {
+          "type": "array",
+          "maxItems": 10000,
+          "description": "Only imported when the user turns on \"Include results\".",
+          "items": { "$ref": "#/$defs/result" }
+        },
+        "enrollments": { "type": "array", "items": { "$ref": "#/$defs/enrollment" } },
+        "sessionCompletions": { "type": "array", "items": { "$ref": "#/$defs/sessionCompletion" } },
+        "profile": { "$ref": "#/$defs/profile" },
+        "settings": { "type": "object", "description": "App preferences as key/value pairs; unknown keys are ignored." }
+      }
+    },
+    "movement": {
+      "type": "object",
+      "description": "One prescribed movement. Give \"movement\" (a catalogue key such as \"pull_up\") or \"name\" (English or Spanish). Unknown movements turn the workout into a text-only quick-log workout.",
+      "anyOf": [{ "required": ["movement"] }, { "required": ["name"] }],
+      "properties": {
+        "movement": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 80 },
+        "reps": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "distanceM": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+        "calories": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "durationSec": { "type": "integer", "minimum": 1, "maximum": 359999 },
+        "loadKg": { "type": "number", "minimum": 0, "maximum": 1000, "description": "Same load for every athlete." },
+        "rxLoadKg": { "$ref": "#/$defs/rxLoad" },
+        "rxBoxCm": { "$ref": "#/$defs/rxLoad" },
+        "relativeLoad": {
+          "type": "object",
+          "required": ["of", "factor"],
+          "properties": {
+            "of": { "type": "string", "maxLength": 80 },
+            "factor": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 }
+          }
+        },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "workoutFormat": { "enum": ["FOR_TIME", "AMRAP", "EMOM", "INTERVALS", "TABATA", "STRENGTH", "MAX_REPS", "DEATH_BY", "ENDURANCE"] },
+    "scoreType": {
+      "enum": [
+        "TIME", "TIME_OR_REPS", "ROUNDS_REPS", "ROUNDS", "REPS", "LOAD", "LOAD_SETS", "DISTANCE", "DISTANCE_TIME",
+        "CALORIES", "EACH_ROUND_REPS", "EACH_ROUND_TIME", "COMPLETION"
+      ]
+    },
+    "block": {
+      "type": "object",
+      "required": ["format"],
+      "properties": {
+        "format": { "$ref": "#/$defs/workoutFormat" },
+        "scoreType": { "$ref": "#/$defs/scoreType" },
+        "items": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/movement" } },
+        "rounds": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "repScheme": { "type": "array", "maxItems": 50, "items": { "type": "integer", "minimum": 1, "maximum": 10000 } },
+        "timeCapSec": { "type": "integer", "minimum": 1, "maximum": 359999 },
+        "durationSec": { "type": "integer", "minimum": 1, "maximum": 359999, "description": "Required for AMRAP and EMOM." },
+        "intervalSec": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "restBetweenRoundsSec": { "type": "integer", "minimum": 0, "maximum": 3600 },
+        "splitsOptional": { "type": "boolean" },
+        "autoFillFromGps": { "type": "boolean" },
+        "label": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 500 },
+        "freeform": { "type": "boolean" }
+      }
+    },
+    "workout": {
+      "type": "object",
+      "required": ["id", "name"],
+      "anyOf": [{ "required": ["blocks"] }, { "required": ["type"] }],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "pattern": "^[A-Za-z_]{2,40}$",
+          "description": "Library category, for example STRENGTH_TEST, ENGINE, HYROX_SIM, FUNCTIONAL, CLASSIC, RUNNING, BODYBUILDING, CALISTHENICS, CYCLING, ROWING, GIRL, HERO."
+        },
+        "description": { "type": "string", "maxLength": 30000 },
+        "tags": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 40 } },
+        "blocks": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/block" } },
+        "type": { "$ref": "#/$defs/workoutFormat", "description": "Single-block shorthand, used when blocks is empty." },
+        "scoreType": { "$ref": "#/$defs/scoreType" },
+        "timeCapSec": { "type": "integer", "minimum": 1, "maximum": 359999 },
+        "durationSec": { "type": "integer", "minimum": 1, "maximum": 359999 },
+        "rounds": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "movements": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/movement" } },
+        "benchmarkKey": { "type": "string", "maxLength": 80 },
+        "optionalVestKg": { "$ref": "#/$defs/rxLoad" },
+        "gpsTracking": { "type": "boolean" },
+        "clubProvenance": { "type": "object" }
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["week", "index"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "week": { "type": "integer", "minimum": 1, "maximum": 52 },
+        "index": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "workoutId": {
+          "type": ["string", "null"],
+          "description": "A workout id from this file or from the user's library. null makes a rest/note-only slot."
+        },
+        "title": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "suggestedDayOfWeek": { "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] }
+      }
+    },
+    "program": {
+      "type": "object",
+      "required": ["id", "name", "weeks", "sessionsPerWeek"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "discipline": { "enum": ["RUNNING", "GYMNASTICS", "HYROX", "STRENGTH", "HYBRID", "OTHER"], "default": "OTHER" },
+        "level": { "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"], "default": "BEGINNER" },
+        "weeks": { "type": "integer", "minimum": 1, "maximum": 52 },
+        "sessionsPerWeek": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "sessions": {
+          "type": "array",
+          "maxItems": 364,
+          "description": "At most one session per (week, index); week ≤ weeks and index ≤ sessionsPerWeek.",
+          "items": { "$ref": "#/$defs/session" }
+        },
+        "reviewed": { "type": "boolean" }
+      }
+    },
+    "enrollment": {
+      "type": "object",
+      "required": ["id", "programId", "startDate", "status", "isPrimary"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "programId": { "$ref": "#/$defs/id" },
+        "startDate": { "type": "string", "format": "date" },
+        "status": { "enum": ["ACTIVE", "PAUSED", "COMPLETED", "ABANDONED"] },
+        "isPrimary": { "type": "boolean" },
+        "createdAt": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sessionCompletion": {
+      "type": "object",
+      "required": ["id", "enrollmentId", "programSessionId", "completedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "enrollmentId": { "$ref": "#/$defs/id" },
+        "programSessionId": { "$ref": "#/$defs/id" },
+        "resultId": { "type": ["string", "null"] },
+        "completedAt": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "boolean" }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rxSex": { "enum": ["MALE", "FEMALE"] },
+        "bodyweightKg": { "type": "number", "minimum": 1, "maximum": 500 },
+        "metabolicSex": { "enum": ["MALE", "FEMALE"] },
+        "trainingIntensity": { "enum": ["GENERAL", "VIGOROUS"] },
+        "ageAsOf": { "type": "string", "format": "date" },
+        "heightCm": { "type": "number", "minimum": 50, "maximum": 250 },
+        "ageYears": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "birthDate": { "type": "string", "format": "date" }
+      }
+    },
+    "result": {
+      "type": "object",
+      "description": "A logged result as stored by the app: a snapshot of the workout plus one score per block. Produced by exports; not intended to be written by hand.",
+      "required": ["id", "workout", "profile", "blocks", "date", "savedAt"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "workout": { "type": "object" },
+        "profile": { "$ref": "#/$defs/profile" },
+        "blocks": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["score", "division"],
+            "properties": {
+              "score": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } } },
+              "division": { "enum": ["RX", "SCALED", "RX_PLUS"] },
+              "modifications": { "type": "string", "maxLength": 500 }
+            }
+          }
+        },
+        "date": { "type": "string", "format": "date" },
+        "savedAt": { "type": "integer", "minimum": 0 },
+        "rpe": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "notes": { "type": "string" },
+        "trackId": { "type": ["string", "null"] },
+        "startedAt": { "type": ["integer", "null"] },
+        "endedAt": { "type": ["integer", "null"] },
+        "zoneId": { "type": ["string", "null"] },
+        "energyEstimate": { "type": ["object", "null"] },
+        "performedDurationSec": { "type": "integer", "minimum": 0 },
+        "programContext": { "type": "object" }
+      }
+    }
+  }
+}

@@ -12,6 +12,15 @@ data class PeriodComparison(val current: DatePeriod, val previous: DatePeriod)
 data class MetricDelta(val absolute: Double, val percent: Double?, val isNew: Boolean)
 
 object WeeklyStatsUseCase {
+    fun rollingPeriods(
+        today: LocalDate,
+        days: Int,
+    ): PeriodComparison {
+        require(days in setOf(7, 30, 90)) { "Choose the last7,30 or90 days." }
+        val start = today.minusDays(days.toLong() - 1)
+        return PeriodComparison(DatePeriod(start, today), DatePeriod(start.minusDays(days.toLong()), start.minusDays(1)))
+    }
+
     fun periods(
         today: LocalDate,
         locale: Locale,

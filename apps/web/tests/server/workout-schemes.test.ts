@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import { canonicalLibrary, validateWorkout } from '../../src/server/workouts.js';
 import { workoutSchema } from '../../src/shared/schemas.js';
 
+test('offline imports can score mixed-unit AMRAPs as completed rounds without inventing partial reps', () => {
+  const workout = workoutSchema.parse({
+    id: 'custom-mixed-amrap', name: 'Mixed AMRAP', category: 'CUSTOM', tags: ['custom'],
+    blocks: [{
+      format: 'AMRAP', scoreType: 'ROUNDS', durationSec: 720,
+      items: [{ movement: 'burpee', reps: 10 }, { movement: 'run', distanceM: 200 }],
+    }],
+  });
+  validateWorkout(workout);
+});
+
 test('descending and increasing schemes and repeated chipper occurrences pass both wire validators unchanged', () => {
   const movements = canonicalLibrary.movements.filter(item => item.measure === 'REPS').slice(0, 2);
   assert.equal(movements.length, 2);

@@ -1,16 +1,16 @@
 package dev.trainingplus
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.trainingplus.core.database.JournalDatabase
@@ -22,12 +22,13 @@ import org.junit.rules.ExternalResource
 
 class OfflineLoggingUiTest {
     @get:Rule(order = 0)
-    val freshInstallation = object : ExternalResource() {
-        override fun before() {
-            val context = InstrumentationRegistry.getInstrumentation().targetContext
-            context.deleteDatabase("journal.db")
+    val freshInstallation =
+        object : ExternalResource() {
+            override fun before() {
+                val context = InstrumentationRegistry.getInstrumentation().targetContext
+                context.deleteDatabase("journal.db")
+            }
         }
-    }
 
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
@@ -53,19 +54,30 @@ class OfflineLoggingUiTest {
                 .isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
         }
         compose.onNodeWithText("Save local account").performScrollTo().performClick()
-        waitFor("Find a workout")
+        waitFor("Find workout")
     }
 
     private fun openAmberCircuit() {
-        compose.onNodeWithText("Find a workout").performClick()
+        compose.onNodeWithText("Find workout").performClick()
         compose.onNodeWithText("Search names or movements").performTextInput("amber")
         waitFor("Amber Circuit")
         compose.onNodeWithText("Amber Circuit").performScrollTo().performClick()
         compose.onNodeWithText("Log result").performScrollTo().performClick()
-        waitFor("Time (digits)")
+        waitFor("Time (mm:ss)")
+    }
+
+    /** An open keyboard can cover the next button and swallow the click. */
+    private fun hideKeyboard() {
+        compose.runOnUiThread {
+            val window = compose.activity.window
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                .hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+        }
+        compose.waitForIdle()
     }
 
     private fun saveResult() {
+        hideKeyboard()
         compose.onNodeWithTag("log-form").performScrollToNode(hasText("Save result"))
         compose.onNodeWithText("Save result").performClick()
     }
@@ -74,36 +86,50 @@ class OfflineLoggingUiTest {
     fun accountIsRequiredAndAmberCircuitDraftResultPrAndProfileSurviveRecreation() {
         createAccount()
         openAmberCircuit()
-        compose.onNodeWithText("Time (digits)").performScrollTo().performTextInput("432")
+        compose.onNodeWithText("Time (mm:ss)").performScrollTo().performTextInput("432")
         compose.onNodeWithTag("log-form").performScrollToNode(hasText("Back (keep draft)"))
         compose.onNodeWithText("Back (keep draft)").performClick()
         compose.activityRule.scenario.recreate()
-        waitFor("Find a workout")
+        waitFor("Find workout")
         compose.onNodeWithTag("home-feed").performScrollToNode(hasText("Resume draft: Amber Circuit"))
         compose.onNodeWithText("Resume draft: Amber Circuit").performClick()
-        compose.onNodeWithText("4:32").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("04:32").performScrollTo().assertIsDisplayed()
         saveResult()
         waitFor("Result saved on this device")
         val savedDatabase = JournalDatabase.open(InstrumentationRegistry.getInstrumentation().targetContext)
-        val savedId = try { savedDatabase.training().results().single().id } finally { savedDatabase.close() }
+        val savedId =
+            try {
+                savedDatabase.training().results().single().id
+            } finally {
+                savedDatabase.close()
+            }
         compose.onNodeWithContentDescription("Share result, Amber Circuit").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("share-result-sheet")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("share-session-$savedId").assertExists()
         compose.onNodeWithTag("share-close").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("share-result-sheet")).fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("4:32").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("04:32").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("PR · Personal record").performScrollTo().assertIsDisplayed()
         compose.activityRule.scenario.recreate()
         // Scroll position is restored, so the list header may be off-screen and uncomposed.
-        waitFor("4:32")
-        compose.onNodeWithText("4:32").performScrollTo().assertIsDisplayed()
+        waitFor("04:32")
+        compose.onNodeWithText("04:32").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Log again").performScrollTo().performClick()
-        compose.onNodeWithText("Last: 4:32").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("PR: 4:32").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Time (digits)").performScrollTo().performTextInput("430")
+        compose.onNodeWithText("Last: 04:32").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("PR: 04:32").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Time (mm:ss)").performScrollTo().performTextInput("430")
         saveResult()
-        waitFor("4:30")
+        waitFor("04:30")
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // "04:30" is also the formatted input value, so wait for the save itself.
+        compose.waitUntil(20_000) {
+            val db = JournalDatabase.open(context)
+            try {
+                db.training().results().size == 2
+            } finally {
+                db.close()
+            }
+        }
         val database = JournalDatabase.open(context)
         try {
             assertEquals(2, database.training().results().size)
@@ -116,6 +142,7 @@ class OfflineLoggingUiTest {
         compose.onNodeWithText("Local account").performScrollTo().performClick()
         compose.onNodeWithText("Offline athlete").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Your name").performTextReplacement("Updated athlete")
+        hideKeyboard()
         compose.onNodeWithText("Save local account").performScrollTo().performClick()
         compose.waitUntil(10_000) {
             val db = JournalDatabase.open(context)
@@ -133,7 +160,7 @@ class OfflineLoggingUiTest {
     fun saveRejectsImpossibleTimeWithoutCreatingAResult() {
         createAccount()
         openAmberCircuit()
-        compose.onNodeWithText("Time (digits)").performScrollTo().performTextInput("460")
+        compose.onNodeWithText("Time (mm:ss)").performScrollTo().performTextInput("460")
         saveResult()
         waitFor("Minutes and seconds must be below 60.")
         val context = InstrumentationRegistry.getInstrumentation().targetContext

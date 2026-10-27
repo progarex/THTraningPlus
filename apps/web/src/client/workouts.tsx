@@ -5,7 +5,7 @@ import type { Block, Format, Library, Movement, Score, Workout } from './models'
 import { useLocale } from './locale';
 
 export const formatScores: Record<Format, Score[]> = {
-  FOR_TIME: ['TIME', 'TIME_OR_REPS'], AMRAP: ['ROUNDS_REPS', 'REPS', 'CALORIES'],
+  FOR_TIME: ['TIME', 'TIME_OR_REPS'], AMRAP: ['ROUNDS_REPS', 'REPS', 'CALORIES', 'ROUNDS'],
   EMOM: ['ROUNDS', 'COMPLETION'], INTERVALS: ['EACH_ROUND_REPS', 'EACH_ROUND_TIME', 'REPS'],
   TABATA: ['EACH_ROUND_REPS', 'EACH_ROUND_TIME', 'REPS'], STRENGTH: ['LOAD', 'LOAD_SETS'],
   MAX_REPS: ['REPS'], DEATH_BY: ['ROUNDS_REPS'], ENDURANCE: ['DISTANCE', 'DISTANCE_TIME', 'TIME'],

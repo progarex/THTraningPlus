@@ -20,6 +20,11 @@ npm.cmd start
 
 Open `http://127.0.0.1:8080`. `npm run dev` builds first and watches the server;
 after client changes run `npm run build:client` to update the same-origin SPA.
+
+The source-mode server resolves the SPA under `dist/public`; the compiled
+`dist/server` entry resolves its sibling `public` directory. Deployment smoke
+checks must exercise the compiled entry and verify `/` and its hashed assets,
+not just source-mode API tests.
 Copy `.env.example` to the ignored `.env` only when configuration is needed.
 
 **No database is required to serve the login shell, static assets and

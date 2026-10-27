@@ -33,27 +33,66 @@ private fun display(
     letterSpacing = (-0.03).em,
 )
 
-val OpenTrainingTypography =
+/**
+ * App text-size preference. Factors are applied to `sp` sizes, so Android's system font scale still
+ * multiplies on top and accessibility settings are never overridden.
+ */
+enum class OpenTrainingTextScale(
+    val key: String,
+    val factor: Float,
+) {
+    COMPACT("compact", 0.92f),
+    STANDARD("standard", 1f),
+    LARGE("large", 1.12f),
+    ;
+
+    companion object {
+        val Default = STANDARD
+
+        fun fromKey(key: String?): OpenTrainingTextScale = entries.firstOrNull { it.key == key } ?: Default
+    }
+}
+
+/** Smallest size compact scaling may produce; base sizes already below it are kept unchanged. */
+internal const val MIN_SCALED_TEXT_SP = 12f
+
+/** Scales a base size, rounding to 0.5sp and never shrinking readable text below [MIN_SCALED_TEXT_SP]. */
+internal fun scaledTextSize(
+    base: Float,
+    factor: Float,
+): Float {
+    val scaled = Math.round(base * factor * 2f) / 2f
+    return if (factor >= 1f) maxOf(scaled, base) else maxOf(scaled, minOf(base, MIN_SCALED_TEXT_SP))
+}
+
+private fun TextStyle.scaled(factor: Float): TextStyle {
+    if (factor == 1f) return this
+    val base = fontSize.value
+    val size = scaledTextSize(base, factor)
+    return copy(fontSize = size.sp, lineHeight = (lineHeight.value * size / base).sp)
+}
+
+private val BaseTypography =
     Typography(
-        displayLarge = display(57),
-        displayMedium = display(45),
-        displaySmall = display(36),
-        headlineLarge = display(32, 1.1),
-        headlineMedium = display(28, 1.1),
-        headlineSmall = display(24, 1.15),
+        displayLarge = display(48, 1.05),
+        displayMedium = display(40, 1.05),
+        displaySmall = display(32, 1.1),
+        headlineLarge = display(28, 1.15),
+        headlineMedium = display(24, 1.15),
+        headlineSmall = display(20, 1.2),
         titleLarge =
             TextStyle(
                 fontFamily = Inter,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 22.sp,
-                lineHeight = 28.sp,
+                fontSize = 20.sp,
+                lineHeight = 26.sp,
             ),
         titleMedium =
             TextStyle(
                 fontFamily = Inter,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
-                lineHeight = 24.sp,
+                lineHeight = 22.sp,
             ),
         titleSmall =
             TextStyle(
@@ -76,7 +115,7 @@ val OpenTrainingTypography =
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
-                letterSpacing = 0.08.em,
+                letterSpacing = 0.06.em,
             ),
         labelSmall =
             TextStyle(
@@ -84,8 +123,33 @@ val OpenTrainingTypography =
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 11.sp,
                 lineHeight = 16.sp,
-                letterSpacing = 0.08.em,
+                letterSpacing = 0.06.em,
             ),
     )
 
+/** Compact, purposeful type ramp: Archivo for display/headline numbers, Inter for reading text. */
+fun openTrainingTypography(scale: OpenTrainingTextScale = OpenTrainingTextScale.STANDARD): Typography {
+    val f = scale.factor
+    return with(BaseTypography) {
+        Typography(
+            displayLarge = displayLarge.scaled(f),
+            displayMedium = displayMedium.scaled(f),
+            displaySmall = displaySmall.scaled(f),
+            headlineLarge = headlineLarge.scaled(f),
+            headlineMedium = headlineMedium.scaled(f),
+            headlineSmall = headlineSmall.scaled(f),
+            titleLarge = titleLarge.scaled(f),
+            titleMedium = titleMedium.scaled(f),
+            titleSmall = titleSmall.scaled(f),
+            bodyLarge = bodyLarge.scaled(f),
+            bodyMedium = bodyMedium.scaled(f),
+            bodySmall = bodySmall.scaled(f),
+            labelLarge = labelLarge.scaled(f),
+            labelMedium = labelMedium.scaled(f),
+            labelSmall = labelSmall.scaled(f),
+        )
+    }
+}
+
+val OpenTrainingTypography = openTrainingTypography()
 val OpenTrainingScoreStyle = display(64).copy(fontFeatureSettings = "tnum")

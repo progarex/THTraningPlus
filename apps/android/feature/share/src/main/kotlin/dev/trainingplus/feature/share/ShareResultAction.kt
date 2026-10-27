@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -28,10 +29,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -69,6 +70,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.trainingplus.core.designsystem.LocalOpenTrainingAppearance
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -76,6 +78,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 /** Graphics & Media Engineer: the original public WOD entry point is unchanged. */
 @Composable
@@ -84,8 +87,9 @@ fun ShareResultAction(
     workoutName: String,
     spanish: Boolean = false,
     pounds: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
-    StudioAction(StudioSource(sessionId = sessionId, workoutName = workoutName), spanish, pounds)
+    StudioAction(StudioSource(sessionId = sessionId, workoutName = workoutName), spanish, pounds, modifier)
 }
 
 /** Recorded GPS facts only; never creates a TrainingResult or invents a WOD score/PR. */
@@ -105,13 +109,18 @@ private fun StudioAction(
     source: StudioSource,
     spanish: Boolean,
     pounds: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val resources = shareResources(LocalContext.current, spanish)
     var open by rememberSaveable(source.sessionId, source.trackId) { mutableStateOf(false) }
     IconButton(onClick = {
         open = true
-    }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("share-action-${source.sessionId ?: source.trackId}")) {
-        Icon(Icons.Default.Share, resources.getString(R.string.share_result_action_description, source.workoutName))
+    }, modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("share-action-${source.sessionId ?: source.trackId}")) {
+        Icon(
+            painterResource(dev.trainingplus.core.designsystem.R.drawable.ic_share),
+            resources.getString(R.string.share_result_action_description, source.workoutName),
+            Modifier.size(22.dp),
+        )
     }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -185,7 +194,8 @@ private fun StudioSheet(
     var configuring by rememberSaveable { mutableStateOf(false) }
     var advanced by rememberSaveable { mutableStateOf(false) }
     var editingPrivacy by rememberSaveable { mutableStateOf(false) }
-    var solidKind by rememberSaveable { mutableStateOf<BackgroundKind?>(null) }
+    // Saved by name so restored state can never reference a retired enum entry.
+    var solidKindName by rememberSaveable { mutableStateOf<String?>(null) }
     var sourceDuration by rememberSaveable { mutableStateOf(0L) }
     var startMs by rememberSaveable { mutableStateOf(0L) }
     var endMs by rememberSaveable { mutableStateOf(10_000L) }
@@ -195,7 +205,9 @@ private fun StudioSheet(
         mutableStateOf(StudioExportService.status.value.takeIf { it.sourceKey == (source.sessionId ?: source.trackId) }?.id)
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val backgroundKind = choices?.background ?: BackgroundKind.INK
+    // Normalised so a compatibility-only INK value can never be shown or saved as a selection.
+    val backgroundKind = BackgroundKind.fromStored(choices?.background?.name)
+    val palette = LocalOpenTrainingAppearance.current.palette
     val media = mediaPath?.let(::File)?.takeIf(File::exists)
     val trim = if (sourceDuration in 3_000..60_000) ClipTrim(startMs, endMs) else null
 
@@ -323,8 +335,8 @@ private fun StudioSheet(
                     resources.getString(if (configuring) R.string.studio_hide_options else R.string.studio_configure),
                 )
             }
-            TextButton(onClick = onClose, modifier = Modifier.testTag("share-close")) {
-                Text(resources.getString(R.string.share_result_close))
+            IconButton(onClick = onClose, modifier = Modifier.testTag("share-close")) {
+                Icon(Icons.Default.Close, resources.getString(R.string.share_result_close))
             }
         }
         val current = loaded
@@ -339,18 +351,14 @@ private fun StudioSheet(
         val pager = rememberPagerState(initialPage = initialIndex, pageCount = { layouts.size })
         val selectedLayout = layouts[pager.currentPage.coerceIn(layouts.indices)]
         val actualBackground =
-            if (backgroundKind == BackgroundKind.TRANSPARENT && !selectedLayout.overlay) BackgroundKind.INK else backgroundKind
-        val solidBackgrounds =
-            listOf(
-                BackgroundKind.INK,
-                BackgroundKind.CHALK,
-                BackgroundKind.SIGNAL,
-                BackgroundKind.INK_GRADIENT,
-                BackgroundKind.SIGNAL_GRADIENT,
-            )
+            if (backgroundKind == BackgroundKind.TRANSPARENT && !selectedLayout.overlay) BackgroundKind.Default else backgroundKind
+        val solidBackgrounds = BackgroundKind.designed
         val isMedia = actualBackground == BackgroundKind.PHOTO || actualBackground == BackgroundKind.VIDEO
-        val selectedSolid = actualBackground.takeIf { it in solidBackgrounds } ?: solidKind ?: BackgroundKind.INK
-        val background = Background(actualBackground, inkText, scrim, zoom, panX, panY)
+        val selectedSolid =
+            actualBackground.takeIf { it in solidBackgrounds }
+                ?: solidKindName?.let(BackgroundKind::fromStored)
+                ?: BackgroundKind.Default
+        val background = Background(actualBackground, inkText, scrim, zoom, panX, panY, palette)
         LaunchedEffect(selectedLayout) { choices = choices?.copy(layout = selectedLayout) }
         LaunchedEffect(choices) {
             delay(300)
@@ -373,7 +381,12 @@ private fun StudioSheet(
             val layout = layouts[index]
             val pageBackground =
                 background.copy(
-                    kind = if (background.kind == BackgroundKind.TRANSPARENT && !layout.overlay) BackgroundKind.INK else background.kind,
+                    kind =
+                        if (background.kind == BackgroundKind.TRANSPARENT && !layout.overlay) {
+                            BackgroundKind.Default
+                        } else {
+                            background.kind
+                        },
                 )
             val gesture =
                 if (cropMode && (actualBackground == BackgroundKind.PHOTO || actualBackground == BackgroundKind.VIDEO)) {
@@ -429,29 +442,29 @@ private fun StudioSheet(
                     Text(resources.getString(R.string.studio_background), style = MaterialTheme.typography.titleMedium)
                     LazyRow(modifier = Modifier.testTag("studio-background-options"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(
-                            listOf(BackgroundKind.INK, BackgroundKind.PHOTO, BackgroundKind.VIDEO) +
+                            listOf(BackgroundKind.Default, BackgroundKind.PHOTO, BackgroundKind.VIDEO) +
                                 if (selectedLayout.overlay) listOf(BackgroundKind.TRANSPARENT) else emptyList(),
                         ) { kind ->
                             FilterChip(
                                 selected =
-                                    if (kind == BackgroundKind.INK) {
+                                    if (kind == BackgroundKind.Default) {
                                         actualBackground in solidBackgrounds
                                     } else {
                                         actualBackground == kind
                                     },
                                 onClick = {
-                                    if (actualBackground in solidBackgrounds) solidKind = actualBackground
+                                    if (actualBackground in solidBackgrounds) solidKindName = actualBackground.name
                                     if (kind != actualBackground && (kind == BackgroundKind.PHOTO || kind == BackgroundKind.VIDEO)) {
                                         mediaPath = null
                                         sourceDuration = 0L
                                         suggestedInk = null
                                     }
                                     cropMode = false
-                                    choices = selected.copy(background = if (kind == BackgroundKind.INK) selectedSolid else kind)
+                                    choices = selected.copy(background = if (kind == BackgroundKind.Default) selectedSolid else kind)
                                 },
                                 label = {
                                     Text(
-                                        resources.getString(if (kind == BackgroundKind.INK) R.string.studio_solid else kind.label),
+                                        resources.getString(if (kind == BackgroundKind.Default) R.string.studio_solid else kind.label),
                                     )
                                 },
                             )
@@ -516,7 +529,7 @@ private fun StudioSheet(
                                         FilterChip(
                                             selected = actualBackground == kind,
                                             onClick = {
-                                                solidKind = kind
+                                                solidKindName = kind.name
                                                 choices = selected.copy(background = kind)
                                             },
                                             label = { Text(resources.getString(kind.label)) },

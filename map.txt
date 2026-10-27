@@ -1,0 +1,221 @@
+﻿== prog-100-pushups
+  1.1 pushups-push-up-volume-practice | Push-up volume practice · Week 1 | Accumulate 15 clean push-ups in small submaximal sets; rest before fai
+  1.2 pushups-push-up-strength-session | Push-up strength session · Week 1 | Strength practice: 5 comfortable sets, stopping with 2–3 good reps in 
+  1.3 pushups-technique-and-trunk-session | Technique and trunk session · Week 1 | Capacity ladder: 5, 7, 9 reps (or an incline variation); repeat only w
+  6.1 pushups-push-up-volume-practice | Push-up volume practice · Week 6 | Accumulate 40 clean push-ups in small submaximal sets; rest before fai
+  6.2 pushups-push-up-strength-session | Push-up strength session · Week 6 | Strength practice: 5 comfortable sets, stopping with 2–3 good reps in 
+  6.3 pushups-recovery-and-quality-session | Recovery and quality session · Week 6 | After an easy warm-up, test one technically clean set; stop when form 
+== prog-10k-speed-builder
+  1.1 speed-builder-easy-aerobic-run | Easy aerobic run · Week 1 | Easy 35–45 min conversational run; add four relaxed strides if fresh.
+  1.2 speed-builder-interval-session | Interval session · Week 1 | Week 1: 5–8 × 3 min at controlled 10K effort with 2 min easy recovery.
+  1.3 speed-builder-long-endurance-run | Long endurance run · Week 1 | Long easy run 8 km; avoid turning it into a tempo run.
+  8.1 speed-builder-easy-aerobic-run | Easy aerobic run · Week 8 | Easy 35–45 min conversational run; add four relaxed strides if fresh.
+  8.2 speed-builder-interval-session | Interval session · Week 8 | Week 8: 5–8 × 3 min at controlled 10K effort with 2 min easy recovery.
+  8.3 speed-builder-recovery-run | Recovery run · Week 8 | Taper and complete a controlled 10K time trial; do not sprint the open
+== prog-5x5-strength
+  1.1 strength-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 strength-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 strength-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 strength-primary-lift-session | Primary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 strength-secondary-lift-session | Secondary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 strength-technique-and-deload-session | Technique and deload session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-arnold-split
+  1.1 split-primary-lift-session | Primary lift session · Week 1 | Chest/back A: pair a press with a pull; moderate volume.
+  1.2 split-secondary-lift-session | Secondary lift session · Week 1 | Shoulders/arms A: press and arm accessories; avoid failure.
+  1.3 split-volume-and-accessory-session | Volume and accessory session · Week 1 | Legs A: squat and unilateral pattern, controlled tempo.
+  1.4 split-technique-and-deload-session | Technique and deload session · Week 1 | Chest/back B: vary angles and use moderate repetitions.
+  1.5 split-strength-progression-session | Strength progression session · Week 1 | Shoulders/arms B: lighter shoulder and arm volume.
+  1.6 split-hypertrophy-session | Hypertrophy session · Week 1 | Legs B: moderate squat/hinge accessories; recover well.
+  8.1 split-primary-lift-session | Primary lift session · Week 8 | Chest/back A: pair a press with a pull; moderate volume. Deload: reduc
+  8.2 split-secondary-lift-session | Secondary lift session · Week 8 | Shoulders/arms A: press and arm accessories; avoid failure. Deload: re
+  8.3 split-volume-and-accessory-session | Volume and accessory session · Week 8 | Legs A: squat and unilateral pattern, controlled tempo. Deload: reduce
+  8.4 split-technique-and-deload-session | Technique and deload session · Week 8 | Chest/back B: vary angles and use moderate repetitions. Deload: reduce
+  8.5 split-strength-progression-session | Strength progression session · Week 8 | Shoulders/arms B: lighter shoulder and arm volume. Deload: reduce tota
+  8.6 split-training-max-check | Training max check · Week 8 | Legs B: moderate squat/hinge accessories; recover well. Deload: reduce
+== prog-calisthenics-foundations
+  1.1 foundations-push-up-volume-practice | Push-up volume practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 foundations-push-up-strength-session | Push-up strength session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 foundations-technique-and-trunk-session | Technique and trunk session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 foundations-push-up-volume-practice | Push-up volume practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 foundations-push-up-strength-session | Push-up strength session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 foundations-recovery-and-quality-session | Recovery and quality session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-cycling-century
+  1.1 century-aerobic-base-ride | Aerobic base ride · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  1.2 century-cadence-intervals | Cadence intervals · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  1.3 century-endurance-ride | Endurance ride · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  1.4 century-recovery-spin | Recovery spin · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  12.1 century-aerobic-base-ride | Aerobic base ride · Week 12 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+  12.2 century-cadence-intervals | Cadence intervals · Week 12 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+  12.3 century-endurance-ride | Endurance ride · Week 12 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+  12.4 century-threshold-intervals | Threshold intervals · Week 12 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+== prog-first-10k
+  1.1 10k-easy-aerobic-run | Easy aerobic run · Week 1 | Easy 30 min.
+  1.2 10k-interval-session | Interval session · Week 1 | 6 × 1 min brisk / 2 min easy.
+  1.3 10k-long-endurance-run | Long endurance run · Week 1 | Long easy run 5–6 km.
+  8.1 10k-easy-aerobic-run | Easy aerobic run · Week 8 | Easy 20–30 min.
+  8.2 10k-interval-session | Interval session · Week 8 | 4 × 1 min relaxed strides.
+  8.3 10k-recovery-run | Recovery run · Week 8 | Taper and run a steady 10K; start conservatively.
+== prog-first-5k
+  1.1 5k-easy-aerobic-run | Easy aerobic run · Week 1 | Jog 1 min / walk 2 min × 6; relaxed breathing.
+  1.2 5k-interval-session | Interval session · Week 1 | Jog 1 min / walk 2 min × 8; keep every interval easy.
+  1.3 5k-long-endurance-run | Long endurance run · Week 1 | 20 min total run/walk, finishing fresh.
+  6.1 5k-easy-aerobic-run | Easy aerobic run · Week 6 | 20–25 min easy run/walk.
+  6.2 5k-interval-session | Interval session · Week 6 | 4 × 3 min comfortably steady with 2 min walk/jog.
+  6.3 5k-recovery-run | Recovery run · Week 6 | Taper then attempt a comfortable continuous 5K; walk as needed.
+== prog-first-bar-muscle-up
+  1.1 bar-muscle-up-pull-strength-practice | Pull-strength practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 bar-muscle-up-transition-skill-practice | Transition skill practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 bar-muscle-up-dip-and-support-strength | Dip and support strength · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 bar-muscle-up-pull-strength-practice | Pull-strength practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 bar-muscle-up-transition-skill-practice | Transition skill practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 bar-muscle-up-integrated-technique-session | Integrated technique session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-first-marathon
+  1.1 marathon-easy-aerobic-run | Easy aerobic run · Week 1 | Easy 5–8 km conversational run in week 1.
+  1.2 marathon-interval-session | Interval session · Week 1 | Controlled tempo: 3 × 6–10 min comfortably hard with easy jog recoveri
+  1.3 marathon-long-endurance-run | Long endurance run · Week 1 | Recovery run 4–7 km very easy, or replace with rest if tired.
+  1.4 marathon-recovery-run | Recovery run · Week 1 | Long run about 10 km at conversational effort; use only familiar hydra
+  18.1 marathon-easy-aerobic-run | Easy aerobic run · Week 18 | 20 min easy jog.
+  18.2 marathon-interval-session | Interval session · Week 18 | 15–20 min easy with 4 relaxed strides.
+  18.3 marathon-long-endurance-run | Long endurance run · Week 18 | Rest, prepare gear and familiar fueling.
+  18.4 marathon-tempo-or-hill-session | Tempo or hill session · Week 18 | Race day: complete the marathon at a patient, practiced pace; use a fa
+== prog-first-pull-up
+  1.1 pull-up-pull-strength-practice | Pull-strength practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 pull-up-transition-skill-practice | Transition skill practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 pull-up-dip-and-support-strength | Dip and support strength · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 pull-up-pull-strength-practice | Pull-strength practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 pull-up-transition-skill-practice | Transition skill practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 pull-up-integrated-technique-session | Integrated technique session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-first-ring-muscle-up
+  1.1 ring-muscle-up-pull-strength-practice | Pull-strength practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 ring-muscle-up-transition-skill-practice | Transition skill practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 ring-muscle-up-dip-and-support-strength | Dip and support strength · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 ring-muscle-up-pull-strength-practice | Pull-strength practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 ring-muscle-up-transition-skill-practice | Transition skill practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 ring-muscle-up-integrated-technique-session | Integrated technique session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-greyskull-lp
+  1.1 lp-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 lp-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 lp-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 lp-primary-lift-session | Primary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 lp-secondary-lift-session | Secondary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 lp-technique-and-deload-session | Technique and deload session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-gzclp
+  1.1 primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  12.1 primary-lift-session | Primary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.2 secondary-lift-session | Secondary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.3 technique-and-deload-session | Technique and deload session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+== prog-half-marathon
+  1.1 marathon-easy-aerobic-run | Easy aerobic run · Week 1 | Easy 5–8 km conversational run in week 1.
+  1.2 marathon-interval-session | Interval session · Week 1 | Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.
+  1.3 marathon-long-endurance-run | Long endurance run · Week 1 | Recovery jog 4–6 km, or rest if fatigue remains.
+  1.4 marathon-recovery-run | Recovery run · Week 1 | Long easy run 9 km; use a relaxed pace and extend gradually.
+  12.1 marathon-easy-aerobic-run | Easy aerobic run · Week 12 | Easy 5–8 km conversational run in week 12.
+  12.2 marathon-interval-session | Interval session · Week 12 | Deload: 4 × 3 min controlled, with generous recovery.
+  12.3 marathon-long-endurance-run | Long endurance run · Week 12 | Recovery jog 4–6 km, or rest if fatigue remains.
+  12.4 marathon-tempo-or-hill-session | Tempo or hill session · Week 12 | Taper then complete a controlled half-marathon; start patiently and us
+== prog-handstand-foundations
+  1.1 foundations-pull-strength-practice | Pull-strength practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 foundations-transition-skill-practice | Transition skill practice · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 foundations-dip-and-support-strength | Dip and support strength · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 foundations-pull-strength-practice | Pull-strength practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 foundations-transition-skill-practice | Transition skill practice · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 foundations-integrated-technique-session | Integrated technique session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-hyrox-strength-endurance
+  1.1 strength-endurance-aerobic-run-intervals | Aerobic run intervals · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.2 strength-endurance-station-technique-and-strength | Station technique and strength · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.3 strength-endurance-compromised-running-session | Compromised running session · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.4 strength-endurance-race-specific-endurance | Race-specific endurance · Week 1 | Progress running and station work modestly in week 1; practise even co
+  8.1 strength-endurance-aerobic-run-intervals | Aerobic run intervals · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+  8.2 strength-endurance-station-technique-and-strength | Station technique and strength · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+  8.3 strength-endurance-compromised-running-session | Compromised running session · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+  8.4 strength-endurance-pacing-and-transitions | Pacing and transitions · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+== prog-improve-hyrox-time
+  1.1 hyrox-time-aerobic-run-intervals | Aerobic run intervals · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.2 hyrox-time-station-technique-and-strength | Station technique and strength · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.3 hyrox-time-compromised-running-session | Compromised running session · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.4 hyrox-time-race-specific-endurance | Race-specific endurance · Week 1 | Progress running and station work modestly in week 1; practise even co
+  10.1 hyrox-time-aerobic-run-intervals | Aerobic run intervals · Week 10 | Taper: reduce total work, keep brief race-pace touches and finish with
+  10.2 hyrox-time-station-technique-and-strength | Station technique and strength · Week 10 | Taper: reduce total work, keep brief race-pace touches and finish with
+  10.3 hyrox-time-compromised-running-session | Compromised running session · Week 10 | Taper: reduce total work, keep brief race-pace touches and finish with
+  10.4 hyrox-time-pacing-and-transitions | Pacing and transitions · Week 10 | Taper: reduce total work, keep brief race-pace touches and finish with
+== prog-phul
+  1.1 primary-lift-session | Primary lift session · Week 1 | Upper power: low-rep press and pull patterns, clean technique.
+  1.2 secondary-lift-session | Secondary lift session · Week 1 | Lower power: squat and hinge patterns, no maximal attempts.
+  1.3 volume-and-accessory-session | Volume and accessory session · Week 1 | Upper hypertrophy: moderate 8–12 rep work with controlled tempo.
+  1.4 technique-and-deload-session | Technique and deload session · Week 1 | Lower hypertrophy: moderate squat and unilateral volume.
+  8.1 primary-lift-session | Primary lift session · Week 8 | Upper power: low-rep press and pull patterns, clean technique. Deload:
+  8.2 secondary-lift-session | Secondary lift session · Week 8 | Lower power: squat and hinge patterns, no maximal attempts. Deload: re
+  8.3 volume-and-accessory-session | Volume and accessory session · Week 8 | Upper hypertrophy: moderate 8–12 rep work with controlled tempo. Deloa
+  8.4 strength-progression-session | Strength progression session · Week 8 | Lower hypertrophy: moderate squat and unilateral volume. Deload: reduc
+== prog-prepare-hyrox
+  1.1 hyrox-aerobic-run-intervals | Aerobic run intervals · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.2 hyrox-station-technique-and-strength | Station technique and strength · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.3 hyrox-compromised-running-session | Compromised running session · Week 1 | Progress running and station work modestly in week 1; practise even co
+  1.4 hyrox-race-specific-endurance | Race-specific endurance · Week 1 | Progress running and station work modestly in week 1; practise even co
+  8.1 hyrox-aerobic-run-intervals | Aerobic run intervals · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+  8.2 hyrox-station-technique-and-strength | Station technique and strength · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+  8.3 hyrox-compromised-running-session | Compromised running session · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+  8.4 hyrox-pacing-and-transitions | Pacing and transitions · Week 8 | Taper: reduce total work, keep brief race-pace touches and finish with
+== prog-push-pull-legs
+  1.1 pull-legs-primary-lift-session | Primary lift session · Week 1 | Push: horizontal/vertical press, moderate accessory volume.
+  1.2 pull-legs-secondary-lift-session | Secondary lift session · Week 1 | Pull: row/pull-up pattern and controlled posterior-chain work.
+  1.3 pull-legs-volume-and-accessory-session | Volume and accessory session · Week 1 | Legs: squat pattern, unilateral work, and trunk stability.
+  1.4 pull-legs-technique-and-deload-session | Technique and deload session · Week 1 | Push: moderate repetitions, keep 1–3 reps in reserve.
+  1.5 pull-legs-strength-progression-session | Strength progression session · Week 1 | Pull: controlled back work and grip; avoid grinding reps.
+  1.6 pull-legs-hypertrophy-session | Hypertrophy session · Week 1 | Legs: moderate squat and lunge volume, then recover.
+  8.1 pull-legs-primary-lift-session | Primary lift session · Week 8 | Push: horizontal/vertical press, moderate accessory volume. Deload: re
+  8.2 pull-legs-secondary-lift-session | Secondary lift session · Week 8 | Pull: row/pull-up pattern and controlled posterior-chain work. Deload:
+  8.3 pull-legs-volume-and-accessory-session | Volume and accessory session · Week 8 | Legs: squat pattern, unilateral work, and trunk stability. Deload: red
+  8.4 pull-legs-technique-and-deload-session | Technique and deload session · Week 8 | Push: moderate repetitions, keep 1–3 reps in reserve. Deload: reduce s
+  8.5 pull-legs-strength-progression-session | Strength progression session · Week 8 | Pull: controlled back work and grip; avoid grinding reps. Deload: redu
+  8.6 pull-legs-training-max-check | Training max check · Week 8 | Legs: moderate squat and lunge volume, then recover. Deload: reduce se
+== prog-rowing-2k
+  1.1 2k-technique-and-aerobic-row | Technique and aerobic row · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  1.2 2k-power-intervals | Power intervals · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  1.3 2k-steady-endurance-row | Steady endurance row · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  1.4 2k-recovery-and-drills | Recovery and drills · Week 1 | Build aerobic volume gradually in week 1; keep easy sessions easy and 
+  8.1 2k-technique-and-aerobic-row | Technique and aerobic row · Week 8 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+  8.2 2k-power-intervals | Power intervals · Week 8 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+  8.3 2k-steady-endurance-row | Steady endurance row · Week 8 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+  8.4 2k-threshold-intervals | Threshold intervals · Week 8 | Taper and complete a controlled event-distance or 2K rehearsal; pace e
+== prog-starting-strength
+  1.1 strength-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 strength-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 strength-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  12.1 strength-primary-lift-session | Primary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.2 strength-secondary-lift-session | Secondary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.3 strength-technique-and-deload-session | Technique and deload session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+== prog-stronglifts-5x5
+  1.1 5x5-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 5x5-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 5x5-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  12.1 5x5-primary-lift-session | Primary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.2 5x5-secondary-lift-session | Secondary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.3 5x5-technique-and-deload-session | Technique and deload session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+== prog-texas-method
+  1.1 method-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 method-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 method-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 method-primary-lift-session | Primary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 method-secondary-lift-session | Secondary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 method-technique-and-deload-session | Technique and deload session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-upper-lower-strength
+  1.1 lower-strength-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 lower-strength-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 lower-strength-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.4 lower-strength-technique-and-deload-session | Technique and deload session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  8.1 lower-strength-primary-lift-session | Primary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.2 lower-strength-secondary-lift-session | Secondary lift session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.3 lower-strength-volume-and-accessory-session | Volume and accessory session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+  8.4 lower-strength-strength-progression-session | Strength progression session · Week 8 | Consolidate and assess technique with submaximal work; stop before for
+== prog-wendler-531
+  1.1 531-primary-lift-session | Primary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.2 531-secondary-lift-session | Secondary lift session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.3 531-volume-and-accessory-session | Volume and accessory session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  1.4 531-technique-and-deload-session | Technique and deload session · Week 1 | Week 1: add a small amount of load or one quality repetition only when
+  12.1 531-primary-lift-session | Primary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.2 531-secondary-lift-session | Secondary lift session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.3 531-volume-and-accessory-session | Volume and accessory session · Week 12 | Consolidate and assess technique with submaximal work; stop before for
+  12.4 531-strength-progression-session | Strength progression session · Week 12 | Consolidate and assess technique with submaximal work; stop before for

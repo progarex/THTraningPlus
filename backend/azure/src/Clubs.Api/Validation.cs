@@ -117,7 +117,7 @@ public sealed class WorkoutValidator
             var allowed = format switch
             {
                 "FOR_TIME" => block["timeCapSec"] is null ? new[] { "TIME" } : ["TIME", "TIME_OR_REPS"],
-                "AMRAP" => ["ROUNDS_REPS", "REPS", "CALORIES"],
+                "AMRAP" => ["ROUNDS_REPS", "REPS", "CALORIES", "ROUNDS"],
                 "EMOM" => ["ROUNDS", "COMPLETION"],
                 "TABATA" or "INTERVALS" => ["EACH_ROUND_REPS", "EACH_ROUND_TIME", "REPS"],
                 "STRENGTH" => ["LOAD", "LOAD_SETS"],

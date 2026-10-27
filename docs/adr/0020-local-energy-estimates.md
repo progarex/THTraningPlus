@@ -64,6 +64,25 @@ unsupported-age state. Missing age assumes an adult and is disclosed.
 
 ## Limitations
 
+### Distance-based running follow-up
+
+New running/free-run/trail-run estimates with measured distance use
+`running-distance-v1/mifflin-v1`: approximately `1 kcal * kg * km` of active
+energy at average level-ground running cost
+([Margaria et al., 1963](https://pubmed.ncbi.nlm.nih.gov/13932993/)).
+Moving duration determines the implied average hourly effort and separate gross
+energy, not extra active calories just for taking longer over the same distance.
+GPS uses raw measured distance and the activity-start weight snapshot, not the
+rounded display distance. Pure endurance running manually logged with performed
+distance/time uses the same cost; mixed circuits do not borrow this rule.
+
+This is a coarse average, including for trails: no terrain, gradient, wind or
+individual economy multiplier is invented. Invalid/zero measured distance or
+duration remains unavailable. Missing historical weight keeps the explicit
+70 kg reference. Inputs persist distance and the cost coefficient. Already frozen
+estimates retain their original method; running records without distance retain
+the previous general-effort MET method. Other sports are unchanged.
+
 Not calorimetry, diagnosis, a food prescription, an accurate measurement, or a
 fitness-specific prediction. No heart rate, terrain, mechanical efficiency,
 individual training response, or load-times-repetitions conversion is inferred.

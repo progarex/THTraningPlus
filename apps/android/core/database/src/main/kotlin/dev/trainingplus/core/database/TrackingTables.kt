@@ -65,6 +65,15 @@ interface TrackingDao {
     @Query("SELECT * FROM custom_workouts ORDER BY id")
     fun customWorkouts(): List<CustomWorkoutRow>
 
+    @Query("SELECT * FROM custom_workouts WHERE id = :id")
+    fun customWorkout(id: String): CustomWorkoutRow?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun upsertWorkout(row: CustomWorkoutRow)
+
+    @Query("DELETE FROM custom_workouts WHERE id = :id")
+    fun deleteWorkout(id: String)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     fun insertWorkout(row: CustomWorkoutRow)
 

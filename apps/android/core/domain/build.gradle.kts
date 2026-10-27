@@ -1,5 +1,6 @@
 plugins {
     id("training.kotlin.library")
+    alias(libs.plugins.kotlin.serialization)
     jacoco
 }
 
@@ -11,6 +12,8 @@ dependencies {
 
 tasks.test {
     systemProperty("library.seed", rootProject.file("../../assets/opentraining_workout_library.json").absolutePath)
+    systemProperty("programs.dir", rootProject.file("app/src/main/assets/programs").absolutePath)
+    systemProperty("assets.dir", rootProject.file("app/src/main/assets").absolutePath)
 }
 
 jacoco { toolVersion = "0.8.13" }

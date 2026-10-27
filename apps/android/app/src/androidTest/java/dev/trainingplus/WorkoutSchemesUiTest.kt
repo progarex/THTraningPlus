@@ -3,6 +3,8 @@ package dev.trainingplus
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -41,26 +43,32 @@ class WorkoutSchemesUiTest {
         TrainingResult(
             "existing-result",
             LibraryWorkout(
-                "existing-workout", "Existing workout", "CUSTOM",
+                "existing-workout",
+                "Existing workout",
+                "CUSTOM",
                 blocks = listOf(WorkoutBlock(WorkoutFormat.FOR_TIME, ScoreType.TIME, listOf(Prescription("air_squat", reps = 10)))),
                 tags = emptyList(),
             ),
-            LocalProfile("Scheme athlete"), listOf(BlockResult(PerformedScore.Time(60), Division.RX)), "2026-10-20", 1,
+            LocalProfile("Scheme athlete"),
+            listOf(BlockResult(PerformedScore.Time(60), Division.RX)),
+            "2026-10-20",
+            1,
         )
 
     @get:Rule(order = 0)
-    val fresh = object : ExternalResource() {
-        override fun before() {
-            context.deleteDatabase("journal.db")
-            val db = JournalDatabase.open(context)
-            try {
-                db.training().saveProfile(LocalProfileRow(payload = """{"name":"Scheme athlete"}"""))
-                db.training().insertResult(TrainingResultRow(legacy.id, legacy.savedAt, LibraryJson.encodeToString(legacy)))
-            } finally {
-                db.close()
+    val fresh =
+        object : ExternalResource() {
+            override fun before() {
+                context.deleteDatabase("journal.db")
+                val db = JournalDatabase.open(context)
+                try {
+                    db.training().saveProfile(LocalProfileRow(payload = """{"name":"Scheme athlete"}"""))
+                    db.training().insertResult(TrainingResultRow(legacy.id, legacy.savedAt, LibraryJson.encodeToString(legacy)))
+                } finally {
+                    db.close()
+                }
             }
         }
-    }
 
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
@@ -72,25 +80,39 @@ class WorkoutSchemesUiTest {
     }
 
     private fun begin(name: String) {
-        waitFor("Create a new workout")
-        compose.onNodeWithText("Create a new workout").performScrollTo().performClick()
+        waitFor("New workout")
+        compose.onNodeWithText("New workout").performScrollTo().performClick()
         compose.onNodeWithText("Workout name").performScrollTo().performTextInput(name)
     }
 
     private fun addMovement(name: String) {
         compose.onNodeWithText("Search movements").performScrollTo().performTextInput(name)
-        compose.onNode(hasText(name) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        compose.onNode(hasText(name, substring = false) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .performScrollTo().performClick()
     }
 
-    private fun rowInput(index: Int, label: String, value: String) {
+    @Test
+    fun movementSearchResultsRemainReachableWithTheKeyboard() {
+        begin("Keyboard-safe builder")
+        compose.onNodeWithText("Search movements").performScrollTo().performTextInput("squat")
+        compose.onNodeWithTag("movement-picker-search").assertIsFocused()
+        compose.onNodeWithTag("movement-picker-results").assertIsDisplayed().performScrollToNode(hasText("Air squat"))
+        compose.onNodeWithText("Air squat").performClick()
+        compose.onNodeWithTag("movement-picker").assertDoesNotExist()
+        compose.onNodeWithTag("builder-row-0").performScrollTo().assertIsDisplayed()
+    }
+    private fun rowInput(
+        index: Int,
+        label: String,
+        value: String,
+    ) {
         compose.onNode(hasText(label) and hasAnyAncestor(hasTestTag("builder-row-$index")))
             .performScrollTo().performTextInput(value)
     }
 
     private fun saveWorkout(): LibraryWorkout {
         compose.onNodeWithText("Save workout").performScrollTo().performClick()
-        waitFor("Time (digits)")
+        waitFor("Time (mm:ss)")
         val db = JournalDatabase.open(context)
         return try {
             LibraryJson.decodeFromString<LibraryWorkout>(db.tracking().customWorkouts().single().payload)
@@ -100,7 +122,7 @@ class WorkoutSchemesUiTest {
     }
 
     private fun saveTimeAndCheck(workout: LibraryWorkout) {
-        compose.onNodeWithText("Time (digits)").performScrollTo().performTextInput("432")
+        compose.onNodeWithText("Time (mm:ss)").performScrollTo().performTextInput("432")
         compose.onNodeWithTag("log-form").performScrollToNode(hasText("Save result"))
         compose.onNodeWithText("Save result").performClick()
         compose.waitUntil(20_000) {
@@ -112,7 +134,8 @@ class WorkoutSchemesUiTest {
             }
         }
         compose.activityRule.scenario.recreate()
-        waitFor("4:32")
+        waitFor("04:32")
+        assertTrue(compose.onAllNodes(hasTestTag("summary-metrics-grid"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         val db = JournalDatabase.open(context)
         try {
             val records = db.training().results().map { LibraryJson.decodeFromString<TrainingResult>(it.payload) }
@@ -126,7 +149,10 @@ class WorkoutSchemesUiTest {
         }
     }
 
-    private fun scheme(raw: String, expected: List<Int>) {
+    private fun scheme(
+        raw: String,
+        expected: List<Int>,
+    ) {
         begin("Scheme $raw")
         compose.onNodeWithTag("builder-rep-scheme").performScrollTo().performTextInput(raw)
         addMovement("Air squat")

@@ -1,6 +1,7 @@
 package dev.trainingplus.feature.gps
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,9 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import dev.trainingplus.core.designsystem.SummaryCell
 import dev.trainingplus.core.model.EnergyEstimate
 import dev.trainingplus.core.model.EnergyStatus
 import java.util.Locale
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 @Composable
 fun EnergyEstimateCard(
@@ -39,31 +41,66 @@ fun EnergyEstimateCard(
         es: String,
     ) = if (spanish) es else en
 
-    var details by rememberSaveable { mutableStateOf(false) }
-    val available =
-        estimate.status in setOf(EnergyStatus.ESTIMATE, EnergyStatus.REFERENCE) &&
-            estimate.activeKcal?.let { it.isFinite() && it >= 0 } == true
-    val warning = estimate.missing.isNotEmpty() || estimate.status != EnergyStatus.ESTIMATE
-    val amount =
-        if (available) {
-            String.format(if (spanish) Locale.forLanguageTag("es") else Locale.US, "%.0f kcal", estimate.activeKcal)
-        } else {
-            "\u2014 kcal"
-        }
     Card(modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(amount, Modifier.weight(1f).testTag("energy-amount"), style = MaterialTheme.typography.titleMedium)
-            IconButton(onClick = { details = true }, modifier = Modifier.testTag("energy-information")) {
-                Icon(
-                    if (warning) Icons.Default.Warning else Icons.Default.Info,
-                    contentDescription = text("Calorie estimate information", "Informaci\u00f3n de calor\u00edas estimadas"),
-                )
+            Column(Modifier.weight(1f)) {
+                Text(text("Calories", "Calor\u00edas"), style = MaterialTheme.typography.labelLarge)
+                Text(energyAmount(estimate, spanish), Modifier.testTag("energy-amount"), style = MaterialTheme.typography.titleMedium)
             }
+            EnergyInfoButton(estimate, spanish, completeProfile)
         }
+    }
+}
+
+/** Calories as a cell of the shared summary grid, so it aligns with the other metrics. */
+fun energyCell(
+    estimate: EnergyEstimate,
+    spanish: Boolean,
+    completeProfile: (() -> Unit)? = null,
+): SummaryCell =
+    SummaryCell(
+        label = if (spanish) "Calor\u00edas" else "Calories",
+        value = energyAmount(estimate, spanish),
+        valueTag = "energy-amount",
+        trailing = { EnergyInfoButton(estimate, spanish, completeProfile) },
+    )
+
+private fun energyAmount(
+    estimate: EnergyEstimate,
+    spanish: Boolean,
+): String {
+    val available =
+        estimate.status in setOf(EnergyStatus.ESTIMATE, EnergyStatus.REFERENCE) &&
+            estimate.activeKcal?.let { it.isFinite() && it >= 0 } == true
+    return if (available) {
+        String.format(if (spanish) Locale.forLanguageTag("es") else Locale.US, "%.0f kcal", estimate.activeKcal)
+    } else {
+        "\u2014 kcal"
+    }
+}
+
+@Composable
+private fun EnergyInfoButton(
+    estimate: EnergyEstimate,
+    spanish: Boolean,
+    completeProfile: (() -> Unit)?,
+) {
+    fun text(
+        en: String,
+        es: String,
+    ) = if (spanish) es else en
+
+    var details by rememberSaveable { mutableStateOf(false) }
+    val warning = estimate.missing.isNotEmpty() || estimate.status != EnergyStatus.ESTIMATE
+    IconButton(onClick = { details = true }, modifier = Modifier.testTag("energy-information")) {
+        Icon(
+            if (warning) Icons.Default.Warning else Icons.Default.Info,
+            contentDescription = text("Calorie estimate information", "Informaci\u00f3n de calor\u00edas estimadas"),
+        )
     }
     if (details) {
         val explanation =

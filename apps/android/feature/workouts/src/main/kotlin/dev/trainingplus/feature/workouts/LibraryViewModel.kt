@@ -1,4 +1,4 @@
-﻿package dev.trainingplus.feature.workouts
+package dev.trainingplus.feature.workouts
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dev.trainingplus.core.database.AppSettingsRow
 import dev.trainingplus.core.database.BundledLibrary
 import dev.trainingplus.core.database.CustomWorkoutRow
+import dev.trainingplus.core.database.ExchangeStore
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LiveTrackRow
 import dev.trainingplus.core.database.LocalProfileRow
@@ -13,6 +14,7 @@ import dev.trainingplus.core.database.LogDraftRow
 import dev.trainingplus.core.database.SessionBackfill
 import dev.trainingplus.core.database.SessionIndex
 import dev.trainingplus.core.database.TrainingResultRow
+import dev.trainingplus.core.database.completeProgramSession
 import dev.trainingplus.core.domain.LibraryRules
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.TrackingRules
@@ -21,7 +23,11 @@ import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.LogDraft
+import dev.trainingplus.core.model.ProgramContext
 import dev.trainingplus.core.model.TrainingResult
+import dev.trainingplus.feature.competition.CompetitionAttempt
+import dev.trainingplus.feature.competition.CompetitionAttemptStore
+import dev.trainingplus.feature.competition.isCompetitionRecordingActive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +40,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import java.time.LocalDate
 import java.util.UUID
+
+/** Bump when the bundled programs in assets/programs change so they are re-seeded. */
+internal const val PROGRAMS_VERSION = 2
 
 data class LibraryState(
     val loading: Boolean = true,
@@ -48,6 +57,7 @@ data class LibraryState(
     val activeDraft: LogDraft? = null,
     val saving: Boolean = false,
     val lastSavedId: String? = null,
+    val competitionLinkError: String? = null,
 )
 
 class LibraryViewModel(application: Application) : AndroidViewModel(application) {
@@ -96,6 +106,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         withContext(Dispatchers.IO) {
             storageMutex.withLock {
                 check(database.tracking().active() == null) { "Finish the active GPS session before deleting local data." }
+                check(!isCompetitionRecordingActive()) { "Finish competition recording before deleting local data." }
+                CompetitionAttemptStore(getApplication()).use { it.clearLocalMetadata() }
+                WorkoutScanViewModel.deleteTemporaryData(getApplication())
                 database.clearAllTables()
                 java.io.File(getApplication<Application>().cacheDir, "share").deleteRecursively()
                 getApplication<Application>().getSharedPreferences("public-clubs-v1", android.content.Context.MODE_PRIVATE)
@@ -118,6 +131,13 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                                 getApplication<Application>().assets.open("opentraining_workout_library.json")
                                     .bufferedReader(Charsets.UTF_8).use { it.readText() }
                             }
+                            BundledLibrary.importExpansion(database)
+                            val assets = getApplication<Application>().assets
+                            ExchangeStore.seedPrograms(database, PROGRAMS_VERSION, {
+                                assets.list("programs").orEmpty().filter { it.endsWith(".json") }.sorted().map { file ->
+                                    assets.open("programs/$file").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                                }
+                            })
                             val library = BundledLibrary.read(database)
                             SessionIndex.rebuild(database)
                             val custom =
@@ -153,6 +173,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                             )
                         }
                     mutableState.value = loaded
+                    syncCompetitionLinks()
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -164,7 +185,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun write(
-        action: () -> Unit,
+        action: suspend () -> Unit,
         success: () -> Unit = {},
     ) {
         viewModelScope.launch {
@@ -190,23 +211,87 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
-    fun beginLog(workout: LibraryWorkout) {
+    fun beginLog(
+        workout: LibraryWorkout,
+        programContext: ProgramContext? = null,
+    ) {
         val current = mutableState.value
         check(current.profile != null) { "Create your local profile first." }
         check(workout.blocks.flatMap { it.items }.all { it.movement in current.movements }) {
             "This WOD uses movements not available in this app. Update the app before logging."
         }
         val draft =
-            current.drafts[workout.id] ?: LogDraft(
-                workout = workout,
-                date = LocalDate.now().toString(),
-                pounds = current.preferences.unit == "lb",
-                zoneId = java.time.ZoneId.systemDefault().id,
-            )
+            current.drafts[workout.id]?.let { if (programContext != null) it.copy(programContext = programContext) else it }
+                ?: LogDraft(
+                    workout = workout,
+                    date = LocalDate.now().toString(),
+                    pounds = current.preferences.unit == "lb",
+                    zoneId = java.time.ZoneId.systemDefault().id,
+                    programContext = programContext,
+                )
         updateDraft(draft)
     }
 
-    fun saveCustom(workout: LibraryWorkout) {
+    fun beginCompetitionLog(
+        workout: LibraryWorkout,
+        attempt: CompetitionAttempt,
+    ) {
+        val current = mutableState.value
+        val existing = current.drafts[workout.id]
+        if (existing != null && existing.competitionAttemptId != attempt.id) {
+            mutableState.value = current.copy(error = "Finish or discard the existing workout draft before linking this attempt.")
+            return
+        }
+        if (existing != null) {
+            updateDraft(existing)
+            return
+        }
+        updateDraft(
+            LogDraft(
+                workout = workout,
+                date =
+                    java.time.Instant.ofEpochMilli(attempt.createdAtMillis)
+                        .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString(),
+                pounds = current.preferences.unit == "lb",
+                competitionAttemptId = attempt.id,
+                performedDuration = if (attempt.elapsedMillis >= 1000) ScoreRules.timeDigits(attempt.elapsedMillis / 1000) else "",
+            ),
+        )
+    }
+
+    fun syncCompetitionLinks() {
+        viewModelScope.launch {
+            try {
+                val results = mutableState.value.results.filter { it.competitionAttemptId != null }
+                withContext(Dispatchers.IO) {
+                    CompetitionAttemptStore(getApplication()).use { store ->
+                        results.forEach { result ->
+                            val id = requireNotNull(result.competitionAttemptId)
+                            val attempt = store.get(id)
+                            if (attempt != null && attempt.resultId != result.id) {
+                                check(attempt.workout.id == result.workout.id) { "Competition workout association does not match." }
+                                store.linkSavedResult(id, result.id, result.notes.ifBlank { result.workout.name })
+                            }
+                        }
+                    }
+                }
+                mutableState.value = mutableState.value.copy(competitionLinkError = null)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                mutableState.value =
+                    mutableState.value.copy(
+                        competitionLinkError = error.message ?: "Result saved, but competition video association failed. Retry linking.",
+                    )
+            }
+        }
+    }
+
+    fun saveCustom(
+        workout: LibraryWorkout,
+        log: Boolean = true,
+        onSaved: () -> Unit = {},
+    ) {
         val current = mutableState.value
         if (current.saving) return
         mutableState.value = current.copy(saving = true, error = null)
@@ -222,7 +307,8 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                         search = mutableState.value.search + (workout.id to searchText(workout, current.movements)),
                         saving = false,
                     )
-                beginLog(workout)
+                onSaved()
+                if (log) beginLog(workout)
             },
         )
     }
@@ -266,6 +352,18 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         check(draft.clubProvenance == draft.workout.clubProvenance) { "Club attribution cannot be changed." }
         current.drafts[draft.workout.id]?.let { existing ->
             check(existing.clubProvenance == draft.clubProvenance) { "Club attribution cannot be changed." }
+            check(existing.trackId == draft.trackId) { "GPS association cannot be changed." }
+            if (existing.trackId != null) {
+                val index = TrackingRules.gpsScoreIndex(existing.workout)
+                if (index != null && TrackingRules.gpsDistanceLocked(existing.workout, index)) {
+                    if (existing.blocks[index].primary != draft.blocks[index].primary ||
+                        existing.blocks[index].distanceUnit != draft.blocks[index].distanceUnit
+                    ) {
+                        mutableState.value = current.copy(error = "GPS distance is read-only.")
+                        return
+                    }
+                }
+            }
         }
         mutableState.value =
             current.copy(activeDraft = draft, drafts = current.drafts + (draft.workout.id to draft), error = null)
@@ -295,12 +393,42 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         write(
             {
                 val rpe = if (draft.rpe.isBlank()) null else requireNotNull(draft.rpe.toIntOrNull()) { "RPE must be 1-10." }
+                val recordedDraft =
+                    draft.trackId?.let { trackId ->
+                        val track = requireNotNull(database.tracking().track(trackId)) { "GPS track unavailable." }
+                        require(track.status == "FINISHED" && track.resultId == null) { "GPS track is not available for logging." }
+                        require(LibraryJson.decodeFromString<LibraryWorkout>(track.workoutPayload) == draft.workout) {
+                            "GPS workout snapshot cannot be changed."
+                        }
+                        val index = TrackingRules.gpsScoreIndex(draft.workout)
+                        if (index != null && TrackingRules.gpsDistanceLocked(draft.workout, index)) {
+                            val expected = TrackingRules.prefill(draft.workout, track.elapsedMs, track.distanceM)[index]
+                            val supplied = draft.blocks[index]
+                            val metres =
+                                supplied.primary.replace(',', '.').toDoubleOrNull()
+                                    ?.times(ScoreRules.metresPerUnit(supplied.distanceUnit))
+                            require(
+                                metres != null &&
+                                    dev.trainingplus.core.domain.DistanceFormat.wholeMetres(metres) == expected.primary.toDoubleOrNull(),
+                            ) {
+                                "GPS distance cannot be changed. Reopen the recorded activity to log it."
+                            }
+                            draft.copy(
+                                blocks =
+                                    draft.blocks.mapIndexed { i, raw ->
+                                        if (i == index) raw.copy(primary = expected.primary, distanceUnit = "m") else raw
+                                    },
+                            )
+                        } else {
+                            draft
+                        }
+                    } ?: draft
                 val result =
                     TrainingResult(
                         id = UUID.randomUUID().toString(),
                         workout = draft.workout,
                         profile = requireNotNull(current.profile),
-                        blocks = ScoreRules.blocks(draft),
+                        blocks = ScoreRules.blocks(recordedDraft),
                         date = draft.date,
                         savedAt = System.currentTimeMillis(),
                         rpe = rpe,
@@ -310,8 +438,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                         endedAt = draft.endedAt,
                         zoneId = draft.zoneId ?: java.time.ZoneId.systemDefault().id,
                         clubProvenance = draft.clubProvenance,
+                        competitionAttemptId = draft.competitionAttemptId,
+                        programContext = draft.programContext,
                         performedDurationSec =
-                            if (draft.performedDurationMinutes.isBlank()) {
+                            if (draft.performedDuration.isNotBlank()) {
+                                ScoreRules.time(draft.performedDuration).also {
+                                    require(it <= 86_400) { "Recorded duration must be between 1 second and 24 hours." }
+                                }
+                            } else if (draft.performedDurationMinutes.isBlank()) {
                                 null
                             } else {
                                 val minutes = draft.performedDurationMinutes.replace(',', '.').toDoubleOrNull()
@@ -331,6 +465,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                     draft.trackId?.let {
                         check(database.tracking().linkResult(it, result.id) == 1) { "This GPS track has already been logged." }
                     }
+                    draft.programContext?.let {
+                        database.completeProgramSession(it.enrollmentId, it.programSessionId, result.id, false, result.savedAt)
+                    }
                     SessionIndex.rebuild(database)
                 }
                 saved = frozenResult
@@ -345,6 +482,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                         saving = false,
                         lastSavedId = result.id,
                     )
+                syncCompetitionLinks()
             },
         )
     }
@@ -353,8 +491,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         val trackId = mutableState.value.results.firstOrNull { it.id == id }?.trackId
         write(
             {
+                CompetitionAttemptStore(getApplication()).use { it.unlinkSavedResult(id) }
                 database.runInTransaction {
                     database.training().deleteResult(id)
+                    database.programs().unlinkResult(id)
                     trackId?.let {
                         database.tracking().deletePoints(it)
                         database.tracking().deleteTrack(it)
@@ -376,7 +516,11 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun updatePreference(
         key: String,
         value: String,
-    ) {
+    ) = updatePreferences { it.update(key, value) }
+
+    fun resetAppearance() = updatePreferences { it.resetAppearance() }
+
+    private fun updatePreferences(transform: (AppPreferences) -> AppPreferences) {
         viewModelScope.launch {
             storageMutex.withLock {
                 try {
@@ -385,7 +529,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                             database.runInTransaction(
                                 java.util.concurrent.Callable {
                                     val stored = database.settings().read()?.let(AppPreferences::decode) ?: mutableState.value.preferences
-                                    val updated = stored.update(key, value)
+                                    val updated = transform(stored)
                                     database.settings().write(AppSettingsRow(payload = updated.values.toString()))
                                     updated
                                 },

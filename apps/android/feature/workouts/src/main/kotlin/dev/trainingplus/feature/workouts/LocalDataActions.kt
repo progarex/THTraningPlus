@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,6 +26,7 @@ internal fun LocalDataActions(viewModel: LibraryViewModel) {
     var confirmation by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Int?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
             if (uri != null) {
@@ -49,10 +51,12 @@ internal fun LocalDataActions(viewModel: LibraryViewModel) {
     OpenTrainingOutlinedButton(onClick = { launcher.launch("opentraining-local-data.json") }, enabled = !busy) {
         Text(stringResource(R.string.export_data))
     }
+    Text(stringResource(R.string.export_media_note))
     OpenTrainingOutlinedButton(onClick = { confirmation = true }, enabled = !busy) {
         Text(stringResource(R.string.delete_local))
     }
     message?.let { Text(stringResource(it)) }
+    error?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
     if (confirmation) {
         AlertDialog(
             onDismissRequest = { confirmation = false },
@@ -62,12 +66,16 @@ internal fun LocalDataActions(viewModel: LibraryViewModel) {
                 OpenTrainingOutlinedButton(onClick = {
                     confirmation = false
                     busy = true
+                    error = null
                     scope.launch {
                         message =
                             try {
                                 viewModel.deleteLocalData()
                                 R.string.delete_complete
-                            } catch (_: Exception) {
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (failure: Exception) {
+                                error = failure.message ?: failure.javaClass.simpleName
                                 R.string.data_failed
                             }
                         busy = false

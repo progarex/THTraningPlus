@@ -4,11 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import dev.trainingplus.core.model.ClubProvenance
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LogDraftRow
 import dev.trainingplus.core.database.TrainingResultRow
 import dev.trainingplus.core.model.BlockResult
+import dev.trainingplus.core.model.ClubProvenance
 import dev.trainingplus.core.model.Division
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
@@ -49,18 +49,25 @@ class ClubBrandRendererTest {
         val decoded = ClubLogoImages.decode(snapshot)
         assertEquals(48, decoded.width)
         decoded.recycle()
-        val provenance = ClubProvenance(
-            "c1c40526-b908-4f09-ac5e-682df787c812", "Original Club",
-            "c1c40526-b908-4f09-ac5e-682df787c813", "2026-10-23", "club-v1", "wod-v1", "fran",
-            "/clubs/c1c40526-b908-4f09-ac5e-682df787c812/logo", snapshot,
-        )
+        val provenance =
+            ClubProvenance(
+                "c1c40526-b908-4f09-ac5e-682df787c812", "Original Club",
+                "c1c40526-b908-4f09-ac5e-682df787c813", "2026-10-23", "club-v1", "wod-v1", "fran",
+                "/clubs/c1c40526-b908-4f09-ac5e-682df787c812/logo", snapshot,
+            )
         val data = ShareCardData("Fran", "2026-10-23", "4:25", clubProvenance = provenance)
         listOf(false, true).forEach { preview ->
             listOf(false, true).forEach { videoOverlay ->
-                val bitmap = ShareCardRenderer.render(
-                    context, data, Background(), AspectRatio.SQUARE, ShareLayout.SCORE_HERO,
-                    preview = preview, videoOverlay = videoOverlay,
-                )
+                val bitmap =
+                    ShareCardRenderer.render(
+                        context,
+                        data,
+                        Background(),
+                        AspectRatio.SQUARE,
+                        ShareLayout.SCORE_HERO,
+                        preview = preview,
+                        videoOverlay = videoOverlay,
+                    )
                 try {
                     val scale = bitmap.width / 1080f
                     val pixel = bitmap.getPixel((540 * scale).toInt(), (960 * scale).toInt())
@@ -77,7 +84,7 @@ class ClubBrandRendererTest {
 
     @Test fun absentLogoUsesInitialsAndLocalResultsHaveNoClubArtwork() {
         val data = ShareCardData("Local Fran", "2026-10-23", "4:25")
-        val local = ShareCardRenderer.render(context, data, Background(), AspectRatio.SQUARE, ShareLayout.SCORE_HERO)
+        val local = ShareCardRenderer.render(context, data, Background(BackgroundKind.INK), AspectRatio.SQUARE, ShareLayout.SCORE_HERO)
         try {
             assertEquals(CardContrast.INK, local.getPixel(540, 960))
         } finally {
@@ -90,21 +97,33 @@ class ClubBrandRendererTest {
     @Test fun privateLogoAndProvenanceSurviveJournalReopenThenDeleteWithOwningDraftOrResult() {
         val name = "club-lifecycle-${java.util.UUID.randomUUID()}.db"
         val snapshot = ClubLogoImages.snapshot(webp(48), "image/webp")
-        val provenance = ClubProvenance(
-            "c1c40526-b908-4f09-ac5e-682df787c812", "Original Club",
-            "c1c40526-b908-4f09-ac5e-682df787c813", "2026-10-23", "club-v1", "wod-v1", "fran",
-            "/clubs/c1c40526-b908-4f09-ac5e-682df787c812/logo", snapshot,
-        )
-        val workout = LibraryWorkout(
-            "local", "Local Workout", "CUSTOM", blocks = listOf(
-                WorkoutBlock(WorkoutFormat.FOR_TIME, ScoreType.TIME, listOf(Prescription("run", distanceM = 1000.0))),
-            ), tags = emptyList(),
-        )
+        val provenance =
+            ClubProvenance(
+                "c1c40526-b908-4f09-ac5e-682df787c812", "Original Club",
+                "c1c40526-b908-4f09-ac5e-682df787c813", "2026-10-23", "club-v1", "wod-v1", "fran",
+                "/clubs/c1c40526-b908-4f09-ac5e-682df787c812/logo", snapshot,
+            )
+        val workout =
+            LibraryWorkout(
+                "local",
+                "Local Workout",
+                "CUSTOM",
+                blocks =
+                    listOf(
+                        WorkoutBlock(WorkoutFormat.FOR_TIME, ScoreType.TIME, listOf(Prescription("run", distanceM = 1000.0))),
+                    ),
+                tags = emptyList(),
+            )
         val draft = LogDraft(workout.copy(id = "club-wod", clubProvenance = provenance), date = "2026-10-23")
-        val local = TrainingResult(
-            "local-result", workout, LocalProfile("Athlete"),
-            listOf(BlockResult(PerformedScore.Time(300), Division.RX)), "2026-10-23", 1L,
-        )
+        val local =
+            TrainingResult(
+                "local-result",
+                workout,
+                LocalProfile("Athlete"),
+                listOf(BlockResult(PerformedScore.Time(300), Division.RX)),
+                "2026-10-23",
+                1L,
+            )
         var db: JournalDatabase? = null
         try {
             db = JournalDatabase.open(context, name)

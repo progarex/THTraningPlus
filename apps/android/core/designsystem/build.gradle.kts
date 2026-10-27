@@ -11,4 +11,5 @@ android {
 
 dependencies {
     implementation(libs.core.splashscreen)
+    testImplementation(libs.junit4)
 }

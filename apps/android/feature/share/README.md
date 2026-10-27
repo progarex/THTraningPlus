@@ -83,11 +83,21 @@ are 1080x1920, 1080x1350, 1080x1080 and 1920x1080. Transparent overlays retain
 ARGB alpha. Footer resources/fonts come from the official design-system assets.
 
 Photo crops support zoom/pan gestures in crop mode and accessible sliders.
-The gear opens a compact Size / Background panel: Solid, Photo, Video, and
+The gear opens a compact Size / Background panel: Designed, Photo, Video, and
 Transparent for overlay layouts. Photo/video selection has one contextual picker;
 More options reveals the matching camera, crop sliders/gestures, contrast and
-text colour controls, or the full solid/gradient palette. Existing saved colours
-and ratios remain supported. Video trim and mute stay directly available when a
+text colour controls, or the designed backgrounds: the static procedural Contour mesh
+(default), Velocity lines, Topographic pulse and Prism grid presets. These use the shared
+core:designsystem BackdropRenderer in its expressive SHARE variant on a fixed dark Ink base,
+with ring/route/fastest-split accents and PR badges taken from the selected app palette
+(`BackdropColors.share(palette)`, carried in `Background.palette`), drawn in logical card
+coordinates so preview, PNG and video match. Layer alpha is solved so white card text keeps
+4.5:1 and the palette accent/highlight keep 3:1 over the mesh. Retired stored values migrate
+explicitly (INK/CHALK->Contour mesh, SIGNAL/SIGNAL_GRADIENT->Velocity lines,
+INK_GRADIENT->Contour mesh); unknown values fall back to Contour mesh. `BackgroundKind.INK`
+remains only for compatibility and is never offered. The app-only None backdrop is not a card
+option. Ratios remain supported and card text
+sizes never follow the app text-size setting. Video trim and mute stay directly available when a
 clip is selected. GPS privacy zones have their own explicit disclosure; endpoint
 trimming and saved zones always apply without opening it. Routine privacy/local
 file explanations appear only in secondary options. Main actions remain Create

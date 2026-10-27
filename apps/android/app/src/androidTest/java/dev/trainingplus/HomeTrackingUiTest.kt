@@ -2,38 +2,37 @@ package dev.trainingplus
 
 import android.Manifest
 import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.location.Location
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.PowerManager
 import android.os.SystemClock
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToString
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiSelector
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.tasks.Tasks
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LocalProfileRow
 import dev.trainingplus.core.domain.TrackingRules
 import dev.trainingplus.feature.gps.GpsTrackingService
 import dev.trainingplus.feature.gps.TrackingRuntime
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.tasks.Tasks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,14 +51,18 @@ class HomeTrackingUiTest {
     }
 
     @get:Rule(order = 0)
-    val fresh = object : ExternalResource() {
-        override fun before() {
-            context.deleteDatabase("journal.db")
-            val db = JournalDatabase.open(context)
-            try { db.training().saveProfile(LocalProfileRow(payload = """{"name":"Outdoor athlete"}""")) }
-            finally { db.close() }
+    val fresh =
+        object : ExternalResource() {
+            override fun before() {
+                context.deleteDatabase("journal.db")
+                val db = JournalDatabase.open(context)
+                try {
+                    db.training().saveProfile(LocalProfileRow(payload = """{"name":"Outdoor athlete"}"""))
+                } finally {
+                    db.close()
+                }
+            }
         }
-    }
 
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
@@ -98,10 +101,10 @@ class HomeTrackingUiTest {
 
     @Test
     fun instantCategorySearchAndCustomGpsWorkoutPersist() {
-        waitFor("Find a workout")
-        compose.onNodeWithText("Find a workout").performClick()
+        waitFor("Find workout")
+        compose.onNodeWithText("Find workout").performClick()
         waitFor("Search names or movements")
-        compose.onNodeWithText("Classics").performClick()
+        compose.onNodeWithText("Classics").performScrollTo().performClick()
         waitFor("${seed.workouts.count { it.category == "CLASSIC" }} results · Classics")
         compose.onNodeWithText("Search names or movements").performTextInput("amber")
         waitFor("Amber Circuit")
@@ -109,19 +112,19 @@ class HomeTrackingUiTest {
         compose.onNodeWithText("Search names or movements").performTextReplacement("   ")
         waitFor("${seed.workouts.count { it.category == "CLASSIC" }} results · Classics")
         compose.onNodeWithText("Home").performClick()
-        compose.onNodeWithText("Create a new workout").performClick()
+        compose.onNodeWithText("New workout").performClick()
         compose.onNodeWithText("Workout name").performTextInput("My GPS circuit")
         compose.onNodeWithTag("custom-gps").performScrollTo().performClick()
         compose.onNodeWithText("Search movements").performScrollTo().performTextInput("air squat")
         compose.onNodeWithText("Air squat").performScrollTo().performClick()
         compose.onNodeWithText("Prescribed reps").performScrollTo().performTextInput("10")
         compose.onNodeWithText("Save workout").performScrollTo().performClick()
-        waitFor("Time (digits)")
+        waitFor("Time (mm:ss)")
         compose.onNodeWithTag("log-form").performScrollToNode(hasText("Back (keep draft)"))
         compose.onNodeWithText("Back (keep draft)").performClick()
         compose.activityRule.scenario.recreate()
-        waitFor("Find a workout")
-        compose.onNodeWithText("Find a workout").performClick()
+        waitFor("Find workout")
+        compose.onNodeWithText("Find workout").performClick()
         compose.onNodeWithText("Search names or movements").performTextInput("My GPS circuit")
         compose.onNodeWithText("All").performClick()
         waitFor("My GPS circuit")
@@ -130,19 +133,21 @@ class HomeTrackingUiTest {
         try {
             assertTrue(db.tracking().customWorkouts().single().payload.contains("\"gpsTracking\":true"))
             assertEquals(1, db.training().drafts().size)
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
     }
 
     @Test
     fun nonGpsWorkoutKeepsManualLoggingWithoutTrackingStop() {
-        waitFor("Find a workout")
-        compose.onNodeWithText("Find a workout").performClick()
+        waitFor("Find workout")
+        compose.onNodeWithText("Find workout").performClick()
         waitFor("Search names or movements")
         compose.onNodeWithText("Search names or movements").performTextInput("amber")
         waitFor("Amber Circuit")
         compose.onNodeWithText("Amber Circuit").performScrollTo().performClick()
         compose.onNodeWithText("Log result").performScrollTo().performClick()
-        waitFor("Time (digits)")
+        waitFor("Time (mm:ss)")
         compose.onNodeWithTag("tracking-stop").assertDoesNotExist()
         compose.onNodeWithTag("tracking-start").assertDoesNotExist()
         assertFalse(TrackingRuntime.running.value)
@@ -150,33 +155,48 @@ class HomeTrackingUiTest {
         try {
             assertEquals(null, db.tracking().active())
             assertTrue(db.training().results().isEmpty())
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
     }
 
     @Test
     fun gpsContinuesWhileScreenIsLockedAndStopsBeforeLoggingMeasuredResult() {
-        waitFor("Find a workout")
+        waitFor("Find workout")
         val originalActivity = compose.activity
         val originalIntent = Intent(originalActivity.intent)
-        val permissions = listOfNotNull(
-            Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION,
-            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null,
-        )
+        val permissions =
+            listOfNotNull(
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null,
+            )
         permissions.forEach { assertEquals("", shell("pm grant ${context.packageName} $it").trim()) }
         assertEquals("", shell("appops set ${context.packageName} android:mock_location allow").trim())
         val client = LocationServices.getFusedLocationProviderClient(context)
         Tasks.await(client.setMockMode(true), 10, TimeUnit.SECONDS)
         val db = JournalDatabase.open(context)
         val route = gpxRoute()
-        fun fix(latitude: Double, longitude: Double = 0.0) {
-            Tasks.await(client.setMockLocation(Location("fused").apply {
-                this.latitude = latitude
-                this.longitude = longitude
-                accuracy = 4f
-                time = System.currentTimeMillis()
-                elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
-            }), 10, TimeUnit.SECONDS)
+
+        fun fix(
+            latitude: Double,
+            longitude: Double = 0.0,
+        ) {
+            Tasks.await(
+                client.setMockLocation(
+                    Location("fused").apply {
+                        this.latitude = latitude
+                        this.longitude = longitude
+                        accuracy = 4f
+                        time = System.currentTimeMillis()
+                        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+                    },
+                ),
+                10,
+                TimeUnit.SECONDS,
+            )
         }
+
         fun completeWarmup(latitude: Double) {
             compose.onNodeWithTag("gps-explanation-continue").performClick()
             val settings = UiDevice.getInstance(instrumentation).findObject(UiSelector().resourceId("android:id/button1"))
@@ -192,7 +212,7 @@ class HomeTrackingUiTest {
                 val device = UiDevice.getInstance(instrumentation)
                 device.dumpWindowHierarchy(java.io.File(context.cacheDir, "gps-resolution-failure.xml"))
                 android.util.Log.e("GpsUiTest", "Warm-up blocked by native package ${device.currentPackageName}", timeout)
-                throw timeout
+                throw AssertionError("GPS warm-up unavailable:\n${compose.onRoot().printToString()}", timeout)
             }
             fix(latitude)
             compose.waitUntil(15_000) {
@@ -202,7 +222,7 @@ class HomeTrackingUiTest {
             compose.onNodeWithTag("gps-ready-start").performClick()
         }
         try {
-            compose.onNodeWithTag("home-feed").performScrollToNode(hasText("Search live activities"))
+            compose.onNodeWithTag("home-track-live").performScrollTo().performClick()
             compose.onNodeWithText("Search live activities").performTextInput("free run")
             compose.runOnIdle {
                 val window = compose.activity.window.decorView
@@ -213,7 +233,7 @@ class HomeTrackingUiTest {
                 val insets = requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView))
                 !insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
             }
-            compose.onNodeWithTag("home-feed").performScrollToNode(hasText("Free run"))
+            compose.onNodeWithTag("live-tracking").performScrollToNode(hasText("Free run"))
             compose.onNodeWithText("Free run").performClick()
             try {
                 compose.waitUntil(10_000) {
@@ -336,13 +356,19 @@ class HomeTrackingUiTest {
             waitFor(context.getString(dev.trainingplus.feature.gps.R.string.gps_edit))
             compose.onNodeWithTag("activity-summary").performScrollToNode(hasText("Complete workout result"))
             compose.onNodeWithText("Complete workout result").performClick()
-            waitFor("Distance (m)")
+            compose.waitUntil(20_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasTestTag("gps-distance-locked")).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Distance (m)").assertDoesNotExist()
             compose.onNodeWithTag("log-form").performScrollToNode(hasText("Save result"))
             compose.onNodeWithText("Save result").performClick()
             waitFor("Result saved on this device")
-            assertEquals(finished.id, db.training().results().single().payload.let {
-                dev.trainingplus.core.model.LibraryJson.decodeFromString<dev.trainingplus.core.model.TrainingResult>(it).trackId
-            })
+            assertEquals(
+                finished.id,
+                db.training().results().single().payload.let {
+                    dev.trainingplus.core.model.LibraryJson.decodeFromString<dev.trainingplus.core.model.TrainingResult>(it).trackId
+                },
+            )
             assertTrue(requireNotNull(db.tracking().track(finished.id)).resultId != null)
             android.util.Log.i("GpsUiTest", "Typed result durably linked")
         } catch (failure: Throwable) {

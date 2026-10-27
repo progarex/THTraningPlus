@@ -1,7 +1,6 @@
 package dev.trainingplus.feature.workouts
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,7 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingColors
-import dev.trainingplus.core.designsystem.OpenTrainingLogo
+import dev.trainingplus.core.designsystem.OpenTrainingHeader
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.model.LocalProfile
@@ -48,29 +47,35 @@ internal fun wording(
     translated: String,
 ): String = if (spanish) translated else english
 
+internal fun editableNumber(value: Double): String =
+    if (value % 1.0 == 0.0 && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
+
 @Composable
 internal fun WelcomeScreen(
     error: String?,
     spanish: Boolean,
     retry: () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BrandWelcomeArt()
-        Text(
-            wording(spanish, "Welcome to OpenTraining+", "Bienvenido a OpenTraining+"),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(wording(spanish, "Your training. Your progress. Offline.", "Tu entrenamiento. Tu progreso. Sin conexi\u00f3n."))
-        if (error == null) {
-            CircularProgressIndicator()
-            Text(wording(spanish, "Opening your local training space...", "Abriendo tu espacio local..."))
-        } else {
-            Text(error, color = MaterialTheme.colorScheme.error)
-            OpenTrainingOutlinedButton(onClick = retry) { Text(wording(spanish, "Retry", "Reintentar")) }
+    Column(Modifier.fillMaxSize()) {
+        OpenTrainingHeader(wording(spanish, "On device", "En el dispositivo"), BrandR.drawable.ic_on_device)
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BrandWelcomeArt()
+            Text(
+                wording(spanish, "Welcome to OpenTraining+", "Bienvenido a OpenTraining+"),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(wording(spanish, "Your training. Your progress.", "Tu entrenamiento. Tu progreso."))
+            if (error == null) {
+                CircularProgressIndicator()
+                Text(wording(spanish, "Opening your local training space...", "Abriendo tu espacio local..."))
+            } else {
+                Text(error, color = MaterialTheme.colorScheme.error)
+                OpenTrainingOutlinedButton(onClick = retry) { Text(wording(spanish, "Retry", "Reintentar")) }
+            }
         }
     }
 }
@@ -84,7 +89,6 @@ private fun BrandWelcomeArt() {
             modifier = Modifier.size(144.dp),
         )
     }
-    OpenTrainingLogo()
 }
 
 @Composable
@@ -101,213 +105,214 @@ internal fun ProfileScreen(
     var name by rememberSaveable(profile) { mutableStateOf(profile?.name ?: "") }
     var female by rememberSaveable(profile) { mutableStateOf(profile?.rxSex == RxSex.FEMALE) }
     var weight by rememberSaveable(profile) {
-        mutableStateOf(profile?.bodyweightKg?.let { (if (pounds) it / ScoreRules.POUNDS_TO_KG else it).toString() } ?: "")
+        mutableStateOf(profile?.bodyweightKg?.let { editableNumber(if (pounds) it / ScoreRules.POUNDS_TO_KG else it) } ?: "")
     }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var metabolicSex by rememberSaveable(profile) { mutableStateOf(profile?.metabolicSex?.name) }
-    var age by rememberSaveable(profile) { mutableStateOf(profile?.ageYears?.toString() ?: "") }
-    var ageAsOf by rememberSaveable(profile) { mutableStateOf(profile?.ageAsOf ?: java.time.LocalDate.now().toString()) }
-    var height by rememberSaveable(profile) { mutableStateOf(profile?.heightCm?.toString() ?: "") }
+    var birthDate by rememberSaveable(profile) { mutableStateOf(profile?.birthDate) }
+    var legacyAge by rememberSaveable(profile) { mutableStateOf(if (profile?.birthDate == null) profile?.ageYears else null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    var height by rememberSaveable(profile) { mutableStateOf(profile?.heightCm?.let(::editableNumber) ?: "") }
     var intensity by rememberSaveable(profile) { mutableStateOf(profile?.trainingIntensity?.name) }
     var energyHelp by rememberSaveable { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()
-            .verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        if (back != null) {
-            OpenTrainingOutlinedButton(onClick = back, enabled = !saving) { Text(wording(spanish, "Back", "Volver")) }
-        } else {
-            BrandWelcomeArt()
-        }
-        Text(
-            wording(
-                spanish,
-                if (profile == null) "Create your local account" else "Local account",
-                if (profile == null) "Crea tu cuenta local" else "Cuenta local",
-            ),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            wording(
-                spanish,
-                "No email, password or internet needed. Your profile and results stay on this device. This is not a cloud account.",
-                "Sin correo, contrase\u00f1a ni internet. Tu perfil y resultados se guardan en este dispositivo. " +
-                    "No es una cuenta en la nube.",
-            ),
-        )
-        if (profile != null) dataActions()
-        OutlinedTextField(
-            value = name,
-            colors = trainingFieldColors(),
-            onValueChange = {
-                name = it.take(80)
-                error = null
-            },
-            label = { Text(wording(spanish, "Your name", "Tu nombre")) },
-            singleLine = true,
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(wording(spanish, "Default Rx prescription", "Prescripci\u00f3n Rx predeterminada"))
-        FilterChip(selected = !female, onClick = {
-            female = false
-        }, enabled = !saving, label = { Text(wording(spanish, "Male Rx", "Rx masculino")) })
-        FilterChip(selected = female, onClick = {
-            female = true
-        }, enabled = !saving, label = { Text(wording(spanish, "Female Rx", "Rx femenino")) })
-        OutlinedTextField(
-            value = weight,
-            colors = trainingFieldColors(),
-            onValueChange = {
-                weight = it.take(12)
-                error = null
-            },
-            label = { Text("${wording(spanish, "Bodyweight (optional)", "Peso corporal (opcional)")} (${if (pounds) "lb" else "kg"})") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(wording(spanish, "Optional metabolic profile", "Perfil metabólico opcional"), style = MaterialTheme.typography.titleLarge)
-        Text(
-            wording(
-                spanish,
-                "Used only for approximate energy estimates, stored on this device. All fields may stay blank. " +
-                    "Metabolic sex is independent of Rx. Estimates are not accurate measurements.",
-                "Solo para estimaciones aproximadas de energía, guardadas en este dispositivo. Todos los campos pueden quedar vacíos. " +
-                    "El sexo metabólico es independiente de Rx. No son mediciones precisas.",
-            ),
-        )
-        TextButton(onClick = { energyHelp = true }, modifier = Modifier.testTag("profile-energy-information")) {
-            Text(wording(spanish, "About calorie estimates", "Sobre las calor\u00edas estimadas"))
-        }
-        Text(wording(spanish, "Sex used by the resting equation", "Sexo usado en la fórmula de reposo"))
-        listOf(null, MetabolicSex.MALE.name, MetabolicSex.FEMALE.name).forEach { option ->
-            FilterChip(
-                selected = metabolicSex == option,
-                onClick = { metabolicSex = option },
-                enabled = !saving,
-                modifier = Modifier.testTag("profile-metabolic-sex-${option ?: "unspecified"}"),
-                label = {
-                    Text(
-                        when (option) {
-                            MetabolicSex.MALE.name -> wording(spanish, "Male (metabolic equation)", "Masculino (fórmula metabólica)")
-                            MetabolicSex.FEMALE.name -> wording(spanish, "Female (metabolic equation)", "Femenino (fórmula metabólica)")
-                            else -> wording(spanish, "Not specified", "Sin especificar")
-                        },
-                    )
-                },
+    Column(Modifier.fillMaxSize().imePadding()) {
+        OpenTrainingHeader(wording(spanish, "On device", "En el dispositivo"), BrandR.drawable.ic_on_device)
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (back != null) {
+                OpenTrainingOutlinedButton(onClick = back, enabled = !saving) { Text(wording(spanish, "Back", "Volver")) }
+            } else {
+                BrandWelcomeArt()
+            }
+            Text(
+                wording(
+                    spanish,
+                    if (profile == null) "Create your local account" else "Local account",
+                    if (profile == null) "Crea tu cuenta local" else "Cuenta local",
+                ),
+                style = MaterialTheme.typography.headlineMedium,
             )
-        }
-        OutlinedTextField(
-            age,
-            {
-                age = it.take(3)
-                error = null
-            },
-            label = { Text(wording(spanish, "Age in years (optional)", "Edad en años (opcional)")) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            colors = trainingFieldColors(),
-            singleLine = true,
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth().testTag("profile-age"),
-        )
-        if (age.isNotBlank()) {
+            Text(
+                wording(
+                    spanish,
+                    "No email, password or internet needed. Your profile and results stay on this device. This is not a cloud account.",
+                    "Sin correo, contrase\u00f1a ni internet. Tu perfil y resultados se guardan en este dispositivo. " +
+                        "No es una cuenta en la nube.",
+                ),
+            )
+            if (profile != null) dataActions()
             OutlinedTextField(
-                ageAsOf,
-                {
-                    ageAsOf = it.take(10)
+                value = name,
+                colors = trainingFieldColors(),
+                onValueChange = {
+                    name = it.take(80)
                     error = null
                 },
-                label = { Text(wording(spanish, "Age as of (YYYY-MM-DD)", "Edad a fecha de (AAAA-MM-DD)")) },
-                supportingText = {
+                label = { Text(wording(spanish, "Your name", "Tu nombre")) },
+                singleLine = true,
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(wording(spanish, "Default Rx prescription", "Prescripci\u00f3n Rx predeterminada"))
+            FilterChip(selected = !female, onClick = {
+                female = false
+            }, enabled = !saving, label = { Text(wording(spanish, "Male Rx", "Rx masculino")) })
+            FilterChip(selected = female, onClick = {
+                female = true
+            }, enabled = !saving, label = { Text(wording(spanish, "Female Rx", "Rx femenino")) })
+            OutlinedTextField(
+                value = weight,
+                colors = trainingFieldColors(),
+                onValueChange = {
+                    weight = it.take(12)
+                    error = null
+                },
+                label = {
                     Text(
-                        wording(
-                            spanish,
-                            "Keep or update the recorded age date; birthdays are not inferred.",
-                            "Conserva o actualiza la fecha registrada; no se infieren cumpleaños.",
-                        ),
+                        "${wording(spanish, "Bodyweight (optional)", "Peso corporal (opcional)")} (${if (pounds) "lb" else "kg"})",
                     )
                 },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(wording(spanish, "Optional metabolic profile", "Perfil metabólico opcional"), style = MaterialTheme.typography.titleLarge)
+            Text(
+                wording(
+                    spanish,
+                    "Used only for approximate energy estimates, stored on this device. All fields may stay blank. " +
+                        "Metabolic sex is independent of Rx. Estimates are not accurate measurements.",
+                    "Solo para estimaciones aproximadas de energía, guardadas en este dispositivo. " +
+                        "Todos los campos pueden quedar vacíos. " +
+                        "El sexo metabólico es independiente de Rx. No son mediciones precisas.",
+                ),
+            )
+            TextButton(onClick = { energyHelp = true }, modifier = Modifier.testTag("profile-energy-information")) {
+                Text(wording(spanish, "About calorie estimates", "Sobre las calor\u00edas estimadas"))
+            }
+            Text(wording(spanish, "Sex used by the resting equation", "Sexo usado en la fórmula de reposo"))
+            listOf(null, MetabolicSex.MALE.name, MetabolicSex.FEMALE.name).forEach { option ->
+                FilterChip(
+                    selected = metabolicSex == option,
+                    onClick = { metabolicSex = option },
+                    enabled = !saving,
+                    modifier = Modifier.testTag("profile-metabolic-sex-${option ?: "unspecified"}"),
+                    label = {
+                        Text(
+                            when (option) {
+                                MetabolicSex.MALE.name -> wording(spanish, "Male (metabolic equation)", "Masculino (fórmula metabólica)")
+                                MetabolicSex.FEMALE.name -> wording(spanish, "Female (metabolic equation)", "Femenino (fórmula metabólica)")
+                                else -> wording(spanish, "Not specified", "Sin especificar")
+                            },
+                        )
+                    },
+                )
+            }
+            BirthdateField(
+                birthDate,
+                legacyAge,
+                spanish,
+                enabled = !saving,
+                open = { picking = true },
+                clear = {
+                    birthDate = null
+                    legacyAge = null
+                },
+            )
+            if (picking) {
+                BirthdatePicker(birthDate, spanish, dismiss = { picking = false }) {
+                    birthDate = it
+                    legacyAge = null
+                    picking = false
+                    error = null
+                }
+            }
+            OutlinedTextField(
+                height,
+                {
+                    height = it.take(8)
+                    error = null
+                },
+                label = { Text(wording(spanish, "Height in cm (optional)", "Altura en cm (opcional)")) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 colors = trainingFieldColors(),
                 singleLine = true,
                 enabled = !saving,
-                modifier = Modifier.fillMaxWidth().testTag("profile-age-as-of"),
+                modifier = Modifier.fillMaxWidth().testTag("profile-height"),
             )
-        }
-        OutlinedTextField(
-            height,
-            {
-                height = it.take(8)
-                error = null
-            },
-            label = { Text(wording(spanish, "Height in cm (optional)", "Altura en cm (opcional)")) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            colors = trainingFieldColors(),
-            singleLine = true,
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth().testTag("profile-height"),
-        )
-        Text(wording(spanish, "Usual resistance-training intensity (optional)", "Intensidad habitual de fuerza (opcional)"))
-        listOf(null, TrainingIntensity.GENERAL.name, TrainingIntensity.VIGOROUS.name).forEach { option ->
-            FilterChip(
-                selected = intensity == option,
-                onClick = { intensity = option },
-                enabled = !saving,
-                label = {
-                    Text(
-                        when (option) {
-                            TrainingIntensity.GENERAL.name -> wording(spanish, "General resistance", "Fuerza general")
-                            TrainingIntensity.VIGOROUS.name -> wording(spanish, "Vigorous resistance", "Fuerza vigorosa")
-                            else -> wording(spanish, "Not specified (general assumption)", "Sin especificar (supuesto general)")
-                        },
-                    )
-                },
-            )
-        }
-        (error ?: storageError)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(
-            onClick = {
-                try {
-                    val kg =
-                        if (weight.isBlank()) {
-                            null
-                        } else {
-                            requireNotNull(weight.replace(',', '.').toDoubleOrNull()) { "Enter a valid bodyweight." } *
-                                if (pounds) ScoreRules.POUNDS_TO_KG else 1.0
-                        }
-                    val years = if (age.isBlank()) null else requireNotNull(age.toIntOrNull()) { "Enter a valid age." }
-                    val cm =
-                        if (height.isBlank()) {
-                            null
-                        } else {
-                            requireNotNull(height.replace(',', '.').toDoubleOrNull()) {
-                                "Enter a valid height in cm."
+            Text(wording(spanish, "Usual resistance-training intensity (optional)", "Intensidad habitual de fuerza (opcional)"))
+            listOf(null, TrainingIntensity.GENERAL.name, TrainingIntensity.VIGOROUS.name).forEach { option ->
+                FilterChip(
+                    selected = intensity == option,
+                    onClick = { intensity = option },
+                    enabled = !saving,
+                    label = {
+                        Text(
+                            when (option) {
+                                TrainingIntensity.GENERAL.name -> wording(spanish, "General resistance", "Fuerza general")
+                                TrainingIntensity.VIGOROUS.name -> wording(spanish, "Vigorous resistance", "Fuerza vigorosa")
+                                else -> wording(spanish, "Not specified (general assumption)", "Sin especificar (supuesto general)")
+                            },
+                        )
+                    },
+                )
+            }
+            (error ?: storageError)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Button(
+                onClick = {
+                    try {
+                        val kg =
+                            if (weight.isBlank()) {
+                                null
+                            } else {
+                                requireNotNull(weight.replace(',', '.').toDoubleOrNull()) { "Enter a valid bodyweight." } *
+                                    if (pounds) ScoreRules.POUNDS_TO_KG else 1.0
                             }
-                        }
-                    save(
-                        LocalProfile(
-                            name.trim(),
-                            if (female) RxSex.FEMALE else RxSex.MALE,
-                            kg,
-                            metabolicSex?.let(MetabolicSex::valueOf),
-                            years,
-                            if (years == null) null else ageAsOf,
-                            cm,
-                            intensity?.let(TrainingIntensity::valueOf),
-                        ),
-                    )
-                } catch (invalid: IllegalArgumentException) {
-                    error = invalid.message
-                }
-            },
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                wording(spanish, if (saving) "Saving..." else "Save local account", if (saving) "Guardando..." else "Guardar cuenta local"),
-            )
+                        val today = java.time.LocalDate.now()
+                        val years = birthDate?.let { ageOn(it, today) } ?: legacyAge
+                        val cm =
+                            if (height.isBlank()) {
+                                null
+                            } else {
+                                requireNotNull(height.replace(',', '.').toDoubleOrNull()) {
+                                    "Enter a valid height in cm."
+                                }
+                            }
+                        save(
+                            LocalProfile(
+                                name.trim(),
+                                if (female) RxSex.FEMALE else RxSex.MALE,
+                                kg,
+                                metabolicSex?.let(MetabolicSex::valueOf),
+                                years,
+                                when {
+                                    birthDate != null -> today.toString()
+                                    years != null -> profile?.ageAsOf ?: today.toString()
+                                    else -> null
+                                },
+                                cm,
+                                intensity?.let(TrainingIntensity::valueOf),
+                                birthDate,
+                            ),
+                        )
+                    } catch (invalid: IllegalArgumentException) {
+                        error = invalid.message
+                    }
+                },
+                enabled = !saving,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    wording(
+                        spanish,
+                        if (saving) "Saving..." else "Save local account",
+                        if (saving) "Guardando..." else "Guardar cuenta local",
+                    ),
+                )
+            }
         }
     }
     if (energyHelp) {
@@ -336,6 +341,21 @@ private fun ProfileEnergyExplanation(
                         "El valor es energ\u00eda activa aproximada, no una medici\u00f3n, " +
                             "evaluaci\u00f3n m\u00e9dica ni objetivo alimentario. " +
                             "Excluye el reposo durante el ejercicio. No sumes el metabolismo diario a las calor\u00edas de una actividad.",
+                    ),
+                )
+                Text(
+                    wording(
+                        spanish,
+                        "Running with a recorded distance uses average level-ground active cost: " +
+                            "1 kcal \u00d7 bodyweight (kg) \u00d7 distance (km). Average speed sets the implied effort per hour, " +
+                            "but running the same distance does not earn more calories just by taking longer. " +
+                            "Terrain, wind, gait and individual efficiency are not measured, including on trails. " +
+                            "Missing weight uses the disclosed 70 kg reference. Saved estimates retain their original method.",
+                        "La carrera con distancia registrada usa un coste activo medio en llano: " +
+                            "1 kcal \u00d7 peso (kg) \u00d7 distancia (km). La velocidad media determina el esfuerzo por hora, " +
+                            "pero tardar m\u00e1s en la misma distancia no aumenta las calor\u00edas. " +
+                            "No se miden terreno, viento, t\u00e9cnica ni eficiencia, tampoco en monta\u00f1a. " +
+                            "Sin peso se usa la referencia indicada de 70 kg. Se conserva el m\u00e9todo de las estimaciones guardadas.",
                     ),
                 )
                 Text(
@@ -378,7 +398,10 @@ private fun ProfileEnergyExplanation(
                             "su perfil y supuestos originales; editar la cuenta no los cambia. Todos los datos son opcionales y locales.",
                     ),
                 )
-                Text("pacompendium.com \u00b7 Mifflin\u2013St Jeor (1990)", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "pacompendium.com \u00b7 Margaria et al. (1963) \u00b7 Mifflin\u2013St Jeor (1990)",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         },
         confirmButton = {

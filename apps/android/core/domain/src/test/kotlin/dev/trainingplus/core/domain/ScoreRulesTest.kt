@@ -82,8 +82,14 @@ class ScoreRulesTest {
     fun microwaveTimeAcceptsHoursAndRejectsImpossibleOrMissingTimes() {
         assertEquals(272, ScoreRules.time("432"))
         assertEquals(3735, ScoreRules.time("10215"))
-        assertEquals("4:32", ScoreRules.previewTime("432"))
-        assertEquals("1:02:15", ScoreRules.previewTime("10215"))
+        assertEquals("04:32", ScoreRules.previewTime("432"))
+        assertEquals("01:02:15", ScoreRules.previewTime("10215"))
+        assertEquals("00:05", ScoreRules.previewTime("5"))
+        assertEquals("35:10", ScoreRules.clock(2110))
+        assertEquals("01:09:30", ScoreRules.clock(4170))
+        assertEquals("00:45", ScoreRules.clock(45))
+        assertEquals("10930", ScoreRules.timeDigits(4170))
+        assertEquals(4170L, ScoreRules.time(ScoreRules.timeDigits(4170)))
         for (raw in listOf("", "0", "60", "160", "1.5", "-1", "999999", "1000000")) {
             assertThrows(IllegalArgumentException::class.java) { ScoreRules.time(raw) }
         }

@@ -54,6 +54,7 @@ class LiveOnlineIntegrationTest {
     val liveGuard = object : ExternalResource() {
         override fun before() {
             assumeTrue("Live acceptance requires explicit liveOnline=true", arguments.getString("liveOnline") == "true")
+        assumeTrue("Online features are disabled in this build", dev.trainingplus.core.featureflags.FeatureFlags.ONLINE_ENABLED)
             // AGP reinstalls the instrumented app per run; seed a minimal local profile only when none exists.
             val database = JournalDatabase.open(InstrumentationRegistry.getInstrumentation().targetContext)
             try {

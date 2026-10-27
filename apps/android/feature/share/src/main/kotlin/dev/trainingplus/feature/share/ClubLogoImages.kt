@@ -6,20 +6,28 @@ import dev.trainingplus.core.model.ClubLogoSnapshot
 import java.util.Base64
 
 object ClubLogoImages {
-    fun snapshot(bytes: ByteArray, contentType: String): ClubLogoSnapshot {
+    fun snapshot(
+        bytes: ByteArray,
+        contentType: String,
+    ): ClubLogoSnapshot {
         validateContainer(bytes, contentType)
         decodeBytes(bytes).recycle()
         return ClubLogoSnapshot(Base64.getEncoder().encodeToString(bytes))
     }
 
-    fun validateContainer(bytes: ByteArray, contentType: String) {
+    fun validateContainer(
+        bytes: ByteArray,
+        contentType: String,
+    ) {
         require(contentType == "image/webp") { "Unsupported club logo type" }
         require(bytes.size in 12..102400) { "Invalid club logo size" }
         require(String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" && String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP") {
             "Invalid club logo signature"
         }
-        fun uint(offset: Int): Long = (bytes[offset].toLong() and 255) or ((bytes[offset + 1].toLong() and 255) shl 8) or
-            ((bytes[offset + 2].toLong() and 255) shl 16) or ((bytes[offset + 3].toLong() and 255) shl 24)
+
+        fun uint(offset: Int): Long =
+            (bytes[offset].toLong() and 255) or ((bytes[offset + 1].toLong() and 255) shl 8) or
+                ((bytes[offset + 2].toLong() and 255) shl 16) or ((bytes[offset + 3].toLong() and 255) shl 24)
         val declaredSize = uint(4)
         require(declaredSize == bytes.size.toLong() - 8) { "Invalid club logo container" }
         var offset = 12

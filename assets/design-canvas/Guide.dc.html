@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit and implementation guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 880px; height: 1840px; box-sizing: border-box; padding: 48px; background: #FFFFFF; color: #111418; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 28px;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A82F0D;">Guide</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em;">What changes, and how to build it</h1>
+</div>
+
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="5">
+<section style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid #E4E1DB;">
+<div style="display: flex; align-items: center; gap: 12px;">
+<span style="width: 30px; height: 30px; border-radius: 999px; background: #FCE9E2; color: #A82F0D; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center;">{{s.n}}</span>
+<h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700;">{{s.title}}</h2>
+</div>
+<sc-for list="{{s.items}}" as="it" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 200px 1fr; gap: 16px; font-size: 14px; line-height: 21px;">
+<span style="font-weight: 600;">{{it.k}}</span>
+<span style="color: #3F444B;">{{it.v}}</span>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":1840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = (n, title, rows) => ({ n, title, items: rows.map(([k, v]) => ({ k, v })) });
+    const sections = [
+      S('1', 'Problems on the current screen', [
+        ['Action tiles', 'Three 260 px tall tiles with the icon pinned to the top leave about 70% empty space and push your data below the fold. Labels are small and letter-spaced.'],
+        ['“More” button', 'The loudest element on the screen is the vaguest one. Its mustard #9C6200 has no relation to the orange plus in the logo.'],
+        ['Hierarchy', 'Headline “Your training starts here” is generic and the name sits under it as a caption. No single primary action stands out.'],
+        ['Last workout', 'Share icon floats away from its content; no next step (repeat, details). Result and Division get equal weight.'],
+        ['Period selector', 'The selected option (Last 7 days) has no border while unselected ones do, so it reads as the inactive one.'],
+        ['Stats', '▲ ▼ = glyphs with no colour or comparison period; “= 0 (+0%)” is noise. PRs takes a full row to show 0.'],
+        ['Surfaces', 'Grey cards on grey background give weak separation; a decorative diagonal line runs behind the cards.'],
+        ['Tab bar', 'Results uses a calendar icon, which reads as “schedule”.']
+      ]),
+      S('2', 'New order, top to bottom', [
+        ['Header', 'Logo (unchanged) left; “Local only” becomes a quiet “On device” chip with a phone icon.'],
+        ['Greeting', 'Date · “Good morning, Cristian” (time-aware) · streak chip. Personal first, then action.'],
+        ['Primary action', 'One full-width ember card: Track live, with a play button. The thing users do most gets the most weight.'],
+        ['Quick actions', 'New workout · Find workout · More tools in a 3-column row, 104 px tall, icon + label. “More” stops being a giant button.'],
+        ['Last workout', 'Title, date, RX badge, share as a 44 px icon button beside the title, result as a large number, then Repeat + View details.'],
+        ['Your training', 'Segmented 7 / 30 / 90 days. Active days becomes a week strip; Sessions, Training time, Distance, PRs in a 2 × 2 grid with delta chips; one caption states the comparison period.'],
+        ['Tab bar', 'Same four tabs. Active tab = tinted pill behind icon + bold label (Material 3 pattern, also reads well on iOS).']
+      ]),
+      S('3', 'Layout rules', [
+        ['Grid', '8 pt spacing scale (4, 8, 12, 16, 20, 24, 28). 20 px side margins. 12 px between tiles, 28 px between sections.'],
+        ['Cards', 'White cards with a 1 px border on an off-white screen; radius 24 for cards, 20 for tiles, 14 for buttons. No drop shadows except the selected segment.'],
+        ['Touch targets', 'Minimum 44 × 44 pt on iOS and 48 × 48 dp on Android for every tappable thing, including share, segments and “History”.'],
+        ['Numbers', 'Metrics use tabular figures so 6:15:44 does not jitter as it updates. Units (km) smaller and secondary.'],
+        ['Deltas', 'Always arrow + colour + text (“▼ 1 · −3%”). Decrease is amber, not red, because less volume is not failure. Hide a delta chip when the change is 0.']
+      ]),
+      S('4', 'Fonts and colours', [
+        ['Accent', 'Use ember #C93A12 (light) / #FF6A3D (dark) for the primary action, active states and links. Keep the logo plus at #F04E23 but never as text colour.'],
+        ['Neutrals', 'Warm off-white #F6F5F2 screen, #FFFFFF cards, ink #111418, secondary #565B63. Full token list on the Colour + type board.'],
+        ['Dark mode', 'Follow the system setting by default. Swap tokens, not individual colours: every component reads from the same names.'],
+        ['Fonts', 'Inter for UI text; Barlow Semi Condensed 600 for metrics. Or the system fonts (SF Pro / Roboto) if bundle size matters.'],
+        ['Scaling', 'Respect Dynamic Type / font scale up to 200%. Let the 2 × 2 metric grid fall back to one column at the largest sizes.'],
+        ['Contrast', 'Every text pair on the token sheet is at least 4.5:1 (WCAG 2.2 AA). Re-check any new colour before shipping.']
+      ]),
+      S('5', 'Build checklist', [
+        ['1 · Tokens', 'Add the colour and type tokens to the theme (light + dark). Delete #9C6200 and the old grey card colour.'],
+        ['2 · Icons', 'Export the icon board as SVGs on a 24 px grid, 2 px stroke, round caps. Replace the current mixed icons, including the tab bar.'],
+        ['3 · Home layout', 'Rebuild the home screen in the new order; remove the decorative background line.'],
+        ['4 · Components', 'Segmented control (selected = filled), delta chip, metric cell, quick-action tile, primary action card.'],
+        ['5 · Copy', '“Your training starts here” → greeting; “More” → “More tools”; “Local only” → “On device”; add “Compared with the previous N days”.'],
+        ['6 · Test', 'VoiceOver / TalkBack labels on icon-only buttons, largest text size, dark mode, and a 5-user test to confirm people find Track live first.']
+      ])
+    ];
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>

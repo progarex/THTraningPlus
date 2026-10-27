@@ -24,7 +24,7 @@ object ScoreRules {
         }
 
     fun time(digits: String): Long {
-        require(digits.matches(Regex("[0-9]{1,6}"))) { "Enter time as digits, e.g. 432 for 4:32." }
+        require(digits.matches(Regex("[0-9]{1,6}"))) { "Enter time as digits, e.g. 432 for 04:32." }
         val number = digits.toLong()
         val seconds = number % 100
         val minutes = number / 100 % 100
@@ -33,21 +33,26 @@ object ScoreRules {
         return (hours * 3600 + minutes * 60 + seconds).also { require(it > 0) { "Time must be greater than zero." } }
     }
 
+    /** The single app-wide time style: zero-padded `MM:SS` under an hour, `HH:MM:SS` from one hour (e.g. 35:10, 01:09:30). */
     fun clock(seconds: Long): String =
         if (seconds >= 3600) {
-            String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+            String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
         } else {
-            String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
+            String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
         }
 
+    /** Formats typed time digits the same way as [clock]: "435" -> "04:35", "10930" -> "01:09:30". */
     fun previewTime(digits: String): String {
-        val padded = digits.padStart(3, '0')
+        val padded = digits.padStart(4, '0')
         return if (padded.length > 4) {
-            "${padded.dropLast(4)}:${padded.takeLast(4).take(2)}:${padded.takeLast(2)}"
+            "${padded.dropLast(4).padStart(2, '0')}:${padded.takeLast(4).take(2)}:${padded.takeLast(2)}"
         } else {
             "${padded.dropLast(2)}:${padded.takeLast(2)}"
         }
     }
+
+    /** Converts whole seconds to the digit form used by time inputs ("90" -> "130"). */
+    fun timeDigits(seconds: Long): String = if (seconds <= 0) "" else clock(seconds).replace(":", "").trimStart('0').ifEmpty { "0" }
 
     fun rowCount(block: WorkoutBlock): Int? =
         block.rounds ?: block.durationSec?.let { duration ->
@@ -120,6 +125,10 @@ object ScoreRules {
             }
             is PerformedScore.RoundsReps -> {
                 require(type == ScoreType.ROUNDS_REPS && score.rounds in 0..100000 && score.extraReps >= 0)
+                if (block.freeform) {
+                    require(score.extraReps <= 100000)
+                    return
+                }
                 if (block.format != WorkoutFormat.DEATH_BY && block.repScheme != null && score.rounds == block.repScheme?.size) {
                     require(score.extraReps == 0) { "All prescribed rounds are complete." }
                     return
@@ -224,7 +233,7 @@ object ScoreRules {
             (block.items.none { it.relativeLoad != null } || left.profile.bodyweightKg == right.profile.bodyweightKg)
     }
 
-    // Positive means improved. Context-dependent endurance scores are deliberately not ranked.
+    // Positive means improved. Context-dependent endurance scores and freeform scans are deliberately not ranked.
     fun compare(
         block: WorkoutBlock,
         candidate: PerformedScore,
@@ -232,7 +241,7 @@ object ScoreRules {
     ): Int? {
         validate(block, candidate)
         validate(block, previous)
-        if (block.effectiveScoreType in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) return null
+        if (block.freeform || block.effectiveScoreType in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) return null
         if (candidate is PerformedScore.Capped && previous is PerformedScore.Capped && candidate.finished != previous.finished) {
             return if (candidate.finished) 1 else -1
         }
@@ -276,7 +285,7 @@ object ScoreRules {
         all: List<TrainingResult>,
     ): Boolean {
         val block = result.workout.blocks[index]
-        if (block.effectiveScoreType in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) return false
+        if (block.freeform || block.effectiveScoreType in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) return false
         val earlier =
             all.filter {
                 it.id != result.id && comparable(result, it, index) &&
@@ -299,9 +308,11 @@ object ScoreRules {
             is PerformedScore.Count -> score.value.toString()
             is PerformedScore.Load -> load(score.kg)
             is PerformedScore.LoadSets -> score.kg.joinToString(" / ") { load(it) }
-            is PerformedScore.Distance -> "${number(score.metres)} m"
+            is PerformedScore.Distance -> DistanceFormat.display(score.metres)
             is PerformedScore.DistanceTime ->
-                "${number(score.metres)} m / ${clock(score.seconds)} / ${clock((score.seconds * 1000 / score.metres).toLong())}/km"
+                "${DistanceFormat.display(
+                    score.metres,
+                )} / ${clock(score.seconds)} / ${clock((score.seconds * 1000 / score.metres).toLong())}/km"
             is PerformedScore.RoundReps -> "${score.reps.joinToString(" / ")} = ${score.reps.sumOf { it.toLong() }}"
             is PerformedScore.RoundTimes -> "${score.seconds.joinToString(
                 " / ",

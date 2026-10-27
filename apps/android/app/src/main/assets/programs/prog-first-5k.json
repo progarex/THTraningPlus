@@ -1,0 +1,348 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-first-5k-easy-aerobic-run",
+        "name": "Your first 5K · Run/walk session",
+        "category": "RUNNING",
+        "description": "Easy run/walk session: alternate jogging and walking as prescribed in the session notes. Keep the jog conversational and the breathing relaxed; walking is part of the plan. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-5k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Run/walk session",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Follow the run/walk split in the session notes.",
+            "items": [
+              {
+                "movement": "easy_jog",
+                "distanceM": 2000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-5k-interval-session",
+        "name": "Your first 5K · Run/walk intervals",
+        "category": "RUNNING",
+        "description": "Slightly longer run/walk intervals to build continuous running time. Every interval should feel easy; slow down rather than skip the walk breaks. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-5k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Run/walk intervals",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Follow the run/walk split in the session notes.",
+            "items": [
+              {
+                "movement": "easy_jog",
+                "distanceM": 2500
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-5k-long-endurance-run",
+        "name": "Your first 5K · Longer run/walk",
+        "category": "RUNNING",
+        "description": "The week's longest outing, done by time at an easy, conversational effort. Walk whenever you need to and finish feeling like you could do a little more. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-5k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Longer run/walk",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Easy and conversational; walk breaks are fine.",
+            "items": [
+              {
+                "movement": "long_run",
+                "distanceM": 3000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-5k-recovery-run",
+        "name": "Your first 5K · 5K finish run",
+        "category": "RUNNING",
+        "description": "Graduation run: an easy, comfortable attempt at a continuous 5K after a short taper. Start slower than you think, walk if needed and enjoy the finish. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-5k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "5K finish run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Start slow; walking breaks are allowed.",
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 5000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-first-5k",
+        "name": "Your first 5K",
+        "description": "A gradual endurance plan with easy aerobic work and planned progression; adjust pace and distance to current capacity. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "RUNNING",
+        "level": "BEGINNER",
+        "weeks": 6,
+        "sessionsPerWeek": 3,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-first-5k-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-first-5k-easy-aerobic-run",
+            "title": "Run/walk session · Week 1",
+            "notes": "Jog 1 min / walk 2 min × 6; relaxed breathing.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-5k-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-first-5k-interval-session",
+            "title": "Run/walk intervals · Week 1",
+            "notes": "Jog 1 min / walk 2 min × 8; keep every interval easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-5k-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-first-5k-long-endurance-run",
+            "title": "Longer run/walk · Week 1",
+            "notes": "20 min total run/walk, finishing fresh.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-5k-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-first-5k-easy-aerobic-run",
+            "title": "Run/walk session · Week 2",
+            "notes": "Jog 90 sec / walk 2 min × 6.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-5k-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-first-5k-interval-session",
+            "title": "Run/walk intervals · Week 2",
+            "notes": "Jog 90 sec / walk 2 min × 8.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-5k-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-first-5k-long-endurance-run",
+            "title": "Longer run/walk · Week 2",
+            "notes": "25 min total run/walk at conversational effort.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-5k-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-first-5k-easy-aerobic-run",
+            "title": "Run/walk session · Week 3",
+            "notes": "Jog 2 min / walk 90 sec × 6.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-5k-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-first-5k-interval-session",
+            "title": "Run/walk intervals · Week 3",
+            "notes": "Jog 2 min / walk 90 sec × 8.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-5k-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-first-5k-long-endurance-run",
+            "title": "Longer run/walk · Week 3",
+            "notes": "30 min easy run/walk; add no extra speed.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-5k-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-first-5k-easy-aerobic-run",
+            "title": "Run/walk session · Week 4",
+            "notes": "Jog 3 min / walk 90 sec × 6.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-5k-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-first-5k-interval-session",
+            "title": "Run/walk intervals · Week 4",
+            "notes": "Jog 3 min / walk 90 sec × 7.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-5k-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-first-5k-long-endurance-run",
+            "title": "Longer run/walk · Week 4",
+            "notes": "35 min easy run/walk.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-5k-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-first-5k-easy-aerobic-run",
+            "title": "Run/walk session · Week 5",
+            "notes": "Run 8 min / walk 2 min × 3.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-5k-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-first-5k-interval-session",
+            "title": "Run/walk intervals · Week 5",
+            "notes": "Run 10 min / walk 2 min × 2, then 5 min easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-5k-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-first-5k-long-endurance-run",
+            "title": "Longer run/walk · Week 5",
+            "notes": "40 min easy; use walk breaks if needed.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-5k-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-first-5k-easy-aerobic-run",
+            "title": "Run/walk session · Week 6",
+            "notes": "20–25 min easy run/walk.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-5k-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-first-5k-interval-session",
+            "title": "Run/walk intervals · Week 6",
+            "notes": "4 × 3 min comfortably steady with 2 min walk/jog.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-5k-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-first-5k-recovery-run",
+            "title": "5K finish run · Week 6",
+            "notes": "Taper then attempt a comfortable continuous 5K; walk as needed.",
+            "suggestedDayOfWeek": "FRIDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

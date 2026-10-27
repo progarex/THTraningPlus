@@ -1,0 +1,661 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-cycling-century-aerobic-base-ride",
+        "name": "Century Ride Base Builder · Aerobic base ride",
+        "category": "CYCLING",
+        "description": "Steady aerobic ride at an easy, conversational effort (RPE 3-4). Spin a smooth cadence and fuel little and often on longer rides. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-cycling-century",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Aerobic base ride",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Easy and conversational (RPE 3-4).",
+            "items": [
+              {
+                "movement": "bike",
+                "distanceM": 30000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-cycling-century-cadence-intervals",
+        "name": "Century Ride Base Builder · Cadence intervals",
+        "category": "CYCLING",
+        "description": "Leg-speed work: 2-minute spins at a high but smooth cadence with easy spinning between. Stay seated, relaxed and in control; this is not a power effort. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-cycling-century",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Cadence intervals",
+            "format": "INTERVALS",
+            "scoreType": "EACH_ROUND_REPS",
+            "rounds": 6,
+            "intervalSec": 120,
+            "restBetweenRoundsSec": 120,
+            "note": "High, smooth cadence; easy spin between.",
+            "items": [
+              {
+                "movement": "cadence_spin",
+                "durationSec": 120
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-cycling-century-endurance-ride",
+        "name": "Century Ride Base Builder · Long endurance ride",
+        "category": "CYCLING",
+        "description": "The weekly long ride, built gradually toward century distance. Ride at a steady endurance effort, eat and drink early and check your bike fit. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-cycling-century",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Long endurance ride",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Steady endurance effort; eat and drink early.",
+            "items": [
+              {
+                "movement": "bike",
+                "distanceM": 50000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-cycling-century-recovery-spin",
+        "name": "Century Ride Base Builder · Recovery spin",
+        "category": "CYCLING",
+        "description": "Very easy 30-minute spin to aid recovery. Light gears, no hard efforts. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-cycling-century",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Recovery spin",
+            "format": "ENDURANCE",
+            "scoreType": "TIME",
+            "note": "Very easy; light gears only.",
+            "items": [
+              {
+                "movement": "bike_recovery_spin",
+                "durationSec": 1800
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-cycling-century-threshold-intervals",
+        "name": "Century Ride Base Builder · Century event ride",
+        "category": "CYCLING",
+        "description": "Event day: ride your century at a steady, sustainable effort. Eat and drink early and often, and keep the first hour easy. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-cycling-century",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Century event ride",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Steady effort; fuel early and often.",
+            "items": [
+              {
+                "movement": "bike",
+                "distanceM": 161000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-cycling-century",
+        "name": "Century Ride Base Builder",
+        "description": "A progressive cycling plan combining aerobic rides, cadence, recovery, and event preparation. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "OTHER",
+        "level": "INTERMEDIATE",
+        "weeks": 12,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-cycling-century-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 8",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 8",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 8",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 8",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w9-s1",
+            "week": 9,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 9",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w9-s2",
+            "week": 9,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 9",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w9-s3",
+            "week": 9,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 9",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w9-s4",
+            "week": 9,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 9",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w10-s1",
+            "week": 10,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 10",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w10-s2",
+            "week": 10,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 10",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w10-s3",
+            "week": 10,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 10",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w10-s4",
+            "week": 10,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 10",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w11-s1",
+            "week": 11,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 11",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w11-s2",
+            "week": 11,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 11",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w11-s3",
+            "week": 11,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 11",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w11-s4",
+            "week": 11,
+            "index": 4,
+            "workoutId": "wk-cycling-century-recovery-spin",
+            "title": "Recovery spin · Week 11",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-cycling-century-w12-s1",
+            "week": 12,
+            "index": 1,
+            "workoutId": "wk-cycling-century-aerobic-base-ride",
+            "title": "Aerobic base ride · Week 12",
+            "notes": "Taper: ride 45-60 min easy with a few 1-minute cadence lifts.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-cycling-century-w12-s2",
+            "week": 12,
+            "index": 2,
+            "workoutId": "wk-cycling-century-cadence-intervals",
+            "title": "Cadence intervals · Week 12",
+            "notes": "Taper: 3 short cadence efforts with full recovery; stay fresh.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-cycling-century-w12-s3",
+            "week": 12,
+            "index": 3,
+            "workoutId": "wk-cycling-century-endurance-ride",
+            "title": "Long endurance ride · Week 12",
+            "notes": "Taper: short easy ride; check your bike, kit and nutrition plan.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-cycling-century-w12-s4",
+            "week": 12,
+            "index": 4,
+            "workoutId": "wk-cycling-century-threshold-intervals",
+            "title": "Century event ride · Week 12",
+            "notes": "Event day: ride the century at a steady, sustainable effort; eat and drink early and often.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

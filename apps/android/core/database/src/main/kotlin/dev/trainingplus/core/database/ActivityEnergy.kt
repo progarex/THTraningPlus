@@ -13,6 +13,7 @@ fun LiveTrackRow.energyEstimate(): EnergyEstimate =
             sport,
             movingMs?.takeIf { it > 0 }?.div(1000),
             profileSnapshotPayload?.let { LibraryJson.decodeFromString<LocalProfile>(it) },
+            distanceM = distanceM,
         )
 
 fun LiveTrackRow.freezeEnergyEstimate(): LiveTrackRow =

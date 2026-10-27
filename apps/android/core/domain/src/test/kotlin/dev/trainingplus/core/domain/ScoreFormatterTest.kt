@@ -36,25 +36,25 @@ class ScoreFormatterTest {
     fun `all thirteen score types in English and Spanish`() {
         val cases =
             listOf(
-                Triple(ScoreType.TIME, PerformedScore.Time(65), "1:05" to "1:05"),
+                Triple(ScoreType.TIME, PerformedScore.Time(65), "01:05" to "01:05"),
                 Triple(ScoreType.TIME_OR_REPS, PerformedScore.Capped(false, reps = 30), "30 reps (cap)" to "30 repeticiones (límite)"),
                 Triple(ScoreType.ROUNDS_REPS, PerformedScore.RoundsReps(4, 2), "4 rounds + 2 reps" to "4 rondas + 2 repeticiones"),
                 Triple(ScoreType.ROUNDS, PerformedScore.Count(4), "4 rounds" to "4 rondas"),
                 Triple(ScoreType.REPS, PerformedScore.Count(30), "30 reps" to "30 repeticiones"),
                 Triple(ScoreType.LOAD, PerformedScore.Load(50.5), "50.5 kg" to "50,5 kg"),
                 Triple(ScoreType.LOAD_SETS, PerformedScore.LoadSets(listOf(40.0, 50.0)), "40 kg / 50 kg" to "40 kg / 50 kg"),
-                Triple(ScoreType.DISTANCE, PerformedScore.Distance(1000.0), "1000 m" to "1000 m"),
+                Triple(ScoreType.DISTANCE, PerformedScore.Distance(1000.0), "1.00 km" to "1,00 km"),
                 Triple(
                     ScoreType.DISTANCE_TIME,
                     PerformedScore.DistanceTime(1000.0, 300),
-                    "1000 m / 5:00 / 5:00/km" to "1000 m / 5:00 / 5:00/km",
+                    "1.00 km / 05:00 / 05:00/km" to "1,00 km / 05:00 / 05:00/km",
                 ),
                 Triple(ScoreType.CALORIES, PerformedScore.Count(20), "20 calories" to "20 calorías"),
                 Triple(ScoreType.EACH_ROUND_REPS, PerformedScore.RoundReps(listOf(3, 4)), "3 / 4 = 7 reps" to "3 / 4 = 7 repeticiones"),
                 Triple(
                     ScoreType.EACH_ROUND_TIME,
                     PerformedScore.RoundTimes(listOf(60, 80)),
-                    "1:00 / 1:20 (avg 1:10)" to "1:00 / 1:20 (media 1:10)",
+                    "01:00 / 01:20 (avg 01:10)" to "01:00 / 01:20 (media 01:10)",
                 ),
                 Triple(ScoreType.COMPLETION, PerformedScore.Completion(true), "Done" to "Completado"),
             )
@@ -72,7 +72,7 @@ class ScoreFormatterTest {
     fun `loads convert to pounds and capped finish uses clock`() {
         assertEquals("100 lb", ScoreFormatter.score(PerformedScore.Load(45.359237), pounds = true))
         assertEquals("100 lb / 200 lb", ScoreFormatter.score(PerformedScore.LoadSets(listOf(45.359237, 90.718474)), pounds = true))
-        assertEquals("1:05", ScoreFormatter.score(PerformedScore.Capped(true, seconds = 65), spanish = true))
+        assertEquals("01:05", ScoreFormatter.score(PerformedScore.Capped(true, seconds = 65), spanish = true))
         assertEquals("Sin completar", ScoreFormatter.score(PerformedScore.Completion(false), spanish = true))
     }
 

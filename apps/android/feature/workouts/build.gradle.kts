@@ -1,4 +1,4 @@
-﻿import java.net.URI
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -11,12 +11,21 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
+    implementation(project(":core:featureflags"))
     implementation(project(":feature:gps"))
     implementation(project(":feature:share"))
+    implementation(project(":feature:competition"))
+    implementation(project(":feature:support"))
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)
     implementation(libs.activity.compose)
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.tesseract)
+    implementation("com.google.guava:guava:33.3.1-android")
     testImplementation(libs.junit4)
 }
 

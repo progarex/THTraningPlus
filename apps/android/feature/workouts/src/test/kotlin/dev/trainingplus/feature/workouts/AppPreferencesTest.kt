@@ -1,6 +1,11 @@
 package dev.trainingplus.feature.workouts
 
+import dev.trainingplus.core.designsystem.BackdropPreset
+import dev.trainingplus.core.designsystem.OpenTrainingPalette
+import dev.trainingplus.core.designsystem.OpenTrainingTextScale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppPreferencesTest {
@@ -38,5 +43,73 @@ class AppPreferencesTest {
     @Test(expected = IllegalArgumentException::class)
     fun unknownSettingEditsAreRejected() {
         AppPreferences().update("workouts", "[]")
+    }
+
+    @Test
+    fun existingSettingsWithoutAppearanceKeysDecodeToRefreshDefaults() {
+        val preferences = AppPreferences.decode("""{"unit":"lb","theme":"light","shareStudioGps":{"layout":"ROUTE"}}""")
+        assertEquals(OpenTrainingPalette.SIGNAL_ORANGE, preferences.paletteChoice)
+        assertEquals(OpenTrainingTextScale.STANDARD, preferences.textScale)
+        assertNull(preferences.backdrop)
+        assertEquals("signal", preferences.palette)
+        assertEquals("standard", preferences.textSize)
+        assertEquals(BackdropPreset.NONE_KEY, preferences.background)
+    }
+
+    @Test
+    fun appearanceEditsMapToDesignSystemChoices() {
+        val preferences =
+            AppPreferences()
+                .update("palette", "ultraviolet")
+                .update("textSize", "large")
+                .update("background", "prism")
+        assertEquals(OpenTrainingPalette.ULTRAVIOLET, preferences.paletteChoice)
+        assertEquals(OpenTrainingTextScale.LARGE, preferences.textScale)
+        assertEquals(BackdropPreset.PRISM_GRID, preferences.backdrop)
+        assertNull(preferences.update("background", "none").backdrop)
+        for (palette in OpenTrainingPalette.entries) {
+            assertEquals(palette, AppPreferences().update("palette", palette.key).paletteChoice)
+        }
+        for (scale in OpenTrainingTextScale.entries) {
+            assertEquals(scale, AppPreferences().update("textSize", scale.key).textScale)
+        }
+        for (preset in BackdropPreset.entries) {
+            assertEquals(preset, AppPreferences().update("background", preset.key).backdrop)
+        }
+    }
+
+    @Test
+    fun resetAppearanceKeepsUnitLanguageShareStudioAndUnknownKeys() {
+        val stored =
+            AppPreferences.decode(
+                """{"unit":"lb","locale":"es","theme":"light","palette":"volt","textSize":"compact",""" +
+                    """"background":"none","shareStudioWod":{"layout":"SCORE_HERO"},"future":42}""",
+            )
+        val reset = stored.resetAppearance()
+        assertEquals("lb", reset.unit)
+        assertEquals("es", reset.locale)
+        assertEquals("dark", reset.theme)
+        assertEquals(OpenTrainingPalette.Default, reset.paletteChoice)
+        assertEquals(OpenTrainingTextScale.Default, reset.textScale)
+        assertNull(reset.backdrop)
+        assertEquals(stored.values.getValue("shareStudioWod"), reset.values.getValue("shareStudioWod"))
+        assertEquals("42", reset.values.getValue("future").toString())
+        for (key in AppPreferences.APPEARANCE_KEYS) assertFalse(key in reset.values)
+        assertEquals(reset, AppPreferences.decode(reset.values.toString()))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unsupportedPaletteEditsAreRejected() {
+        AppPreferences().update("palette", "rainbow")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unsupportedStoredTextSizeFails() {
+        AppPreferences.decode("""{"textSize":"huge"}""")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unsupportedBackgroundEditsAreRejected() {
+        AppPreferences().update("background", "aurora")
     }
 }

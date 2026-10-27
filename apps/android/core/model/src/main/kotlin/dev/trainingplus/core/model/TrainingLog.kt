@@ -15,6 +15,8 @@ data class LocalProfile(
     val ageAsOf: String? = null,
     val heightCm: Double? = null,
     val trainingIntensity: TrainingIntensity? = null,
+    /** Optional ISO birthdate from the calendar picker; [ageYears] and [ageAsOf] are derived from it on save. */
+    val birthDate: String? = null,
 ) {
     init {
         require(name.trim().length in 1..80) { "Enter a name (1-80 characters)." }
@@ -28,6 +30,11 @@ data class LocalProfile(
         require(ageAsOf == null || runCatching { java.time.LocalDate.parse(ageAsOf) }.isSuccess) {
             "Age date must use YYYY-MM-DD."
         }
+        require(
+            birthDate == null ||
+                runCatching { java.time.LocalDate.parse(birthDate) }.getOrNull()
+                    ?.let { it <= java.time.LocalDate.now().plusDays(1) } == true,
+        ) { "Birthdate must be a past date (YYYY-MM-DD)." }
     }
 }
 
@@ -90,8 +97,15 @@ data class LogDraft(
     val startedAt: Long? = null,
     val endedAt: Long? = null,
     val zoneId: String? = null,
+    /** Legacy decimal minutes from drafts saved before the MM:SS entry; read only when [performedDuration] is blank. */
     val performedDurationMinutes: String = "",
+    /** Performed session time as time digits (e.g. "4530" = 45:30, "10930" = 01:09:30). */
+    val performedDuration: String = "",
     val clubProvenance: ClubProvenance? = workout.clubProvenance,
+    val competitionAttemptId: String? = null,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val programContext: ProgramContext? = null,
 ) {
     init {
         require(clubProvenance == workout.clubProvenance) { "Draft club attribution must match its workout snapshot." }
@@ -122,6 +136,10 @@ data class TrainingResult(
     val energyEstimate: EnergyEstimate? = null,
     val performedDurationSec: Long? = null,
     val clubProvenance: ClubProvenance? = workout.clubProvenance,
+    val competitionAttemptId: String? = null,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val programContext: ProgramContext? = null,
 ) {
     init {
         require(clubProvenance == workout.clubProvenance) { "Result club attribution must match its workout snapshot." }

@@ -34,6 +34,7 @@ class EnergyEstimateUiTest {
             }
         }
         compose.onNodeWithTag("energy-amount").assertTextEquals("123 kcal")
+        compose.onNodeWithText("Calories").assertIsDisplayed()
         compose.onNodeWithText("Estimated energy").assertDoesNotExist()
         compose.onNodeWithText("1800", substring = true).assertDoesNotExist()
         compose.onNodeWithText("150", substring = true).assertDoesNotExist()
@@ -57,6 +58,7 @@ class EnergyEstimateUiTest {
             }
         }
         compose.onNodeWithTag("energy-amount").assertTextEquals("70 kcal")
+        compose.onNodeWithText("Calor\u00edas").assertIsDisplayed()
         compose.onNodeWithTag("energy-short-explanation").assertDoesNotExist()
         compose.onNodeWithTag("energy-information").performClick()
         compose.onNodeWithTag("energy-short-explanation").assertTextEquals(

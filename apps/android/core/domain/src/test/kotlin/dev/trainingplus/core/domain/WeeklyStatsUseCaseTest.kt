@@ -51,4 +51,17 @@ class WeeklyStatsUseCaseTest {
         assertEquals(-100.0, WeeklyStatsUseCase.delta(0.0, 2.0).percent)
         assertThrows(IllegalArgumentException::class.java) { WeeklyStatsUseCase.delta(Double.NaN, 0.0) }
     }
+
+    @Test fun allRollingRangesHaveExactInclusiveDaysAndEqualAdjacentComparison() {
+        for (today in listOf(LocalDate.of(2026, 1, 2), LocalDate.of(2024, 3, 1))) {
+            for (days in listOf(7, 30, 90)) {
+                val periods = WeeklyStatsUseCase.rollingPeriods(today, days)
+                assertEquals(days.toLong(), java.time.temporal.ChronoUnit.DAYS.between(periods.current.start, periods.current.end) + 1)
+                assertEquals(days.toLong(), java.time.temporal.ChronoUnit.DAYS.between(periods.previous.start, periods.previous.end) + 1)
+                assertEquals(today, periods.current.end)
+                assertEquals(periods.current.start.minusDays(1), periods.previous.end)
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) { WeeklyStatsUseCase.rollingPeriods(wednesday, 8) }
+    }
 }

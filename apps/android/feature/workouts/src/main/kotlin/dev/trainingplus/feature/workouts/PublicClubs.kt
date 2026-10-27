@@ -1,5 +1,7 @@
 package dev.trainingplus.feature.workouts
 
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
+
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -70,7 +72,10 @@ object PublicClubCodec {
 
     fun detail(body: String): PublicClub = club(json.parseToJsonElement(body).jsonObject, requireListed = false)
 
-    internal fun club(value: JsonObject, requireListed: Boolean = true): PublicClub {
+    internal fun club(
+        value: JsonObject,
+        requireListed: Boolean = true,
+    ): PublicClub {
         fun text(key: String) = value.getValue(key).jsonPrimitive.also { require(it.isString) }.content
         val id = text("id")
         require(UUID.fromString(id).toString().equals(id, ignoreCase = true))

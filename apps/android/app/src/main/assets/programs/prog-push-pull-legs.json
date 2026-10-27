@@ -1,0 +1,849 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-push-pull-legs-primary-lift-session",
+        "name": "Push/Pull/Legs Hypertrophy · Push A",
+        "category": "BODYBUILDING",
+        "description": "Pressing day: bench press, strict press and dips for 4 sets of 8-10. Use moderate loads, keep 1-3 reps in reserve and rest about 2 min between sets. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Push A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Keep 1-3 reps in reserve; rest about 2 min.",
+            "items": [
+              {
+                "movement": "bench_press",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              },
+              {
+                "movement": "strict_press",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 20,
+                  "male": 30
+                }
+              },
+              {
+                "movement": "parallel_bar_dip",
+                "reps": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-push-pull-legs-secondary-lift-session",
+        "name": "Push/Pull/Legs Hypertrophy · Pull A",
+        "category": "BODYBUILDING",
+        "description": "Pulling day: barbell rows, pull-ups and curls for 4 sets. Keep your back flat on the row, use a band to scale pull-ups and control every lowering phase. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Pull A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Controlled lowering; scale pull-ups with a band.",
+            "items": [
+              {
+                "movement": "barbell_row",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 50
+                }
+              },
+              {
+                "movement": "pull_up",
+                "reps": 6
+              },
+              {
+                "movement": "barbell_curl",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 12,
+                  "male": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-push-pull-legs-volume-and-accessory-session",
+        "name": "Push/Pull/Legs Hypertrophy · Legs A",
+        "category": "BODYBUILDING",
+        "description": "Squat-focused leg day: back squats, walking lunges and sit-ups for 4 sets. Steady tempo, comfortable depth and 2 reps in reserve on the squat. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Legs A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Steady tempo; 2 reps in reserve on the squat.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 40,
+                  "male": 60
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 12
+              },
+              {
+                "movement": "sit_up",
+                "reps": 15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-push-pull-legs-technique-and-deload-session",
+        "name": "Push/Pull/Legs Hypertrophy · Push B",
+        "category": "BODYBUILDING",
+        "description": "Second pressing day: strict press, close-grip bench press and push-ups for 4 sets of 8-12 at moderate effort. Smooth reps with 1-3 reps in reserve. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Push B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Moderate effort; 1-3 reps in reserve.",
+            "items": [
+              {
+                "movement": "strict_press",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 20,
+                  "male": 32.5
+                }
+              },
+              {
+                "movement": "close_grip_bench_press",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "push_up",
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-push-pull-legs-strength-progression-session",
+        "name": "Push/Pull/Legs Hypertrophy · Pull B",
+        "category": "BODYBUILDING",
+        "description": "Second pulling day: lat pulldowns, cable rows and back extensions for 4 sets of 10-12. Focus on controlled back work and grip; avoid grinding reps. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Pull B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Pause briefly at the end of each pull.",
+            "items": [
+              {
+                "movement": "lat_pulldown",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              },
+              {
+                "movement": "cable_row",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              },
+              {
+                "movement": "back_extension",
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-push-pull-legs-hypertrophy-session",
+        "name": "Push/Pull/Legs Hypertrophy · Legs B",
+        "category": "BODYBUILDING",
+        "description": "Hinge-focused leg day: Romanian deadlifts, leg press and walking lunges for 4 sets of 10-12 at a moderate, repeatable effort. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Legs B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Neutral back on every hinge; moderate effort.",
+            "items": [
+              {
+                "movement": "romanian_deadlift",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              },
+              {
+                "movement": "leg_press",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 60,
+                  "male": 100
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-push-pull-legs-training-max-check",
+        "name": "Push/Pull/Legs Hypertrophy · Legs deload",
+        "category": "BODYBUILDING",
+        "description": "Final-week deload for the legs: two easy sets of squats and Romanian deadlifts at light loads. Move well and finish fresh. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-push-pull-legs",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Legs deload",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 2,
+            "note": "Deload: about half the usual sets at light loads.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "romanian_deadlift",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-push-pull-legs",
+        "name": "Push/Pull/Legs Hypertrophy",
+        "description": "A structured resistance plan using repeatable sets, conservative progression, and periodic lighter training. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "STRENGTH",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 6,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-push-pull-legs-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 1",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 1",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 1",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 1",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w1-s5",
+            "week": 1,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 1",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w1-s6",
+            "week": 1,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 1",
+            "notes": "Legs: moderate squat and lunge volume, then recover.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 2",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 2",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 2",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 2",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w2-s5",
+            "week": 2,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 2",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w2-s6",
+            "week": 2,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 2",
+            "notes": "Legs: moderate squat and lunge volume, then recover.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 3",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 3",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 3",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 3",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w3-s5",
+            "week": 3,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 3",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w3-s6",
+            "week": 3,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 3",
+            "notes": "Legs: moderate squat and lunge volume, then recover.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 4",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 4",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 4",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 4",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w4-s5",
+            "week": 4,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 4",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w4-s6",
+            "week": 4,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 4",
+            "notes": "Legs: moderate squat and lunge volume, then recover. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 5",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 5",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 5",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 5",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w5-s5",
+            "week": 5,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 5",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w5-s6",
+            "week": 5,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 5",
+            "notes": "Legs: moderate squat and lunge volume, then recover.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 6",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 6",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 6",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 6",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w6-s5",
+            "week": 6,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 6",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w6-s6",
+            "week": 6,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 6",
+            "notes": "Legs: moderate squat and lunge volume, then recover.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 7",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 7",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 7",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 7",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w7-s5",
+            "week": 7,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 7",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w7-s6",
+            "week": 7,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-hypertrophy-session",
+            "title": "Legs B · Week 7",
+            "notes": "Legs: moderate squat and lunge volume, then recover.",
+            "suggestedDayOfWeek": "SATURDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-push-pull-legs-primary-lift-session",
+            "title": "Push A · Week 8",
+            "notes": "Push: horizontal/vertical press, moderate accessory volume. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-push-pull-legs-secondary-lift-session",
+            "title": "Pull A · Week 8",
+            "notes": "Pull: row/pull-up pattern and controlled posterior-chain work. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "TUESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-push-pull-legs-volume-and-accessory-session",
+            "title": "Legs A · Week 8",
+            "notes": "Legs: squat pattern, unilateral work, and trunk stability. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-push-pull-legs-technique-and-deload-session",
+            "title": "Push B · Week 8",
+            "notes": "Push: moderate repetitions, keep 1–3 reps in reserve. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "THURSDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w8-s5",
+            "week": 8,
+            "index": 5,
+            "workoutId": "wk-push-pull-legs-strength-progression-session",
+            "title": "Pull B · Week 8",
+            "notes": "Pull: controlled back work and grip; avoid grinding reps. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-push-pull-legs-w8-s6",
+            "week": 8,
+            "index": 6,
+            "workoutId": "wk-push-pull-legs-training-max-check",
+            "title": "Legs deload · Week 8",
+            "notes": "Legs: moderate squat and lunge volume, then recover. Deload: reduce sets by about one third.",
+            "suggestedDayOfWeek": "SATURDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

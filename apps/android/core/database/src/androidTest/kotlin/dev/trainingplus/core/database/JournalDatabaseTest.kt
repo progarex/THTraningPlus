@@ -39,7 +39,7 @@ class JournalDatabaseTest {
             db.library().markImported(LibraryMetadataRow("bundled", 1))
         }
         JournalDatabase.open(context, name).use { db ->
-            assertEquals(10, db.openHelper.readableDatabase.version)
+            assertEquals(11, db.openHelper.readableDatabase.version)
             assertEquals("""{"locale":"es"}""", db.settings().read())
             assertEquals("movement", db.library().movements().single().payload)
             assertEquals("workout", db.library().workouts().single().payload)
@@ -48,7 +48,7 @@ class JournalDatabaseTest {
     }
 
     @Test
-    fun versionNineFileIsWipedIncludingUnknownTablesAndUsableAtTen() {
+    fun versionNineFileIsWipedIncludingUnknownTablesAndUsableAtEleven() {
         assertDestructiveReset(9)
     }
 
@@ -68,7 +68,7 @@ class JournalDatabaseTest {
             db.version = version
         }
         JournalDatabase.open(context, name).use { db ->
-            assertEquals(10, db.openHelper.readableDatabase.version)
+            assertEquals(11, db.openHelper.readableDatabase.version)
             assertNull(db.settings().read())
             assertNull(db.library().seedVersion())
             assertTrue(db.library().workouts().isEmpty())

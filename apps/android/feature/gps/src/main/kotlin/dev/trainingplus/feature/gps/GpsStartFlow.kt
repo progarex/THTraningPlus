@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +54,7 @@ import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.model.LibraryWorkout
 import kotlinx.coroutines.delay
 import java.util.Locale
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 private tailrec fun Context.activity(): Activity? =
     when (this) {

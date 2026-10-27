@@ -1,5 +1,7 @@
 package dev.trainingplus.feature.workouts
 
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
+
 import dev.trainingplus.core.model.ClubLogoSnapshot
 import dev.trainingplus.core.model.ClubProvenance
 import dev.trainingplus.core.model.LibraryJson
@@ -21,13 +23,17 @@ data class ClubWod(
     val version: String,
     val workout: LibraryWorkout,
 ) {
-    fun forLogging(club: PublicClub, logo: ClubLogoSnapshot?): LibraryWorkout {
+    fun forLogging(
+        club: PublicClub,
+        logo: ClubLogoSnapshot?,
+    ): LibraryWorkout {
         require(club.id == clubId)
         require(!club.hasLogo || logo != null) { "Download the authorized club logo before logging." }
-        val provenance = ClubProvenance(
-            club.id, club.name, id, date, club.version, version, workout.id,
-            if (club.hasLogo) "/clubs/${club.id}/logo" else null, logo.takeIf { club.hasLogo },
-        )
+        val provenance =
+            ClubProvenance(
+                club.id, club.name, id, date, club.version, version, workout.id,
+                if (club.hasLogo) "/clubs/${club.id}/logo" else null, logo.takeIf { club.hasLogo },
+            )
         return workout.copy(
             id = "club-$clubId-$id-$version",
             clubProvenance = provenance,
@@ -36,6 +42,7 @@ data class ClubWod(
 }
 
 data class ClubWodPage(val items: List<ClubWod>, val nextCursor: String?)
+
 data class TodayClubWods(val club: PublicClub?, val date: String?, val items: List<ClubWod>)
 
 object ClubWodCodec {
@@ -43,6 +50,7 @@ object ClubWodCodec {
         body.getValue("items").jsonArray.mapNotNull { element ->
             val value = element.jsonObject
             if (value.getValue("status").jsonPrimitive.content != "PUBLISHED") return@mapNotNull null
+
             fun text(key: String) = value.getValue(key).jsonPrimitive.also { require(it.isString) }.content
             val workout = LibraryJson.decodeFromString<LibraryWorkout>(value.getValue("workout").toString())
             require(workout.clubProvenance == null) { "Unexpected remote attribution" }
@@ -53,17 +61,24 @@ object ClubWodCodec {
                 text("date").also { LocalDate.parse(it) },
                 text("title").also { require(it.length in 1..120) },
                 text("notes").also { require(it.length <= 4000) },
-                text("version").also { require(it.length in 1..100) }, workout,
+                text("version").also { require(it.length in 1..100) },
+                workout,
             )
         }.also { require(it.map(ClubWod::id).distinct().size == it.size) }
 
-    fun page(body: String, clubId: String, from: String, to: String): ClubWodPage {
+    fun page(
+        body: String,
+        clubId: String,
+        from: String,
+        to: String,
+    ): ClubWodPage {
         val value = Json.parseToJsonElement(body).jsonObject
         val items = items(value)
         require(items.all { it.clubId == clubId && it.date in from..to })
-        val cursor = value.getValue("nextCursor").let {
-            if (it == JsonNull) null else it.jsonPrimitive.content.also { token -> UUID.fromString(token) }
-        }
+        val cursor =
+            value.getValue("nextCursor").let {
+                if (it == JsonNull) null else it.jsonPrimitive.content.also { token -> UUID.fromString(token) }
+            }
         return ClubWodPage(items, cursor)
     }
 
@@ -77,7 +92,12 @@ object ClubWodCodec {
         return TodayClubWods(club, date, items)
     }
 
-    fun path(clubId: String, from: String, to: String, cursor: String? = null): String {
+    fun path(
+        clubId: String,
+        from: String,
+        to: String,
+        cursor: String? = null,
+    ): String {
         UUID.fromString(clubId)
         val start = LocalDate.parse(from)
         val end = LocalDate.parse(to)

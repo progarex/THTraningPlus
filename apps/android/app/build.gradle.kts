@@ -9,12 +9,12 @@ plugins {
 
 android {
     namespace = "dev.trainingplus"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.trainingplus.journal"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 2
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -66,6 +66,7 @@ dependencies {
     implementation(project(":feature:gps"))
     implementation(project(":feature:share"))
     implementation(project(":feature:community"))
+    implementation(project(":feature:support"))
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     val composeBom = platform(libs.compose.bom)
@@ -91,4 +92,6 @@ dependencies {
     androidTestImplementation(libs.play.location)
     androidTestImplementation(libs.uiautomator)
     androidTestImplementation(project(":core:domain"))
+    androidTestImplementation(project(":core:featureflags"))
+    androidTestImplementation(project(":feature:competition"))
 }

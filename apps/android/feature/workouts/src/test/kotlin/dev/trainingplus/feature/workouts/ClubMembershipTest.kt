@@ -19,10 +19,20 @@ class ClubMembershipTest {
     private class Fake(private val responses: MutableMap<String, ArrayDeque<AccountHttpResponse>>) : AccountTransport {
         val calls = mutableListOf<Call>()
 
-        override fun request(method: String, path: String, body: ByteArray?, authorization: String?) =
-            conditional(method, path, body, authorization, null)
+        override fun request(
+            method: String,
+            path: String,
+            body: ByteArray?,
+            authorization: String?,
+        ) = conditional(method, path, body, authorization, null)
 
-        override fun conditional(method: String, path: String, body: ByteArray?, authorization: String?, version: String?): AccountHttpResponse {
+        override fun conditional(
+            method: String,
+            path: String,
+            body: ByteArray?,
+            authorization: String?,
+            version: String?,
+        ): AccountHttpResponse {
             calls += Call(method, path, body?.toString(Charsets.UTF_8), authorization, version)
             return responses["$method $path"]?.removeFirstOrNull() ?: AccountHttpResponse(500)
         }
@@ -32,9 +42,10 @@ class ClubMembershipTest {
         val map = mutableMapOf<String, ArrayDeque<AccountHttpResponse>>()
         responses.forEach { (key, value) -> map.getOrPut(key) { ArrayDeque() }.addLast(value) }
         val fake = Fake(map)
-        val store = MemoryAccountTokenStore().apply {
-            write(PasswordAccount("a".repeat(40), userId, "athlete.one", Long.MAX_VALUE, "r".repeat(43)))
-        }
+        val store =
+            MemoryAccountTokenStore().apply {
+                write(PasswordAccount("a".repeat(40), userId, "athlete.one", Long.MAX_VALUE, "r".repeat(43)))
+            }
         return PasswordAccountClient(fake, store) to fake
     }
 
@@ -48,18 +59,28 @@ class ClubMembershipTest {
     ) = """{"id":"$id","clubId":"$club","userId":"$user","username":"athlete.one","status":"$status","message":null,
         "createdAt":"$created","decidedAt":null,"retryAt":${retryAt?.let { "\"$it\"" } ?: "null"},"version":"AAAAAAAAB1E="}"""
 
-    private fun me(role: String = "MEMBER", favourite: String? = null, owned: List<String> = emptyList(), version: String = "AAAAAAAAC1E=") =
-        """{"id":"$userId","username":"athlete.one","displayName":"Athlete","role":"$role","mustChangePassword":false,
+    private fun me(
+        role: String = "MEMBER",
+        favourite: String? = null,
+        owned: List<String> = emptyList(),
+        version: String = "AAAAAAAAC1E=",
+    ) = """{"id":"$userId","username":"athlete.one","displayName":"Athlete","role":"$role","mustChangePassword":false,
         "favouriteClubId":${favourite?.let { "\"$it\"" } ?: "null"},"enabled":true,"version":"$version","memberships":[],
         "ownedClubs":[${owned.joinToString(",") { "{\"id\":\"$it\",\"name\":\"Owned\"}" }}]}"""
 
-    private fun snapshot(vararg items: String, role: String = "MEMBER", owned: List<String> = emptyList()) =
-        ClubMembershipSnapshot(
-            ClubMembershipCodec.profile(me(role, owned = owned)),
-            ClubMembershipCodec.memberships("""{"items":[${items.joinToString(",")}],"nextCursor":null}"""),
-        )
+    private fun snapshot(
+        vararg items: String,
+        role: String = "MEMBER",
+        owned: List<String> = emptyList(),
+    ) = ClubMembershipSnapshot(
+        ClubMembershipCodec.profile(me(role, owned = owned)),
+        ClubMembershipCodec.memberships("""{"items":[${items.joinToString(",")}],"nextCursor":null}"""),
+    )
 
-    private fun expectFailure(expected: MembershipFailure, block: () -> Unit): MembershipException {
+    private fun expectFailure(
+        expected: MembershipFailure,
+        block: () -> Unit,
+    ): MembershipException {
         try {
             block()
         } catch (error: MembershipException) {
@@ -78,8 +99,10 @@ class ClubMembershipTest {
         assertFalse(ClubMembershipCodec.validHandle("has space"))
         assertFalse(ClubMembershipCodec.validHandle("a".repeat(21)))
         assertEquals("""{"handle":"athlete.one"}""", ClubMembershipCodec.requestBody(" Athlete.One", "   ").toString(Charsets.UTF_8))
-        assertEquals("""{"handle":"athlete.one","message":"Hi coach"}""",
-            ClubMembershipCodec.requestBody("athlete.one", " Hi coach ").toString(Charsets.UTF_8))
+        assertEquals(
+            """{"handle":"athlete.one","message":"Hi coach"}""",
+            ClubMembershipCodec.requestBody("athlete.one", " Hi coach ").toString(Charsets.UTF_8),
+        )
         expectFailure(MembershipFailure.VALIDATION) { ClubMembershipCodec.requestBody("athlete.one", "x".repeat(1001)) }
         expectFailure(MembershipFailure.VALIDATION) { ClubMembershipCodec.requestBody("x", "") }
         assertEquals("""{"clubId":null}""", ClubMembershipCodec.favouriteBody(null).toString(Charsets.UTF_8))
@@ -95,23 +118,30 @@ class ClubMembershipTest {
         assertEquals("""{"handle":"athlete.one","message":"Let me in"}""", call.body)
         assertTrue(call.authorization!!.startsWith("Bearer "))
 
-        val (wrong, _) = client("POST /clubs/$clubId/membership-requests" to AccountHttpResponse(201, membership("PENDING", club = otherClub)))
+        val (wrong, _) =
+            client(
+                "POST /clubs/$clubId/membership-requests" to AccountHttpResponse(201, membership("PENDING", club = otherClub)),
+            )
         expectFailure(MembershipFailure.INVALID_RESPONSE) { ClubMembershipApi(wrong).requestJoin(clubId, "athlete.one", "") }
         val (approved, _) = client("POST /clubs/$clubId/membership-requests" to AccountHttpResponse(201, membership("APPROVED")))
         expectFailure(MembershipFailure.INVALID_RESPONSE) { ClubMembershipApi(approved).requestJoin(clubId, "athlete.one", "") }
     }
 
     @Test fun joinConflictsAndRateLimitsAreExplicit() {
-        fun problem(status: Int, code: String, retry: Long? = null) =
-            AccountHttpResponse(status, """{"type":"about:blank","title":"x","status":$status,"code":"$code","traceId":"t"}""", retry)
-        val cases = listOf(
-            problem(409, "COOLDOWN_ACTIVE") to MembershipFailure.COOLDOWN_ACTIVE,
-            problem(409, "HANDLE_TAKEN") to MembershipFailure.HANDLE_TAKEN,
-            problem(409, "CLUB_ARCHIVED") to MembershipFailure.CLUB_ARCHIVED,
-            problem(429, "RATE_LIMITED", 60) to MembershipFailure.RATE_LIMITED,
-            problem(404, "NOT_FOUND") to MembershipFailure.NOT_FOUND,
-            AccountHttpResponse(503) to MembershipFailure.UNAVAILABLE,
-        )
+        fun problem(
+            status: Int,
+            code: String,
+            retry: Long? = null,
+        ) = AccountHttpResponse(status, """{"type":"about:blank","title":"x","status":$status,"code":"$code","traceId":"t"}""", retry)
+        val cases =
+            listOf(
+                problem(409, "COOLDOWN_ACTIVE") to MembershipFailure.COOLDOWN_ACTIVE,
+                problem(409, "HANDLE_TAKEN") to MembershipFailure.HANDLE_TAKEN,
+                problem(409, "CLUB_ARCHIVED") to MembershipFailure.CLUB_ARCHIVED,
+                problem(429, "RATE_LIMITED", 60) to MembershipFailure.RATE_LIMITED,
+                problem(404, "NOT_FOUND") to MembershipFailure.NOT_FOUND,
+                AccountHttpResponse(503) to MembershipFailure.UNAVAILABLE,
+            )
         cases.forEach { (response, expected) ->
             val (client, _) = client("POST /clubs/$clubId/membership-requests" to response)
             val error = expectFailure(expected) { ClubMembershipApi(client).requestJoin(clubId, "athlete.one", "") }
@@ -124,20 +154,29 @@ class ClubMembershipTest {
     }
 
     @Test fun loadReadsProfileThenAllMembershipsAndRejectsForeignRows() {
-        val (client, fake) = client(
-            "GET /me" to AccountHttpResponse(200, me(favourite = clubId)),
-            "GET /me/memberships" to AccountHttpResponse(200, """{"items":[${membership("REJECTED", retryAt = "2026-10-30T00:00:00Z")}],"nextCursor":null}"""),
-        )
+        val (client, fake) =
+            client(
+                "GET /me" to AccountHttpResponse(200, me(favourite = clubId)),
+                "GET /me/memberships" to
+                    AccountHttpResponse(
+                        200,
+                        """{"items":[${membership("REJECTED", retryAt = "2026-10-30T00:00:00Z")}],"nextCursor":null}""",
+                    ),
+            )
         val snapshot = ClubMembershipApi(client).load()
         assertEquals(listOf("/me", "/me/memberships"), fake.calls.map { it.path })
         assertEquals(clubId, snapshot.profile.favouriteClubId)
         assertEquals(MembershipStatus.REJECTED, snapshot.memberships.single().status)
 
-        val (foreign, _) = client(
-            "GET /me" to AccountHttpResponse(200, me()),
-            "GET /me/memberships" to AccountHttpResponse(200,
-                """{"items":[${membership("APPROVED", user = "d1c40526-b908-4f09-ac5e-682df787c812")}],"nextCursor":null}"""),
-        )
+        val (foreign, _) =
+            client(
+                "GET /me" to AccountHttpResponse(200, me()),
+                "GET /me/memberships" to
+                    AccountHttpResponse(
+                        200,
+                        """{"items":[${membership("APPROVED", user = "d1c40526-b908-4f09-ac5e-682df787c812")}],"nextCursor":null}""",
+                    ),
+            )
         expectFailure(MembershipFailure.INVALID_RESPONSE) { ClubMembershipApi(foreign).load() }
         val (broken, _) = client("GET /me" to AccountHttpResponse(200, """{"id":"nope"}"""))
         expectFailure(MembershipFailure.INVALID_RESPONSE) { ClubMembershipApi(broken).load() }
@@ -167,10 +206,15 @@ class ClubMembershipTest {
         val ended = ClubMembershipCodec.access(clubId, snapshot(membership("LEFT")), now)
         assertTrue(ended is ClubAccess.Ended && ended.canRequest && !ended.canViewFeed)
 
-        val approved = ClubMembershipCodec.access(clubId, snapshot(
-            membership("REJECTED", id = "b1c40526-b908-4f09-ac5e-682df787c801", created = "2026-01-01T00:00:00Z"),
-            membership("APPROVED", id = "b1c40526-b908-4f09-ac5e-682df787c802"),
-        ), now)
+        val approved =
+            ClubMembershipCodec.access(
+                clubId,
+                snapshot(
+                    membership("REJECTED", id = "b1c40526-b908-4f09-ac5e-682df787c801", created = "2026-01-01T00:00:00Z"),
+                    membership("APPROVED", id = "b1c40526-b908-4f09-ac5e-682df787c802"),
+                ),
+                now,
+            )
         assertTrue(approved is ClubAccess.Approved && approved.canViewFeed && approved.canFavourite && !approved.canRequest)
 
         assertEquals(ClubAccess.None, ClubMembershipCodec.access(clubId, snapshot(membership("APPROVED", club = otherClub)), now))
@@ -204,5 +248,4 @@ class ClubMembershipTest {
         val (mismatch, _) = client("PUT /me/favourite-club" to AccountHttpResponse(200, me(favourite = otherClub)))
         expectFailure(MembershipFailure.INVALID_RESPONSE) { ClubMembershipApi(mismatch).setFavourite(clubId, profile) }
     }
-
 }

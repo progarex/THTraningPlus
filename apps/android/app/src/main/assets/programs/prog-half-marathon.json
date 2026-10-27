@@ -1,0 +1,658 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-half-marathon-easy-aerobic-run",
+        "name": "Half-Marathon Builder · Easy run",
+        "category": "RUNNING",
+        "description": "Easy 5-8 km at conversational effort to build aerobic base between harder days. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-half-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Easy run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Conversational effort.",
+            "items": [
+              {
+                "movement": "easy_jog",
+                "distanceM": 6000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-half-marathon-interval-session",
+        "name": "Half-Marathon Builder · Tempo intervals",
+        "category": "RUNNING",
+        "description": "Quality day: repeats at controlled tempo (comfortably hard) with easy jog recoveries. Keep the effort sustainable and the pace even across repeats. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-half-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Tempo intervals",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Comfortably hard repeats with easy jog recoveries.",
+            "items": [
+              {
+                "movement": "tempo_run",
+                "distanceM": 6000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-half-marathon-long-endurance-run",
+        "name": "Half-Marathon Builder · Long run",
+        "category": "RUNNING",
+        "description": "The weekly long run, extended gradually toward race distance. Relaxed pace and practise your race-day hydration. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-half-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Long run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Relaxed pace; practise hydration.",
+            "items": [
+              {
+                "movement": "long_run",
+                "distanceM": 14000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-half-marathon-recovery-run",
+        "name": "Half-Marathon Builder · Recovery jog",
+        "category": "RUNNING",
+        "description": "Short, very easy recovery jog to loosen up after harder days. Replace it with rest if fatigue lingers. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-half-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Recovery jog",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Very easy; rest if fatigued.",
+            "items": [
+              {
+                "movement": "recovery_jog",
+                "distanceM": 5000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-half-marathon-tempo-or-hill-session",
+        "name": "Half-Marathon Builder · Half-marathon race",
+        "category": "RUNNING",
+        "description": "Race day: a controlled half-marathon after the taper. Start patiently, settle into an even pace and use your practised hydration plan. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-half-marathon",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Half-marathon race",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Patient start; even pacing.",
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 21100
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-half-marathon",
+        "name": "Half-Marathon Builder",
+        "description": "A gradual endurance plan with easy aerobic work and planned progression; adjust pace and distance to current capacity. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "RUNNING",
+        "level": "INTERMEDIATE",
+        "weeks": 12,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-half-marathon-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 1",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 1",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 1",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 1",
+            "notes": "Long easy run 9 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 2",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 2",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 2",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 2",
+            "notes": "Long easy run 10 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 3",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 3",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 3",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 3",
+            "notes": "Long easy run 11 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 4",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 4",
+            "notes": "Deload: 4 × 3 min controlled, with generous recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 4",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 4",
+            "notes": "Long easy run 12 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 5",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 5",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 5",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 5",
+            "notes": "Long easy run 13 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 6",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 6",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 6",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 6",
+            "notes": "Long easy run 14 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 7",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 7",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 7",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 7",
+            "notes": "Long easy run 15 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 8",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 8",
+            "notes": "Deload: 4 × 3 min controlled, with generous recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 8",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 8",
+            "notes": "Long easy run 16 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w9-s1",
+            "week": 9,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 9",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w9-s2",
+            "week": 9,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 9",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w9-s3",
+            "week": 9,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 9",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w9-s4",
+            "week": 9,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 9",
+            "notes": "Long easy run 17 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w10-s1",
+            "week": 10,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 10",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w10-s2",
+            "week": 10,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 10",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w10-s3",
+            "week": 10,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 10",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w10-s4",
+            "week": 10,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 10",
+            "notes": "Long easy run 18 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w11-s1",
+            "week": 11,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 11",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w11-s2",
+            "week": 11,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 11",
+            "notes": "Quality: 4–6 × 3–5 min at controlled tempo with easy jog recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w11-s3",
+            "week": 11,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 11",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w11-s4",
+            "week": 11,
+            "index": 4,
+            "workoutId": "wk-half-marathon-long-endurance-run",
+            "title": "Long run · Week 11",
+            "notes": "Long easy run 19 km; use a relaxed pace and extend gradually.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-half-marathon-w12-s1",
+            "week": 12,
+            "index": 1,
+            "workoutId": "wk-half-marathon-easy-aerobic-run",
+            "title": "Easy run · Week 12",
+            "notes": "Easy 5–8 km conversational run.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-half-marathon-w12-s2",
+            "week": 12,
+            "index": 2,
+            "workoutId": "wk-half-marathon-interval-session",
+            "title": "Tempo intervals · Week 12",
+            "notes": "Deload: 4 × 3 min controlled, with generous recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-half-marathon-w12-s3",
+            "week": 12,
+            "index": 3,
+            "workoutId": "wk-half-marathon-recovery-run",
+            "title": "Recovery jog · Week 12",
+            "notes": "Recovery jog 4–6 km, or rest if fatigue remains.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-half-marathon-w12-s4",
+            "week": 12,
+            "index": 4,
+            "workoutId": "wk-half-marathon-tempo-or-hill-session",
+            "title": "Half-marathon race · Week 12",
+            "notes": "Taper then complete a controlled half-marathon; start patiently and use practiced hydration.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

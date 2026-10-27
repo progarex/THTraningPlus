@@ -1,5 +1,8 @@
 package dev.trainingplus.feature.workouts
 
+import dev.trainingplus.core.designsystem.BackdropPreset
+import dev.trainingplus.core.designsystem.OpenTrainingPalette
+import dev.trainingplus.core.designsystem.OpenTrainingTextScale
 import dev.trainingplus.core.model.LibraryJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -7,14 +10,23 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
-    val unit: String get() = value("unit", "kg")
-    val theme: String get() = value("theme", "dark")
-    val locale: String get() = value("locale", "en")
+    val unit: String get() = value(UNIT, "kg")
+    val theme: String get() = value(THEME, "dark")
+    val locale: String get() = value(LOCALE, "en")
+    val palette: String get() = value(PALETTE, OpenTrainingPalette.Default.key)
+    val textSize: String get() = value(TEXT_SIZE, OpenTrainingTextScale.Default.key)
+    val background: String get() = value(BACKGROUND, BackdropPreset.NONE_KEY)
+
+    val paletteChoice: OpenTrainingPalette get() = OpenTrainingPalette.fromKey(palette)
+    val textScale: OpenTrainingTextScale get() = OpenTrainingTextScale.fromKey(textSize)
+
+    /** Screen backdrop, or null when the user chose a plain background. */
+    val backdrop: BackdropPreset? get() = BackdropPreset.fromKey(background)
 
     init {
-        require(unit in setOf("kg", "lb")) { "Unsupported load unit." }
-        require(theme in setOf("dark", "light", "system")) { "Unsupported appearance." }
-        require(locale in setOf("en", "es")) { "Unsupported language." }
+        for ((key, allowed) in ALLOWED) {
+            require(value(key, allowed.first()) in allowed) { "Unsupported setting value: $key" }
+        }
     }
 
     private fun value(
@@ -30,11 +42,34 @@ data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
         key: String,
         value: String,
     ): AppPreferences {
-        require(key in setOf("unit", "theme", "locale")) { "Unknown setting: $key" }
+        require(key in ALLOWED) { "Unknown setting: $key" }
         return AppPreferences(JsonObject(values + (key to JsonPrimitive(value))))
     }
 
+    /** Restores mode, palette, text size and background defaults; every other stored key is kept. */
+    fun resetAppearance(): AppPreferences = AppPreferences(JsonObject(values - APPEARANCE_KEYS))
+
     companion object {
+        const val UNIT = "unit"
+        const val THEME = "theme"
+        const val LOCALE = "locale"
+        const val PALETTE = "palette"
+        const val TEXT_SIZE = "textSize"
+        const val BACKGROUND = "background"
+
+        val APPEARANCE_KEYS: Set<String> = setOf(THEME, PALETTE, TEXT_SIZE, BACKGROUND)
+
+        // The first value of each list is the default.
+        private val ALLOWED: Map<String, List<String>> =
+            mapOf(
+                UNIT to listOf("kg", "lb"),
+                THEME to listOf("dark", "light", "system"),
+                LOCALE to listOf("en", "es"),
+                PALETTE to OpenTrainingPalette.entries.map { it.key },
+                TEXT_SIZE to listOf(OpenTrainingTextScale.Default.key) + OpenTrainingTextScale.entries.map { it.key },
+                BACKGROUND to listOf(BackdropPreset.NONE_KEY) + BackdropPreset.entries.map { it.key },
+            )
+
         fun decode(payload: String): AppPreferences = AppPreferences(LibraryJson.parseToJsonElement(payload).jsonObject)
     }
 }

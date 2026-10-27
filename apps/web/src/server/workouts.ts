@@ -24,7 +24,7 @@ export function validateWorkout(value: Workout): void {
   for (const block of value.blocks) {
     const allowed: Record<string, string[]> = {
       FOR_TIME: block.timeCapSec ? ['TIME', 'TIME_OR_REPS'] : ['TIME'],
-      AMRAP: ['ROUNDS_REPS', 'REPS', 'CALORIES'], EMOM: ['ROUNDS', 'COMPLETION'],
+      AMRAP: ['ROUNDS_REPS', 'REPS', 'CALORIES', 'ROUNDS'], EMOM: ['ROUNDS', 'COMPLETION'],
       TABATA: ['EACH_ROUND_REPS', 'EACH_ROUND_TIME', 'REPS'],
       INTERVALS: ['EACH_ROUND_REPS', 'EACH_ROUND_TIME', 'REPS', 'DISTANCE', 'DISTANCE_TIME', 'COMPLETION'],
       STRENGTH: ['LOAD', 'LOAD_SETS'], MAX_REPS: ['REPS'], DEATH_BY: ['ROUNDS_REPS'], ENDURANCE: ['DISTANCE', 'DISTANCE_TIME', 'TIME'],

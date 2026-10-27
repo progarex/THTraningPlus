@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- OpenTraining+ brand palette -->
-    <color name="ot_ink">#FF0B1220</color>
-    <color name="ot_ink_2">#FF16213A</color>
-    <color name="ot_ink_line">#FF24304A</color>
-    <color name="ot_signal">#FFFF5426</color>
-    <color name="ot_signal_pressed">#FFE0441A</color>
-    <color name="ot_chalk">#FFF4F5F7</color>
-    <color name="ot_white">#FFFFFFFF</color>
-    <color name="ot_volt">#FFD4FF3A</color>
-    <color name="ot_text_muted_light">#FF5B6475</color>
-    <color name="ot_text_muted_dark">#FF9AA3B5</color>
-    <color name="ot_divider_light">#FFE3E7ED</color>
+    <color name="ot_bg">#FFF6F5F2</color>
+    <color name="ot_card">#FFFFFFFF</color>
+    <color name="ot_muted">#FFECEAE5</color>
+    <color name="ot_line">#FFE4E1DB</color>
+    <color name="ot_ink">#FF111418</color>
+    <color name="ot_ink2">#FF565B63</color>
+    <color name="ot_ember">#FFC93A12</color>
+    <color name="ot_signal">@color/ot_ember</color>
     <color name="ic_launcher_background">#FF0B1220</color>
+    <color name="ot_on_ember">#FFFFFFFF</color>
+    <color name="ot_ember_soft">#FFFCE9E2</color>
+    <color name="ot_ember_ink">#FFA82F0D</color>
+    <color name="ot_up">#FF17704F</color>
+    <color name="ot_up_soft">#FFE2F2EA</color>
+    <color name="ot_down">#FF9A4A00</color>
+    <color name="ot_down_soft">#FFFBEBDD</color>
+    <color name="ot_nav">#FFFFFFFF</color>
+    <!-- Logo plus: brand only, never as a text colour -->
+    <color name="ot_brand_plus">#FFF04E23</color>
+    <color name="ot_logo_ink">#FF111418</color>
 </resources>

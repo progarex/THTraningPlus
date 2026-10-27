@@ -3,7 +3,8 @@
     <string name="secure_session">Tu sesión está cifrada en este dispositivo. Cierra sesión para eliminarla.</string>
     <string name="export_data">Exportar mis datos</string>
     <string name="delete_local">Eliminar todos los datos locales</string>
-    <string name="delete_local_confirm">¿Eliminar permanentemente tu perfil local, resultados, borradores, entrenamientos personalizados y datos GPS? Finaliza antes cualquier sesión GPS activa. No elimina tu cuenta en línea ni los archivos exportados.</string>
+    <string name="delete_local_confirm">¿Eliminar permanentemente tu perfil local, resultados, borradores, fotos escaneadas, entrenamientos personalizados, metadatos de grabaciones y GPS? Finaliza antes el GPS y las grabaciones activas. No elimina tu cuenta en línea, vídeos publicados en la galería ni archivos exportados.</string>
+    <string name="export_media_note">El JSON contiene datos de entrenamiento, no fotos escaneadas ni archivos de vídeo. Comparte los vídeos desde Grabación de competición.</string>
     <string name="delete_online">Eliminar cuenta en línea</string>
     <string name="delete_online_confirm">¿Eliminar permanentemente tu cuenta en línea y membresías? No se puede deshacer. No elimina los entrenamientos locales ni los archivos exportados.</string>
     <string name="data_cancel">Cancelar</string>

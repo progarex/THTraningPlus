@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.trainingplus." + project.path.removePrefix(":").replace(':', '.')
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

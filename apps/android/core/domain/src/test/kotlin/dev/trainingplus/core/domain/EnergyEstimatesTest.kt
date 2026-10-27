@@ -162,4 +162,37 @@ class EnergyEstimatesTest {
         assertNull(decoded.heightCm)
         assertThrows(IllegalArgumentException::class.java) { profile.copy(heightCm = Double.NaN) }
     }
+
+    @Test fun recordedRunningUsesDistanceAndSnapshotWeightNotTimeAlone() {
+        val run = EnergyEstimates.forActivity("free-run", 1800, profile, 5000.0)
+        assertEquals(400.0, run.activeKcal!!, 0.001)
+        assertEquals(440.0, run.grossKcal!!, 0.001)
+        assertEquals(5000.0, run.inputs.distanceM)
+        assertEquals(1.0, run.inputs.runningKcalPerKgKm)
+        assertEquals("running-distance-v1/mifflin-v1", run.methodVersion)
+        assertEquals(400.0, EnergyEstimates.forActivity("running", 3600, profile, 5000.0).activeKcal!!, 0.001)
+        assertEquals(800.0, EnergyEstimates.forActivity("run", 3600, profile, 10000.0).activeKcal!!, 0.001)
+        assertEquals(300.0, EnergyEstimates.forActivity("trail-run", 1800, profile.copy(bodyweightKg = 60.0), 5000.0).activeKcal!!, 0.001)
+        assertTrue(EnergyEstimates.RUNNING_COST in run.sources)
+    }
+
+    @Test fun distanceBasedRunningRejectsInvalidFactsAndDisclosesReferenceWeight() {
+        listOf(0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY).forEach {
+            assertNull(EnergyEstimates.forActivity("run", 600, profile, it).activeKcal)
+        }
+        assertNull(EnergyEstimates.forActivity("run", 0, profile, 1000.0).activeKcal)
+        assertNull(EnergyEstimates.forActivity("run", 600, profile.copy(ageYears = 17), 1000.0).activeKcal)
+        val reference = EnergyEstimates.forActivity("run", 600, null, 1000.0)
+        assertEquals(EnergyStatus.REFERENCE, reference.status)
+        assertEquals(70.0, reference.activeKcal!!, 0.001)
+    }
+
+    @Test fun manualRunningAndGpsUseSameDistanceCostWithoutDoubleCounting() {
+        val workout = TrackingRules.activities.first()
+        val manual = result(PerformedScore.DistanceTime(5000.0, 1800)).copy(workout = workout)
+        assertEquals(400.0, EnergyEstimates.forResult(manual).activeKcal!!, 0.001)
+        assertNull(EnergyEstimates.forResult(manual.copy(trackId = "recorded")).activeKcal)
+        val frozen = manual.copy(energyEstimate = EnergyEstimates.forResult(manual))
+        assertEquals(400.0, EnergyEstimates.forResult(frozen.copy(profile = profile.copy(bodyweightKg = 100.0))).activeKcal!!, 0.001)
+    }
 }

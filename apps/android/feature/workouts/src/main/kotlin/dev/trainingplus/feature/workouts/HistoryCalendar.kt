@@ -18,8 +18,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +53,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import java.util.Locale
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,8 +63,10 @@ internal fun HistoryScreen(
     delete: (String) -> Unit,
     repeat: (dev.trainingplus.core.model.LibraryWorkout) -> Unit,
     completeProfile: (() -> Unit)? = null,
+    saveEvent: (dev.trainingplus.core.model.LibraryWorkout, Boolean) -> Unit = { _, _ -> },
 ) {
     val calendar by dashboard.calendar.collectAsStateWithLifecycle()
+    val records by dashboard.records.collectAsStateWithLifecycle()
     val day by dashboard.selectedDay.collectAsStateWithLifecycle()
     val dayRows by dashboard.day.collectAsStateWithLifecycle()
     val detail by dashboard.detail.collectAsStateWithLifecycle()
@@ -75,26 +76,32 @@ internal fun HistoryScreen(
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!calendar, { dashboard.calendar(false) }, label = { Text(stringResource(R.string.history_list)) })
+            FilterChip(!calendar && !records, { dashboard.calendar(false) }, label = { Text(stringResource(R.string.history_list)) })
             FilterChip(calendar, { dashboard.calendar(true) }, label = { Text(stringResource(R.string.history_calendar)) })
+            FilterChip(
+                records,
+                dashboard::records,
+                label = { Text(stringResource(R.string.history_records)) },
+                modifier = Modifier.testTag("history-records"),
+            )
         }
-        if (!calendar) {
+        if (records) {
+            PersonalBestsView(state, dashboard, repeat, saveEvent)
+        } else if (!calendar) {
             ResultHistory(state, delete, repeat, dashboard::detail, completeProfile = completeProfile)
         } else {
             MonthCalendar(dashboard)
         }
     }
     day?.let { selectedDate ->
-        LocalizedBottomSheet(onDismissRequest = { dashboard.day(null) }) {
-            LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(selectedDate, style = MaterialTheme.typography.titleLarge)
-                        OpenTrainingTextButton(onClick = { dashboard.day(null) }, modifier = Modifier.testTag("day-close")) {
-                            Text(stringResource(R.string.search_close))
-                        }
-                    }
-                }
+        LocalizedBottomSheet(
+            title = selectedDate,
+            onDismissRequest = { dashboard.day(null) },
+            tag = "day-sheet",
+            closeTag = "day-close",
+            scrollable = false,
+        ) {
+            LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (dayRows.isEmpty()) item { Text(stringResource(R.string.history_no_sessions)) }
                 items(dayRows, key = { it.id }) { row ->
                     val result = remember(row.payload) { LibraryJson.decodeFromString<TrainingResult>(row.payload) }
@@ -159,44 +166,40 @@ private fun MonthCalendar(dashboard: DashboardViewModel) {
     }
     if (picker) {
         var chosen by remember { mutableStateOf(YearMonth.parse(savedMonth).coerceIn(first, last)) }
-        AlertDialog(
+        LocalizedBottomSheet(
+            title = resources.getString(R.string.history_month_picker),
             onDismissRequest = { picker = false },
-            title = { Text(resources.getString(R.string.history_month_picker)) },
-            text = {
-                Column {
-                    Row {
-                        OpenTrainingTextButton(onClick = {
-                            chosen = chosen.minusYears(1).coerceAtLeast(first)
-                        }, enabled = chosen.year > first.year) { Text("\u2039") }
-                        Text(chosen.year.toString(), Modifier.padding(12.dp))
-                        OpenTrainingTextButton(
-                            onClick = { chosen = chosen.plusYears(1).coerceAtMost(last) },
-                            enabled = chosen.year < last.year,
-                        ) { Text("\u203a") }
-                    }
-                    (1..12).chunked(3).forEach { months ->
-                        Row {
-                            months.forEach { month ->
-                                val candidate = YearMonth.of(chosen.year, month)
-                                FilterChip(candidate == chosen, {
-                                    chosen = candidate
-                                }, enabled = candidate in first..last, label = {
-                                    Text(
-                                        candidate.month.getDisplayName(java.time.format.TextStyle.SHORT, displayLocale),
-                                    )
-                                })
-                            }
-                        }
+            tag = "month-sheet",
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OpenTrainingTextButton(onClick = {
+                    chosen = chosen.minusYears(1).coerceAtLeast(first)
+                }, enabled = chosen.year > first.year) { Text("\u2039") }
+                Text(chosen.year.toString(), Modifier.padding(12.dp), style = MaterialTheme.typography.titleMedium)
+                OpenTrainingTextButton(
+                    onClick = { chosen = chosen.plusYears(1).coerceAtMost(last) },
+                    enabled = chosen.year < last.year,
+                ) { Text("\u203a") }
+            }
+            (1..12).chunked(4).forEach { months ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    months.forEach { month ->
+                        val candidate = YearMonth.of(chosen.year, month)
+                        FilterChip(
+                            candidate == chosen,
+                            {
+                                chosen = candidate
+                                dashboard.month(candidate)
+                                picker = false
+                            },
+                            enabled = candidate in first..last,
+                            label = { Text(candidate.month.getDisplayName(java.time.format.TextStyle.SHORT, displayLocale)) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                OpenTrainingTextButton(onClick = {
-                    dashboard.month(chosen)
-                    picker = false
-                }) { Text(resources.getString(R.string.search_close)) }
-            },
-        )
+            }
+        }
     }
     Column {
         emptyDay?.let { Text(stringResource(R.string.history_no_sessions), Modifier.padding(horizontal = 20.dp)) }
@@ -210,7 +213,7 @@ private fun MonthCalendar(dashboard: DashboardViewModel) {
             val previousLabel = stringResource(R.string.history_previous)
             val nextLabel = stringResource(R.string.history_next)
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(
@@ -322,7 +325,7 @@ private fun SessionDetail(
     }
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -17,7 +17,10 @@ import dev.trainingplus.core.model.ClubLogoSnapshot
 import dev.trainingplus.core.model.ClubProvenance
 
 @Composable
-fun ClubBranding(provenance: ClubProvenance?, spanish: Boolean) {
+fun ClubBranding(
+    provenance: ClubProvenance?,
+    spanish: Boolean,
+) {
     if (provenance == null) return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ClubIdentity(provenance.clubName, provenance.logoSnapshot, spanish)
@@ -29,7 +32,11 @@ fun ClubBranding(provenance: ClubProvenance?, spanish: Boolean) {
 }
 
 @Composable
-fun ClubIdentity(name: String, logo: ClubLogoSnapshot?, spanish: Boolean) {
+fun ClubIdentity(
+    name: String,
+    logo: ClubLogoSnapshot?,
+    spanish: Boolean,
+) {
     val decoded = remember(logo) { logo?.let { runCatching { ClubLogoImages.decode(it) } } }
     val bitmap = decoded?.getOrNull()
     DisposableEffect(bitmap) { onDispose { bitmap?.recycle() } }

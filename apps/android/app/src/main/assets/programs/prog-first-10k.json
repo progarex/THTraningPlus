@@ -1,0 +1,402 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-first-10k-easy-aerobic-run",
+        "name": "Your first 10K · Easy run",
+        "category": "RUNNING",
+        "description": "Easy conversational run for the time given in the session notes. You should be able to speak in full sentences throughout. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-10k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Easy run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Conversational effort.",
+            "items": [
+              {
+                "movement": "easy_jog",
+                "distanceM": 5000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-10k-interval-session",
+        "name": "Your first 10K · Brisk intervals",
+        "category": "RUNNING",
+        "description": "Brisk efforts with easy jog recoveries, as listed in the session notes. Brisk means comfortably hard, never a sprint; keep every repeat the same pace. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-10k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Brisk intervals",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Brisk, not sprinting; jog easy between efforts.",
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 5000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-10k-long-endurance-run",
+        "name": "Your first 10K · Long easy run",
+        "category": "RUNNING",
+        "description": "The week's long run at an easy, steady effort to build endurance. Slow down on hills and keep it conversational. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-10k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Long easy run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Easy, steady and conversational.",
+            "items": [
+              {
+                "movement": "long_run",
+                "distanceM": 7000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-first-10k-recovery-run",
+        "name": "Your first 10K · 10K run",
+        "category": "RUNNING",
+        "description": "Goal run: a steady 10K after a light taper. Start conservatively for the first 2-3 km and settle into an even rhythm. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-first-10k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "10K run",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Start conservatively and pace evenly.",
+            "items": [
+              {
+                "movement": "run",
+                "distanceM": 10000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-first-10k",
+        "name": "Your first 10K",
+        "description": "A gradual endurance plan with easy aerobic work and planned progression; adjust pace and distance to current capacity. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "RUNNING",
+        "level": "BEGINNER",
+        "weeks": 8,
+        "sessionsPerWeek": 3,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-first-10k-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 1",
+            "notes": "Easy 30 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 1",
+            "notes": "6 × 1 min brisk / 2 min easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 1",
+            "notes": "Long easy run 5–6 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 2",
+            "notes": "Easy 32 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 2",
+            "notes": "6 × 90 sec brisk / 2 min easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 2",
+            "notes": "Long easy run 6–7 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 3",
+            "notes": "Easy 35 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 3",
+            "notes": "5 × 3 min controlled / 2 min easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 3",
+            "notes": "Long easy run 7–8 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 4",
+            "notes": "Deload: easy 25–30 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 4",
+            "notes": "4 × 2 min relaxed.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 4",
+            "notes": "Long easy run 6 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 5",
+            "notes": "Easy 35–40 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 5",
+            "notes": "6 × 3 min controlled / 2 min easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 5",
+            "notes": "Long easy run 8–9 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 6",
+            "notes": "Easy 40 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 6",
+            "notes": "4 × 5 min tempo / 3 min easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 6",
+            "notes": "Long easy run 9–10 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 7",
+            "notes": "Easy 35 min + relaxed strides.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 7",
+            "notes": "3 × 5 min at planned effort.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-first-10k-long-endurance-run",
+            "title": "Long easy run · Week 7",
+            "notes": "Long easy run 7–8 km.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-first-10k-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-first-10k-easy-aerobic-run",
+            "title": "Easy run · Week 8",
+            "notes": "Easy 20–30 min.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-first-10k-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-first-10k-interval-session",
+            "title": "Brisk intervals · Week 8",
+            "notes": "4 × 1 min relaxed strides.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-first-10k-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-first-10k-recovery-run",
+            "title": "10K run · Week 8",
+            "notes": "Taper and run a steady 10K; start conservatively.",
+            "suggestedDayOfWeek": "FRIDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

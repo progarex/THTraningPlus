@@ -1,0 +1,15 @@
+Offline workout OCR language resources:
+https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0
+English and Spanish traineddata, distributed under Apache License 2.0.
+The accompanying LICENSE applies to these files.
+
+SHA-256:
+eng.traineddata 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
+spa.traineddata 6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464
+
+Runtime: Tesseract4Android 4.9.0, Apache License 2.0
+https://github.com/adaptech-cz/Tesseract4Android/tree/4.9.0
+Native dependencies and their notices:
+https://github.com/adaptech-cz/Tesseract4Android/blob/4.9.0/README.md
+Tesseract (Apache 2.0), Leptonica (BSD-2-Clause), JPEG (IJG),
+PNG (libpng license).

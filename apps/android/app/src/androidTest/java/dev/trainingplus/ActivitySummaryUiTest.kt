@@ -1,17 +1,17 @@
 package dev.trainingplus
 
 import android.graphics.BitmapFactory
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
@@ -26,6 +26,7 @@ import dev.trainingplus.feature.share.renderPrivateRouteSnapshot
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,33 +42,40 @@ class ActivitySummaryUiTest {
     private val step = TrackingRules.distance(0.0, 0.0, 0.0, 0.0001)
 
     @get:Rule(order = 0)
-    val fresh = object : ExternalResource() {
-        override fun before() {
-            context.deleteDatabase("journal.db")
-            val db = JournalDatabase.open(context)
-            try {
-                db.training().saveProfile(LocalProfileRow(payload = """{"name":"Summary athlete"}"""))
-                db.runInTransaction {
-                    db.tracking().write(LiveTrackRow(
-                        id, LibraryJson.encodeToString(TrackingRules.activities.first()), 1_700_000_000_000,
-                        elapsedMs = 2_300_000, distanceM = 399 * step, status = "FINISHED",
-                        zoneId = "UTC", endedAt = 1_700_002_300_000, movingMs = 1_995_000,
-                        sport = "trail-run", title = "Test trail", notes = "Original notes", manualPausedMs = 300_000,
-                    ))
-                    for (n in 0..400) {
-                        val observed = n - if (n >= 200) 1 else 0
-                        db.tracking().insertPoint(TrackPointRow(
-                            id, n, 0.0, n * 0.0001, 4f,
-                            (n * 5L + if (n >= 200) 300 else 0) * 1_000_000_000,
-                            altitudeM = 100.0 + observed / 10.0,
-                            segment = if (n >= 200) 1 else 0,
-                            distanceM = observed * step, movingMs = observed * 5000L,
-                        ))
+    val fresh =
+        object : ExternalResource() {
+            override fun before() {
+                context.deleteDatabase("journal.db")
+                val db = JournalDatabase.open(context)
+                try {
+                    db.training().saveProfile(LocalProfileRow(payload = """{"name":"Summary athlete"}"""))
+                    db.runInTransaction {
+                        db.tracking().write(
+                            LiveTrackRow(
+                                id, LibraryJson.encodeToString(TrackingRules.activities.first()), 1_700_000_000_000,
+                                elapsedMs = 2_300_000, distanceM = 399 * step, status = "FINISHED",
+                                zoneId = "UTC", endedAt = 1_700_002_300_000, movingMs = 1_995_000,
+                                sport = "trail-run", title = "Test trail", notes = "Original notes", manualPausedMs = 300_000,
+                            ),
+                        )
+                        for (n in 0..400) {
+                            val observed = n - if (n >= 200) 1 else 0
+                            db.tracking().insertPoint(
+                                TrackPointRow(
+                                    id, n, 0.0, n * 0.0001, 4f,
+                                    (n * 5L + if (n >= 200) 300 else 0) * 1_000_000_000,
+                                    altitudeM = 100.0 + observed / 10.0,
+                                    segment = if (n >= 200) 1 else 0,
+                                    distanceM = observed * step, movingMs = observed * 5000L,
+                                ),
+                            )
+                        }
                     }
+                } finally {
+                    db.close()
                 }
-            } finally { db.close() }
+            }
         }
-    }
 
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
@@ -77,8 +85,8 @@ class ActivitySummaryUiTest {
     }
 
     private fun openSummary() {
-        waitFor("Find a workout")
-        compose.onNodeWithTag("home-feed").performScrollToNode(hasText("Search live activities"))
+        waitFor("Find workout")
+        compose.onNodeWithTag("home-track-live").performScrollTo().performClick()
         compose.onNodeWithText("Search live activities").performTextInput("free run")
         compose.runOnIdle {
             compose.activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
@@ -88,7 +96,7 @@ class ActivitySummaryUiTest {
             !requireNotNull(androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView))
                 .isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
         }
-        compose.onNodeWithTag("home-feed").performScrollToNode(hasText("Free run"))
+        compose.onNodeWithTag("live-tracking").performScrollToNode(hasText("Free run"))
         compose.onNodeWithText("Free run").performClick()
         compose.onNodeWithTag("live-tracking").performScrollToNode(hasText("View activity summary"))
         compose.onNodeWithText("View activity summary").performClick()
@@ -112,8 +120,10 @@ class ActivitySummaryUiTest {
         compose.onNodeWithTag("profile-energy-information").performScrollTo().performClick()
         compose.onNodeWithText("Active kcal = (MET", substring = true).assertExists()
         compose.onNodeWithTag("profile-energy-close").performClick()
-        compose.onNodeWithTag("profile-age").performScrollTo()
-        compose.onNodeWithTag("profile-age").performTextInput("30")
+        compose.onNodeWithTag("profile-birthdate").performScrollTo().performClick()
+        compose.onNodeWithTag("profile-birthdate-picker").assertIsDisplayed()
+        compose.onNodeWithTag("profile-birthdate-confirm").performClick()
+        compose.onNodeWithTag("profile-age").performScrollTo().assertTextContains("Age: ", substring = true)
         compose.onNodeWithTag("profile-height").performScrollTo()
         compose.onNodeWithTag("profile-height").performTextInput("175")
         compose.onNodeWithTag("profile-metabolic-sex-MALE").performScrollTo().performClick()
@@ -129,14 +139,22 @@ class ActivitySummaryUiTest {
         val db = JournalDatabase.open(context)
         try {
             compose.waitUntil(10_000) {
-                db.training().profile()?.contains("\"heightCm\":175.0") == true
+                db.training().profile()?.let { it.contains("\"heightCm\":175.0") && it.contains("\"birthDate\":") } == true
             }
             assertEquals(401, db.tracking().pointCount(id))
             assertTrue(db.training().results().isEmpty())
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
         compose.activityRule.scenario.recreate()
         waitFor("Local account")
-        compose.onNodeWithTag("profile-age").performScrollTo().assertTextContains("30")
+        compose.onNodeWithTag("profile-age").performScrollTo().assertTextContains("Age: ", substring = true)
+        compose.onNodeWithTag("profile-birthdate").assertTextContains(java.time.LocalDate.now().minusYears(30).toString(), substring = true)
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("profile-height")).fetchSemanticsNodes().any { node ->
+                node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.EditableText) { null }?.text == "175"
+            }
+        }
         compose.onNodeWithTag("profile-height").performScrollTo().assertTextContains("175")
         compose.onNodeWithText("Back").performScrollTo().performClick()
         waitFor("Test trail")
@@ -176,10 +194,12 @@ class ActivitySummaryUiTest {
         val manual = compose.onNodeWithText("Manual pause time").fetchSemanticsNode().boundsInRoot
         val automatic = compose.onNodeWithText("Auto-pause time").fetchSemanticsNode().boundsInRoot
         assertEquals(elapsed.top, manual.top, 1f)
-        assertEquals(manual.top, automatic.top, 1f)
-        assertTrue(elapsed.left < manual.left && manual.left < automatic.left)
+        assertTrue(automatic.top > manual.bottom)
+        assertEquals(elapsed.left, automatic.left, 1f)
+        assertTrue(elapsed.right < manual.left)
         compose.onNodeWithTag("activity-summary").performScrollToNode(hasText("Speed units: switch to mph"))
-        compose.onNodeWithText("Speed units: switch to mph").performClick()
+        compose.onNodeWithText("Speed units: switch to mph").performScrollTo().performClick()
+        waitFor("Speed units: switch to km/h")
         compose.onNodeWithTag("activity-summary").performScrollToNode(hasTestTag("activity-split-1"))
         compose.onNode(
             hasAnyAncestor(hasTestTag("activity-split-1")) and hasText(expectedMph, substring = true),
@@ -189,7 +209,9 @@ class ActivitySummaryUiTest {
             assertEquals(401, db.tracking().pointCount(id))
             assertEquals(399 * step, requireNotNull(db.tracking().track(id)).distanceM, 0.001)
             assertTrue(db.training().results().isEmpty())
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
         val device = UiDevice.getInstance(instrumentation)
         try {
             device.setOrientationLeft()
@@ -207,12 +229,47 @@ class ActivitySummaryUiTest {
     }
 
     @Test
+    fun gpsDistanceIsRoundedReadOnlyAndSavedFromRecordedFacts() {
+        openSummary()
+        compose.onNodeWithTag("activity-summary").performScrollToNode(hasText("Complete workout result"))
+        compose.onNodeWithText("Complete workout result").performClick()
+        compose.onNodeWithTag("log-form").performScrollToNode(hasTestTag("gps-distance-locked"))
+        val expected = dev.trainingplus.core.domain.DistanceFormat.display(399 * step)
+        compose.onNodeWithTag("gps-distance-locked").assertTextContains(expected, substring = true)
+        compose.onNodeWithText("Distance (m)").assertDoesNotExist()
+        val model = androidx.lifecycle.ViewModelProvider(compose.activity)[dev.trainingplus.feature.workouts.LibraryViewModel::class.java]
+        compose.runOnIdle {
+            val draft = requireNotNull(model.state.value.activeDraft)
+            model.updateDraft(draft.copy(blocks = listOf(draft.blocks.single().copy(primary = "999999"))))
+        }
+        compose.waitUntil(5000) { model.state.value.error == "GPS distance is read-only." }
+        compose.runOnIdle {
+            assertTrue(model.state.value.activeDraft!!.blocks.single().primary != "999999")
+        }
+        compose.onNodeWithTag("log-form").performScrollToNode(hasText("Save result"))
+        compose.onNodeWithText("Save result").performClick()
+        val db = JournalDatabase.open(context)
+        try {
+            compose.waitUntil(10_000) { db.training().results().isNotEmpty() }
+            val result = LibraryJson.decodeFromString<dev.trainingplus.core.model.TrainingResult>(db.training().results().single().payload)
+            val score = result.blocks.single().score as dev.trainingplus.core.model.PerformedScore.DistanceTime
+            assertEquals(kotlin.math.ceil(399 * step), score.metres, 0.0)
+            assertEquals(399 * step, requireNotNull(db.tracking().track(id)).distanceM, 0.0)
+            assertNotNull(db.tracking().track(id)?.resultId)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun finishedActivityEditsPreserveFactsAndSnapshotUsesTheSharedPrivateProjection() {
         openSummary()
         compose.onNodeWithText("Edit activity").performClick()
         compose.onNodeWithText("Activity title").performTextReplacement("Edited trail")
         compose.onNodeWithText("Notes").performTextReplacement("Offline trail notes")
-        compose.onNodeWithText(TrackingRules.activityName(TrackingRules.activities.first { it.id == "live-trail-run" }, false)).performClick()
+        compose.onNodeWithText(
+            TrackingRules.activityName(TrackingRules.activities.first { it.id == "live-trail-run" }, false),
+        ).performClick()
         compose.onNodeWithText(TrackingRules.activityName(TrackingRules.activities.first { it.id == "live-bike" }, false)).performClick()
         compose.onNodeWithText("Save changes").performClick()
         waitFor("Edited trail")
@@ -225,12 +282,17 @@ class ActivitySummaryUiTest {
             assertEquals(1_995_000L, row.movingMs)
             assertEquals(401, db.tracking().pointCount(id))
             assertTrue("Sharing GPS must not fabricate a scored workout", db.training().results().isEmpty())
-        } finally { db.close() }
+        } finally {
+            db.close()
+        }
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[dev.trainingplus.feature.workouts.LibraryViewModel::class.java]
         val folder = File(requireNotNull(context.getExternalFilesDir(null)), "qa-screenshots")
         check(folder.isDirectory || folder.mkdirs()) { "Cannot create screenshot output: $folder" }
         for (language in listOf("en", "es")) for (theme in listOf("light", "dark")) {
-            compose.runOnIdle { model.updatePreference("locale", language); model.updatePreference("theme", theme) }
+            compose.runOnIdle {
+                model.updatePreference("locale", language)
+                model.updatePreference("theme", theme)
+            }
             compose.waitUntil(10_000) {
                 model.state.value.preferences.locale == language && model.state.value.preferences.theme == theme
             }
@@ -253,7 +315,10 @@ class ActivitySummaryUiTest {
                 }
             }
         }
-        compose.runOnIdle { model.updatePreference("locale", "en"); model.updatePreference("theme", "light") }
+        compose.runOnIdle {
+            model.updatePreference("locale", "en")
+            model.updatePreference("theme", "light")
+        }
         compose.waitUntil(10_000) {
             model.state.value.preferences.locale == "en" && model.state.value.preferences.theme == "light"
         }

@@ -6,22 +6,16 @@ import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -45,7 +39,15 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.trainingplus.core.database.LiveTrackRow
 import dev.trainingplus.core.database.energyEstimate
+import dev.trainingplus.core.designsystem.BodyMapMuscle
+import dev.trainingplus.core.designsystem.MusclesWorkedCard
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
+import dev.trainingplus.core.designsystem.OpenTrainingSheet
+import dev.trainingplus.core.designsystem.ResultDescriptionButton
+import dev.trainingplus.core.designsystem.SummaryMetricsGrid
+import dev.trainingplus.core.domain.DistanceFormat
+import dev.trainingplus.core.domain.MovementMuscles
+import dev.trainingplus.core.domain.MuscleGroup
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.TrackingRules
 import dev.trainingplus.core.domain.averageMovingSpeedKmh
@@ -69,6 +71,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToLong
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 @Composable
 internal fun ActivitySummaryScreen(
@@ -184,7 +187,10 @@ internal fun ActivitySummaryScreen(
                     locale,
                 ).withZone(zone).format(Instant.ofEpochMilli(track.startedAt))
             item {
-                Text(title, style = MaterialTheme.typography.titleLarge)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    ResultDescriptionButton(workout.name, workout.description, spanish)
+                }
                 Text(date)
                 track.notes.takeIf { it.isNotBlank() }?.let { Text(it) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -197,15 +203,34 @@ internal fun ActivitySummaryScreen(
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SummaryMetricsGrid(
                             listOf(
-                                resources.getString(R.string.gps_distance) to "${numbers.format(track.distanceM / 1000)} km",
+                                resources.getString(R.string.gps_distance) to DistanceFormat.display(track.distanceM, spanish),
                                 resources.getString(R.string.gps_speed) to
                                     speedText(averageMovingSpeedKmh(track.distanceM, track.movingMs)),
                                 resources.getString(R.string.gps_elevation) to
-                                    (analysis.gainM?.let { "${numbers.format(it)} m" } ?: resources.getString(R.string.gps_unknown)),
+                                    (analysis.gainM?.let { "+${numbers.format(it)} m" } ?: resources.getString(R.string.gps_unknown)),
                                 resources.getString(R.string.gps_moving) to
                                     (track.movingMs?.let { ScoreRules.clock(it / 1000) } ?: resources.getString(R.string.gps_unknown)),
                             ),
+                            extra = listOf(energyCell(track.energyEstimate(), spanish, completeProfile)),
                         )
+                        val muscleOverview = MovementMuscles.forSession(workout.blocks)
+                        if (muscleOverview.primary.isNotEmpty() || muscleOverview.secondary.isNotEmpty()) {
+                            val female =
+                                track.profileSnapshotPayload?.let { payload ->
+                                    runCatching {
+                                        LibraryJson.decodeFromString<dev.trainingplus.core.model.LocalProfile>(payload).rxSex ==
+                                            dev.trainingplus.core.model.RxSex.FEMALE
+                                    }.getOrNull()
+                                } ?: false
+                            MusclesWorkedCard(
+                                primary = muscleOverview.primary.toBodyMap(),
+                                secondary = muscleOverview.secondary.toBodyMap(),
+                                primaryLabels = muscleOverview.primary.sortedBy { it.ordinal }.map { it.label(spanish) },
+                                secondaryLabels = muscleOverview.secondary.sortedBy { it.ordinal }.map { it.label(spanish) },
+                                initialFemale = female,
+                                spanish = spanish,
+                            )
+                        }
                         if (track.movingMs == null) {
                             Text(
                                 resources.getString(R.string.gps_legacy_time),
@@ -327,9 +352,6 @@ internal fun ActivitySummaryScreen(
                 }
             }
             item {
-                EnergyEstimateCard(track.energyEstimate(), spanish, completeProfile = completeProfile)
-            }
-            item {
                 Text(resources.getString(R.string.gps_splits), style = MaterialTheme.typography.titleLarge)
                 if (analysis.splits.isEmpty()) Text(resources.getString(R.string.gps_no_splits))
                 analysis.splits.forEach { split ->
@@ -401,30 +423,6 @@ internal fun ActivitySummaryScreen(
 }
 
 @Composable
-private fun SummaryMetricsGrid(metrics: List<Pair<String, String>>) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns =
-            if (metrics.size <= 4) {
-                2
-            } else if (maxWidth >= 600.dp) {
-                4
-            } else {
-                3
-            }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            metrics.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { (label, value) ->
-                        SummaryMetric(label, value, Modifier.weight(1f))
-                    }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun SummaryMetric(
     label: String,
     value: String,
@@ -468,6 +466,7 @@ private fun MetricChart(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EditActivityDialog(
     track: LiveTrackRow,
@@ -480,58 +479,54 @@ private fun EditActivityDialog(
     var title by rememberSaveable(track.id) { mutableStateOf(track.title ?: TrackingRules.activityName(workout, spanish)) }
     var notes by rememberSaveable(track.id) { mutableStateOf(track.notes) }
     var sport by rememberSaveable(track.id) { mutableStateOf(track.sport ?: workout.id.removePrefix("live-")) }
-    var choosing by remember { mutableStateOf(false) }
     val saving by model.saving.collectAsStateWithLifecycle()
     val failure by model.error.collectAsStateWithLifecycle()
     val validText = title.trim().length in 1..100 && notes.length <= 4000
     val validSport = TrackingRules.activities.any { it.id == "live-$sport" }
     val valid = validText && validSport
-    AlertDialog(
-        onDismissRequest = { if (!saving) close() },
-        title = { Text(resources.getString(R.string.gps_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                OutlinedTextField(title, { title = it }, label = { Text(resources.getString(R.string.gps_title)) }, enabled = !saving)
-                OutlinedTextField(
-                    notes,
-                    { notes = it },
-                    label = { Text(resources.getString(R.string.gps_notes)) },
+    OpenTrainingSheet(
+        title = resources.getString(R.string.gps_edit),
+        onClose = { if (!saving) close() },
+        closeLabel = resources.getString(R.string.gps_cancel),
+        tag = "activity-edit-sheet",
+    ) {
+        failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        OutlinedTextField(
+            title,
+            { title = it },
+            label = { Text(resources.getString(R.string.gps_title)) },
+            enabled = !saving,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            notes,
+            { notes = it },
+            label = { Text(resources.getString(R.string.gps_notes)) },
+            enabled = !saving,
+            maxLines = 4,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(resources.getString(R.string.gps_sport), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TrackingRules.activities.forEach { activity ->
+                FilterChip(
+                    activity.id == "live-$sport",
+                    { sport = activity.id.removePrefix("live-") },
+                    label = { Text(TrackingRules.activityName(activity, spanish)) },
                     enabled = !saving,
-                    maxLines = 4,
                 )
-                Box {
-                    OpenTrainingOutlinedButton(onClick = { choosing = true }, enabled = !saving) {
-                        Text(
-                            TrackingRules.activities.firstOrNull { it.id == "live-$sport" }?.let { TrackingRules.activityName(it, spanish) }
-                                ?: resources.getString(R.string.gps_sport),
-                        )
-                    }
-                    DropdownMenu(choosing, { choosing = false }) {
-                        TrackingRules.activities.forEach { activity ->
-                            DropdownMenuItem(
-                                text = { Text(TrackingRules.activityName(activity, spanish)) },
-                                onClick = {
-                                    sport = activity.id.removePrefix("live-")
-                                    choosing = false
-                                },
-                            )
-                        }
-                    }
-                }
-                if (!validText) Text(resources.getString(R.string.gps_invalid_title), color = MaterialTheme.colorScheme.error)
-                if (!validSport) Text(resources.getString(R.string.gps_invalid_sport), color = MaterialTheme.colorScheme.error)
             }
-        },
-        confirmButton = {
-            Button(onClick = { model.edit(track.id, title, notes, sport, close) }, enabled = valid && !saving) {
-                Text(resources.getString(R.string.gps_save))
-            }
-        },
-        dismissButton = {
-            OpenTrainingOutlinedButton(onClick = close, enabled = !saving) { Text(resources.getString(R.string.gps_cancel)) }
-        },
-    )
+        }
+        if (!validText) Text(resources.getString(R.string.gps_invalid_title), color = MaterialTheme.colorScheme.error)
+        if (!validSport) Text(resources.getString(R.string.gps_invalid_sport), color = MaterialTheme.colorScheme.error)
+        Button(
+            onClick = { model.edit(track.id, title, notes, sport, close) },
+            enabled = valid && !saving,
+            modifier = Modifier.fillMaxWidth().testTag("activity-edit-save"),
+        ) {
+            Text(resources.getString(R.string.gps_save))
+        }
+    }
 }
 
 private fun basemapStatus(
@@ -551,3 +546,5 @@ private fun basemapStatus(
         else -> resources.getString(R.string.gps_basemap_loading)
     }
 }
+
+private fun Set<MuscleGroup>.toBodyMap(): Set<BodyMapMuscle> = mapNotNull { group -> group.bodyMapId?.let(BodyMapMuscle::fromId) }.toSet()

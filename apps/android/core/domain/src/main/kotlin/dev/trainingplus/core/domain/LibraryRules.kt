@@ -8,8 +8,10 @@ import java.text.Normalizer
 import java.util.Locale
 
 object LibraryRules {
-    fun decode(source: String): WorkoutLibrary =
-        LibraryJson.decodeFromString<WorkoutLibrary>(source).also { library ->
+    fun decode(source: String): WorkoutLibrary = LibraryJson.decodeFromString<WorkoutLibrary>(source).also(::validate)
+
+    fun validate(library: WorkoutLibrary) {
+        library.let { library ->
             require(library.schemaVersion == 1) { "Unsupported workout library schema." }
             require(library.workouts.map { it.id }.distinct().size == library.workouts.size) { "Duplicate workout IDs." }
             require(library.movements.map { it.key }.distinct().size == library.movements.size) { "Duplicate movement keys." }
@@ -28,6 +30,7 @@ object LibraryRules {
                 }
             }
         }
+    }
 
     fun allowedScores(
         format: WorkoutFormat,
@@ -35,7 +38,7 @@ object LibraryRules {
     ): Set<ScoreType> =
         when (format) {
             WorkoutFormat.FOR_TIME -> setOf(if (capped) ScoreType.TIME_OR_REPS else ScoreType.TIME)
-            WorkoutFormat.AMRAP -> setOf(ScoreType.ROUNDS_REPS, ScoreType.REPS, ScoreType.CALORIES)
+            WorkoutFormat.AMRAP -> setOf(ScoreType.ROUNDS_REPS, ScoreType.REPS, ScoreType.CALORIES, ScoreType.ROUNDS)
             WorkoutFormat.EMOM -> setOf(ScoreType.ROUNDS, ScoreType.COMPLETION)
             WorkoutFormat.INTERVALS, WorkoutFormat.TABATA ->
                 setOf(ScoreType.EACH_ROUND_REPS, ScoreType.EACH_ROUND_TIME, ScoreType.REPS)

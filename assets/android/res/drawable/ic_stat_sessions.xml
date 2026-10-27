@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OpenTraining+ icon set: 24dp grid, 2dp stroke. Tint at use site. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8 12h8M3 12h2M19 12h2"
+        android:strokeColor="#FF111418"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6,8H7A1,1 0 0,1 8,9V15A1,1 0 0,1 7,16H6A1,1 0 0,1 5,15V9A1,1 0 0,1 6,8Z"
+        android:strokeColor="#FF111418"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M17,8H18A1,1 0 0,1 19,9V15A1,1 0 0,1 18,16H17A1,1 0 0,1 16,15V9A1,1 0 0,1 17,8Z"
+        android:strokeColor="#FF111418"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

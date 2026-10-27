@@ -1,0 +1,243 @@
+package dev.trainingplus.core.database
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.trainingplus.core.domain.ExchangeException
+import dev.trainingplus.core.domain.ExchangeJson
+import dev.trainingplus.core.domain.ExchangeText
+import dev.trainingplus.core.domain.ImportPlanner
+import dev.trainingplus.core.domain.encode
+import dev.trainingplus.core.model.BlockResult
+import dev.trainingplus.core.model.Division
+import dev.trainingplus.core.model.EnrollmentStatus
+import dev.trainingplus.core.model.LibraryJson
+import dev.trainingplus.core.model.LibraryWorkout
+import dev.trainingplus.core.model.LocalProfile
+import dev.trainingplus.core.model.PerformedScore
+import dev.trainingplus.core.model.TrainingResult
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class ExchangeRoundTripTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val names = mutableListOf<String>()
+    private val opened = mutableListOf<JournalDatabase>()
+
+    @After
+    fun cleanUp() {
+        opened.forEach { it.close() }
+        names.forEach { context.deleteDatabase(it) }
+    }
+
+    private fun database(): JournalDatabase {
+        val name = "exchange-${UUID.randomUUID()}.db"
+        names += name
+        return JournalDatabase.open(context, name).also { db ->
+            opened += db
+            db.library().insertMovements(
+                listOf(
+                    LibraryMovementRow(
+                        "air_squat",
+                        """{"key":"air_squat","nameEn":"Air squat","nameEs":"Sentadilla","measure":"REPS","category":"GYMNASTICS"}""",
+                    ),
+                ),
+            )
+            db.library().markImported(LibraryMetadataRow("bundled", 1))
+        }
+    }
+
+    private val seedText =
+        """
+        {"workouts":[{"id":"w1","name":"Squats","type":"FOR_TIME","movements":[{"movement":"air_squat","reps":50}]}],
+         "programs":[{"id":"plan","name":"Plan","discipline":"HYBRID","level":"INTERMEDIATE","weeks":2,"sessionsPerWeek":1,
+           "sessions":[{"week":1,"index":1,"workoutId":"w1","title":"Day 1"},{"week":2,"index":1,"workoutId":null,"notes":"Rest"}]}],
+         "enrollments":[{"id":"e1","programId":"plan","startDate":"2025-01-06","status":"ACTIVE","isPrimary":true}],
+         "profile":{"name":"Ana","bodyweightKg":61.5},
+         "settings":{"locale":"es","palette":"ocean"}}
+        """.trimIndent()
+
+    private fun importText(
+        db: JournalDatabase,
+        text: String,
+        includeResults: Boolean = true,
+    ) {
+        val plan =
+            ImportPlanner.plan(
+                ExchangeText.parse(text),
+                ExchangeStore.existing(db),
+                ExchangeStore.converter(db),
+                includeResults = includeResults,
+            )
+        assertTrue(plan.errors.toString(), plan.canImport)
+        ExchangeStore.apply(db, plan)
+    }
+
+    private fun backupJson(db: JournalDatabase): String =
+        ExchangeJson.encodeToString(
+            dev.trainingplus.core.domain.ExchangeContents.serializer(),
+            ExchangeStore.backup(db),
+        )
+
+    private fun journalCounts(db: JournalDatabase) =
+        listOf(
+            db.tracking().customWorkouts().size,
+            db.readPrograms().size,
+            db.training().results().size,
+            db.programs().enrollments().size,
+            db.programs().completions().size,
+            if (db.training().profile() == null) 0 else 1,
+            if (db.settings().read() == null) 0 else 1,
+        )
+
+    @Test
+    fun fullBackupRestoresIdenticallyOnAFreshDevice() {
+        val source = database()
+        importText(source, seedText)
+        val workout = LibraryJson.decodeFromString<LibraryWorkout>(source.tracking().customWorkouts().single().payload)
+        val profile = LibraryJson.decodeFromString<LocalProfile>(requireNotNull(source.training().profile()))
+        val result =
+            TrainingResult(
+                id = "r1",
+                workout = workout,
+                profile = profile,
+                blocks = listOf(BlockResult(PerformedScore.Time(345), Division.RX)),
+                date = "2025-01-06",
+                savedAt = 1_736_150_400_000,
+                rpe = 7,
+                notes = "Felt good, \"unbroken\"",
+                performedDurationSec = 345,
+            )
+        source.training().insertResult(TrainingResultRow(result.id, result.savedAt, LibraryJson.encodeToString(result)))
+        val session = source.readPrograms().single().sessions.first { it.week == 1 }
+        source.programs().upsertCompletion(
+            dev.trainingplus.core.model.SessionCompletion("c1", "e1", session.id, "r1", result.savedAt).toRow(),
+        )
+        val before = backupJson(source)
+        val file = ExchangeStore.envelope(ExchangeStore.backup(source), "test").encode()
+
+        val target = database()
+        importText(target, file)
+
+        assertEquals(before, backupJson(target))
+        assertEquals(journalCounts(source), journalCounts(target))
+        assertEquals("r1", target.programs().completions().single().resultId)
+    }
+
+    @Test
+    fun resultsAreOnlyRestoredWhenRequested() {
+        val source = database()
+        importText(source, seedText)
+        val workout = LibraryJson.decodeFromString<LibraryWorkout>(source.tracking().customWorkouts().single().payload)
+        val profile = LibraryJson.decodeFromString<LocalProfile>(requireNotNull(source.training().profile()))
+        val result = TrainingResult("r1", workout, profile, listOf(BlockResult(PerformedScore.Time(300), Division.RX)), "2025-01-06", 1L)
+        source.training().insertResult(TrainingResultRow(result.id, result.savedAt, LibraryJson.encodeToString(result)))
+
+        val target = database()
+        importText(target, ExchangeStore.envelope(ExchangeStore.backup(source), "test").encode(), includeResults = false)
+        assertTrue(target.training().results().isEmpty())
+        assertEquals(1, target.readPrograms().size)
+    }
+
+    @Test
+    fun invalidFilesNeverWriteToTheJournal() {
+        val db = database()
+        val empty = journalCounts(db)
+
+        assertThrows(ExchangeException::class.java) { ExchangeText.parse("{ this is not json") }
+        assertThrows(ExchangeException::class.java) { ExchangeText.parse("""{"format":"opentraining","schemaVersion":99,"contents":{}}""") }
+
+        val dangling =
+            """{"programs":[{"id":"p","name":"Broken","weeks":1,"sessionsPerWeek":1,""" +
+                """"sessions":[{"week":1,"index":1,"workoutId":"missing"}]}]}"""
+        val plan = ImportPlanner.plan(ExchangeText.parse(dangling), ExchangeStore.existing(db), ExchangeStore.converter(db))
+        assertFalse(plan.canImport)
+        assertThrows(IllegalArgumentException::class.java) { ExchangeStore.apply(db, plan) }
+        assertEquals(empty, journalCounts(db))
+
+        val badSettings =
+            ImportPlanner.plan(
+                ExchangeText.parse(seedText),
+                ExchangeStore.existing(db),
+                ExchangeStore.converter(db),
+                includeResults = true,
+            )
+        assertTrue(badSettings.canImport && badSettings.settings != null)
+        assertThrows(IllegalStateException::class.java) {
+            ExchangeStore.apply(db, badSettings, validateSettings = { error("Unreadable settings") })
+        }
+        assertEquals("A failed import must not leave partial data", empty, journalCounts(db))
+        assertNull(db.programs().latestBatch())
+    }
+
+    @Test
+    fun agentProposalsOnlyReachTheInbox() {
+        val db = database()
+        val facade = AgentFacade(db, clock = { 42L })
+        val program =
+            """
+            Here you go:
+            ```json
+            {"workouts":[{"id":"w9","name":"AI squats","type":"AMRAP","durationSec":600,"movements":[{"movement":"air_squat","reps":20}]}],
+             "programs":[{"id":"ai-plan","name":"AI plan","weeks":1,"sessionsPerWeek":1,"sessions":[{"week":1,"index":1,"workoutId":"w9"}]}],
+             "results":[], "settings":{"locale":"en"}}
+            ```
+            """.trimIndent()
+
+        val id = facade.propose(AgentFacade.ProposalKind.PROGRAM, program, "test-agent")
+
+        val stored = requireNotNull(db.programs().proposal(id))
+        assertEquals("AI plan", stored.title)
+        assertEquals("PROGRAM", stored.kind)
+        assertEquals(42L, stored.createdAt)
+        val envelope = ExchangeText.parse(stored.payload)
+        assertEquals(false, envelope.metadata?.reviewed)
+        assertEquals("ai:test-agent", envelope.metadata?.source)
+        assertNull("Settings are dropped from proposals", envelope.contents.settings)
+        assertTrue("Nothing reaches the journal before the user confirms", db.readPrograms().isEmpty())
+        assertTrue(db.tracking().customWorkouts().isEmpty())
+        assertEquals(1, db.programs().inboxCount())
+
+        assertThrows(ExchangeException::class.java) { facade.propose(AgentFacade.ProposalKind.WORKOUT, program, "x") }
+        assertThrows(ExchangeException::class.java) {
+            facade.propose(
+                AgentFacade.ProposalKind.PROGRAM,
+                """{"programs":[{"id":"p","name":"Broken","weeks":1,"sessionsPerWeek":1,""" +
+                    """"sessions":[{"week":1,"index":1,"workoutId":"nope"}]}]}""",
+                "x",
+            )
+        }
+        assertEquals(1, db.programs().inboxCount())
+    }
+
+    @Test
+    fun agentQueriesReadTheJournal() {
+        val db = database()
+        val facade = AgentFacade(db)
+        assertNull(facade.getTodaysWorkout())
+        val today = LocalDate.of(2025, 1, 6)
+        importText(db, seedText.replace("2025-01-06", today.toString()))
+
+        assertEquals(listOf("Squats"), facade.searchLibrary("squat").map { it.name })
+        assertTrue(facade.searchLibrary("zzz-not-there").isEmpty())
+
+        val programs = facade.listPrograms()
+        assertEquals(1, programs.size)
+        assertEquals("ACTIVE", programs.single().status)
+        assertEquals(1, facade.listPrograms(EnrollmentStatus.ACTIVE).size)
+        assertTrue(facade.listPrograms(EnrollmentStatus.PAUSED).isEmpty())
+
+        val todays = requireNotNull(facade.getTodaysWorkout(today))
+        assertEquals("Plan", todays.programName)
+        assertEquals(1, todays.week)
+        assertEquals("Squats", todays.workout?.name)
+    }
+}

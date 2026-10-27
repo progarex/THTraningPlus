@@ -26,7 +26,8 @@ type Context = { unit: Unit; actor: Actor; params: Row; body: Row; query: Row; r
 const empty = z.strictObject({});
 const resetResponse = z.strictObject({ temporaryPassword: z.string() });
 const secureCookie = '__Secure-otplus-session';
-export const defaultPublicDirectory = (): string => fileURLToPath(new URL('../../dist/public', import.meta.url));
+export const defaultPublicDirectory = (moduleUrl = import.meta.url): string =>
+  fileURLToPath(new URL(moduleUrl.endsWith('.ts') ? '../../dist/public' : '../public', moduleUrl));
 function requestBoundary(url: string, routeUrl?: string) {
   const path = url.split('?')[0]!;
   const prefix = path.split('/').slice(0, 4).join('/');

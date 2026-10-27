@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 8pt spacing scale -->
+    <dimen name="ot_space_4">4dp</dimen>
+    <dimen name="ot_space_8">8dp</dimen>
+    <dimen name="ot_space_12">12dp</dimen>
+    <dimen name="ot_space_16">16dp</dimen>
+    <dimen name="ot_space_20">20dp</dimen>
+    <dimen name="ot_space_24">24dp</dimen>
+    <dimen name="ot_space_28">28dp</dimen>
+    <dimen name="ot_screen_margin">20dp</dimen>
+    <!-- Radii -->
+    <dimen name="ot_radius_card">24dp</dimen>
+    <dimen name="ot_radius_tile">20dp</dimen>
+    <dimen name="ot_radius_button">14dp</dimen>
+    <dimen name="ot_radius_icon_box">12dp</dimen>
+    <dimen name="ot_radius_chip">8dp</dimen>
+    <!-- Sizes -->
+    <dimen name="ot_touch_min">48dp</dimen>
+    <dimen name="ot_icon">24dp</dimen>
+    <dimen name="ot_icon_small">18dp</dimen>
+    <dimen name="ot_icon_box">40dp</dimen>
+    <dimen name="ot_tile_min_height">104dp</dimen>
+    <dimen name="ot_hero_min_height">96dp</dimen>
+    <dimen name="ot_nav_indicator_w">56dp</dimen>
+    <dimen name="ot_nav_indicator_h">32dp</dimen>
+</resources>

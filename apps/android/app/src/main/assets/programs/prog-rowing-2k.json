@@ -1,0 +1,517 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-rowing-2k-technique-and-aerobic-row",
+        "name": "2K Rowing Improvement · Technique & aerobic row",
+        "category": "ROWING",
+        "description": "Steady aerobic row at an easy rate (18-22 spm) with attention to sequence: legs, body, arms on the drive and the reverse on the recovery. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-rowing-2k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Technique & aerobic row",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Easy rate (18-22 spm); clean sequence.",
+            "items": [
+              {
+                "movement": "row",
+                "distanceM": 5000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-rowing-2k-power-intervals",
+        "name": "2K Rowing Improvement · Power intervals",
+        "category": "ROWING",
+        "description": "Quality day: 500 m repeats at around goal 2K pace with 90 seconds of easy rowing between. Hold consistent splits and a strong, connected drive. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-rowing-2k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Power intervals",
+            "format": "INTERVALS",
+            "scoreType": "EACH_ROUND_TIME",
+            "rounds": 6,
+            "intervalSec": 115,
+            "restBetweenRoundsSec": 90,
+            "note": "Around goal 2K pace; consistent splits.",
+            "items": [
+              {
+                "movement": "row_power_interval",
+                "distanceM": 500
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-rowing-2k-steady-endurance-row",
+        "name": "2K Rowing Improvement · Steady endurance row",
+        "category": "ROWING",
+        "description": "Longer steady row at a moderate effort to build the aerobic engine behind a strong 2K. Keep the stroke rate low and the power consistent. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-rowing-2k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Steady endurance row",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Moderate effort; low, steady rate.",
+            "items": [
+              {
+                "movement": "row",
+                "distanceM": 6000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-rowing-2k-recovery-and-drills",
+        "name": "2K Rowing Improvement · Recovery & drills",
+        "category": "ROWING",
+        "description": "Easy recovery row with technique drills (pick drill, pauses) mixed in. Very light pressure; focus on posture and timing. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-rowing-2k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Recovery & drills",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Very easy; mix in pick drills.",
+            "items": [
+              {
+                "movement": "row",
+                "distanceM": 3000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-rowing-2k-threshold-intervals",
+        "name": "2K Rowing Improvement · 2K test",
+        "category": "ROWING",
+        "description": "Test day: a full 2K. Start controlled, settle into goal pace through the middle 1000 m and lift the rate over the last 500 m. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-rowing-2k",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "2K test",
+            "format": "ENDURANCE",
+            "scoreType": "DISTANCE_TIME",
+            "note": "Controlled start; lift the rate late.",
+            "items": [
+              {
+                "movement": "row",
+                "distanceM": 2000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-rowing-2k",
+        "name": "2K Rowing Improvement",
+        "description": "A progressive rowing plan combining technique, aerobic work, intervals, and a controlled test rehearsal. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "OTHER",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-rowing-2k-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 1",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 2",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 3",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 4",
+            "notes": "Recovery week: cut volume by about 20% and keep efforts easy.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 5",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 6",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-recovery-and-drills",
+            "title": "Recovery & drills · Week 7",
+            "notes": "Build aerobic volume gradually; keep easy sessions easy and quality intervals repeatable.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-rowing-2k-technique-and-aerobic-row",
+            "title": "Technique & aerobic row · Week 8",
+            "notes": "Taper: 20 min easy technique row with a few short rate-ups.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-rowing-2k-power-intervals",
+            "title": "Power intervals · Week 8",
+            "notes": "Taper: 4 x 250 m at goal 2K pace with full recovery.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-rowing-2k-steady-endurance-row",
+            "title": "Steady endurance row · Week 8",
+            "notes": "Taper: 15-20 min very easy; rest well before the test.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-rowing-2k-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-rowing-2k-threshold-intervals",
+            "title": "2K test · Week 8",
+            "notes": "2K test: start controlled, settle into goal pace, and lift the rate over the last 500 m.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

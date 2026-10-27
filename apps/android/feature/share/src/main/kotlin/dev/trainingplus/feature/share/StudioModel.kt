@@ -1,5 +1,7 @@
 package dev.trainingplus.feature.share
 
+import dev.trainingplus.core.designsystem.BackdropPreset
+import dev.trainingplus.core.designsystem.OpenTrainingPalette
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -70,30 +72,65 @@ enum class AspectRatio(val width: Int, val height: Int, val label: String) {
     }
 }
 
-enum class BackgroundKind(val label: Int) {
+enum class BackgroundKind(
+    val label: Int,
+    /** Shared procedural preset drawn (expressive share variant) over the Ink base, or `null`. */
+    val backdrop: BackdropPreset? = null,
+) {
+    /**
+     * Compatibility only: plain Ink is no longer offered and stored `INK` selections migrate to
+     * [CONTOUR_MESH]. Kept so renderer callers/tests can still request an undecorated base.
+     */
     INK(R.string.studio_ink),
-    CHALK(R.string.studio_chalk),
-    SIGNAL(R.string.studio_signal),
-    INK_GRADIENT(R.string.studio_ink_gradient),
-    SIGNAL_GRADIENT(R.string.studio_signal_gradient),
+    CONTOUR_MESH(R.string.studio_contour_mesh, BackdropPreset.CONTOUR_MESH),
+    VELOCITY_LINES(R.string.studio_velocity_lines, BackdropPreset.VELOCITY_LINES),
+    TOPOGRAPHIC_PULSE(R.string.studio_topographic_pulse, BackdropPreset.TOPOGRAPHIC_PULSE),
+    PRISM_GRID(R.string.studio_prism_grid, BackdropPreset.PRISM_GRID),
     TRANSPARENT(R.string.studio_transparent),
     PHOTO(R.string.studio_photo),
     VIDEO(R.string.studio_video),
+    ;
+
+    companion object {
+        /** Default for new and unknown selections. */
+        val Default = CONTOUR_MESH
+
+        /** Non-media backgrounds offered by the "Designed" selector, in display order. */
+        val designed = listOf(CONTOUR_MESH, VELOCITY_LINES, TOPOGRAPHIC_PULSE, PRISM_GRID)
+
+        /**
+         * Retired decorative presets mapped explicitly to their closest replacement. Old exports are
+         * files and are untouched; only stored studio selections are migrated.
+         */
+        val retired =
+            mapOf(
+                "INK" to CONTOUR_MESH,
+                "CHALK" to CONTOUR_MESH,
+                "SIGNAL" to VELOCITY_LINES,
+                "INK_GRADIENT" to CONTOUR_MESH,
+                "SIGNAL_GRADIENT" to VELOCITY_LINES,
+            )
+
+        /** Decodes a stored enum name, migrating retired presets; unknown or missing values become [Default]. */
+        fun fromStored(name: String?): BackgroundKind = retired[name] ?: entries.find { it.name == name } ?: Default
+    }
 }
 
 data class Background(
-    val kind: BackgroundKind = BackgroundKind.INK,
+    val kind: BackgroundKind = BackgroundKind.Default,
     val inkText: Boolean = false,
     val scrim: Boolean = true,
     val zoom: Float = 1f,
     val panX: Float = 0f,
     val panY: Float = 0f,
+    /** App palette driving card accents and backdrop accent lines. Text sizes never follow app settings. */
+    val palette: OpenTrainingPalette = OpenTrainingPalette.Default,
 )
 
 data class StudioChoices(
     val layout: ShareLayout = ShareLayout.SCORE_HERO,
     val ratio: AspectRatio = AspectRatio.STORY,
-    val background: BackgroundKind = BackgroundKind.INK,
+    val background: BackgroundKind = BackgroundKind.Default,
 )
 
 fun applicableLayouts(data: ShareCardData): List<ShareLayout> =

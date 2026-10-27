@@ -5,6 +5,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,10 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -45,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.designsystem.OpenTrainingTextButton
+import dev.trainingplus.core.domain.FreeformWorkouts
+import dev.trainingplus.core.domain.LocalizedText
 import dev.trainingplus.core.domain.ScoreFormatter
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.SearchSort
@@ -54,6 +55,7 @@ import dev.trainingplus.core.model.RxLoad
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.NumberFormat
 import java.util.Locale
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 @Composable
 fun WorkoutLibraryScreen(
@@ -64,6 +66,8 @@ fun WorkoutLibraryScreen(
     search: SearchViewModel,
     log: (LibraryWorkout) -> Unit = {},
     live: (LibraryWorkout) -> Unit = {},
+    competition: (LibraryWorkout) -> Unit = {},
+    share: ((LibraryWorkout) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -79,11 +83,11 @@ fun WorkoutLibraryScreen(
         LocalContext provides localizedContext,
         LocalConfiguration provides localizedContext.resources.configuration,
     ) {
-        LibraryContent(state, spanish, pounds, retry, search, log, live)
+        LibraryContent(state, spanish, pounds, retry, search, log, live, competition, share)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun LibraryContent(
     state: LibraryState,
@@ -93,6 +97,8 @@ private fun LibraryContent(
     search: SearchViewModel,
     log: (LibraryWorkout) -> Unit,
     live: (LibraryWorkout) -> Unit,
+    competition: (LibraryWorkout) -> Unit,
+    share: ((LibraryWorkout) -> Unit)?,
 ) {
     val ui by search.state.collectAsStateWithLifecycle()
     val query by search.query.collectAsStateWithLifecycle()
@@ -107,13 +113,42 @@ private fun LibraryContent(
     val workout = state.workouts.firstOrNull { it.id == selected }
     BackHandler(workout != null) { search.select(null) }
     if (workout != null) {
-        LibraryPrescription(workout, state, spanish, pounds, { log(workout) }, { live(workout) }) { search.select(null) }
+        LibraryPrescription(workout, state, spanish, pounds, {
+            log(workout)
+        }, { live(workout) }, { competition(workout) }, share?.let { { it(workout) } }) {
+            search.select(null)
+        }
         return
     }
     val results = ui.results
     if (showFilters) {
-        LocalizedBottomSheet(onDismissRequest = { showFilters = false }) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LocalizedBottomSheet(
+            title = stringResource(R.string.search_filters, ui.filters.count),
+            onDismissRequest = { showFilters = false },
+            tag = "library-filters-sheet",
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.search_sort), style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SearchSort.entries.forEach { sort ->
+                        FilterChip(
+                            ui.sort == sort,
+                            { search.sort(sort) },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (sort) {
+                                            SearchSort.NAME -> R.string.search_sort_name
+                                            SearchSort.RECENT -> R.string.search_sort_recent
+                                            SearchSort.MOST_LOGGED -> R.string.search_sort_count
+                                        },
+                                    ),
+                                )
+                            },
+                            modifier = Modifier.testTag("library-sort-${sort.name.lowercase()}"),
+                        )
+                    }
+                }
                 LibraryFilter(
                     stringResource(R.string.library_score_filter),
                     ui.filters.score,
@@ -137,7 +172,6 @@ private fun LibraryContent(
                 )
                 FilterChip(ui.filters.hasPr, { search.pr(!ui.filters.hasPr) }, label = { Text(stringResource(R.string.search_pr)) })
                 OpenTrainingTextButton(onClick = { search.clear() }) { Text(stringResource(R.string.search_clear)) }
-                OpenTrainingOutlinedButton(onClick = { showFilters = false }) { Text(stringResource(R.string.search_close)) }
             }
         }
     }
@@ -172,13 +206,18 @@ private fun LibraryContent(
                 val categories =
                     listOf(
                         null to R.string.library_all,
-                        "GIRL" to R.string.library_girl,
-                        "HERO" to R.string.library_hero,
-                        "CLASSIC" to R.string.library_classic,
-                        "HYROX_SIM" to R.string.library_hyrox,
-                        "RUNNING" to R.string.library_running,
                         "STRENGTH_TEST" to R.string.library_strength,
                         "ENGINE" to R.string.library_engine,
+                        "HYROX_SIM" to R.string.library_hyrox,
+                        "FUNCTIONAL" to R.string.library_functional,
+                        "CLASSIC" to R.string.library_classic,
+                        "RUNNING" to R.string.library_running,
+                        "BODYBUILDING" to R.string.library_bodybuilding,
+                        "CALISTHENICS" to R.string.library_calisthenics,
+                        "CYCLING" to R.string.library_cycling,
+                        "ROWING" to R.string.library_rowing,
+                        "GIRL" to R.string.library_girl,
+                        "HERO" to R.string.library_hero,
                     )
                 categories.forEach { (key, label) ->
                     FilterChip(
@@ -193,29 +232,8 @@ private fun LibraryContent(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OpenTrainingOutlinedButton(
                     onClick = { showFilters = true },
+                    modifier = Modifier.testTag("library-filters"),
                 ) { Text(stringResource(R.string.search_filters, ui.filters.count)) }
-                var sorting by remember { mutableStateOf(false) }
-                Column {
-                    OpenTrainingOutlinedButton(onClick = { sorting = true }) { Text(stringResource(R.string.search_sort)) }
-                    DropdownMenu(sorting, { sorting = false }) {
-                        SearchSort.entries.forEach { sort ->
-                            DropdownMenuItem(text = {
-                                Text(
-                                    stringResource(
-                                        when (sort) {
-                                            SearchSort.NAME -> R.string.search_sort_name
-                                            SearchSort.RECENT -> R.string.search_sort_recent
-                                            SearchSort.MOST_LOGGED -> R.string.search_sort_count
-                                        },
-                                    ),
-                                )
-                            }, onClick = {
-                                search.sort(sort)
-                                sorting = false
-                            })
-                        }
-                    }
-                }
             }
             val categoryLabel =
                 when (ui.filters.category) {
@@ -226,6 +244,11 @@ private fun LibraryContent(
                     "RUNNING" -> R.string.library_running
                     "STRENGTH_TEST" -> R.string.library_strength
                     "ENGINE" -> R.string.library_engine
+                    "FUNCTIONAL" -> R.string.library_functional
+                    "BODYBUILDING" -> R.string.library_bodybuilding
+                    "CALISTHENICS" -> R.string.library_calisthenics
+                    "CYCLING" -> R.string.library_cycling
+                    "ROWING" -> R.string.library_rowing
                     else -> R.string.library_all
                 }
             Text("${stringResource(R.string.search_count, results.size)} · ${stringResource(categoryLabel)}")
@@ -313,6 +336,7 @@ private fun LibraryContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LibraryFilter(
     label: String,
@@ -320,25 +344,11 @@ private fun LibraryFilter(
     options: List<String>,
     select: (String?) -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
-    Column {
-        OpenTrainingOutlinedButton(onClick = { open = true }) {
-            Text("$label: ${selected ?: stringResource(R.string.library_all)}")
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.library_all)) },
-                onClick = {
-                    select(null)
-                    open = false
-                },
-            )
-            options.forEach { option ->
-                DropdownMenuItem(text = { Text(option) }, onClick = {
-                    select(option)
-                    open = false
-                })
-            }
+    Text(label, style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected == null, { select(null) }, label = { Text(stringResource(R.string.library_all)) })
+        options.forEach { option ->
+            FilterChip(selected == option, { select(option) }, label = { Text(option.replace('_', ' ')) })
         }
     }
 }
@@ -351,6 +361,8 @@ private fun LibraryPrescription(
     pounds: Boolean,
     log: () -> Unit,
     live: () -> Unit,
+    competition: () -> Unit,
+    share: (() -> Unit)?,
     back: () -> Unit,
 ) {
     var female by rememberSaveable(workout.id, state.profile?.rxSex) {
@@ -366,14 +378,23 @@ private fun LibraryPrescription(
             dev.trainingplus.feature.share.ClubBranding(workout.clubProvenance, spanish)
             Text(stringResource(R.string.library_read_only))
             OpenTrainingOutlinedButton(onClick = log) { Text(wording(spanish, "Log result", "Registrar resultado")) }
+            OpenTrainingOutlinedButton(onClick = competition, modifier = Modifier.testTag("library-competition")) {
+                Text(wording(spanish, "Record competition attempt", "Grabar intento de competición"))
+            }
             if (workout.supportsGps) {
                 OpenTrainingOutlinedButton(onClick = live, modifier = Modifier.testTag("library-track-live")) {
                     TrackLiveLabel(spanish)
                 }
             }
-            workout.description?.let { Text(it) }
-            MuscleEducationNote(spanish)
-            WorkoutMuscleGroups(workout.blocks.flatMap { it.items }.map { it.movement }, spanish)
+            share?.let {
+                OpenTrainingOutlinedButton(onClick = it, modifier = Modifier.testTag("library-share")) {
+                    Text(wording(spanish, "Share workout", "Compartir entrenamiento"))
+                }
+            }
+            workout.description?.let { Text(LocalizedText.pick(it, spanish)) }
+            if (FreeformWorkouts.isFreeform(workout)) {
+                FreeformBadge(spanish, dev.trainingplus.core.domain.PersonalBests.isHybridEvent(workout))
+            }
             if (workout.category == "HYROX_SIM") Text(stringResource(R.string.library_disclaimer))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !female, onClick = { female = false }, label = { Text(stringResource(R.string.library_male_rx)) })
@@ -390,19 +411,18 @@ private fun LibraryPrescription(
                     Text(block.effectiveScoreType.name.replace('_', ' '))
                     block.rounds?.let { Text(stringResource(R.string.library_rounds, it)) }
                     block.repScheme?.let { Text(stringResource(R.string.library_rep_scheme, it.joinToString("-"))) }
-                    block.timeCapSec?.let { Text(stringResource(R.string.library_cap, it)) }
-                    block.durationSec?.let { Text(stringResource(R.string.library_duration, it)) }
-                    block.intervalSec?.let { Text(stringResource(R.string.library_interval, it)) }
-                    block.restBetweenRoundsSec?.let { Text(stringResource(R.string.library_rest, it)) }
+                    block.timeCapSec?.let { Text(stringResource(R.string.library_cap, ScoreRules.clock(it.toLong()))) }
+                    block.durationSec?.let { Text(stringResource(R.string.library_duration, ScoreRules.clock(it.toLong()))) }
+                    block.intervalSec?.let { Text(stringResource(R.string.library_interval, ScoreRules.clock(it.toLong()))) }
+                    block.restBetweenRoundsSec?.let { Text(stringResource(R.string.library_rest, ScoreRules.clock(it.toLong()))) }
                     block.items.forEach { item ->
                         Text(
                             state.movements[item.movement]?.name(spanish) ?: item.movement,
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        PrescriptionQuantities(item, female, pounds)
-                        MuscleGroups(item.movement, spanish)
+                        PrescriptionQuantities(item, female, pounds, spanish)
                     }
-                    block.note?.let { Text(it) }
+                    block.note?.let { Text(LocalizedText.pick(it, spanish)) }
                 }
             }
         }
@@ -427,13 +447,14 @@ internal fun PrescriptionQuantities(
     item: Prescription,
     female: Boolean,
     pounds: Boolean,
+    spanish: Boolean,
 ) {
     item.reps?.let { Text(stringResource(R.string.library_reps, it)) }
     item.distanceM?.let { Text("${number(it)} m") }
     item.calories?.let { Text("$it cal") }
-    item.durationSec?.let { Text("$it s") }
+    item.durationSec?.let { Text(ScoreRules.clock(it.toLong())) }
     item.rxLoadKg?.let { Text(formatLoad(it, female, pounds)) }
     item.relativeLoad?.let { Text(stringResource(R.string.library_bodyweight, number(it.factor))) }
     item.rxBoxCm?.let { Text(stringResource(R.string.library_box, number(if (female) it.female else it.male))) }
-    item.note?.let { Text(it) }
+    item.note?.let { Text(LocalizedText.pick(it, spanish)) }
 }

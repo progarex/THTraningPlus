@@ -70,6 +70,7 @@ object TrackingRules {
     ) {
         require(workout.id.startsWith("custom-") && workout.name.trim().length in 1..100) { "Enter a workout name (1-100 characters)." }
         require(workout.blocks.isNotEmpty()) { "Add at least one workout block." }
+        if (workout.blocks.any { it.freeform }) return FreeformWorkouts.validate(workout)
         workout.blocks.forEach { block ->
             WorkoutSchemes.validate(block)
             require(block.effectiveScoreType in LibraryRules.allowedScores(block.format, block.timeCapSec != null))
@@ -105,16 +106,11 @@ object TrackingRules {
         elapsedMs: Long,
         distanceM: Double,
     ): List<ScoreDraft> {
-        val eligible =
-            workout.blocks.indices.filter {
-                val block = workout.blocks[it]
-                (block.autoFillFromGps || workout.gpsTracking) &&
-                    block.effectiveScoreType in setOf(ScoreType.TIME, ScoreType.DISTANCE, ScoreType.DISTANCE_TIME)
-            }
+        val eligible = gpsScoreIndex(workout)
         return workout.blocks.mapIndexed { index, block ->
-            if (eligible.singleOrNull() != index) return@mapIndexed ScoreDraft(finished = block.effectiveScoreType != ScoreType.COMPLETION)
-            val time = ScoreRules.clock((elapsedMs / 1000).coerceAtLeast(1)).replace(":", "")
-            val distance = if (distanceM > 0 && distanceM.isFinite()) distanceM.toString() else ""
+            if (eligible != index) return@mapIndexed ScoreDraft(finished = block.effectiveScoreType != ScoreType.COMPLETION)
+            val time = ScoreRules.timeDigits((elapsedMs / 1000).coerceAtLeast(1))
+            val distance = if (distanceM > 0 && distanceM.isFinite()) DistanceFormat.wholeMetres(distanceM).toLong().toString() else ""
             when (block.effectiveScoreType) {
                 ScoreType.TIME -> ScoreDraft(primary = time)
                 ScoreType.DISTANCE -> ScoreDraft(primary = distance)
@@ -123,6 +119,20 @@ object TrackingRules {
             }
         }
     }
+
+    fun gpsScoreIndex(workout: LibraryWorkout): Int? =
+        workout.blocks.indices.filter {
+            val block = workout.blocks[it]
+            (block.autoFillFromGps || workout.gpsTracking) &&
+                block.effectiveScoreType in setOf(ScoreType.TIME, ScoreType.DISTANCE, ScoreType.DISTANCE_TIME)
+        }.singleOrNull()
+
+    fun gpsDistanceLocked(
+        workout: LibraryWorkout,
+        index: Int,
+    ): Boolean =
+        gpsScoreIndex(workout) == index &&
+            workout.blocks[index].effectiveScoreType in setOf(ScoreType.DISTANCE, ScoreType.DISTANCE_TIME)
 
     fun distance(
         lat1: Double,

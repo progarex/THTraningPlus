@@ -15,6 +15,7 @@ object EnergyEstimates {
     const val COMPENDIUM = "https://pacompendium.com/"
     const val CONDITIONING = "https://pacompendium.com/conditioning-exercise/"
     const val MIFFLIN = "https://reference.medscape.com/calculator/846/mifflin-st-jeor-equation-calculator"
+    const val RUNNING_COST = "https://pubmed.ncbi.nlm.nih.gov/13932993/"
 
     fun forResult(result: TrainingResult): EnergyEstimate {
         result.energyEstimate?.let { return it }
@@ -25,16 +26,27 @@ object EnergyEstimates {
             )
         }
         val times =
-            result.blocks.map {
-                when (val score = it.score) {
+            result.blocks.mapIndexed { index, performed ->
+                val planned = result.workout.blocks.getOrNull(index)
+                val fixedWindow =
+                    planned?.durationSec?.toLong()?.takeIf {
+                        it > 0 && (planned.freeform || planned.format in setOf(WorkoutFormat.AMRAP, WorkoutFormat.EMOM))
+                    }
+                when (val score = performed.score) {
+                    is PerformedScore.Completion -> fixedWindow?.takeIf { score.done }
                     is PerformedScore.Time -> score.seconds.takeIf { seconds -> seconds > 0 }
                     is PerformedScore.DistanceTime -> score.seconds.takeIf { seconds -> seconds > 0 }
                     is PerformedScore.RoundTimes ->
                         score.seconds.takeIf { rows -> rows.isNotEmpty() && rows.all { s -> s > 0 } }
                             ?.fold(0L) { total, seconds -> if (Long.MAX_VALUE - total < seconds) Long.MIN_VALUE else total + seconds }
                             ?.takeIf { seconds -> seconds > 0 }
-                    is PerformedScore.Capped -> if (score.finished) score.seconds?.takeIf { seconds -> seconds > 0 } else null
-                    else -> null
+                    is PerformedScore.Capped ->
+                        if (score.finished) {
+                            score.seconds?.takeIf { seconds -> seconds > 0 }
+                        } else {
+                            planned?.timeCapSec?.toLong()?.takeIf { planned.freeform }
+                        }
+                    else -> fixedWindow
                 }
             }
         val duration =
@@ -45,10 +57,25 @@ object EnergyEstimates {
             } else {
                 null
             }
-        val strength = result.workout.blocks.isNotEmpty() && result.workout.blocks.all { it.format == WorkoutFormat.STRENGTH }
+        // Warm-up completion blocks add time but never decide the activity type.
+        val main = result.workout.blocks.withIndex().filterNot { ExpansionWorkouts.isWarmUp(it.value) }
+        val mainBlocks = main.map { it.value }
+        val runningOnly =
+            mainBlocks.isNotEmpty() &&
+                mainBlocks.all { block ->
+                    block.format == WorkoutFormat.ENDURANCE && block.items.isNotEmpty() &&
+                        block.items.all { it.movement in RUNNING_MOVEMENTS }
+                }
+        val mainScores = main.mapNotNull { result.blocks.getOrNull(it.index)?.score }
+        if (runningOnly && mainScores.size == main.size && mainScores.all { it is PerformedScore.DistanceTime }) {
+            val distance = mainScores.sumOf { (it as PerformedScore.DistanceTime).metres }
+            val runningSeconds = mainScores.sumOf { (it as PerformedScore.DistanceTime).seconds }
+            return running(distance, if (main.size == result.workout.blocks.size) duration else runningSeconds, result.profile)
+        }
+        val strength = mainBlocks.isNotEmpty() && mainBlocks.all { it.format == WorkoutFormat.STRENGTH }
         val circuit =
-            result.workout.blocks.isNotEmpty() &&
-                result.workout.blocks.all {
+            !strength && mainBlocks.isNotEmpty() &&
+                mainBlocks.all {
                     it.format in
                         setOf(
                             WorkoutFormat.FOR_TIME,
@@ -56,6 +83,7 @@ object EnergyEstimates {
                             WorkoutFormat.EMOM,
                             WorkoutFormat.INTERVALS,
                             WorkoutFormat.TABATA,
+                            WorkoutFormat.STRENGTH,
                         )
                 }
         val vigorous = result.profile.trainingIntensity == TrainingIntensity.VIGOROUS
@@ -92,7 +120,11 @@ object EnergyEstimates {
         sport: String?,
         durationSec: Long?,
         profile: LocalProfile? = null,
+        distanceM: Double? = null,
     ): EnergyEstimate {
+        if (sport?.lowercase() in setOf("running", "run", "free-run", "trail-run") && distanceM != null) {
+            return running(distanceM, durationSec, profile)
+        }
         // Curated general-effort entries; no speed-dependent intensity is inferred from GPS.
         val (met, code) =
             when (sport?.lowercase()) {
@@ -103,10 +135,44 @@ object EnergyEstimates {
                 "cycling", "cycle", "bike", "biking" -> 7.0 to "01014"
                 else -> null to null
             }
+
         return estimate(durationSec, profile, met, code).copy(
             assumptions =
                 listOf("general_effort_no_speed_inference", "moving_duration_only") +
                     if (profile == null) listOf("no_historical_profile") else emptyList(),
+        )
+    }
+
+    internal val RUNNING_MOVEMENTS =
+        setOf(
+            "run", "outdoor-trail-run", "easy_jog", "tempo_run", "long_run", "progression_run", "fartlek_run", "recovery_jog",
+            "treadmill_run",
+        )
+
+    private fun running(
+        distanceM: Double,
+        durationSec: Long?,
+        profile: LocalProfile?,
+    ): EnergyEstimate {
+        val distance = distanceM.takeIf { it.isFinite() && it > 0 }
+        val hours = durationSec?.takeIf { it > 0 }?.div(3600.0)
+        // Average net level-ground cost: 1 kcal/kg/km, not a measurement of personal effort.
+        val met = if (distance != null && hours != null) 1 + distance / 1000 / hours else null
+        val base = estimate(durationSec, profile, met, null)
+        val weight = profile?.bodyweightKg ?: 70.0
+        val active = if (base.activeKcal != null && distance != null) weight * distance / 1000 else null
+        return base.copy(
+            methodVersion = "running-distance-v1/mifflin-v1",
+            activeKcal = active,
+            grossKcal = active?.let { it + weight * requireNotNull(hours) },
+            inputs = base.inputs.copy(distanceM = distance, runningKcalPerKgKm = 1.0),
+            assumptions =
+                listOf("average_level_ground_running_cost", "terrain_efficiency_not_calibrated", "moving_duration_only") +
+                    if (profile == null) listOf("no_historical_profile") else emptyList(),
+            missing =
+                base.missing.filterNot { it == "supported_activity" } +
+                    if (distance == null) listOf("recorded_distance") else emptyList(),
+            sources = base.sources + RUNNING_COST,
         )
     }
 

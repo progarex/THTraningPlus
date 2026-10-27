@@ -22,8 +22,14 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
         LiveTrackRow::class,
         TrackPointRow::class,
         SessionSportRow::class,
+        ProgramRow::class,
+        ProgramSessionRow::class,
+        EnrollmentRow::class,
+        SessionCompletionRow::class,
+        ImportBatchRow::class,
+        InboxProposalRow::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
 )
 abstract class JournalDatabase : RoomDatabase() {
@@ -36,6 +42,8 @@ abstract class JournalDatabase : RoomDatabase() {
     abstract fun tracking(): TrackingDao
 
     abstract fun dashboard(): DashboardDao
+
+    abstract fun programs(): ProgramDao
 
     companion object {
         fun open(

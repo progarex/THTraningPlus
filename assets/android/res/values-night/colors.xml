@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ot_bg">#FF0E1013</color>
+    <color name="ot_card">#FF181B20</color>
+    <color name="ot_muted">#FF22262C</color>
+    <color name="ot_line">#FF2A2E35</color>
+    <color name="ot_ink">#FFF3F2EF</color>
+    <color name="ot_ink2">#FFA6ABB3</color>
+    <color name="ot_ember">#FFFF6A3D</color>
+    <color name="ot_on_ember">#FF1A0A04</color>
+    <color name="ot_ember_soft">#FF3A1E15</color>
+    <color name="ot_ember_ink">#FFFF8A63</color>
+    <color name="ot_up">#FF4CC08F</color>
+    <color name="ot_up_soft">#FF15302A</color>
+    <color name="ot_down">#FFF0A35A</color>
+    <color name="ot_down_soft">#FF352616</color>
+    <color name="ot_nav">#FF14171B</color>
+    <color name="ot_brand_plus">#FFF04E23</color>
+</resources>

@@ -1,0 +1,579 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-upper-lower-strength-primary-lift-session",
+        "name": "Upper/Lower Strength Builder · Upper A",
+        "category": "STRENGTH_TEST",
+        "description": "Upper-body strength: bench press and barbell rows, 4 sets of 5. Pair a press with a pull, keep 1-3 reps in reserve and rest 2-3 min between sets. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-upper-lower-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Upper A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Leave 1-3 reps in reserve on every set; rest 2-3 min between heavy sets.",
+            "items": [
+              {
+                "movement": "bench_press",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "barbell_row",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-upper-lower-strength-secondary-lift-session",
+        "name": "Upper/Lower Strength Builder · Lower A",
+        "category": "STRENGTH_TEST",
+        "description": "Lower-body strength: back squats for 4 sets of 5 plus Romanian deadlifts for 8. Brace hard, keep the back neutral and stop each set with reps in reserve. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-upper-lower-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Lower A",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Leave 1-3 reps in reserve on every set; rest 2-3 min between heavy sets.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 40,
+                  "male": 60
+                }
+              },
+              {
+                "movement": "romanian_deadlift",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 50
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-upper-lower-strength-volume-and-accessory-session",
+        "name": "Upper/Lower Strength Builder · Upper B",
+        "category": "STRENGTH_TEST",
+        "description": "Second upper day: strict press, pull-ups and close-grip bench press for 4 sets of 6-8. Scale pull-ups with a band and keep every rep smooth. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-upper-lower-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Upper B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Smooth reps; scale pull-ups with a band.",
+            "items": [
+              {
+                "movement": "strict_press",
+                "reps": 6,
+                "rxLoadKg": {
+                  "female": 20,
+                  "male": 30
+                }
+              },
+              {
+                "movement": "pull_up",
+                "reps": 6
+              },
+              {
+                "movement": "close_grip_bench_press",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-upper-lower-strength-technique-and-deload-session",
+        "name": "Upper/Lower Strength Builder · Lower B",
+        "category": "STRENGTH_TEST",
+        "description": "Second lower day: deadlifts for 4 sets of 5 and walking lunges for 10. Reset your brace before every pull and keep the lunges controlled. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-upper-lower-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Lower B",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Leave 1-3 reps in reserve on every set; rest 2-3 min between heavy sets.",
+            "items": [
+              {
+                "movement": "deadlift",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 55,
+                  "male": 80
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-upper-lower-strength-strength-progression-session",
+        "name": "Upper/Lower Strength Builder · Lower B check",
+        "category": "STRENGTH_TEST",
+        "description": "Final-week check: 3 sets of deadlift triples and front squats at a load that moves quickly. No grinding and no max attempts; note bar speed to plan the next block. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-upper-lower-strength",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Lower B check",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 3,
+            "note": "Fast, clean reps only.",
+            "items": [
+              {
+                "movement": "deadlift",
+                "reps": 3,
+                "rxLoadKg": {
+                  "female": 55,
+                  "male": 80
+                }
+              },
+              {
+                "movement": "front_squat",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-upper-lower-strength",
+        "name": "Upper/Lower Strength Builder",
+        "description": "A structured resistance plan using repeatable sets, conservative progression, and periodic lighter training. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "STRENGTH",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-upper-lower-strength-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 1",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 2",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 3",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 4",
+            "notes": "Deload: reduce sets or load by roughly 20–30%, practise technique, and recover.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 5",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 6",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-technique-and-deload-session",
+            "title": "Lower B · Week 7",
+            "notes": "Add a small amount of load or one quality repetition only when prior work felt comfortable; keep 1–3 reps in reserve.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-upper-lower-strength-primary-lift-session",
+            "title": "Upper A · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-upper-lower-strength-secondary-lift-session",
+            "title": "Lower A · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-upper-lower-strength-volume-and-accessory-session",
+            "title": "Upper B · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-upper-lower-strength-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-upper-lower-strength-strength-progression-session",
+            "title": "Lower B check · Week 8",
+            "notes": "Consolidate and assess technique with submaximal work; stop before form breaks down.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

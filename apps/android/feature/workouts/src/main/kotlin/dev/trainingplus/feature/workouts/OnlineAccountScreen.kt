@@ -1,4 +1,6 @@
-﻿package dev.trainingplus.feature.workouts
+package dev.trainingplus.feature.workouts
+
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement

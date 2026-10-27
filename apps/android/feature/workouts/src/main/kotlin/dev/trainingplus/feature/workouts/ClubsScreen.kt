@@ -1,5 +1,7 @@
 package dev.trainingplus.feature.workouts
 
+// Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. See docs/online-feature.md.
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,9 +26,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
+import dev.trainingplus.core.model.LibraryWorkout
 import java.text.DateFormat
 import java.util.Date
-import dev.trainingplus.core.model.LibraryWorkout
+import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 @Composable
 fun ClubsScreen(
@@ -110,8 +112,13 @@ fun ClubsContent(
                 state.today?.let { result ->
                     val club = result.club
                     if (club == null) {
-                        Text(wording(spanish, "Open an approved club below and set it as your favourite to see today's WODs.",
-                            "Abre abajo un club aprobado y márcalo como favorito para ver los WODs de hoy."))
+                        Text(
+                            wording(
+                                spanish,
+                                "Open an approved club below and set it as your favourite to see today's WODs.",
+                                "Abre abajo un club aprobado y márcalo como favorito para ver los WODs de hoy.",
+                            ),
+                        )
                     } else {
                         ClubLogo(club, state, spanish, retryLogo)
                         Text(result.date.orEmpty())
@@ -215,30 +222,51 @@ fun ClubsContent(
                     item {
                         ClubMembershipCard(club, state, spanish, onlineUsername, account, requestJoin, refreshMembership, setFavourite)
                     }
-                    if (!state.access(club.id).canViewFeed) item {
-                        Text(
-                            wording(spanish, "Published club WODs are visible after the club approves your membership.",
-                                "Los WODs publicados del club se muestran cuando el club aprueba tu membresía."),
-                            Modifier.testTag("club-feed-locked"),
-                        )
-                    } else item {
-                        Text(wording(spanish, "Published club WODs", "WODs publicados del club"), style = MaterialTheme.typography.titleLarge)
-                        var from by rememberSaveable(club.id, state.wods.from) { mutableStateOf(state.wods.from) }
-                        var to by rememberSaveable(club.id, state.wods.to) { mutableStateOf(state.wods.to) }
-                        OutlinedTextField(from, { from = it.take(10) }, label = { Text(wording(spanish, "From (YYYY-MM-DD)", "Desde (AAAA-MM-DD)")) })
-                        OutlinedTextField(to, { to = it.take(10) }, label = { Text(wording(spanish, "To (maximum 31 days)", "Hasta (máximo 31 días)")) })
-                        OpenTrainingOutlinedButton(onClick = { loadWods(from, to, false) }, enabled = !state.wods.loading) {
-                            Text(wording(spanish, "Load WODs / Retry", "Cargar WODs / Reintentar"))
+                    if (!state.access(club.id).canViewFeed) {
+                        item {
+                            Text(
+                                wording(
+                                    spanish,
+                                    "Published club WODs are visible after the club approves your membership.",
+                                    "Los WODs publicados del club se muestran cuando el club aprueba tu membresía.",
+                                ),
+                                Modifier.testTag("club-feed-locked"),
+                            )
                         }
-                        if (state.wods.loading) CircularProgressIndicator()
-                        state.wods.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        if (state.wods.loaded && state.wods.error == null && state.wods.items.isEmpty()) {
-                            Text(wording(spanish, "No published WODs in this date range.", "No hay WODs publicados en estas fechas."))
+                    } else {
+                        item {
+                            Text(
+                                wording(spanish, "Published club WODs", "WODs publicados del club"),
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            var from by rememberSaveable(club.id, state.wods.from) { mutableStateOf(state.wods.from) }
+                            var to by rememberSaveable(club.id, state.wods.to) { mutableStateOf(state.wods.to) }
+                            OutlinedTextField(
+                                from,
+                                { from = it.take(10) },
+                                label = { Text(wording(spanish, "From (YYYY-MM-DD)", "Desde (AAAA-MM-DD)")) },
+                            )
+                            OutlinedTextField(
+                                to,
+                                { to = it.take(10) },
+                                label = { Text(wording(spanish, "To (maximum 31 days)", "Hasta (máximo 31 días)")) },
+                            )
+                            OpenTrainingOutlinedButton(onClick = { loadWods(from, to, false) }, enabled = !state.wods.loading) {
+                                Text(wording(spanish, "Load WODs / Retry", "Cargar WODs / Reintentar"))
+                            }
+                            if (state.wods.loading) CircularProgressIndicator()
+                            state.wods.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            if (state.wods.loaded && state.wods.error == null && state.wods.items.isEmpty()) {
+                                Text(wording(spanish, "No published WODs in this date range.", "No hay WODs publicados en estas fechas."))
+                            }
+                            state.wods.items.forEach { wod -> ClubWodCard(wod, club, state, spanish, log, libraryState) }
+                            if (state.wods.nextCursor != null) {
+                                OpenTrainingOutlinedButton(
+                                    onClick = { loadWods(state.wods.from, state.wods.to, true) },
+                                    enabled = !state.wods.loading,
+                                ) { Text(wording(spanish, "More WODs", "Más WODs")) }
+                            }
                         }
-                        state.wods.items.forEach { wod -> ClubWodCard(wod, club, state, spanish, log, libraryState) }
-                        if (state.wods.nextCursor != null) OpenTrainingOutlinedButton(
-                            onClick = { loadWods(state.wods.from, state.wods.to, true) }, enabled = !state.wods.loading,
-                        ) { Text(wording(spanish, "More WODs", "Más WODs")) }
                     }
                     item {
                         Card(Modifier.fillMaxWidth().testTag("clubs-sign-in-required")) {

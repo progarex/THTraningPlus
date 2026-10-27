@@ -1,0 +1,595 @@
+{
+  "format": "opentraining",
+  "schemaVersion": 1,
+  "metadata": {
+    "reviewed": false,
+    "source": "built-in"
+  },
+  "contents": {
+    "workouts": [
+      {
+        "id": "wk-phul-primary-lift-session",
+        "name": "PHUL Power-Hypertrophy · Upper power",
+        "category": "BODYBUILDING",
+        "description": "Heavy upper-body day: bench press and barbell rows, 4 sets of 5. Low reps, crisp technique and 1-2 reps in reserve; rest 2-3 min between sets. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-phul",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Upper power",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Heavy but crisp; rest 2-3 min.",
+            "items": [
+              {
+                "movement": "bench_press",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              },
+              {
+                "movement": "barbell_row",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-phul-secondary-lift-session",
+        "name": "PHUL Power-Hypertrophy · Lower power",
+        "category": "BODYBUILDING",
+        "description": "Heavy lower-body day: back squats and deadlifts, 4 sets of 5. No maximal attempts; stop each set with 1-2 good reps left and rest 2-3 min. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-phul",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Lower power",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "No maximal attempts; rest 2-3 min.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 45,
+                  "male": 70
+                }
+              },
+              {
+                "movement": "deadlift",
+                "reps": 5,
+                "rxLoadKg": {
+                  "female": 55,
+                  "male": 85
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-phul-volume-and-accessory-session",
+        "name": "PHUL Power-Hypertrophy · Upper hypertrophy",
+        "category": "BODYBUILDING",
+        "description": "Upper-body volume: strict press, lat pulldowns and curls for 4 sets of 10-12 with a controlled tempo and moderate loads. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-phul",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Upper hypertrophy",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Controlled tempo; moderate loads.",
+            "items": [
+              {
+                "movement": "strict_press",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 17.5,
+                  "male": 27.5
+                }
+              },
+              {
+                "movement": "lat_pulldown",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 25,
+                  "male": 40
+                }
+              },
+              {
+                "movement": "barbell_curl",
+                "reps": 12,
+                "rxLoadKg": {
+                  "female": 12,
+                  "male": 20
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-phul-technique-and-deload-session",
+        "name": "PHUL Power-Hypertrophy · Lower hypertrophy",
+        "category": "BODYBUILDING",
+        "description": "Lower-body volume: front squats, Romanian deadlifts and walking lunges for 4 sets of 10-12. Moderate loads, full control and 2 reps in reserve. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-phul",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Lower hypertrophy",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 4,
+            "note": "Moderate loads; 2 reps in reserve.",
+            "items": [
+              {
+                "movement": "front_squat",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "romanian_deadlift",
+                "reps": 10,
+                "rxLoadKg": {
+                  "female": 35,
+                  "male": 55
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wk-phul-strength-progression-session",
+        "name": "PHUL Power-Hypertrophy · Lower body deload",
+        "category": "BODYBUILDING",
+        "description": "Final-week lower-body deload: two light sets of squats, Romanian deadlifts and lunges. Practise technique and recover; nothing should feel hard. Warm up first, and stop if you feel pain, dizziness or anything unusual.",
+        "tags": [
+          "program:prog-phul",
+          "training"
+        ],
+        "blocks": [
+          {
+            "label": "Warm-up",
+            "format": "FOR_TIME",
+            "items": [
+              {
+                "reps": 30,
+                "movement": "jumping_jack"
+              },
+              {
+                "reps": 10,
+                "movement": "air_squat"
+              }
+            ],
+            "scoreType": "TIME",
+            "rounds": 1
+          },
+          {
+            "label": "Lower body deload",
+            "format": "STRENGTH",
+            "scoreType": "LOAD_SETS",
+            "rounds": 2,
+            "note": "Deload: light loads, about half the usual volume.",
+            "items": [
+              {
+                "movement": "back_squat",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "romanian_deadlift",
+                "reps": 8,
+                "rxLoadKg": {
+                  "female": 30,
+                  "male": 45
+                }
+              },
+              {
+                "movement": "walking_lunge",
+                "reps": 8
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "prog-phul",
+        "name": "PHUL Power-Hypertrophy",
+        "description": "A structured resistance plan using repeatable sets, conservative progression, and periodic lighter training. This is general training information, not an individualized medical or coaching plan. Warm up before every session, stop if you feel pain, and consult a qualified professional if you are unsure.",
+        "discipline": "STRENGTH",
+        "level": "INTERMEDIATE",
+        "weeks": 8,
+        "sessionsPerWeek": 4,
+        "reviewed": false,
+        "sessions": [
+          {
+            "id": "prog-phul-w1-s1",
+            "week": 1,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 1",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w1-s2",
+            "week": 1,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 1",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w1-s3",
+            "week": 1,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 1",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w1-s4",
+            "week": 1,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 1",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w2-s1",
+            "week": 2,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 2",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w2-s2",
+            "week": 2,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 2",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w2-s3",
+            "week": 2,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 2",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w2-s4",
+            "week": 2,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 2",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w3-s1",
+            "week": 3,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 3",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w3-s2",
+            "week": 3,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 3",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w3-s3",
+            "week": 3,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 3",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w3-s4",
+            "week": 3,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 3",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w4-s1",
+            "week": 4,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 4",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w4-s2",
+            "week": 4,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 4",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w4-s3",
+            "week": 4,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 4",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w4-s4",
+            "week": 4,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 4",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w5-s1",
+            "week": 5,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 5",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w5-s2",
+            "week": 5,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 5",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w5-s3",
+            "week": 5,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 5",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w5-s4",
+            "week": 5,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 5",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w6-s1",
+            "week": 6,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 6",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w6-s2",
+            "week": 6,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 6",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w6-s3",
+            "week": 6,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 6",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w6-s4",
+            "week": 6,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 6",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w7-s1",
+            "week": 7,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 7",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w7-s2",
+            "week": 7,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 7",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w7-s3",
+            "week": 7,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 7",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w7-s4",
+            "week": 7,
+            "index": 4,
+            "workoutId": "wk-phul-technique-and-deload-session",
+            "title": "Lower hypertrophy · Week 7",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume.",
+            "suggestedDayOfWeek": "SUNDAY"
+          },
+          {
+            "id": "prog-phul-w8-s1",
+            "week": 8,
+            "index": 1,
+            "workoutId": "wk-phul-primary-lift-session",
+            "title": "Upper power · Week 8",
+            "notes": "Upper power: low-rep press and pull patterns, clean technique. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "MONDAY"
+          },
+          {
+            "id": "prog-phul-w8-s2",
+            "week": 8,
+            "index": 2,
+            "workoutId": "wk-phul-secondary-lift-session",
+            "title": "Lower power · Week 8",
+            "notes": "Lower power: squat and hinge patterns, no maximal attempts. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "WEDNESDAY"
+          },
+          {
+            "id": "prog-phul-w8-s3",
+            "week": 8,
+            "index": 3,
+            "workoutId": "wk-phul-volume-and-accessory-session",
+            "title": "Upper hypertrophy · Week 8",
+            "notes": "Upper hypertrophy: moderate 8–12 rep work with controlled tempo. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "FRIDAY"
+          },
+          {
+            "id": "prog-phul-w8-s4",
+            "week": 8,
+            "index": 4,
+            "workoutId": "wk-phul-strength-progression-session",
+            "title": "Lower body deload · Week 8",
+            "notes": "Lower hypertrophy: moderate squat and unilateral volume. Deload: reduce volume about 25%.",
+            "suggestedDayOfWeek": "SUNDAY"
+          }
+        ]
+      }
+    ]
+  }
+}

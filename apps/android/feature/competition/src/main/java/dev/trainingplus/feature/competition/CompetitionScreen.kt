@@ -1,0 +1,729 @@
+package dev.trainingplus.feature.competition
+
+import android.Manifest
+import android.app.Activity
+import android.content.ClipData
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.widget.MediaController
+import android.widget.VideoView
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.trainingplus.core.designsystem.OpenTrainingSheet
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Host must supply an immutable workout snapshot. Do not navigate away in onAttemptSaved:
+ * it is a notification, not evidence that the athlete has reviewed the file.
+ * onLinkResult is invoked only after explicit saved-file review.
+ */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+fun CompetitionScreen(
+    workout: CompetitionWorkoutSnapshot,
+    athleteName: String,
+    category: String,
+    onAttemptSaved: (CompetitionAttempt) -> Unit,
+    onLinkResult: (CompetitionAttempt) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (Build.VERSION.SDK_INT < 29) {
+        Column(modifier.padding(16.dp)) {
+            Text(stringResource(R.string.competition_android_required))
+            TextButton(onClick = onClose) { Text(stringResource(R.string.competition_close)) }
+        }
+        return
+    }
+    val context = LocalContext.current
+    val activity = remember(context) { context.activity() }
+    val owner = LocalLifecycleOwner.current
+    val store = remember(context) { CompetitionAttemptStore(context) }
+    val savedCallback by rememberUpdatedState(onAttemptSaved)
+    var attempts by remember { mutableStateOf<List<CompetitionAttempt>>(emptyList()) }
+    var recovered by remember { mutableStateOf(false) }
+    var recoveryError by remember { mutableStateOf<String?>(null) }
+    var permissionRevision by remember { mutableIntStateOf(0) }
+    val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissionRevision++ }
+    val cameraGranted =
+        remember(permissionRevision) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        }
+    val microphoneGranted =
+        remember(permissionRevision) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        }
+    LaunchedEffect(store) {
+        try {
+            attempts = withContext(Dispatchers.IO) { store.recoverInterrupted() }
+            recovered = true
+        } catch (failure: Exception) {
+            recoveryError = failure.message ?: failure.javaClass.simpleName
+        }
+    }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) permissionRevision++ }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    val recorder =
+        remember(cameraGranted, recovered) {
+            if (cameraGranted && recovered) {
+                CompetitionRecorder(context, activity, owner, store) { attempt ->
+                    attempts = store.list()
+                    savedCallback(attempt)
+                }
+            } else {
+                null
+            }
+        }
+    DisposableEffect(recorder, owner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) recorder?.stop("APP_BACKGROUNDED")
+            }
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            recorder?.dispose()
+        }
+    }
+    BackHandler(enabled = recorder?.busy == true) { recorder?.stop("NAVIGATION_INTERRUPTED") }
+    var athlete by rememberSaveable(workout.id) { mutableStateOf(athleteName) }
+    var workoutTitle by rememberSaveable(workout.id) { mutableStateOf(workout.title) }
+    var athleteCategory by rememberSaveable(workout.id) { mutableStateOf(category) }
+    var silent by rememberSaveable { mutableStateOf(false) }
+    var countdown by rememberSaveable { mutableStateOf(true) }
+    var timerPlacement by rememberSaveable { mutableStateOf(CompetitionTimerPosition.TOP_LEFT.name) }
+    var timing by rememberSaveable(workout.id) { mutableStateOf(workout.timerKind.name) }
+    var durationMinutes by rememberSaveable(workout.id) {
+        mutableStateOf(workout.durationMillis?.takeIf { it % 60_000 == 0L }?.div(60_000)?.toString().orEmpty())
+    }
+    var review by remember { mutableStateOf<CompetitionAttempt?>(null) }
+    var showInfo by remember { mutableStateOf(false) }
+    var restartConfirm by remember { mutableStateOf(false) }
+    var restartPending by remember { mutableStateOf(false) }
+    var advanced by rememberSaveable { mutableStateOf(false) }
+    var timerSheet by rememberSaveable { mutableStateOf(false) }
+    var clockSetup by rememberSaveable(workout.id) { mutableStateOf<String?>(null) }
+    var clockSound by rememberSaveable(workout.id) { mutableStateOf(true) }
+    val clockForm = rememberWorkoutClockSetupState()
+    val customClock = CompetitionClock.decode(clockSetup)
+    val spanish = LocalConfiguration.current.locales[0].language == "es"
+    val phaseLabels =
+        listOf(
+            stringResource(R.string.competition_ready),
+            stringResource(R.string.competition_countdown_phase),
+            stringResource(R.string.competition_running),
+            stringResource(R.string.competition_finished),
+        )
+    val intervalLabels =
+        listOf(
+            stringResource(R.string.competition_round),
+            stringResource(R.string.competition_work),
+            stringResource(R.string.competition_rest),
+            stringResource(R.string.competition_interval_complete),
+        )
+    if (recorder?.busy == false) {
+        recorder.labels = OverlayLabels(athlete.trim(), athleteCategory.trim(), workoutTitle.trim(), phaseLabels, intervalLabels)
+    }
+    val busy = recorder?.busy == true
+    val position = CompetitionTimerPosition.valueOf(timerPlacement)
+    LaunchedEffect(recorder, position) {
+        if (recorder?.busy == false) recorder.selectTimerPosition(position)
+    }
+    val simpleKind = CompetitionTimerKind.valueOf(timing)
+    val kind = customClock?.let(CompetitionClock::timerKind) ?: simpleKind
+    val timerDuration =
+        when {
+            customClock != null -> CompetitionClock.durationMillis(customClock)
+            kind == workout.timerKind && workout.durationMillis != null -> workout.durationMillis
+            else -> durationMinutes.toLongOrNull()?.takeIf { it in 1..60 }?.times(60_000)
+        }
+    val timerValid =
+        if (customClock != null) {
+            CompetitionClock.fitsRecording(customClock)
+        } else {
+            kind != CompetitionTimerKind.UNKNOWN &&
+                (kind != CompetitionTimerKind.COUNT_DOWN || timerDuration in 1..MAX_RECORDING_MILLIS)
+        }
+    val namedWorkout = workout.copy(title = workoutTitle.trim())
+
+    fun startTake() {
+        recorder?.start(
+            athlete,
+            athleteCategory,
+            namedWorkout,
+            kind,
+            if (customClock != null || kind == CompetitionTimerKind.COUNT_DOWN) timerDuration else null,
+            !silent,
+            position,
+            customClock,
+            customClock == null || clockSound,
+        )
+    }
+    if (timerSheet) {
+        OpenTrainingSheet(
+            title = stringResource(R.string.competition_timer_setup),
+            onClose = { timerSheet = false },
+            closeLabel = stringResource(R.string.competition_close),
+            tag = "competition-timer-sheet",
+        ) {
+            Text(stringResource(R.string.competition_timer_setup_note), style = MaterialTheme.typography.bodySmall)
+            WorkoutClockSetupForm(
+                clockForm,
+                spanish,
+                tagPrefix = "competition-clock",
+                maxTrainingSeconds = MAX_RECORDING_MILLIS / 1000,
+            )
+            val candidate = clockForm.config()?.takeIf(CompetitionClock::fitsRecording)
+            Button(
+                onClick = {
+                    clockSetup = candidate?.let(CompetitionClock::encode)
+                    clockSound = clockForm.sound
+                    timerSheet = false
+                },
+                enabled = candidate != null,
+                modifier = Modifier.fillMaxWidth().testTag("competition-clock-apply"),
+            ) { Text(stringResource(R.string.competition_timer_apply)) }
+            if (customClock != null) {
+                TextButton(
+                    onClick = {
+                        clockSetup = null
+                        timerSheet = false
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("competition-clock-remove"),
+                ) { Text(stringResource(R.string.competition_timer_remove)) }
+            }
+        }
+    }
+    if (advanced && recorder != null) {
+        OpenTrainingSheet(
+            title = stringResource(R.string.competition_options_title),
+            onClose = { advanced = false },
+            closeLabel = stringResource(R.string.competition_close),
+            tag = "competition-options-sheet",
+        ) {
+            Text(
+                if (recorder.selectedQuality.isEmpty()) {
+                    stringResource(R.string.competition_no_quality)
+                } else {
+                    stringResource(R.string.competition_quality, recorder.selectedQuality)
+                },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                recorder.qualities.forEach { quality ->
+                    TextButton(onClick = { recorder.selectQuality(quality) }) { Text(quality) }
+                }
+            }
+            if (recorder.selectedQuality == "720p") {
+                Text(stringResource(R.string.competition_720_warning), color = MaterialTheme.colorScheme.error)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(silent, { silent = it }, modifier = Modifier.testTag("competition-silent"))
+                Text(stringResource(R.string.competition_silent))
+            }
+            if (silent) Text(stringResource(R.string.competition_audio_warning), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.competition_timer_position), style = MaterialTheme.typography.titleMedium)
+            val positionLabels =
+                listOf(
+                    stringResource(R.string.competition_position_top_left),
+                    stringResource(R.string.competition_position_top_right),
+                    stringResource(R.string.competition_position_bottom_left),
+                    stringResource(R.string.competition_position_bottom_right),
+                )
+            CompetitionTimerPosition.entries.chunked(2).forEach { positions ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    positions.forEach { choice ->
+                        TextButton(
+                            onClick = { timerPlacement = choice.name },
+                            modifier = Modifier.testTag("competition-position-${choice.name.lowercase(java.util.Locale.ROOT)}"),
+                        ) { Text("${if (position == choice) "✓ " else ""}${positionLabels[choice.ordinal]}") }
+                    }
+                }
+            }
+        }
+    }
+    LaunchedEffect(busy, restartPending) {
+        if (!busy && restartPending) {
+            restartPending = false
+            if (recorder?.saved?.detail == "RESTART") startTake()
+        }
+    }
+    val view = LocalView.current
+    DisposableEffect(busy, view) {
+        val controller = WindowCompat.getInsetsController(activity.window, view)
+        val priorBehavior = controller.systemBarsBehavior
+        if (busy) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            if (busy) {
+                controller.systemBarsBehavior = priorBehavior
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+    if (showInfo) {
+        AlertDialog(
+            onDismissRequest = { showInfo = false },
+            title = { Text(stringResource(R.string.competition_recording_info)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        R.string.competition_limits,
+                        R.string.competition_clock_note,
+                        R.string.competition_position_note,
+                        R.string.competition_countdown_audio_note,
+                        R.string.competition_audio,
+                    ).forEach { Text(stringResource(it)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInfo = false }, modifier = Modifier.testTag("competition-info-close")) {
+                    Text(stringResource(R.string.competition_close))
+                }
+            },
+        )
+    }
+    if (restartConfirm) {
+        AlertDialog(
+            onDismissRequest = { restartConfirm = false },
+            title = { Text(stringResource(R.string.competition_restart)) },
+            text = { Text(stringResource(R.string.competition_restart_note)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    restartConfirm = false
+                    restartPending = true
+                    recorder?.stop("RESTART")
+                }, modifier = Modifier.testTag("competition-confirm-restart")) { Text(stringResource(R.string.competition_restart)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { restartConfirm = false }) { Text(stringResource(R.string.competition_close)) }
+            },
+        )
+    }
+    Box(modifier.fillMaxSize()) {
+        Column(
+            if (busy) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (!busy) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.competition_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    IconButton(onClick = { showInfo = true }, modifier = Modifier.testTag("competition-info")) {
+                        Icon(Icons.Default.Info, stringResource(R.string.competition_recording_info))
+                    }
+                }
+                if (!recovered) Text(stringResource(R.string.competition_recovering))
+                recoveryError?.let {
+                    Text(
+                        stringResource(R.string.competition_recovery_error, it),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (!cameraGranted) Text(stringResource(R.string.competition_permission_help))
+                if (!cameraGranted || (!microphoneGranted && !silent)) {
+                    Button(
+                        onClick = { permissions.launch(arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)) },
+                        modifier = Modifier.testTag("competition-permissions"),
+                    ) {
+                        Text(stringResource(R.string.competition_permissions))
+                    }
+                }
+            }
+            if (recorder != null) {
+                AndroidView(
+                    factory = { ctx ->
+                        PreviewView(ctx).apply {
+                            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                            scaleType = PreviewView.ScaleType.FIT_CENTER
+                        }
+                    },
+                    update = { recorder.attach(it) },
+                    modifier =
+                        if (busy) {
+                            Modifier.fillMaxSize().testTag("competition-fullscreen-camera")
+                        } else {
+                            Modifier.fillMaxWidth().height(220.dp)
+                        },
+                )
+            }
+            if (!busy) {
+                OutlinedTextField(
+                    workoutTitle,
+                    { workoutTitle = it.take(80) },
+                    label = { Text(stringResource(R.string.competition_workout_name)) },
+                    modifier = Modifier.fillMaxWidth().testTag("competition-workout-name"),
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    athlete,
+                    { athlete = it.take(80) },
+                    label = { Text(stringResource(R.string.competition_athlete)) },
+                    modifier = Modifier.fillMaxWidth().testTag("competition-athlete"),
+                    enabled = !busy,
+                )
+                OutlinedTextField(athleteCategory, {
+                    athleteCategory = it.take(80)
+                }, label = {
+                    Text(
+                        stringResource(R.string.competition_category),
+                    )
+                }, modifier = Modifier.fillMaxWidth().testTag("competition-category"), enabled = !busy)
+                Row {
+                    TextButton(onClick = {
+                        timing = CompetitionTimerKind.COUNT_UP.name
+                        clockSetup = null
+                    }, modifier = Modifier.testTag("competition-count-up"), enabled = !busy) {
+                        Text(
+                            "${if (customClock == null && kind == CompetitionTimerKind.COUNT_UP) "✓ " else ""}${stringResource(
+                                R.string.competition_count_up,
+                            )}",
+                        )
+                    }
+                    TextButton(onClick = {
+                        timing = CompetitionTimerKind.COUNT_DOWN.name
+                        clockSetup = null
+                    }, modifier = Modifier.testTag("competition-count-down"), enabled = !busy) {
+                        Text(
+                            "${if (customClock == null && kind == CompetitionTimerKind.COUNT_DOWN) "✓ " else ""}${stringResource(
+                                R.string.competition_count_down,
+                            )}",
+                        )
+                    }
+                }
+                OutlinedButton(
+                    onClick = {
+                        customClock?.let(clockForm::load)
+                        if (customClock != null) clockForm.sound = clockSound
+                        timerSheet = true
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("competition-timer-config"),
+                ) {
+                    Icon(Icons.Default.Settings, null)
+                    Text(stringResource(R.string.competition_timer_config), Modifier.padding(start = 8.dp))
+                }
+                customClock?.let {
+                    Text(
+                        stringResource(R.string.competition_timer_custom, it.summary(spanish)),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("competition-timer-summary"),
+                    )
+                }
+                if (customClock == null &&
+                    kind == CompetitionTimerKind.COUNT_DOWN &&
+                    !(kind == workout.timerKind && workout.durationMillis != null)
+                ) {
+                    OutlinedTextField(
+                        durationMinutes,
+                        { durationMinutes = it.filter(Char::isDigit).take(2) },
+                        label = { Text(stringResource(R.string.competition_duration)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        enabled = !busy,
+                    )
+                }
+                TextButton(onClick = { advanced = true }, modifier = Modifier.testTag("competition-options")) {
+                    Icon(Icons.Default.MoreVert, null)
+                    Text(stringResource(R.string.competition_options), Modifier.padding(start = 8.dp))
+                }
+                if (customClock == null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(countdown, { countdown = it }, modifier = Modifier.testTag("competition-countdown"), enabled = !busy)
+                        Text(stringResource(R.string.competition_countdown))
+                    }
+                }
+            }
+            recorder?.let { engine ->
+                engine.error?.let {
+                    Text(stringResource(R.string.competition_error, it), color = MaterialTheme.colorScheme.error)
+                    if (!busy && engine.selectedQuality.isNotBlank()) {
+                        TextButton(
+                            onClick = { engine.selectQuality(engine.selectedQuality) },
+                        ) { Text(stringResource(R.string.competition_reload)) }
+                    }
+                }
+                if (engine.audioCueUnavailable) {
+                    Text(stringResource(R.string.competition_cue_unavailable), color = MaterialTheme.colorScheme.error)
+                }
+                if (!busy) {
+                    Button(
+                        onClick = { startTake() },
+                        modifier = Modifier.testTag("competition-start-recording"),
+                        enabled =
+                            canStartCompetitionRecording(
+                                engine.ready,
+                                cameraGranted,
+                                microphoneGranted,
+                                silent,
+                                timerValid,
+                                workoutTitle,
+                                athlete,
+                                athleteCategory,
+                            ),
+                    ) { Text(stringResource(R.string.competition_start_recording)) }
+                }
+            }
+            if (!busy) {
+                Text(stringResource(R.string.competition_attempts), style = MaterialTheme.typography.titleMedium)
+                attempts.forEach { attempt ->
+                    Text("${attempt.athlete} · ${attempt.category} · ${attempt.workout.title} · ${attempt.quality}")
+                    if (attempt.pauseCount > 0) {
+                        Text(
+                            stringResource(R.string.competition_paused_take),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    Text(
+                        when (attempt.state) {
+                            AttemptState.SAVED -> stringResource(R.string.competition_saved)
+                            AttemptState.INTERRUPTED -> stringResource(R.string.competition_interrupted, attempt.detail.orEmpty())
+                            else -> stringResource(R.string.competition_failed, attempt.detail.orEmpty())
+                        },
+                    )
+                    if (attempt.published && attempt.videoUri != null) {
+                        TextButton(onClick = { review = attempt }, modifier = Modifier.testTag("competition-review-${attempt.id}")) {
+                            Text(stringResource(R.string.competition_review))
+                        }
+                    }
+                }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.competition_close)) }
+            }
+        }
+        if (busy) {
+            val engine = recorder
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = .8f))
+                    .safeDrawingPadding().padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                engine.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Text(
+                    if (engine.paused) {
+                        stringResource(R.string.competition_video_paused)
+                    } else {
+                        stringResource(R.string.competition_video_time, timerText(engine.videoMillis))
+                    },
+                    color = Color.White,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = { engine.togglePause() },
+                        enabled = engine.recording && !engine.pauseChanging,
+                        modifier = Modifier.testTag("competition-pause-recording"),
+                    ) {
+                        Text(stringResource(if (engine.paused) R.string.competition_resume_video else R.string.competition_pause_video))
+                    }
+                    TextButton(
+                        onClick = { restartConfirm = true },
+                        enabled = engine.recording,
+                        modifier = Modifier.testTag("competition-restart-recording"),
+                    ) {
+                        Text(stringResource(R.string.competition_restart))
+                    }
+                    TextButton(
+                        onClick = { engine.stop() },
+                        enabled = engine.recording,
+                        modifier = Modifier.testTag("competition-stop-recording"),
+                    ) {
+                        Text(stringResource(R.string.competition_stop_recording))
+                    }
+                }
+                if (engine.reading.phase == ClockPhase.READY) {
+                    Button(
+                        onClick = { engine.startWorkout(engine.configuredCountdownMillis ?: if (countdown) 10_000 else 0) },
+                        modifier = Modifier.testTag("competition-start-workout"),
+                        enabled = engine.recording && !engine.paused,
+                    ) { Text(stringResource(R.string.competition_start_workout)) }
+                } else if (engine.reading.phase in setOf(ClockPhase.RUNNING, ClockPhase.COUNTDOWN)) {
+                    TextButton(
+                        onClick = engine::finishWorkout,
+                        modifier = Modifier.testTag("competition-finish-workout"),
+                        enabled = engine.recording && !engine.paused,
+                    ) { Text(stringResource(R.string.competition_finish_workout)) }
+                }
+                if (!engine.recording) Text(stringResource(R.string.competition_finalizing), color = Color.White)
+                if (engine.audioCueUnavailable) Text(stringResource(R.string.competition_cue_unavailable), color = Color.White)
+            }
+        }
+    }
+    review?.let { attempt ->
+        ReviewVideo(
+            attempt,
+            onClose = { review = null },
+            onLink = {
+                review = null
+                onLinkResult(attempt)
+            },
+        )
+    }
+}
+
+@Composable
+private fun ReviewVideo(
+    attempt: CompetitionAttempt,
+    onClose: () -> Unit,
+    onLink: () -> Unit,
+) {
+    val context = LocalContext.current
+    var prepared by remember(attempt.id) { mutableStateOf(false) }
+    var reviewed by remember(attempt.id) { mutableStateOf(false) }
+    var failure by remember(attempt.id) { mutableStateOf<String?>(null) }
+    var player by remember { mutableStateOf<VideoView?>(null) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) player?.pause() }
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            player?.stopPlayback()
+        }
+    }
+    Dialog(onDismissRequest = onClose) {
+        Surface {
+            Column(Modifier.padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.competition_review))
+                if (attempt.state == AttemptState.INTERRUPTED) {
+                    Text(
+                        stringResource(R.string.competition_interrupted, attempt.detail.orEmpty()),
+                    )
+                }
+                if (!attempt.audio) Text(stringResource(R.string.competition_audio_warning))
+                if (attempt.pauseCount > 0) Text(stringResource(R.string.competition_paused_take))
+                AndroidView(
+                    factory = { ctx ->
+                        VideoView(ctx).apply {
+                            player = this
+                            setMediaController(MediaController(ctx).also { it.setAnchorView(this) })
+                            setOnPreparedListener {
+                                prepared = true
+                                start()
+                            }
+                            setOnErrorListener { _, what, extra ->
+                                failure = "MediaPlayer $what/$extra"
+                                prepared = false
+                                true
+                            }
+                            try {
+                                setVideoURI(Uri.parse(attempt.videoUri))
+                            } catch (error: Exception) {
+                                failure = error.message
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(260.dp),
+                )
+                failure?.let { Text(stringResource(R.string.competition_playback_error, it), color = MaterialTheme.colorScheme.error) }
+                Text(
+                    attempt.resultId?.let { stringResource(R.string.competition_result, it) }
+                        ?: stringResource(R.string.competition_no_result),
+                )
+                Row {
+                    Checkbox(reviewed, { reviewed = it }, modifier = Modifier.testTag("competition-reviewed"), enabled = prepared)
+                    Text(stringResource(R.string.competition_reviewed))
+                }
+                Button(
+                    onClick = {
+                        try {
+                            val uri = Uri.parse(attempt.videoUri)
+                            context.contentResolver.openFileDescriptor(uri, "r")?.use { check(it.statSize > 0) }
+                                ?: error("Saved video missing")
+                            val intent =
+                                Intent(Intent.ACTION_SEND).apply {
+                                    type = "video/mp4"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    clipData = ClipData.newRawUri("Competition video", uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                            context.startActivity(Intent.createChooser(intent, context.getString(R.string.competition_share)))
+                        } catch (error: Exception) {
+                            failure = error.message ?: error.javaClass.simpleName
+                        }
+                    },
+                    enabled = reviewed && prepared,
+                ) { Text(stringResource(R.string.competition_share)) }
+                if (attempt.workout.payload != null) {
+                    Button(onClick = onLink, modifier = Modifier.testTag("competition-link-result"), enabled = reviewed && prepared) {
+                        Text(stringResource(R.string.competition_link))
+                    }
+                }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.competition_close)) }
+            }
+        }
+    }
+}
+
+private fun Context.activity(): Activity =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.activity()
+        else -> error("CompetitionScreen requires an Activity context")
+    }

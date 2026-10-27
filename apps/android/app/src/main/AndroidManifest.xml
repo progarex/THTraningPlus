@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application
         android:name=".TrainingPlusApplication"
         android:allowBackup="false"
@@ -22,6 +26,7 @@
                 android:resource="@xml/share_paths" />
         </provider>
         <activity
+            android:windowSoftInputMode="adjustResize"
             android:name=".MainActivity"
             android:launchMode="singleTop"
             android:theme="@style/Theme.OpenTraining.Splash"
@@ -36,6 +41,35 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="opentraining" android:host="search" />
                 <data android:scheme="opentraining" android:host="tracking" />
+                <data android:scheme="opentraining" android:host="import" />
+            </intent-filter>
+            <!-- Open with OpenTraining+: exchange files (.otjson / .json). Content is always previewed before saving. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.otjson" />
+                <data android:pathPattern=".*\\..*\\.otjson" />
+                <data android:pathPattern=".*\\..*\\..*\\.otjson" />
+            </intent-filter>
+            <!-- Share to OpenTraining+ from AI chat apps, files and notes. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/json" />
             </intent-filter>
         </activity>
     </application>

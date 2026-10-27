@@ -10,6 +10,9 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.content.res.ResourcesCompat
+import dev.trainingplus.core.designsystem.BackdropColors
+import dev.trainingplus.core.designsystem.BackdropRenderer
+import dev.trainingplus.core.designsystem.BackdropVariant
 import kotlin.math.max
 import kotlin.math.min
 import dev.trainingplus.core.designsystem.R as BrandR
@@ -39,30 +42,20 @@ object ShareCardRenderer {
             val resources = shareResources(context, spanish)
             val transparent = background.kind == BackgroundKind.TRANSPARENT && layout.overlay
             val media = background.kind == BackgroundKind.PHOTO || background.kind == BackgroundKind.VIDEO
-            val ink =
-                if (transparent || media) {
-                    background.inkText
-                } else {
-                    background.kind == BackgroundKind.CHALK || background.kind == BackgroundKind.SIGNAL
-                }
+            val ink = (transparent || media) && background.inkText
             val foreground = if (ink) CardContrast.INK else Color.WHITE
+            // Accents follow the explicit palette; card sizes and text sizes never follow app appearance.
+            val cardColors = BackdropColors.share(background.palette)
+            val accent = cardColors.accent
+            val highlight = cardColors.secondary
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
             val headline = ResourcesCompat.getFont(context, BrandR.font.archivo_extrabold)
             val body = ResourcesCompat.getFont(context, BrandR.font.inter_regular)
             if (!videoOverlay && !transparent) {
-                val base =
-                    when (background.kind) {
-                        BackgroundKind.CHALK -> Color.rgb(244, 245, 247)
-                        BackgroundKind.SIGNAL, BackgroundKind.SIGNAL_GRADIENT -> Color.rgb(255, 84, 38)
-                        else -> CardContrast.INK
-                    }
-                canvas.drawColor(base)
-                if (background.kind == BackgroundKind.INK_GRADIENT || background.kind == BackgroundKind.SIGNAL_GRADIENT) {
-                    val endColor =
-                        if (background.kind == BackgroundKind.INK_GRADIENT) Color.rgb(30, 43, 63) else Color.rgb(133, 26, 5)
-                    paint.shader = LinearGradient(0f, 0f, w, h, base, endColor, Shader.TileMode.CLAMP)
-                    canvas.drawRect(0f, 0f, w, h, paint)
-                    paint.shader = null
+                canvas.drawColor(CardContrast.INK)
+                // Logical card coordinates keep preview, PNG and video geometry identical at any output size.
+                background.kind.backdrop?.let { preset ->
+                    BackdropRenderer.draw(canvas, preset, BackdropVariant.SHARE, w, h, cardColors)
                 }
                 if (media && photo != null) drawPhoto(canvas, photo, RectF(0f, 0f, w, h), background)
             }
@@ -122,7 +115,7 @@ object ShareCardRenderer {
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = if (subtle) 16f else 8f
                 paint.strokeCap = Paint.Cap.ROUND
-                paint.color = if (layout.overlay || background.kind == BackgroundKind.SIGNAL) foreground else Color.rgb(255, 84, 38)
+                paint.color = if (layout.overlay) foreground else accent
                 paint.alpha = if (subtle) 24 else 255
                 canvas.drawArc(bounds, 42f, 285f, false, paint)
                 paint.style = Paint.Style.FILL
@@ -168,7 +161,7 @@ object ShareCardRenderer {
                             42f,
                             support.width(),
                             true,
-                            Color.rgb(212, 255, 58),
+                            highlight,
                         )
                     }
                     if (landscape) stats(RectF(right.left, right.top + 250f, right.right, right.bottom))
@@ -196,7 +189,7 @@ object ShareCardRenderer {
                         )
                     }
                     text(data.supporting, area.left, h - 200f, 26f, area.width())
-                    if (data.personalRecord) text("PR", w - 200f, h - 200f, 32f, 128f, true, Color.rgb(212, 255, 58))
+                    if (data.personalRecord) text("PR", w - 200f, h - 200f, 32f, 128f, true, highlight)
                 }
                 ShareLayout.SPLITS -> {
                     title(left)
@@ -208,7 +201,7 @@ object ShareCardRenderer {
                     val fastest = values.minOfOrNull { it.seconds }
                     visible.forEachIndexed { index, split ->
                         val y = area.top + index * 68f
-                        paint.color = if (split.seconds == fastest) Color.rgb(255, 84, 38) else foreground
+                        paint.color = if (split.seconds == fastest) accent else foreground
                         paint.alpha = 100
                         canvas.drawRoundRect(
                             RectF(area.left, y, area.left + (area.width() * split.seconds / largest).toFloat(), y + 48f),
@@ -233,14 +226,14 @@ object ShareCardRenderer {
                     val frame = if (landscape) RectF(72f, 72f, w * .55f, h - 190f) else RectF(72f, 220f, w - 72f, h - 420f)
                     if (landscape) title(right) else title(left)
                     paint.color = foreground
-                    paint.alpha = if (background.kind == BackgroundKind.SIGNAL) 220 else 18
+                    paint.alpha = 18
                     canvas.drawRoundRect(frame, 42f, 42f, paint)
                     paint.alpha = 255
                     drawRoute(
                         canvas,
                         data.route,
                         RectF(frame.left + 36f, frame.top + 36f, frame.right - 36f, frame.bottom - 36f),
-                        Color.rgb(255, 84, 38),
+                        accent,
                         basemap = data.basemap,
                         basemapClip = frame,
                     )
@@ -292,7 +285,7 @@ object ShareCardRenderer {
                 requireNotNull(
                     ResourcesCompat.getDrawable(
                         resources,
-                        if (ink) BrandR.drawable.logo_horizontal_on_dark else BrandR.drawable.logo_horizontal_white,
+                        if (ink) BrandR.drawable.logo_horizontal else BrandR.drawable.logo_horizontal_white,
                         context.theme,
                     ),
                 )
@@ -301,7 +294,7 @@ object ShareCardRenderer {
             val save = canvas.save()
             canvas.translate(72f, h - 68f - logoHeight)
             if (ink && !transparent) {
-                paint.color = CardContrast.INK
+                paint.color = Color.WHITE
                 canvas.drawRoundRect(RectF(-12f, -12f, logoWidth + 12f, logoHeight + 12f), 12f, 12f, paint)
             }
             logo.setBounds(0, 0, logoWidth.toInt(), logoHeight.toInt())
@@ -419,4 +412,4 @@ object ShareCardRenderer {
     }
 }
 
-internal fun duration(seconds: Long): String = "%d:%02d".format(java.util.Locale.ROOT, seconds / 60, seconds % 60)
+internal fun duration(seconds: Long): String = dev.trainingplus.core.domain.ScoreRules.clock(seconds)

@@ -16,6 +16,11 @@ object OpenTrainingColors {
     val MutedOnLight = Color(0xFF5B6475)
     val MutedOnDark = Color(0xFF9AA3B5)
     val DividerLight = Color(0xFFE3E7ED)
+    val Cyan = Color(0xFF22D3EE)
+    val CyanDeep = Color(0xFF0E8FA8)
+    val VoltDeep = Color(0xFF5E8C00)
+    val Ultraviolet = Color(0xFFA78BFA)
+    val UltravioletDeep = Color(0xFF6D3FE0)
 }
 
 val OpenTrainingLightColors =

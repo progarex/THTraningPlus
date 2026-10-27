@@ -22,6 +22,7 @@ apps/site/
 - `ca`, `it` and `fr` are translations. They say that the English version prevails, so update them whenever the English text changes.
 - The feature list mirrors the in-app Help (`HelpContent.kt`). Update all five landing pages when a feature changes.
 - The "screens" gallery on each landing page uses `assets/screens/es` for `es` and `ca`, and `assets/screens/en` for `en`, `it` and `fr`. Images must stay under `assets/` because the CSP only allows `img-src 'self'`.
+- `/assets/*` is cached for a day. After changing `style.css`, bump the `?v=` number on its `<link>` in every HTML page so returning visitors get the new file.
 
 ## Screenshots
 

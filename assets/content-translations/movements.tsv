@@ -1,0 +1,460 @@
+# stable movement key|Catalan|Italian
+goblet_squat|Esquat amb pesa al pit|Squat con peso al petto
+db_front_squat|Esquat frontal amb manuelles|Squat frontale con manubri
+db_overhead_squat|Esquat amb manuella sobre el cap|Squat con manubrio sopra la testa
+kb_front_squat|Esquat frontal amb dues peses russes|Squat frontale con due kettlebell
+pause_back_squat|Esquat posterior amb pausa|Squat posteriore con pausa
+tempo_back_squat|Esquat posterior amb ritme controlat|Squat posteriore a ritmo controllato
+pause_front_squat|Esquat frontal amb pausa|Squat frontale con pausa
+box_squat|Esquat al calaix|Squat sul box
+zercher_squat|Esquat amb barra als plecs dels colzes|Squat con bilanciere nell'incavo dei gomiti
+landmine_squat|Esquat amb barra ancorada|Squat con bilanciere ancorato
+belt_squat|Esquat amb cinturó|Squat con cintura
+hack_squat_machine|Esquat inclinat en màquina|Squat inclinato alla macchina
+leg_press|Premsa de cames|Pressa per gambe
+single_leg_press|Premsa a una cama|Pressa a una gamba
+db_reverse_lunge|Gambada enrere amb manuelles|Affondo indietro con manubri
+db_forward_lunge|Gambada endavant amb manuelles|Affondo avanti con manubri
+db_lateral_lunge|Gambada lateral amb manuelles|Affondo laterale con manubri
+db_split_squat|Esquat dividit amb manuelles|Squat diviso con manubri
+rear_foot_elevated_split_squat|Esquat dividit amb peu posterior elevat|Squat diviso con piede posteriore rialzato
+barbell_reverse_lunge|Gambada enrere amb barra|Affondo indietro con bilanciere
+front_rack_lunge|Gambada amb barra al davant|Affondo con bilanciere frontale
+db_walking_lunge_distance|Distància de gambada caminant amb manuelles|Distanza di affondi camminati con manubri
+db_step_up|Pujada al calaix amb manuelles|Salita sul box con manubri
+barbell_step_up|Pujada al calaix amb barra|Salita sul box con bilanciere
+romanian_deadlift|Pes mort romanès|Stacco rumeno
+db_romanian_deadlift|Pes mort romanès amb manuelles|Stacco rumeno con manubri
+single_leg_db_deadlift|Pes mort a una cama amb manuelles|Stacco su una gamba con manubri
+sumo_deadlift|Pes mort sumo|Stacco sumo
+trap_bar_deadlift|Pes mort amb barra hexagonal|Stacco con bilanciere esagonale
+deficit_deadlift|Pes mort amb dèficit|Stacco con disavanzo
+rack_pull|Pes mort des de suports|Stacco dai supporti
+good_morning|Bon dia amb barra|Buongiorno con bilanciere
+kb_deadlift|Pes mort amb pesa russa|Stacco con kettlebell
+kb_single_arm_swing|Balanceig amb pesa russa a un braç|Slancio con kettlebell a un braccio
+kb_swing_to_overhead|Balanceig amb pesa russa sobre el cap|Slancio con kettlebell sopra la testa
+barbell_hip_thrust|Empenta de maluc amb barra|Spinta d'anca con bilanciere
+db_hip_thrust|Empenta de maluc amb manuella|Spinta d'anca con manubrio
+barbell_glute_bridge|Pont de glutis amb barra|Ponte per glutei con bilanciere
+cable_pull_through|Tracció entre cames amb politja|Tirata tra le gambe al cavo
+cable_glute_kickback|Extensió de maluc amb politja|Estensione d'anca al cavo
+machine_hip_abduction|Abducció de maluc en màquina|Abduzione d'anca alla macchina
+machine_hip_adduction|Adducció de maluc en màquina|Adduzione d'anca alla macchina
+leg_extension|Extensió de cames|Estensione delle gambe
+seated_leg_curl|Flexió de cames assegut|Flessione delle gambe da seduto
+lying_leg_curl|Flexió de cames estirat|Flessione delle gambe da sdraiato
+standing_leg_curl|Flexió de cama dempeus|Flessione della gamba in piedi
+standing_calf_raise_machine|Elevació de bessons dempeus en màquina|Sollevamento polpacci in piedi alla macchina
+seated_calf_raise|Elevació de bessons assegut|Sollevamento polpacci da seduto
+single_leg_db_calf_raise|Elevació de bessó a una cama amb manuella|Sollevamento polpaccio su una gamba con manubrio
+leg_press_calf_raise|Elevació de bessons a la premsa|Sollevamento polpacci alla pressa
+db_bench_press|Press de banca amb manuelles|Distensione su panca con manubri
+incline_db_press|Press inclinat amb manuelles|Distensione inclinata con manubri
+incline_barbell_press|Press inclinat amb barra|Distensione inclinata con bilanciere
+decline_bench_press|Press de banca declinat amb barra|Distensione su panca declinata con bilanciere
+close_grip_bench_press|Press de banca amb agafada estreta|Distensione su panca a presa stretta
+db_floor_press|Press a terra amb manuelles|Distensione a terra con manubri
+barbell_floor_press|Press a terra amb barra|Distensione a terra con bilanciere
+single_arm_db_bench_press|Press de banca amb manuella a un braç|Distensione su panca con manubrio a un braccio
+machine_chest_press|Press de pit en màquina|Distensione per il petto alla macchina
+cable_chest_press|Press de pit dempeus amb politja|Distensione per il petto in piedi al cavo
+db_fly|Obertures amb manuelles|Aperture con manubri
+incline_db_fly|Obertures inclinades amb manuelles|Aperture inclinate con manubri
+cable_crossover|Encreuament de politges|Incroci ai cavi
+low_cable_fly|Obertures de baix a dalt amb politja|Aperture dal basso verso l'alto ai cavi
+pec_deck|Obertures de pit en màquina|Aperture per il petto alla macchina
+db_shoulder_press|Press d'espatlles amb manuelles|Distensione per le spalle con manubri
+seated_db_shoulder_press|Press d'espatlles assegut amb manuelles|Distensione per le spalle da seduto con manubri
+seated_barbell_press|Press sobre el cap assegut amb barra|Distensione sopra la testa da seduto con bilanciere
+rotational_db_press|Press d'espatlles amb rotació i manuelles|Distensione per le spalle con rotazione e manubri
+single_arm_kb_press|Press amb pesa russa a un braç|Distensione con kettlebell a un braccio
+landmine_press|Press amb barra ancorada a un braç|Distensione con bilanciere ancorato a un braccio
+machine_shoulder_press|Press d'espatlles en màquina|Distensione per le spalle alla macchina
+db_push_press|Press amb impuls i manuelles|Distensione con spinta e manubri
+db_lateral_raise|Elevació lateral amb manuelles|Alzata laterale con manubri
+cable_lateral_raise|Elevació lateral amb politja|Alzata laterale al cavo
+machine_lateral_raise|Elevació lateral en màquina|Alzata laterale alla macchina
+db_front_raise|Elevació frontal amb manuelles|Alzata frontale con manubri
+rear_delt_db_fly|Obertures inverses inclinat amb manuelles|Aperture inverse a busto inclinato con manubri
+reverse_pec_deck|Obertures inverses en màquina|Aperture inverse alla macchina
+cable_face_pull|Tracció a la cara amb politja|Tirata al viso al cavo
+band_pull_apart|Obertura de braços amb goma|Apertura delle braccia con elastico
+band_external_rotation|Rotació externa amb goma|Rotazione esterna con elastico
+barbell_row|Rem inclinat amb barra|Remata a busto inclinato con bilanciere
+underhand_barbell_row|Rem amb barra i agafada supina|Remata con bilanciere a presa supina
+single_arm_db_row|Rem amb manuella a un braç|Remata con manubrio a un braccio
+chest_supported_db_row|Rem amb manuelles i pit recolzat|Remata con manubri e petto appoggiato
+cable_row|Rem assegut amb politja|Remata da seduto al cavo
+single_arm_cable_row|Rem amb politja a un braç|Remata al cavo a un braccio
+t_bar_row|Rem amb barra en T|Remata con bilanciere a T
+machine_row|Rem en màquina|Remata alla macchina
+lat_pulldown|Jaló dorsal|Trazione alla lat machine
+neutral_grip_pulldown|Jaló dorsal amb agafada neutra|Trazione alla lat machine a presa neutra
+single_arm_lat_pulldown|Jaló dorsal a un braç|Trazione alla lat machine a un braccio
+straight_arm_pulldown|Jaló amb braços estesos i politja|Trazione a braccia tese al cavo
+db_pullover|Extensió sobre el cap amb manuella|Estensione oltre la testa con manubrio
+db_shrug|Encongiment d'espatlles amb manuelles|Scrollata di spalle con manubri
+barbell_shrug|Encongiment d'espatlles amb barra|Scrollata di spalle con bilanciere
+db_biceps_curl|Flexió de bíceps amb manuelles|Flessione dei bicipiti con manubri
+barbell_curl|Flexió de bíceps amb barra|Flessione dei bicipiti con bilanciere
+hammer_curl|Flexió de bíceps amb agafada de martell|Flessione dei bicipiti a martello
+incline_db_curl|Flexió de bíceps inclinada amb manuelles|Flessione dei bicipiti inclinata con manubri
+preacher_curl|Flexió de bíceps al banc de predicador|Flessione dei bicipiti alla panca Scott
+cable_biceps_curl|Flexió de bíceps amb politja|Flessione dei bicipiti al cavo
+concentration_curl|Flexió concentrada de bíceps|Flessione concentrata dei bicipiti
+reverse_barbell_curl|Flexió inversa de bíceps amb barra|Flessione inversa dei bicipiti con bilanciere
+rope_triceps_pushdown|Extensió de tríceps amb corda|Estensione dei tricipiti con corda
+bar_triceps_pushdown|Extensió de tríceps amb barra|Estensione dei tricipiti con barra
+overhead_cable_triceps_extension|Extensió de tríceps sobre el cap amb politja|Estensione dei tricipiti sopra la testa al cavo
+overhead_db_triceps_extension|Extensió de tríceps sobre el cap amb manuella|Estensione dei tricipiti sopra la testa con manubrio
+lying_barbell_triceps_extension|Extensió de tríceps estirat amb barra|Estensione dei tricipiti da sdraiato con bilanciere
+db_triceps_kickback|Extensió posterior de tríceps amb manuella|Estensione posteriore dei tricipiti con manubrio
+cable_crunch|Flexió abdominal amb politja|Flessione addominale al cavo
+pallof_press|Press Pallof|Distensione Pallof
+cable_woodchop|Tall diagonal amb politja|Taglio diagonale al cavo
+db_russian_twist|Gir rus amb manuella|Torsione russa con manubrio
+weighted_sit_up|Abdominal amb llast|Addominale con sovraccarico
+db_snatch|Arrencada amb manuella|Strappo con manubrio
+kb_snatch|Arrencada amb pesa russa|Strappo con kettlebell
+hang_squat_clean|Carregada amb esquat des de penjat|Girata in accosciata dalla sospensione
+high_hang_power_clean|Carregada de potència des de penjat alt|Girata di potenza dalla sospensione alta
+hang_power_snatch|Arrencada de potència des de penjat|Strappo di potenza dalla sospensione
+hang_squat_snatch|Arrencada amb esquat des de penjat|Strappo in accosciata dalla sospensione
+muscle_snatch|Arrencada de força|Strappo di forza
+muscle_clean|Carregada de força|Girata di forza
+clean_pull|Estirada de carregada|Tirata di girata
+snatch_pull|Estirada d'arrencada|Tirata di strappo
+snatch_balance|Equilibri d'arrencada|Equilibrio di strappo
+split_jerk|Dos temps amb tisora|Slancio in divaricata
+db_clean_and_press|Carregada i press amb manuelles|Girata e distensione con manubri
+kb_clean_and_jerk|Carregada i dos temps amb pesa russa|Girata e slancio con kettlebell
+db_thruster|Esquat amb empenta i manuelles|Squat con spinta e manubri
+kb_thruster|Esquat amb empenta i dues peses russes|Squat con spinta e due kettlebell
+db_devil_press|Búrpi amb manuelles sobre el cap|Burpee con manubri sopra la testa
+renegade_row|Rem en planxa amb manuelles|Remata in plank con manubri
+turkish_get_up|Aixecament turc|Alzata turca
+med_ball_slam|Llançament de pilota medicinal a terra|Lancio della palla medica a terra
+med_ball_rotational_throw|Llançament amb rotació de pilota medicinal|Lancio con rotazione della palla medica
+med_ball_chest_pass|Passada de pit amb pilota medicinal|Passaggio dal petto con palla medica
+chin_up|Dominada supina|Trazione supina
+neutral_grip_pull_up|Dominada amb agafada neutra|Trazione a presa neutra
+wide_grip_pull_up|Dominada amb agafada ampla|Trazione a presa larga
+archer_pull_up|Dominada d'arquer|Trazione dell'arciere
+negative_pull_up|Dominada negativa|Trazione negativa
+band_assisted_pull_up|Dominada assistida amb goma|Trazione assistita con elastico
+scapular_pull_up|Dominada escapular|Trazione scapolare
+inverted_row|Rem invertit|Remata inversa
+ring_row|Rem a les anelles|Remata agli anelli
+feet_elevated_ring_row|Rem a les anelles amb peus elevats|Remata agli anelli con piedi rialzati
+parallel_bar_dip|Fons a les paral·leles|Dip alle parallele
+straight_bar_dip|Fons en barra recta|Dip alla sbarra dritta
+negative_dip|Fons negatiu|Dip negativo
+pike_push_up|Flexió en pica|Piegamento a V
+feet_elevated_pike_push_up|Flexió en pica amb peus elevats|Piegamento a V con piedi rialzati
+archer_push_up|Flexió d'arquer|Piegamento dell'arciere
+diamond_push_up|Flexió amb mans en diamant|Piegamento a mani unite a diamante
+incline_push_up|Flexió inclinada|Piegamento inclinato
+decline_push_up|Flexió declinada|Piegamento declinato
+tempo_push_up|Flexió amb ritme controlat|Piegamento a ritmo controllato
+hand_release_push_up|Flexió aixecant les mans|Piegamento con sollevamento delle mani
+pseudo_planche_push_up|Flexió de pseudoplanxa|Piegamento in pseudo-planche
+scapular_push_up|Flexió escapular|Piegamento scapolare
+wall_walk|Caminada per la paret|Camminata al muro
+handstand_walk|Caminada en vertical|Camminata in verticale
+wall_handstand_hold|Vertical mantinguda a la paret|Tenuta in verticale al muro
+freestanding_handstand_hold|Vertical lliure mantinguda|Tenuta in verticale libera
+planche_lean|Inclinació de planxa|Inclinazione in planche
+frog_stand|Equilibri de granota|Equilibrio della rana
+l_sit_hold|Posició en L mantinguda|Tenuta a L
+tuck_l_sit_hold|Posició en L agrupada mantinguda|Tenuta a L raccolta
+front_lever_tuck|Palanca frontal agrupada|Leva frontale raccolta
+back_lever_tuck|Palanca posterior agrupada|Leva posteriore raccolta
+skin_the_cat|Volta enrere en suspensió|Rotazione indietro in sospensione
+ring_support_hold|Suport mantingut a les anelles|Tenuta in appoggio agli anelli
+dead_hang|Suspensió passiva|Sospensione passiva
+active_hang|Suspensió activa|Sospensione attiva
+hollow_hold|Posició còncava mantinguda|Tenuta concava
+hollow_rock|Balanceig en posició còncava|Oscillazione in posizione concava
+arch_hold|Posició arquejada mantinguda|Tenuta arcuata
+plank|Planxa d'avantbraços|Plank sugli avambracci
+side_plank|Planxa lateral|Plank laterale
+reverse_plank|Planxa inversa|Plank inverso
+hanging_knee_raise|Elevació de genolls penjat|Sollevamento delle ginocchia in sospensione
+lying_leg_raise|Elevació de cames estirat|Sollevamento delle gambe da sdraiato
+reverse_crunch|Abdominal invers|Addominale inverso
+v_up|Abdominal en V|Addominale a V
+ab_wheel_rollout|Extensió amb roda abdominal|Estensione con ruota addominale
+nordic_curl|Flexió nòrdica d'isquiotibials|Flessione nordica degli ischiocrurali
+single_leg_glute_bridge|Pont de glutis a una cama|Ponte per glutei su una gamba
+glute_bridge|Pont de glutis|Ponte per glutei
+reverse_nordic_curl|Flexió nòrdica inversa|Flessione nordica inversa
+shrimp_squat|Esquat de gamba|Squat a gambero
+assisted_pistol_squat|Esquat a una cama assistit|Squat su una gamba assistito
+wall_sit|Esquat mantingut a la paret|Tenuta seduta al muro
+broad_jump|Salt de llargada des de parat|Salto in lungo da fermo
+skater_jump|Salt de patinador|Salto del pattinatore
+squat_jump|Esquat amb salt|Squat con salto
+mountain_climber|Escalador|Scalatore
+sled_backward_drag|Arrossegament de trineu enrere|Trascinamento della slitta all'indietro
+sled_forward_drag|Arrossegament de trineu endavant|Trascinamento della slitta in avanti
+sled_lateral_drag|Arrossegament lateral de trineu|Trascinamento laterale della slitta
+sled_low_handle_push|Empenta de trineu amb agafadors baixos|Spinta della slitta con maniglie basse
+sled_rope_hand_over_hand_pull|Tracció de corda del trineu mà sobre mà|Trazione della corda della slitta mano su mano
+sled_harness_sprint|Esprint amb trineu i arnès|Scatto con slitta e imbracatura
+sandbag_bear_hug_carry|Transport de sac de sorra abraçat|Trasporto del sacco di sabbia abbracciato
+sandbag_shoulder_carry|Transport de sac de sorra a l'espatlla|Trasporto del sacco di sabbia sulla spalla
+sandbag_front_rack_carry|Transport de sac de sorra al davant|Trasporto del sacco di sabbia frontale
+sandbag_clean|Carregada de sac de sorra|Girata del sacco di sabbia
+sandbag_to_shoulder|Pujada de sac de sorra a l'espatlla|Sollevamento del sacco di sabbia alla spalla
+sandbag_over_shoulder|Sac de sorra per sobre de l'espatlla|Sacco di sabbia oltre la spalla
+sandbag_squat|Esquat amb sac de sorra abraçat|Squat con sacco di sabbia abbracciato
+sandbag_reverse_lunge|Gambada enrere amb sac de sorra|Affondo indietro con sacco di sabbia
+suitcase_carry|Transport de maleta|Trasporto a valigia
+front_rack_kb_carry|Transport frontal de dues peses russes|Trasporto frontale di due kettlebell
+overhead_db_carry|Transport de manuella sobre el cap a un braç|Trasporto del manubrio sopra la testa a un braccio
+waiter_kb_carry|Transport de pesa russa sobre el cap a un braç|Trasporto del kettlebell sopra la testa a un braccio
+yoke_carry|Transport de jou|Trasporto del giogo
+tire_flip|Volteig de pneumàtic|Ribaltamento dello pneumatico
+strides|Progressius de cursa|Allunghi di corsa
+easy_jog|Trot suau|Corsa lenta facile
+tempo_run|Cursa a ritme sostingut|Corsa a ritmo sostenuto
+hill_sprint|Esprint en pujada|Scatto in salita
+hill_repeat|Repetició de cursa en pujada|Ripetuta di corsa in salita
+track_repeat|Repetició en pista|Ripetuta in pista
+treadmill_run|Cursa en cinta|Corsa sul tapis roulant
+shuttle_run|Cursa d'anada i tornada|Corsa a navetta
+long_run|Tirada llarga|Corsa lunga
+fartlek_run|Cursa amb canvis de ritme|Corsa con cambi di ritmo
+recovery_jog|Trot de recuperació|Corsa lenta di recupero
+progression_run|Cursa progressiva|Corsa progressiva
+a_skip|Salt tècnic A|Saltello tecnico A
+b_skip|Salt tècnic B|Saltello tecnico B
+high_knees|Cursa amb genolls alts|Corsa a ginocchia alte
+butt_kicks|Cursa amb talons als glutis|Corsa con talloni ai glutei
+carioca|Pas encreuat lateral|Passo incrociato laterale
+running_bound|Salts de cursa|Balzi di corsa
+ankling_drill|Exercici de turmells|Esercizio di caviglie
+straight_leg_bound|Salts amb cames esteses|Balzi a gambe tese
+lateral_shuffle|Desplaçament lateral|Spostamento laterale
+backpedal_drill|Exercici de desplaçament enrere|Esercizio di spostamento all'indietro
+stair_run|Cursa per escales|Corsa sulle scale
+fast_walk|Caminada ràpida|Camminata veloce
+bike|Distància en bicicleta estàtica|Distanza in bici statica
+bike_erg_cal|Calories en bicicleta estàtica|Calorie in bici statica
+air_bike_cal|Calories en bicicleta d'aire|Calorie in bici ad aria
+air_bike_distance|Distància en bicicleta d'aire|Distanza in bici ad aria
+cadence_spin|Pedalada d'alta cadència|Pedalata ad alta cadenza
+standing_bike_climb|Pujada en bicicleta dempeus|Salita in bici in piedi
+bike_sprint_interval|Interval d'esprint en bicicleta|Intervallo di scatto in bici
+bike_endurance_ride|Sortida de resistència|Uscita di resistenza
+bike_sweet_spot_interval|Interval de ciclisme a intensitat òptima|Intervallo di ciclismo a intensità ottimale
+bike_vo2_interval|Interval aeròbic d'alta intensitat en bicicleta|Intervallo aerobico ad alta intensità in bici
+single_leg_pedaling_drill|Exercici de pedalada a una cama|Esercizio di pedalata a una gamba
+bike_recovery_spin|Pedalada de recuperació|Pedalata di recupero
+row_legs_only|Rem només amb cames|Vogata con sole gambe
+row_arms_only|Rem només amb braços|Vogata con sole braccia
+row_pause_drill|Rem amb pauses|Vogata con pause
+row_low_rate|Rem de baixa cadència|Vogata a bassa cadenza
+row_power_interval|Interval de potència de rem|Intervallo di potenza di vogata
+row_steady_state|Rem continu|Vogata continua
+row_rate_ladder|Escala de cadència de rem|Scala di cadenza di vogata
+row_pick_drill|Exercici de seqüenciació de la palada|Esercizio di scomposizione della vogata
+freestyle_swim|Natació lliure|Nuoto a stile libero
+backstroke_swim|Natació d'esquena|Nuoto a dorso
+breaststroke_swim|Natació de braça|Nuoto a rana
+butterfly_swim|Natació de papallona|Nuoto a farfalla
+swim_kickboard|Exercici de natació amb taula|Esercizio di nuoto con tavoletta
+swim_pull_buoy|Exercici de natació amb flotador de cames|Esercizio di nuoto con galleggiante tra le gambe
+swim_catch_up_drill|Exercici de crol amb pausa frontal|Esercizio di stile libero con pausa frontale
+swim_sculling|Exercici d'escombrada de mans a l'aigua|Esercizio di remata delle mani in acqua
+single_under|Salt simple de corda|Salto semplice con la corda
+alternating_foot_rope_skip|Salt de corda alternant peus|Salto con la corda a piedi alternati
+cat_cow|Estirament de gat i vaca|Allungamento del gatto e della mucca
+thoracic_open_book|Rotació toràcica de llibre obert|Rotazione toracica a libro aperto
+quadruped_thoracic_rotation|Rotació toràcica en quadrupèdia|Rotazione toracica in quadrupedia
+ninety_ninety_hip_switch|Canvis de maluc 90/90|Cambi d'anca 90/90
+hip_flexor_stretch|Estirament de flexors del maluc amb un genoll a terra|Allungamento dei flessori dell'anca con un ginocchio a terra
+couch_stretch|Estirament de flexors del maluc amb peu posterior elevat|Allungamento dei flessori dell'anca con piede posteriore rialzato
+pigeon_stretch|Estirament del colom|Allungamento del piccione
+figure_four_stretch|Estirament de glutis en quatre|Allungamento dei glutei a quattro
+hamstring_stretch|Estirament d'isquiotibials estirat|Allungamento degli ischiocrurali da sdraiato
+calf_wall_stretch|Estirament de bessons dempeus a la paret|Allungamento dei polpacci in piedi al muro
+soleus_stretch|Estirament del soli amb genoll flexionat|Allungamento del soleo a ginocchio piegato
+ankle_knee_to_wall|Mobilització de turmell amb genoll a la paret|Mobilizzazione della caviglia con ginocchio al muro
+adductor_rockback|Balanceig enrere d'adductors|Oscillazione indietro degli adduttori
+lunge_with_rotation|Gambada amb rotació toràcica|Affondo con rotazione toracica
+inchworm|Caminada de cuc|Camminata del bruco
+wrist_rock|Balanceig de canells en quadrupèdia|Oscillazione dei polsi in quadrupedia
+shoulder_pass_through|Passada d'espatlles amb bastó|Passaggio delle spalle con bastone
+wall_slide|Lliscament a la paret|Scivolamento al muro
+prone_swimmer|Nedador d'espatlles de bocaterrosa|Nuotatore per le spalle in posizione prona
+child_pose_lat_stretch|Estirament dorsal en postura de l'infant|Allungamento dorsale nella posizione del bambino
+doorway_pec_stretch|Estirament de pit al marc de la porta|Allungamento del petto allo stipite della porta
+neck_rotation|Rotació suau del coll|Rotazione delicata del collo
+arm_circle|Cercles de braços|Cerchi delle braccia
+leg_swing_front_back|Balanceig de cama endavant i enrere|Oscillazione della gamba avanti e indietro
+leg_swing_lateral|Balanceig lateral de cama|Oscillazione laterale della gamba
+hip_circle|Cercles de maluc|Cerchi delle anche
+dead_bug|Insecte mort|Insetto morto
+bird_dog|Ocell-gos|Uccello-cane
+bear_crawl|Desplaçament d'ós|Camminata dell'orso
+crab_walk|Caminada de cranc|Camminata del granchio
+outdoor-hike|Senderisme|Escursionismo
+outdoor-bike|Ciclisme|Ciclismo
+outdoor-walk|Caminada|Camminata
+outdoor-trail-run|Cursa de muntanya|Corsa in montagna
+horizontal_leg_press|Premsa horitzontal de cames assegut|Pressa orizzontale per gambe da seduto
+reverse_hack_squat|Esquat inclinat invers|Squat inclinato inverso
+pendulum_squat|Esquat pendular|Squat a pendolo
+v_squat_machine|Esquat en màquina V|Squat alla macchina V
+single_leg_extension|Extensió a una cama|Estensione a una gamba
+hip_thrust_machine|Empenta de maluc en màquina|Spinta d'anca alla macchina
+glute_kickback_machine|Extensió de maluc en màquina|Estensione d'anca alla macchina
+seated_calf_raise_machine|Elevació de bessons assegut en màquina|Sollevamento polpacci da seduto alla macchina
+smith_squat|Esquat en màquina Smith|Squat alla macchina Smith
+smith_split_squat|Esquat dividit en màquina Smith|Squat diviso alla macchina Smith
+smith_hip_thrust|Empenta de maluc en màquina Smith|Spinta d'anca alla macchina Smith
+smith_romanian_deadlift|Pes mort romanès en màquina Smith|Stacco rumeno alla macchina Smith
+smith_calf_raise|Elevació de bessons en màquina Smith|Sollevamento polpacci alla macchina Smith
+smith_bench_press|Press de banca en màquina Smith|Distensione su panca alla macchina Smith
+smith_incline_press|Press inclinat en màquina Smith|Distensione inclinata alla macchina Smith
+smith_shoulder_press|Press d'espatlles en màquina Smith|Distensione per le spalle alla macchina Smith
+smith_shrug|Encongiment d'espatlles en màquina Smith|Scrollata di spalle alla macchina Smith
+incline_machine_press|Press de pit inclinat en màquina|Distensione inclinata per il petto alla macchina
+decline_machine_press|Press de pit declinat en màquina|Distensione declinata per il petto alla macchina
+plate_loaded_lat_pulldown|Jaló dorsal carregat amb discs|Trazione dorsale con carico a dischi
+chest_supported_machine_row|Rem en màquina amb pit recolzat|Remata alla macchina con petto appoggiato
+chest_supported_t_bar_row|Rem amb barra en T i pit recolzat|Remata con bilanciere a T e petto appoggiato
+machine_high_row|Rem alt en màquina|Remata alta alla macchina
+machine_low_row|Rem baix en màquina|Remata bassa alla macchina
+machine_pullover|Extensió sobre el cap en màquina|Estensione oltre la testa alla macchina
+assisted_pull_up_machine|Dominada assistida en màquina|Trazione assistita alla macchina
+assisted_dip_machine|Fons assistit en màquina|Dip assistito alla macchina
+seated_dip_machine|Fons assegut en màquina|Dip da seduto alla macchina
+machine_triceps_extension|Extensió de tríceps en màquina|Estensione dei tricipiti alla macchina
+machine_preacher_curl|Flexió de bíceps de predicador en màquina|Flessione dei bicipiti alla macchina Scott
+ab_crunch_machine|Flexió abdominal en màquina|Flessione addominale alla macchina
+rotary_torso_machine|Rotació de tronc en màquina|Rotazione del tronco alla macchina
+back_extension_45|Extensió lumbar a 45 graus|Estensione lombare a 45 gradi
+ghd_hip_extension|Extensió de maluc en GHD|Estensione d'anca al GHD
+reverse_hyperextension|Hiperextensió inversa|Iperestensione inversa
+wide_grip_lat_pulldown|Jaló dorsal amb agafada ampla|Trazione dorsale a presa larga
+close_grip_lat_pulldown|Jaló dorsal amb agafada estreta|Trazione dorsale a presa stretta
+reverse_grip_lat_pulldown|Jaló dorsal amb agafada inversa|Trazione dorsale a presa inversa
+wide_grip_cable_row|Rem assegut amb politja i agafada ampla|Remata da seduto al cavo a presa larga
+high_to_low_cable_fly|Obertures de dalt a baix amb politja|Aperture dall'alto verso il basso ai cavi
+single_arm_cable_fly|Obertura amb politja a un braç|Apertura al cavo a un braccio
+cable_reverse_fly|Obertures inverses amb politja|Aperture inverse ai cavi
+single_arm_cable_pushdown|Extensió amb politja a un braç|Estensione al cavo a un braccio
+v_bar_triceps_pushdown|Extensió de tríceps amb barra en V|Estensione dei tricipiti con barra a V
+reverse_grip_pushdown|Extensió de tríceps amb agafada inversa|Estensione dei tricipiti a presa inversa
+cable_triceps_kickback|Extensió posterior de tríceps amb politja|Estensione posteriore dei tricipiti al cavo
+rope_hammer_curl|Flexió de bíceps de martell amb corda|Flessione dei bicipiti a martello con corda
+high_cable_curl|Flexió de bíceps amb politja alta|Flessione dei bicipiti al cavo alto
+bayesian_cable_curl|Flexió de bíceps bayesiana amb politja|Flessione bayesiana dei bicipiti al cavo
+cable_upright_row|Rem vertical amb politja|Remata verticale al cavo
+cable_y_raise|Elevació en Y amb politja|Alzata a Y al cavo
+cable_front_raise|Elevació frontal amb politja|Alzata frontale al cavo
+cable_shrug|Encongiment d'espatlles amb politja|Scrollata di spalle al cavo
+cable_external_rotation|Rotació externa amb politja|Rotazione esterna al cavo
+low_to_high_cable_chop|Tall de baix a dalt amb politja|Taglio dal basso verso l'alto al cavo
+cable_hip_abduction|Abducció de maluc dempeus amb politja|Abduzione d'anca in piedi al cavo
+cable_hip_adduction|Adducció de maluc dempeus amb politja|Adduzione d'anca in piedi al cavo
+cable_romanian_deadlift|Pes mort romanès amb politja|Stacco rumeno al cavo
+decline_db_press|Press declinat amb manuelles|Distensione declinata con manubri
+neutral_grip_db_press|Press amb manuelles i agafada neutra|Distensione con manubri a presa neutra
+db_squeeze_press|Press amb manuelles juntes|Distensione con manubri uniti
+decline_db_fly|Obertures declinades amb manuelles|Aperture declinate con manubri
+arnold_press|Press Arnold|Distensione Arnold
+db_upright_row|Rem vertical amb manuelles|Remata verticale con manubri
+incline_db_y_raise|Elevació en Y inclinada amb manuelles|Alzata a Y inclinata con manubri
+lean_away_db_lateral_raise|Elevació lateral amb manuella i cos inclinat|Alzata laterale con manubrio a corpo inclinato
+db_kroc_row|Rem Kroc amb manuella|Remata Kroc con manubrio
+db_bent_over_row|Rem inclinat amb dues manuelles|Remata a busto inclinato con due manubri
+db_high_pull|Estirada alta amb manuelles|Tirata alta con manubri
+db_stiff_leg_deadlift|Pes mort amb cames rígides i manuelles|Stacco a gambe tese con manubri
+db_sumo_squat|Esquat sumo amb manuella|Squat sumo con manubrio
+db_curtsy_lunge|Gambada de reverència amb manuelles|Affondo incrociato con manubri
+db_deficit_reverse_lunge|Gambada enrere amb dèficit i manuelles|Affondo indietro con disavanzo e manubri
+db_lateral_step_up|Pujada lateral al calaix amb manuelles|Salita laterale sul box con manubri
+zottman_curl|Flexió de bíceps Zottman|Flessione dei bicipiti Zottman
+db_spider_curl|Flexió de bíceps aranya amb manuelles|Flessione dei bicipiti a ragno con manubri
+cross_body_hammer_curl|Flexió de bíceps de martell creuada|Flessione dei bicipiti a martello incrociata
+db_preacher_curl|Flexió de bíceps al banc de predicador amb manuella|Flessione dei bicipiti alla panca Scott con manubrio
+db_skull_crusher|Extensió de tríceps al front amb manuelles|Estensione dei tricipiti alla fronte con manubri
+db_tate_press|Press Tate amb manuelles|Distensione Tate con manubri
+db_wrist_curl|Flexió de canell amb manuella|Flessione del polso con manubrio
+db_reverse_wrist_curl|Extensió de canell amb manuella|Estensione del polso con manubrio
+db_hang_power_clean|Carregada de potència amb manuelles des de penjat|Girata di potenza con manubri dalla sospensione
+db_power_clean|Carregada de potència amb manuelles|Girata di potenza con manubri
+db_hang_snatch|Arrencada amb manuella des de penjat a un braç|Strappo con manubrio dalla sospensione a un braccio
+db_suitcase_deadlift|Pes mort de maleta amb manuella|Stacco a valigia con manubrio
+db_farmers_carry|Passeig del granger amb manuelles|Camminata del contadino con manubri
+seated_db_calf_raise|Elevació de bessons assegut amb manuelles|Sollevamento polpacci da seduto con manubri
+db_side_bend|Flexió lateral amb manuella|Flessione laterale con manubrio
+russian_kb_swing|Balanceig rus amb pesa russa|Slancio russo con kettlebell
+double_kb_swing|Balanceig amb dues peses russes|Slancio con due kettlebell
+kb_clean|Carregada amb pesa russa a un braç|Girata con kettlebell a un braccio
+double_kb_clean|Carregada amb dues peses russes|Girata con due kettlebell
+kb_push_press|Press amb impuls i pesa russa a un braç|Distensione con spinta e kettlebell a un braccio
+double_kb_press|Press estricte amb dues peses russes|Distensione rigorosa con due kettlebell
+kb_bottoms_up_press|Press amb pesa russa invertida|Distensione con kettlebell capovolto
+kb_windmill|Molí amb pesa russa|Mulino con kettlebell
+kb_halo|Halo amb pesa russa|Rotazione attorno alla testa con kettlebell
+kb_around_the_world|Volta al cos amb pesa russa|Giro attorno al corpo con kettlebell
+kb_figure_eight|Vuit amb pesa russa|Otto con kettlebell
+kb_single_leg_rdl|Pes mort romanès a una cama amb pesa russa|Stacco rumeno su una gamba con kettlebell
+kb_row|Rem amb pesa russa a un braç|Remata con kettlebell a un braccio
+kb_gorilla_row|Rem de goril·la amb peses russes|Remata del gorilla con kettlebell
+kb_high_pull|Estirada alta amb pesa russa|Tirata alta con kettlebell
+kb_sumo_deadlift_high_pull|Pes mort sumo amb estirada alta i pesa russa|Stacco sumo con tirata alta e kettlebell
+kb_floor_press|Press a terra amb pesa russa|Distensione a terra con kettlebell
+kb_bottoms_up_carry|Transport de pesa russa invertida|Trasporto del kettlebell capovolto
+kb_suitcase_deadlift|Pes mort de maleta amb pesa russa|Stacco a valigia con kettlebell
+kb_front_rack_reverse_lunge|Gambada enrere amb pesa russa al davant|Affondo indietro con kettlebell frontale
+kb_cossack_squat|Esquat cosac amb pesa russa|Squat cosacco con kettlebell
+double_kb_snatch|Arrencada amb dues peses russes|Strappo con due kettlebell
+pendlay_row|Rem Pendlay|Remata Pendlay
+barbell_seal_row|Rem de foca amb barra|Remata su panca prona con bilanciere
+meadows_row|Rem Meadows|Remata Meadows
+landmine_rotation|Rotació amb barra ancorada|Rotazione con bilanciere ancorato
+landmine_reverse_lunge|Gambada enrere amb barra ancorada|Affondo indietro con bilanciere ancorato
+jm_press|Press JM|Distensione JM
+z_press|Press en Z amb barra|Distensione a Z con bilanciere
+behind_neck_push_press|Press amb impuls darrere del coll|Distensione con spinta dietro il collo
+pin_squat|Esquat des de topalls|Squat dai fermi
+barbell_walking_lunge|Gambada caminant amb barra|Affondo camminato con bilanciere
+barbell_split_squat|Esquat dividit amb barra|Squat diviso con bilanciere
+snatch_grip_deadlift|Pes mort amb agafada d'arrencada|Stacco a presa da strappo
+stiff_leg_deadlift|Pes mort amb cames rígides|Stacco a gambe tese
+paused_deadlift|Pes mort amb pausa|Stacco con pausa
+paused_bench_press|Press de banca amb pausa|Distensione su panca con pausa
+spoto_press|Press Spoto|Distensione Spoto
+barbell_upright_row|Rem vertical amb barra|Remata verticale con bilanciere
+barbell_drag_curl|Flexió de bíceps arrossegada amb barra|Flessione dei bicipiti trascinata con bilanciere
+ez_bar_curl|Flexió de bíceps amb barra EZ|Flessione dei bicipiti con barra EZ
+barbell_wrist_curl|Flexió de canell amb barra|Flessione del polso con bilanciere
+behind_back_barbell_shrug|Encongiment d'espatlles amb barra darrere l'esquena|Scrollata di spalle con bilanciere dietro la schiena
+barbell_calf_raise|Elevació de bessons dempeus amb barra|Sollevamento polpacci in piedi con bilanciere
+barbell_rollout|Extensió amb barra rodant|Estensione con bilanciere rotolante
+weighted_pull_up|Dominada amb llast|Trazione con sovraccarico
+weighted_chin_up|Dominada supina amb llast|Trazione supina con sovraccarico
+weighted_dead_hang|Suspensió passiva amb llast|Sospensione passiva con sovraccarico
+close_grip_pull_up|Dominada amb agafada estreta|Trazione a presa stretta
+mixed_grip_pull_up|Dominada amb agafada mixta|Trazione a presa mista
+commando_pull_up|Dominada de comando|Trazione commando
+typewriter_pull_up|Dominada de màquina d'escriure|Trazione a macchina da scrivere
+explosive_pull_up|Dominada explosiva|Trazione esplosiva
+towel_pull_up|Dominada amb agafada de tovallola|Trazione con presa su asciugamano
+assisted_one_arm_pull_up|Dominada a un braç assistida|Trazione a un braccio assistita
+negative_chin_up|Dominada supina negativa|Trazione supina negativa
+one_arm_dead_hang|Suspensió passiva a un braç|Sospensione passiva a un braccio
+flexed_arm_hang|Suspensió amb braços flexionats|Sospensione a braccia flesse
+hanging_leg_raise|Elevació de cames penjat|Sollevamento delle gambe in sospensione
+strict_toes_to_bar|Puntes dels peus a la barra estrictes|Punte dei piedi alla sbarra rigorose
+hanging_l_sit|Posició en L mantinguda penjat|Tenuta a L in sospensione
+hanging_windshield_wiper|Eixugaparabrises penjat|Tergicristallo in sospensione
+hanging_oblique_knee_raise|Elevació obliqua de genolls penjat|Sollevamento obliquo delle ginocchia in sospensione
+advanced_tuck_front_lever|Palanca frontal agrupada avançada|Leva frontale raccolta avanzata
+tuck_front_lever_raise|Elevació de palanca frontal agrupada|Sollevamento in leva frontale raccolta

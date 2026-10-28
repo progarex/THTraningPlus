@@ -18,6 +18,7 @@ object EnergyEstimates {
     const val RUNNING_COST = "https://pubmed.ncbi.nlm.nih.gov/13932993/"
 
     fun forResult(result: TrainingResult): EnergyEstimate {
+        if (result.isHealthConnect) return estimate(null, result.profile, null, null)
         result.energyEstimate?.let { return it }
         if (result.trackId != null) {
             return estimate(null, result.profile, null, null).copy(

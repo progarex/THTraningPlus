@@ -138,34 +138,55 @@ object ShareCardRenderer {
             when (layout) {
                 ShareLayout.SCORE_HERO -> {
                     title(left)
-                    val frame =
-                        if (landscape) {
-                            RectF(
-                                left.left,
-                                220f,
-                                left.right,
-                                870f,
-                            )
-                        } else {
-                            RectF(130f, h * .22f, w - 130f, h * .22f + min(700f, h * .48f))
-                        }
-                    ring(frame)
-                    text(data.score, frame.left + 36f, frame.centerY() + 34f, 160f, frame.width() - 72f, true, minimum = 48f)
-                    val support = if (landscape) right else RectF(72f, frame.bottom + 45f, w - 72f, h - 190f)
-                    text(data.supporting, support.left, support.top + 38f, 30f, support.width())
-                    if (data.personalRecord) {
+                    if (data.healthSource != null) {
                         text(
-                            "PR",
-                            support.left,
-                            support.top + 100f,
-                            42f,
-                            support.width(),
+                            data.score,
+                            left.left,
+                            if (landscape) 330f else h * .29f,
+                            130f,
+                            left.width(),
                             true,
-                            highlight,
+                            minimum = 44f,
                         )
+                        val area = if (landscape) right else RectF(72f, h * .38f, w - 72f, h - 200f)
+                        val cellWidth = area.width() / 2f
+                        val cellHeight = area.height() / ((data.stats.size + 1) / 2).coerceAtLeast(1)
+                        data.stats.forEachIndexed { index, stat ->
+                            val x = area.left + index % 2 * cellWidth
+                            val y = area.top + index / 2 * cellHeight
+                            text(stat.label, x, y + 26f, 24f, cellWidth - 20f)
+                            text(stat.value, x, y + 72f, 42f, cellWidth - 20f, true, minimum = 24f)
+                        }
+                    } else {
+                        val frame =
+                            if (landscape) {
+                                RectF(
+                                    left.left,
+                                    220f,
+                                    left.right,
+                                    870f,
+                                )
+                            } else {
+                                RectF(130f, h * .22f, w - 130f, h * .22f + min(700f, h * .48f))
+                            }
+                        ring(frame)
+                        text(data.score, frame.left + 36f, frame.centerY() + 34f, 160f, frame.width() - 72f, true, minimum = 48f)
+                        val support = if (landscape) right else RectF(72f, frame.bottom + 45f, w - 72f, h - 190f)
+                        text(data.supporting, support.left, support.top + 38f, 30f, support.width())
+                        if (data.personalRecord) {
+                            text(
+                                "PR",
+                                support.left,
+                                support.top + 100f,
+                                42f,
+                                support.width(),
+                                true,
+                                highlight,
+                            )
+                        }
+                        if (landscape) stats(RectF(right.left, right.top + 250f, right.right, right.bottom))
+                        if (support.top + 160f < h - 190f) text(data.notes, support.left, support.top + 160f, 26f, support.width())
                     }
-                    if (landscape) stats(RectF(right.left, right.top + 250f, right.right, right.bottom))
-                    if (support.top + 160f < h - 190f) text(data.notes, support.left, support.top + 160f, 26f, support.width())
                 }
                 ShareLayout.BREAKDOWN -> {
                     title(left)
@@ -300,6 +321,7 @@ object ShareCardRenderer {
             logo.setBounds(0, 0, logoWidth.toInt(), logoHeight.toInt())
             logo.draw(canvas)
             canvas.restoreToCount(save)
+            data.healthSource?.let { text(it, w * .48f, h - 110f, 26f, w * .52f - 72f) }
             data.clubProvenance?.let { club ->
                 val brandLeft = w * .48f
                 val brandTop = h - 150f

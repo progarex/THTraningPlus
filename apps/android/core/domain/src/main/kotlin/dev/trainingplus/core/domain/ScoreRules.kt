@@ -233,7 +233,23 @@ object ScoreRules {
             (block.items.none { it.relativeLoad != null } || left.profile.bodyweightKg == right.profile.bodyweightKg)
     }
 
-    // Positive means improved. Context-dependent endurance scores and freeform scans are deliberately not ranked.
+    fun isRanked(block: WorkoutBlock): Boolean =
+        !block.freeform && block.effectiveScoreType != ScoreType.COMPLETION &&
+            (
+                block.effectiveScoreType != ScoreType.DISTANCE_TIME ||
+                    (
+                        block.format == WorkoutFormat.ENDURANCE && block.items.singleOrNull()?.let {
+                            it.movement in setOf("run", "outdoor-walk") && it.distanceM == null && it.durationSec == null
+                        } == true
+                    )
+            )
+
+    private fun similarDistance(
+        left: PerformedScore.DistanceTime,
+        right: PerformedScore.DistanceTime,
+    ): Boolean = kotlin.math.abs(left.metres - right.metres) <= minOf(left.metres, right.metres) * 0.01
+
+    // Positive means improved. Open runs/walks compare pace only within a 1% distance window.
     fun compare(
         block: WorkoutBlock,
         candidate: PerformedScore,
@@ -241,11 +257,32 @@ object ScoreRules {
     ): Int? {
         validate(block, candidate)
         validate(block, previous)
-        if (block.freeform || block.effectiveScoreType in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) return null
+        if (!isRanked(block)) return null
+        if (candidate is PerformedScore.DistanceTime && previous is PerformedScore.DistanceTime) {
+            if (!similarDistance(candidate, previous)) return null
+            return (previous.seconds / previous.metres).compareTo(candidate.seconds / candidate.metres)
+        }
         if (candidate is PerformedScore.Capped && previous is PerformedScore.Capped && candidate.finished != previous.finished) {
             return if (candidate.finished) 1 else -1
         }
         return metric(block, candidate).compareTo(metric(block, previous))
+    }
+
+    fun best(
+        block: WorkoutBlock,
+        scores: List<PerformedScore>,
+        distanceMetres: Double? = null,
+    ): PerformedScore? {
+        scores.forEach { validate(block, it) }
+        if (!isRanked(block)) return null
+        if (block.effectiveScoreType == ScoreType.DISTANCE_TIME) {
+            if (distanceMetres == null) return null
+            val reference = PerformedScore.DistanceTime(distanceMetres, 1)
+            validate(block, reference)
+            return scores.filterIsInstance<PerformedScore.DistanceTime>()
+                .filter { similarDistance(reference, it) }.minByOrNull { it.seconds / it.metres }
+        }
+        return scores.reduceOrNull { current, next -> if (compare(block, next, current) == 1) next else current }
     }
 
     private fun metric(
@@ -285,13 +322,13 @@ object ScoreRules {
         all: List<TrainingResult>,
     ): Boolean {
         val block = result.workout.blocks[index]
-        if (block.freeform || block.effectiveScoreType in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) return false
+        if (!isRanked(block)) return false
         val earlier =
             all.filter {
                 it.id != result.id && comparable(result, it, index) &&
                     (it.date < result.date || (it.date == result.date && it.savedAt < result.savedAt))
             }
-        return earlier.all { compare(block, result.blocks[index].score, it.blocks[index].score) == 1 }
+        return earlier.mapNotNull { compare(block, result.blocks[index].score, it.blocks[index].score) }.all { it == 1 }
     }
 
     fun summary(

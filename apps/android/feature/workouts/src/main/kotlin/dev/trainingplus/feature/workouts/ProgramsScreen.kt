@@ -49,9 +49,11 @@ import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.designsystem.OpenTrainingSheet
 import dev.trainingplus.core.designsystem.OpenTrainingTextButton
 import dev.trainingplus.core.designsystem.homeDesignColors
+import dev.trainingplus.core.domain.ContentLocalization
 import dev.trainingplus.core.domain.ProgramSchedule
 import dev.trainingplus.core.domain.SessionTiming
 import dev.trainingplus.core.domain.TodayPlan
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.Program
@@ -86,6 +88,14 @@ internal fun ProgramsScreen(
     openProgramId: String? = null,
     onOpened: () -> Unit = {},
 ) {
+    val language = library.preferences.language
+    val displayState =
+        remember(state, language) {
+            state.copy(
+                programs = state.programs.map { ContentLocalization.program(it, language) },
+                followed = state.followed.map { it.copy(program = ContentLocalization.program(it.program, language)) },
+            )
+        }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<Program?>(null) }
     androidx.compose.runtime.LaunchedEffect(openProgramId) {
@@ -120,14 +130,14 @@ internal fun ProgramsScreen(
             )
         program != null ->
             ProgramDetail(
-                program = program,
+                program = ContentLocalization.program(program, language),
                 followed = state.following(program.id),
                 workouts = workouts,
                 spanish = spanish,
                 error = state.error,
                 viewModel = viewModel,
                 actions = actions,
-                edit = { editing = it },
+                edit = { editing = state.program(it.id) ?: it },
                 back = {
                     selected = null
                     viewModel.clearMessage()
@@ -135,7 +145,7 @@ internal fun ProgramsScreen(
             )
         else ->
             ProgramsHome(
-                state = state,
+                state = displayState,
                 workouts = workouts,
                 spanish = spanish,
                 actions = actions,
@@ -167,10 +177,7 @@ private fun ProgramsHome(
     open: (String) -> Unit,
     create: () -> Unit,
 ) {
-    fun t(
-        en: String,
-        es: String,
-    ) = wording(spanish, en, es)
+    val language = currentAppLanguage()
     val following = state.followed.filter { it.enrollment.status != EnrollmentStatus.ABANDONED }
     var tab by rememberSaveable { mutableStateOf(if (following.isEmpty()) 1 else 0) }
     var discipline by rememberSaveable { mutableStateOf<String?>(null) }
@@ -182,11 +189,21 @@ private fun ProgramsHome(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text(t("Programs", "Programas"), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                appText(language, "Programs", "Programas", "Programes", "Programmi"),
+                Modifier.semantics {
+                    heading()
+                },
+                style = MaterialTheme.typography.headlineMedium,
+            )
         }
         item {
             TabRow(selectedTabIndex = tab) {
-                listOf(t("Following", "Siguiendo"), t("Browse", "Explorar"), t("My programs", "Mis programas")).forEachIndexed {
+                listOf(
+                    appText(language, "Following", "Siguiendo", "Seguint", "In corso"),
+                    appText(language, "Browse", "Explorar", "Explora", "Esplora"),
+                    appText(language, "My programs", "Mis programas", "Els meus programes", "I miei programmi"),
+                ).forEachIndexed {
                         index,
                         label,
                     ->
@@ -204,9 +221,12 @@ private fun ProgramsHome(
                 if (following.isEmpty()) {
                     item {
                         EmptyNote(
-                            t(
+                            appText(
+                                language,
                                 "You are not following a program yet. Browse the built-in plans or create your own.",
                                 "Aún no sigues ningún programa. Explora los planes incluidos o crea el tuyo.",
+                                "Encara no segueixes cap programa. Explora els plans inclosos o crea el teu.",
+                                "Non stai ancora seguendo un programma. Esplora i piani inclusi o crea il tuo.",
                             ),
                             "programs-following-empty",
                         )
@@ -222,14 +242,14 @@ private fun ProgramsHome(
                         FilterChip(
                             selected = discipline == null,
                             onClick = { discipline = null },
-                            label = { Text(t("All", "Todos")) },
+                            label = { Text(appText(language, "All", "Todos", "Tots", "Tutti")) },
                             modifier = Modifier.testTag("programs-filter-all"),
                         )
                         ProgramDiscipline.entries.filter { d -> builtIn.any { it.discipline == d } }.forEach { d ->
                             FilterChip(
                                 selected = discipline == d.name,
                                 onClick = { discipline = if (discipline == d.name) null else d.name },
-                                label = { Text(disciplineLabel(d, spanish)) },
+                                label = { Text(disciplineLabel(d, spanish, language)) },
                                 modifier = Modifier.testTag("programs-filter-${d.name.lowercase()}"),
                             )
                         }
@@ -244,11 +264,11 @@ private fun ProgramsHome(
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = create, modifier = Modifier.weight(1f).testTag("programs-create")) {
-                            Text(t("Create program", "Crear programa"))
+                            Text(appText(language, "Create program", "Crear programa", "Crea un programa", "Crea programma"))
                         }
                         actions.createWithAi?.let {
                             OpenTrainingOutlinedButton(onClick = it, modifier = Modifier.weight(1f).testTag("programs-create-ai")) {
-                                Text(t("Create with AI", "Crear con IA"))
+                                Text(appText(language, "Create with AI", "Crear con IA", "Crea amb IA", "Crea con IA"))
                             }
                         }
                     }
@@ -256,9 +276,12 @@ private fun ProgramsHome(
                 if (mine.isEmpty()) {
                     item {
                         EmptyNote(
-                            t(
+                            appText(
+                                language,
                                 "Programs you create or import appear here.",
                                 "Los programas que crees o importes aparecen aquí.",
+                                "Els programes que creïs o importis apareixen aquí.",
+                                "I programmi creati o importati appaiono qui.",
                             ),
                             "programs-mine-empty",
                         )
@@ -291,22 +314,43 @@ private fun ProgramChips(
     program: Program,
     spanish: Boolean,
 ) {
+    val language = currentAppLanguage()
     val colors = homeDesignColors
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        HomeChip(disciplineLabel(program.discipline, spanish), colors.emberSoft, colors.emberInk)
-        HomeChip(levelLabel(program.level, spanish), colors.muted, colors.ink2)
+        HomeChip(disciplineLabel(program.discipline, spanish, language), colors.emberSoft, colors.emberInk)
+        HomeChip(levelLabel(program.level, spanish, language), colors.muted, colors.ink2)
         HomeChip(
-            wording(
-                spanish,
+            appText(
+                language,
                 "${program.weeks} wk · ${program.sessionsPerWeek}/wk",
                 "${program.weeks} sem · ${program.sessionsPerWeek}/sem",
+                "${program.weeks} setm. · ${program.sessionsPerWeek}/setm.",
+                "${program.weeks} sett. · ${program.sessionsPerWeek}/sett.",
             ),
             colors.muted,
             colors.ink2,
         )
-        if (program.draft) HomeChip(wording(spanish, "Draft", "Borrador"), colors.muted, colors.ink2)
-        if (program.source == ProgramSource.IMPORTED) HomeChip(wording(spanish, "Imported", "Importado"), colors.muted, colors.ink2)
-        if (!program.reviewed) HomeChip(wording(spanish, "Not coach-reviewed", "Sin revisión de coach"), colors.muted, colors.ink2)
+        if (program.draft) HomeChip(appText(language, "Draft", "Borrador", "Esborrany", "Bozza"), colors.muted, colors.ink2)
+        if (program.source == ProgramSource.IMPORTED) {
+            HomeChip(
+                appText(language, "Imported", "Importado", "Importat", "Importato"),
+                colors.muted,
+                colors.ink2,
+            )
+        }
+        if (!program.reviewed) {
+            HomeChip(
+                appText(
+                    language,
+                    "Not coach-reviewed",
+                    "Sin revisión de coach",
+                    "Sense revisió d'un entrenador",
+                    "Non verificato da un allenatore",
+                ),
+                colors.muted,
+                colors.ink2,
+            )
+        }
     }
 }
 
@@ -317,12 +361,17 @@ private fun ProgramCard(
     spanish: Boolean,
     open: () -> Unit,
 ) {
+    val language = currentAppLanguage()
     Card(onClick = open, modifier = Modifier.fillMaxWidth().testTag("programs-card-${program.id}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(program.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (following) {
-                    HomeChip(wording(spanish, "Following", "Siguiendo"), homeDesignColors.ember, homeDesignColors.onEmber)
+                    HomeChip(
+                        appText(language, "Following", "Siguiendo", "Seguint", "In corso"),
+                        homeDesignColors.ember,
+                        homeDesignColors.onEmber,
+                    )
                 }
             }
             if (program.description.isNotBlank()) {
@@ -345,6 +394,7 @@ private fun FollowedCard(
     spanish: Boolean,
     open: () -> Unit,
 ) {
+    val language = currentAppLanguage()
     Card(onClick = open, modifier = Modifier.fillMaxWidth().testTag("programs-following-${followed.program.id}")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -355,10 +405,14 @@ private fun FollowedCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (followed.enrollment.isPrimary) {
-                    HomeChip(wording(spanish, "Primary", "Principal"), homeDesignColors.ember, homeDesignColors.onEmber)
+                    HomeChip(
+                        appText(language, "Primary", "Principal", "Principal", "Principale"),
+                        homeDesignColors.ember,
+                        homeDesignColors.onEmber,
+                    )
                 }
             }
-            Text(todayLine(followed.today, followed.program, workouts, spanish), style = MaterialTheme.typography.bodyMedium)
+            Text(todayLine(followed.today, followed.program, workouts, spanish, language), style = MaterialTheme.typography.bodyMedium)
             ProgressLine(followed, spanish)
         }
     }
@@ -369,6 +423,7 @@ private fun ProgressLine(
     followed: FollowedProgram,
     spanish: Boolean,
 ) {
+    val language = currentAppLanguage()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LinearProgressIndicator(
             progress = { followed.progress.percent / 100f },
@@ -377,10 +432,12 @@ private fun ProgressLine(
             trackColor = homeDesignColors.muted,
         )
         Text(
-            wording(
-                spanish,
+            appText(
+                language,
                 "${followed.progress.done} of ${followed.progress.total} sessions · ${followed.progress.percent}%",
                 "${followed.progress.done} de ${followed.progress.total} sesiones · ${followed.progress.percent}%",
+                "${followed.progress.done} de ${followed.progress.total} sessions · ${followed.progress.percent}%",
+                "${followed.progress.done} di ${followed.progress.total} sessioni · ${followed.progress.percent}%",
             ),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -392,69 +449,118 @@ internal fun sessionTitle(
     session: ProgramSession,
     workouts: Map<String, LibraryWorkout>,
     spanish: Boolean,
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
 ): String =
     session.title?.takeIf { it.isNotBlank() }
-        ?: session.workoutId?.let { workouts[it]?.name ?: wording(spanish, "Workout unavailable", "Entrenamiento no disponible") }
-        ?: wording(spanish, "Rest", "Descanso")
+        ?: session.workoutId?.let {
+            workouts[it]?.let { workout -> ContentLocalization.workout(workout, language).name }
+                ?: appText(
+                    language,
+                    "Workout unavailable",
+                    "Entrenamiento no disponible",
+                    "Entrenament no disponible",
+                    "Allenamento non disponibile",
+                )
+        }
+        ?: appText(language, "Rest", "Descanso", "Descans", "Riposo")
 
 internal fun formatDay(
     date: LocalDate,
     spanish: Boolean,
-): String =
-    date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.forLanguageTag(if (spanish) "es" else "en")))
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
+): String = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.forLanguageTag(language.tag)))
 
 internal fun todayLine(
     plan: TodayPlan,
     program: Program,
     workouts: Map<String, LibraryWorkout>,
     spanish: Boolean,
-): String =
-    when (plan) {
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
+): String {
+    fun title(session: ProgramSession): String =
+        sessionTitle(program.sessions.firstOrNull { it.id == session.id } ?: session, workouts, spanish, language)
+    return when (plan) {
         is TodayPlan.Workout ->
             if (plan.timing == SessionTiming.TOMORROW) {
-                wording(spanish, "Tomorrow: ", "Mañana: ") + sessionTitle(plan.session, workouts, spanish)
+                appText(language, "Tomorrow: ", "Mañana: ", "Demà: ", "Domani: ") + title(plan.session)
             } else if (plan.timing == SessionTiming.NEXT_SESSION) {
-                wording(spanish, "Next session: ", "Próxima sesión: ") + sessionTitle(plan.session, workouts, spanish)
+                appText(language, "Next session: ", "Próxima sesión: ", "Pròxima sessió: ", "Prossima sessione: ") + title(plan.session)
             } else if (plan.behind) {
-                wording(spanish, "Catch up: ", "Ponte al día: ") + sessionTitle(plan.session, workouts, spanish) +
-                    wording(spanish, " (week ${plan.session.week})", " (semana ${plan.session.week})")
+                appText(language, "Catch up: ", "Ponte al día: ", "Posa't al dia: ", "Recupera: ") + title(plan.session) +
+                    appText(
+                        language,
+                        " (week ${plan.session.week})",
+                        " (semana ${plan.session.week})",
+                        " (setmana ${plan.session.week})",
+                        " (settimana ${plan.session.week})",
+                    )
             } else {
-                wording(spanish, "Today: ", "Hoy: ") + sessionTitle(plan.session, workouts, spanish)
+                appText(language, "Today: ", "Hoy: ", "Avui: ", "Oggi: ") + title(plan.session)
             }
         is TodayPlan.RestDay ->
-            wording(spanish, "Rest day · next ", "Día de descanso · próximo ") + sessionTitle(plan.next, workouts, spanish) + " · " +
-                formatDay(plan.nextDate, spanish)
-        is TodayPlan.NotStarted -> wording(spanish, "Starts ", "Empieza el ") + formatDay(plan.startDate, spanish)
-        TodayPlan.Paused -> wording(spanish, "Paused", "En pausa")
-        TodayPlan.Completed -> wording(spanish, "Program completed 🎉", "Programa completado 🎉")
-        TodayPlan.Inactive -> wording(spanish, "Left", "Abandonado")
-    }.let { if (program.sessions.isEmpty()) wording(spanish, "No sessions yet", "Aún sin sesiones") else it }
+            appText(
+                language,
+                "Rest day · next ",
+                "Día de descanso · próximo ",
+                "Dia de descans · següent ",
+                "Giorno di riposo · prossima ",
+            ) + title(plan.next) + " · " +
+                formatDay(plan.nextDate, spanish, language)
+        is TodayPlan.NotStarted ->
+            appText(language, "Starts ", "Empieza el ", "Comença el ", "Inizia il ") + formatDay(plan.startDate, spanish, language)
+        TodayPlan.Paused -> appText(language, "Paused", "En pausa", "En pausa", "In pausa")
+        TodayPlan.Completed ->
+            appText(
+                language,
+                "Program completed 🎉",
+                "Programa completado 🎉",
+                "Programa completat 🎉",
+                "Programma completato 🎉",
+            )
+        TodayPlan.Inactive -> appText(language, "Left", "Abandonado", "Abandonat", "Abbandonato")
+    }.let {
+        if (program.sessions.isEmpty()) {
+            appText(
+                language,
+                "No sessions yet",
+                "Aún sin sesiones",
+                "Encara no hi ha sessions",
+                "Ancora nessuna sessione",
+            )
+        } else {
+            it
+        }
+    }
+}
 
 internal fun disciplineLabel(
     discipline: ProgramDiscipline,
     spanish: Boolean,
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
 ) = when (discipline) {
-    ProgramDiscipline.RUNNING -> wording(spanish, "Running", "Running")
-    ProgramDiscipline.GYMNASTICS -> wording(spanish, "Gymnastics", "Gimnasia")
+    ProgramDiscipline.RUNNING -> appText(language, "Running", "Running", "Cursa", "Corsa")
+    ProgramDiscipline.GYMNASTICS -> appText(language, "Gymnastics", "Gimnasia", "Gimnàstica", "Ginnastica")
     ProgramDiscipline.HYROX -> "HYROX"
-    ProgramDiscipline.STRENGTH -> wording(spanish, "Strength", "Fuerza")
-    ProgramDiscipline.HYBRID -> wording(spanish, "Hybrid", "Híbrido")
-    ProgramDiscipline.OTHER -> wording(spanish, "Other", "Otro")
+    ProgramDiscipline.STRENGTH -> appText(language, "Strength", "Fuerza", "Força", "Forza")
+    ProgramDiscipline.HYBRID -> appText(language, "Hybrid", "Híbrido", "Híbrid", "Ibrido")
+    ProgramDiscipline.OTHER -> appText(language, "Other", "Otro", "Altres", "Altro")
 }
 
 internal fun levelLabel(
     level: ProgramLevel,
     spanish: Boolean,
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
 ) = when (level) {
-    ProgramLevel.BEGINNER -> wording(spanish, "Beginner", "Principiante")
-    ProgramLevel.INTERMEDIATE -> wording(spanish, "Intermediate", "Intermedio")
-    ProgramLevel.ADVANCED -> wording(spanish, "Advanced", "Avanzado")
+    ProgramLevel.BEGINNER -> appText(language, "Beginner", "Principiante", "Principiant", "Principiante")
+    ProgramLevel.INTERMEDIATE -> appText(language, "Intermediate", "Intermedio", "Intermedi", "Intermedio")
+    ProgramLevel.ADVANCED -> appText(language, "Advanced", "Avanzado", "Avançat", "Avanzato")
 }
 
 private fun dayLabel(
     day: Int,
     spanish: Boolean,
-) = java.time.DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.SHORT, Locale.forLanguageTag(if (spanish) "es" else "en"))
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
+) = java.time.DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.SHORT, Locale.forLanguageTag(language.tag))
 
 @Composable
 private fun ProgramDetail(
@@ -468,10 +574,7 @@ private fun ProgramDetail(
     edit: (Program) -> Unit,
     back: () -> Unit,
 ) {
-    fun t(
-        en: String,
-        es: String,
-    ) = wording(spanish, en, es)
+    val language = currentAppLanguage()
     var options by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var restartPicking by rememberSaveable { mutableStateOf(false) }
@@ -491,10 +594,12 @@ private fun ProgramDetail(
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = back, modifier = Modifier.testTag("programs-detail-back")) { Text(t("Back", "Volver")) }
+                TextButton(onClick = back, modifier = Modifier.testTag("programs-detail-back")) {
+                    Text(appText(language, "Back", "Volver", "Torna", "Indietro"))
+                }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { options = true }, modifier = Modifier.testTag("programs-detail-options")) {
-                    Icon(Icons.Default.MoreVert, t("More options", "Más opciones"))
+                    Icon(Icons.Default.MoreVert, appText(language, "More options", "Más opciones", "Més opcions", "Altre opzioni"))
                 }
             }
         }
@@ -509,11 +614,16 @@ private fun ProgramDetail(
         if (missing.isNotEmpty()) {
             item {
                 Text(
-                    t(
+                    appText(
+                        language,
                         "${missing.size} workout(s) in this program are not on this " +
                             "device. Those sessions can be marked done but not logged.",
                         "${missing.size} entrenamiento(s) de este programa no están en este " +
                             "dispositivo. Esas sesiones se pueden marcar como hechas, pero no registrar.",
+                        "${missing.size} entrenament(s) d'aquest programa no són en aquest dispositiu. " +
+                            "Pots marcar aquestes sessions com a fetes, però no registrar-les.",
+                        "${missing.size} allenamento/i di questo programma non sono su questo dispositivo. " +
+                            "Puoi contrassegnare queste sessioni come completate, ma non registrarle.",
                     ),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
@@ -524,17 +634,32 @@ private fun ProgramDetail(
             item {
                 if (program.draft) {
                     Text(
-                        t("Finish this draft in the builder before starting it.", "Termina este borrador en el editor antes de empezarlo."),
+                        appText(
+                            language,
+                            "Finish this draft in the builder before starting it.",
+                            "Termina este borrador en el editor antes de empezarlo.",
+                            "Acaba aquest esborrany a l'editor abans de començar.",
+                            "Completa questa bozza nell'editor prima di iniziare.",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(t("Show on Home", "Mostrar en Inicio"), Modifier.weight(1f))
+                            Text(
+                                appText(
+                                    language,
+                                    "Show on Home",
+                                    "Mostrar en Inicio",
+                                    "Mostra a l'inici",
+                                    "Mostra nella schermata iniziale",
+                                ),
+                                Modifier.weight(1f),
+                            )
                             Switch(primary, { primary = it }, modifier = Modifier.testTag("programs-start-primary"))
                         }
                         Button(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().testTag("programs-start")) {
-                            Text(t("Start program", "Empezar programa"))
+                            Text(appText(language, "Start program", "Empezar programa", "Comença el programa", "Inizia programma"))
                         }
                     }
                 }
@@ -543,9 +668,10 @@ private fun ProgramDetail(
             item {
                 Card(Modifier.fillMaxWidth().testTag("programs-detail-status")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(todayLine(followed.today, program, workouts, spanish), style = MaterialTheme.typography.titleSmall)
+                        Text(todayLine(followed.today, program, workouts, spanish, language), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            t("Started ", "Empezado el ") + formatDay(LocalDate.parse(enrollment.startDate), spanish),
+                            appText(language, "Started ", "Empezado el ", "Començat el ", "Iniziato il ") +
+                                formatDay(LocalDate.parse(enrollment.startDate), spanish, language),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -553,14 +679,14 @@ private fun ProgramDetail(
                         when (enrollment.status) {
                             EnrollmentStatus.PAUSED ->
                                 Button(onClick = { viewModel.resume(enrollment.id) }, modifier = Modifier.testTag("programs-resume")) {
-                                    Text(t("Resume", "Reanudar"))
+                                    Text(appText(language, "Resume", "Reanudar", "Reprèn", "Riprendi"))
                                 }
                             EnrollmentStatus.COMPLETED ->
                                 OpenTrainingOutlinedButton(
                                     onClick = { restartPicking = true },
                                     modifier = Modifier.testTag("programs-restart"),
                                 ) {
-                                    Text(t("Start again", "Empezar de nuevo"))
+                                    Text(appText(language, "Start again", "Empezar de nuevo", "Torna a començar", "Ricomincia"))
                                 }
                             else -> Unit
                         }
@@ -572,7 +698,7 @@ private fun ProgramDetail(
             val sessions = program.sessions.filter { it.week == week }.sortedBy { it.index }
             item(key = "week-$week") {
                 Text(
-                    t("Week $week", "Semana $week"),
+                    appText(language, "Week $week", "Semana $week", "Setmana $week", "Settimana $week"),
                     Modifier.padding(top = 8.dp).semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -580,7 +706,16 @@ private fun ProgramDetail(
             }
             if (sessions.isEmpty()) {
                 item(key = "week-$week-empty") {
-                    Text(t("No sessions planned.", "Sin sesiones planificadas."), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        appText(
+                            language,
+                            "No sessions planned.",
+                            "Sin sesiones planificadas.",
+                            "No hi ha sessions planificades.",
+                            "Nessuna sessione pianificata.",
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             items(sessions, key = { it.id }) { session ->
@@ -588,14 +723,14 @@ private fun ProgramDetail(
                 val workout = session.workoutId?.let(workouts::get)
                 SessionRow(
                     session = session,
-                    title = sessionTitle(session, workouts, spanish),
+                    title = sessionTitle(session, workouts, spanish, language),
                     date = start?.let { ProgramSchedule.sessionDate(it, session) },
                     status =
                         when {
-                            session.rest -> t("Rest", "Descanso")
-                            completion?.skipped == true -> t("Skipped", "Omitida")
-                            completion != null -> t("Done ✓", "Hecha ✓")
-                            session.id == next?.id && enrollment != null -> t("Next", "Siguiente")
+                            session.rest -> appText(language, "Rest", "Descanso", "Descans", "Riposo")
+                            completion?.skipped == true -> appText(language, "Skipped", "Omitida", "Omesa", "Saltata")
+                            completion != null -> appText(language, "Done ✓", "Hecha ✓", "Feta ✓", "Completata ✓")
+                            session.id == next?.id && enrollment != null -> appText(language, "Next", "Siguiente", "Següent", "Successiva")
                             else -> null
                         },
                     spanish = spanish,
@@ -603,14 +738,24 @@ private fun ProgramDetail(
                         if (enrollment == null || session.rest || !active && completion == null) {
                             emptyList()
                         } else if (completion != null) {
-                            listOf(t("Undo", "Deshacer") to { viewModel.reopen(enrollment.id, session.id) })
+                            listOf(
+                                appText(language, "Undo", "Deshacer", "Desfés", "Annulla") to {
+                                    viewModel.reopen(enrollment.id, session.id)
+                                },
+                            )
                         } else {
                             listOfNotNull(
                                 workout?.let {
-                                    t("Start", "Empezar") to { actions.startSession(it, ProgramContext(enrollment.id, session.id)) }
+                                    appText(language, "Start", "Empezar", "Comença", "Inizia") to {
+                                        actions.startSession(it, ProgramContext(enrollment.id, session.id))
+                                    }
                                 },
-                                t("Done", "Hecha") to { viewModel.mark(enrollment.id, session.id, false) },
-                                t("Skip", "Omitir") to { viewModel.mark(enrollment.id, session.id, true) },
+                                appText(language, "Done", "Hecha", "Feta", "Completata") to {
+                                    viewModel.mark(enrollment.id, session.id, false)
+                                },
+                                appText(language, "Skip", "Omitir", "Omet", "Salta") to {
+                                    viewModel.mark(enrollment.id, session.id, true)
+                                },
                             )
                         },
                 )
@@ -644,63 +789,84 @@ private fun ProgramDetail(
         OpenTrainingSheet(
             title = program.name,
             onClose = { options = false },
-            closeLabel = t("Close", "Cerrar"),
+            closeLabel = appText(language, "Close", "Cerrar", "Tanca", "Chiudi"),
             tag = "programs-options",
         ) {
             val close = { options = false }
             if (enrollment != null) {
                 if (enrollment.status == EnrollmentStatus.ACTIVE) {
-                    SheetOption(t("Pause", "Pausar"), "programs-pause") {
+                    SheetOption(appText(language, "Pause", "Pausar", "Pausa", "Metti in pausa"), "programs-pause") {
                         viewModel.pause(enrollment.id)
                         close()
                     }
                 }
                 if (enrollment.status == EnrollmentStatus.PAUSED) {
-                    SheetOption(t("Resume", "Reanudar"), "programs-option-resume") {
+                    SheetOption(appText(language, "Resume", "Reanudar", "Reprèn", "Riprendi"), "programs-option-resume") {
                         viewModel.resume(enrollment.id)
                         close()
                     }
                 }
-                SheetOption(t("Restart from a date", "Reiniciar desde una fecha"), "programs-option-restart") {
+                SheetOption(
+                    appText(
+                        language,
+                        "Restart from a date",
+                        "Reiniciar desde una fecha",
+                        "Reinicia des d'una data",
+                        "Ricomincia da una data",
+                    ),
+                    "programs-option-restart",
+                ) {
                     restartPicking = true
                     close()
                 }
                 if (!enrollment.isPrimary && enrollment.status != EnrollmentStatus.COMPLETED) {
-                    SheetOption(t("Show on Home", "Mostrar en Inicio"), "programs-make-primary") {
+                    SheetOption(
+                        appText(language, "Show on Home", "Mostrar en Inicio", "Mostra a l'inici", "Mostra nella schermata iniziale"),
+                        "programs-make-primary",
+                    ) {
                         viewModel.makePrimary(enrollment.id)
                         close()
                     }
                 }
             }
             if (program.source == ProgramSource.BUILT_IN) {
-                SheetOption(t("Copy and edit", "Copiar y editar"), "programs-copy") {
-                    edit(viewModel.copyOf(program, t("(copy)", "(copia)")))
+                SheetOption(appText(language, "Copy and edit", "Copiar y editar", "Copia i edita", "Copia e modifica"), "programs-copy") {
+                    edit(viewModel.copyOf(program, appText(language, "(copy)", "(copia)", "(còpia)", "(copia)")))
                     close()
                 }
             } else {
-                SheetOption(t("Edit", "Editar"), "programs-edit") {
+                SheetOption(appText(language, "Edit", "Editar", "Edita", "Modifica"), "programs-edit") {
                     edit(program)
                     close()
                 }
-                SheetOption(t("Duplicate", "Duplicar"), "programs-duplicate") {
-                    edit(viewModel.copyOf(program, t("(copy)", "(copia)")))
+                SheetOption(appText(language, "Duplicate", "Duplicar", "Duplica", "Duplica"), "programs-duplicate") {
+                    edit(viewModel.copyOf(program, appText(language, "(copy)", "(copia)", "(còpia)", "(copia)")))
                     close()
                 }
             }
             actions.share?.let { share ->
-                SheetOption(t("Export / share", "Exportar / compartir"), "programs-share") {
+                SheetOption(
+                    appText(language, "Export / share", "Exportar / compartir", "Exporta / comparteix", "Esporta / condividi"),
+                    "programs-share",
+                ) {
                     share(program)
                     close()
                 }
             }
             if (enrollment != null) {
-                SheetOption(t("Leave program", "Dejar programa"), "programs-leave") {
+                SheetOption(
+                    appText(language, "Leave program", "Dejar programa", "Deixa el programa", "Abbandona programma"),
+                    "programs-leave",
+                ) {
                     viewModel.leave(enrollment.id)
                     close()
                 }
             }
             if (program.source != ProgramSource.BUILT_IN) {
-                SheetOption(t("Delete program", "Eliminar programa"), "programs-delete") {
+                SheetOption(
+                    appText(language, "Delete program", "Eliminar programa", "Elimina el programa", "Elimina programma"),
+                    "programs-delete",
+                ) {
                     confirmDelete = true
                     close()
                 }
@@ -711,12 +877,19 @@ private fun ProgramDetail(
     if (confirmDelete) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(t("Delete program?", "¿Eliminar programa?")) },
+            title = {
+                Text(
+                    appText(language, "Delete program?", "¿Eliminar programa?", "Vols eliminar el programa?", "Eliminare il programma?"),
+                )
+            },
             text = {
                 Text(
-                    t(
+                    appText(
+                        language,
                         "Its schedule and progress are removed. Logged results stay in Results.",
                         "Se eliminan su calendario y progreso. Los resultados registrados se mantienen.",
+                        "S'eliminen el calendari i el progrés. Els resultats registrats es conserven a Resultats.",
+                        "Il calendario e i progressi vengono rimossi. I risultati registrati restano in Risultati.",
                     ),
                 )
             },
@@ -728,9 +901,11 @@ private fun ProgramDetail(
                         back()
                     },
                     modifier = Modifier.testTag("programs-delete-confirm"),
-                ) { Text(t("Delete", "Eliminar")) }
+                ) { Text(appText(language, "Delete", "Eliminar", "Elimina", "Elimina")) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(t("Cancel", "Cancelar")) } },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(appText(language, "Cancel", "Cancelar", "Cancel·la", "Annulla")) }
+            },
         )
     }
 }
@@ -756,6 +931,7 @@ private fun SessionRow(
     spanish: Boolean,
     actions: List<Pair<String, () -> Unit>>,
 ) {
+    val language = currentAppLanguage()
     Card(Modifier.fillMaxWidth().testTag("programs-session-${session.id}")) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -763,8 +939,14 @@ private fun SessionRow(
                     Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     val meta =
                         listOfNotNull(
-                            wording(spanish, "Session ${session.index}", "Sesión ${session.index}"),
-                            date?.let { formatDay(it, spanish) } ?: session.suggestedDay?.let { dayLabel(it, spanish) },
+                            appText(
+                                language,
+                                "Session ${session.index}",
+                                "Sesión ${session.index}",
+                                "Sessió ${session.index}",
+                                "Sessione ${session.index}",
+                            ),
+                            date?.let { formatDay(it, spanish, language) } ?: session.suggestedDay?.let { dayLabel(it, spanish, language) },
                         ).joinToString(" · ")
                     Text(meta, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -800,6 +982,7 @@ internal fun StartDateDialog(
     dismiss: () -> Unit,
     pick: (LocalDate) -> Unit,
 ) {
+    val language = currentAppLanguage()
     val today = LocalDate.now()
     val earliest = today.minusDays(28).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     val latest = today.plusDays(90).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
@@ -819,14 +1002,19 @@ internal fun StartDateDialog(
                 onClick = { state.selectedDateMillis?.let { pick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } },
                 enabled = state.selectedDateMillis != null,
                 modifier = Modifier.testTag("programs-start-confirm"),
-            ) { Text(wording(spanish, "Start", "Empezar")) }
+            ) { Text(appText(language, "Start", "Empezar", "Comença", "Inizia")) }
         },
-        dismissButton = { TextButton(onClick = dismiss) { Text(wording(spanish, "Cancel", "Cancelar")) } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(appText(language, "Cancel", "Cancelar", "Cancel·la", "Annulla")) } },
     ) {
         DatePicker(
             state,
             modifier = Modifier.fillMaxWidth().testTag("programs-start-picker"),
-            title = { Text(wording(spanish, "Start date", "Fecha de inicio"), Modifier.padding(start = 24.dp, top = 16.dp)) },
+            title = {
+                Text(
+                    appText(language, "Start date", "Fecha de inicio", "Data d'inici", "Data di inizio"),
+                    Modifier.padding(start = 24.dp, top = 16.dp),
+                )
+            },
         )
     }
 }
@@ -842,10 +1030,7 @@ private fun ProgramBuilder(
     save: (Program) -> Unit,
     cancel: () -> Unit,
 ) {
-    fun t(
-        en: String,
-        es: String,
-    ) = wording(spanish, en, es)
+    val language = currentAppLanguage()
     var program by remember(initial.id) { mutableStateOf(initial) }
     var step by rememberSaveable { mutableStateOf(0) }
     var slot by remember { mutableStateOf<Pair<Int, Int>?>(null) }
@@ -863,16 +1048,28 @@ private fun ProgramBuilder(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (initial.name.isBlank()) t("New program", "Nuevo programa") else t("Edit program", "Editar programa"),
+                    if (initial.name.isBlank()) {
+                        appText(
+                            language,
+                            "New program",
+                            "Nuevo programa",
+                            "Programa nou",
+                            "Nuovo programma",
+                        )
+                    } else {
+                        appText(language, "Edit program", "Editar programa", "Edita el programa", "Modifica programma")
+                    },
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                TextButton(onClick = cancel, modifier = Modifier.testTag("program-builder-cancel")) { Text(t("Cancel", "Cancelar")) }
+                TextButton(onClick = cancel, modifier = Modifier.testTag("program-builder-cancel")) {
+                    Text(appText(language, "Cancel", "Cancelar", "Cancel·la", "Annulla"))
+                }
             }
         }
         item {
             Text(
-                t("Step ${step + 1} of 2", "Paso ${step + 1} de 2"),
+                appText(language, "Step ${step + 1} of 2", "Paso ${step + 1} de 2", "Pas ${step + 1} de 2", "Passaggio ${step + 1} di 2"),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -884,7 +1081,7 @@ private fun ProgramBuilder(
                     program.name,
                     { program = program.copy(name = it.take(80)) },
                     Modifier.fillMaxWidth().testTag("program-builder-name"),
-                    label = { Text(t("Name", "Nombre")) },
+                    label = { Text(appText(language, "Name", "Nombre", "Nom", "Nome")) },
                     singleLine = true,
                 )
             }
@@ -893,40 +1090,57 @@ private fun ProgramBuilder(
                     program.description,
                     { program = program.copy(description = it.take(2000)) },
                     Modifier.fillMaxWidth().heightIn(min = 96.dp).testTag("program-builder-description"),
-                    label = { Text(t("Description (optional)", "Descripción (opcional)")) },
+                    label = {
+                        Text(
+                            appText(
+                                language,
+                                "Description (optional)",
+                                "Descripción (opcional)",
+                                "Descripció (opcional)",
+                                "Descrizione (facoltativa)",
+                            ),
+                        )
+                    },
                 )
             }
             item {
-                Text(t("Discipline", "Disciplina"), style = MaterialTheme.typography.titleSmall)
+                Text(appText(language, "Discipline", "Disciplina", "Disciplina", "Disciplina"), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgramDiscipline.entries.forEach { d ->
                         FilterChip(
                             selected = program.discipline == d,
                             onClick = { program = program.copy(discipline = d) },
-                            label = { Text(disciplineLabel(d, spanish)) },
+                            label = { Text(disciplineLabel(d, spanish, language)) },
                             modifier = Modifier.testTag("program-builder-discipline-${d.name.lowercase()}"),
                         )
                     }
                 }
             }
             item {
-                Text(t("Level", "Nivel"), style = MaterialTheme.typography.titleSmall)
+                Text(appText(language, "Level", "Nivel", "Nivell", "Livello"), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgramLevel.entries.forEach { l ->
                         FilterChip(
                             selected = program.level == l,
                             onClick = { program = program.copy(level = l) },
-                            label = { Text(levelLabel(l, spanish)) },
+                            label = { Text(levelLabel(l, spanish, language)) },
                             modifier = Modifier.testTag("program-builder-level-${l.name.lowercase()}"),
                         )
                     }
                 }
             }
             item {
-                Stepper(t("Weeks", "Semanas"), program.weeks, 1..52, "program-builder-weeks") { program = program.copy(weeks = it) }
+                Stepper(appText(language, "Weeks", "Semanas", "Setmanes", "Settimane"), program.weeks, 1..52, "program-builder-weeks") {
+                    program = program.copy(weeks = it)
+                }
             }
             item {
-                Stepper(t("Sessions per week", "Sesiones por semana"), program.sessionsPerWeek, 1..7, "program-builder-sessions") {
+                Stepper(
+                    appText(language, "Sessions per week", "Sesiones por semana", "Sessions per setmana", "Sessioni a settimana"),
+                    program.sessionsPerWeek,
+                    1..7,
+                    "program-builder-sessions",
+                ) {
                     program = program.copy(sessionsPerWeek = it)
                 }
             }
@@ -938,14 +1152,27 @@ private fun ProgramBuilder(
                     },
                     enabled = program.name.isNotBlank(),
                     modifier = Modifier.fillMaxWidth().testTag("program-builder-next"),
-                ) { Text(t("Next: plan sessions", "Siguiente: planificar sesiones")) }
+                ) {
+                    Text(
+                        appText(
+                            language,
+                            "Next: plan sessions",
+                            "Siguiente: planificar sesiones",
+                            "Següent: planifica les sessions",
+                            "Avanti: pianifica sessioni",
+                        ),
+                    )
+                }
             }
         } else {
             item {
                 Text(
-                    t(
+                    appText(
+                        language,
                         "Tap a slot to pick a workout from the library, or mark it as rest.",
                         "Toca un hueco para elegir un entrenamiento de la biblioteca o marcarlo como descanso.",
+                        "Toca un espai per triar un entrenament de la biblioteca o marcar-lo com a descans.",
+                        "Tocca uno spazio per scegliere un allenamento dalla libreria o contrassegnarlo come riposo.",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -966,14 +1193,24 @@ private fun ProgramBuilder(
                         },
                         enabled = program.sessions.any { it.week == 1 },
                         modifier = Modifier.fillMaxWidth().testTag("program-builder-repeat"),
-                    ) { Text(t("Repeat week 1 in every week", "Repetir la semana 1 en todas las semanas")) }
+                    ) {
+                        Text(
+                            appText(
+                                language,
+                                "Repeat week 1 in every week",
+                                "Repetir la semana 1 en todas las semanas",
+                                "Repeteix la setmana 1 a totes les setmanes",
+                                "Ripeti la settimana 1 in tutte le settimane",
+                            ),
+                        )
+                    }
                 }
             }
             (1..program.weeks).forEach { week ->
                 item(key = "builder-week-$week") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            t("Week $week", "Semana $week"),
+                            appText(language, "Week $week", "Semana $week", "Setmana $week", "Settimana $week"),
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -988,8 +1225,14 @@ private fun ProgramBuilder(
                                     Text("$index", Modifier.size(24.dp), style = MaterialTheme.typography.labelLarge)
                                     Column(Modifier.weight(1f)) {
                                         Text(
-                                            session?.let { sessionTitle(it, workouts, spanish) }
-                                                ?: t("Empty — tap to plan", "Vacío — toca para planificar"),
+                                            session?.let { sessionTitle(it, workouts, spanish, language) }
+                                                ?: appText(
+                                                    language,
+                                                    "Empty — tap to plan",
+                                                    "Vacío — toca para planificar",
+                                                    "Buit — toca per planificar",
+                                                    "Vuoto — tocca per pianificare",
+                                                ),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color =
                                                 if (session == null) {
@@ -1000,7 +1243,7 @@ private fun ProgramBuilder(
                                         )
                                         session?.suggestedDay?.let {
                                             Text(
-                                                dayLabel(it, spanish),
+                                                dayLabel(it, spanish, language),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -1015,10 +1258,15 @@ private fun ProgramBuilder(
             if (empty.isNotEmpty()) {
                 item {
                     Text(
-                        t(
+                        appText(
+                            language,
                             "${empty.size} empty slot(s). Save as a draft to finish later, or fill them in to start the program.",
                             "${empty.size} hueco(s) vacío(s). Guárdalo como borrador " +
                                 "para terminar luego, o rellénalos para empezar el programa.",
+                            "${empty.size} espai(s) buit(s). Desa l'esborrany per acabar més tard, " +
+                                "o omple'ls per començar el programa.",
+                            "${empty.size} spazio/i vuoti. Salva una bozza per finire più tardi, " +
+                                "oppure compilali per iniziare il programma.",
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1029,12 +1277,12 @@ private fun ProgramBuilder(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OpenTrainingOutlinedButton(onClick = { step = 0 }, modifier = Modifier.weight(1f).testTag("program-builder-back")) {
-                        Text(t("Back", "Atrás"))
+                        Text(appText(language, "Back", "Atrás", "Torna", "Indietro"))
                     }
                     OpenTrainingOutlinedButton(
                         onClick = { save(program.copy(draft = true)) },
                         modifier = Modifier.weight(1f).testTag("program-builder-draft"),
-                    ) { Text(t("Save draft", "Guardar borrador")) }
+                    ) { Text(appText(language, "Save draft", "Guardar borrador", "Desa l'esborrany", "Salva bozza")) }
                 }
             }
             item {
@@ -1042,7 +1290,7 @@ private fun ProgramBuilder(
                     onClick = { if (empty.isNotEmpty()) confirmEmpty = true else save(program.copy(draft = false)) },
                     enabled = program.sessions.any { !it.rest },
                     modifier = Modifier.fillMaxWidth().testTag("program-builder-save"),
-                ) { Text(t("Save program", "Guardar programa")) }
+                ) { Text(appText(language, "Save program", "Guardar programa", "Desa el programa", "Salva programma")) }
             }
         }
     }
@@ -1069,12 +1317,15 @@ private fun ProgramBuilder(
     if (confirmEmpty) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmEmpty = false },
-            title = { Text(t("Empty slots", "Huecos vacíos")) },
+            title = { Text(appText(language, "Empty slots", "Huecos vacíos", "Espais buits", "Spazi vuoti")) },
             text = {
                 Text(
-                    t(
+                    appText(
+                        language,
                         "Empty slots become free days in the schedule. Save anyway?",
                         "Los huecos vacíos quedan como días libres en el calendario. ¿Guardar de todos modos?",
+                        "Els espais buits esdevenen dies lliures al calendari. Vols desar igualment?",
+                        "Gli spazi vuoti diventano giorni liberi nel calendario. Salvare comunque?",
                     ),
                 )
             },
@@ -1085,9 +1336,13 @@ private fun ProgramBuilder(
                         save(program.copy(draft = false))
                     },
                     modifier = Modifier.testTag("program-builder-save-confirm"),
-                ) { Text(t("Save", "Guardar")) }
+                ) { Text(appText(language, "Save", "Guardar", "Desa", "Salva")) }
             },
-            dismissButton = { TextButton(onClick = { confirmEmpty = false }) { Text(t("Keep editing", "Seguir editando")) } },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmEmpty = false
+                }) { Text(appText(language, "Keep editing", "Seguir editando", "Continua editant", "Continua a modificare")) }
+            },
         )
     }
 }
@@ -1131,10 +1386,7 @@ private fun SlotSheet(
     close: () -> Unit,
     update: (ProgramSession?) -> Unit,
 ) {
-    fun t(
-        en: String,
-        es: String,
-    ) = wording(spanish, en, es)
+    val language = currentAppLanguage()
     var query by rememberSaveable { mutableStateOf("") }
     var day by remember { mutableStateOf(current?.suggestedDay) }
     var notes by remember { mutableStateOf(current?.notes.orEmpty()) }
@@ -1149,18 +1401,28 @@ private fun SlotSheet(
         close()
     }
     OpenTrainingSheet(
-        title = t("Week $week · Session $index", "Semana $week · Sesión $index"),
+        title =
+            appText(
+                language,
+                "Week $week · Session $index",
+                "Semana $week · Sesión $index",
+                "Setmana $week · Sessió $index",
+                "Settimana $week · Sessione $index",
+            ),
         onClose = close,
-        closeLabel = t("Close", "Cerrar"),
+        closeLabel = appText(language, "Close", "Cerrar", "Tanca", "Chiudi"),
         tag = "program-builder-slot-sheet",
     ) {
-        Text(t("Suggested day", "Día sugerido"), style = MaterialTheme.typography.titleSmall)
+        Text(
+            appText(language, "Suggested day", "Día sugerido", "Dia suggerit", "Giorno suggerito"),
+            style = MaterialTheme.typography.titleSmall,
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (1..7).forEach { d ->
                 FilterChip(
                     selected = day == d,
                     onClick = { day = if (day == d) null else d },
-                    label = { Text(dayLabel(d, spanish)) },
+                    label = { Text(dayLabel(d, spanish, language)) },
                     modifier = Modifier.testTag("program-builder-day-$d"),
                 )
             }
@@ -1169,13 +1431,17 @@ private fun SlotSheet(
             notes,
             { notes = it.take(500) },
             Modifier.fillMaxWidth().testTag("program-builder-notes"),
-            label = { Text(t("Notes (optional)", "Notas (opcional)")) },
+            label = { Text(appText(language, "Notes (optional)", "Notas (opcional)", "Notes (opcional)", "Note (facoltative)")) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OpenTrainingOutlinedButton(
-                onClick = { commit(base.copy(workoutId = null, title = base.title ?: t("Rest", "Descanso"))) },
+                onClick = {
+                    commit(
+                        base.copy(workoutId = null, title = base.title ?: appText(language, "Rest", "Descanso", "Descans", "Riposo")),
+                    )
+                },
                 modifier = Modifier.weight(1f).testTag("program-builder-rest"),
-            ) { Text(t("Rest day", "Descanso")) }
+            ) { Text(appText(language, "Rest day", "Descanso", "Dia de descans", "Giorno di riposo")) }
             OpenTrainingOutlinedButton(
                 onClick = {
                     update(null)
@@ -1183,18 +1449,22 @@ private fun SlotSheet(
                 },
                 enabled = current != null,
                 modifier = Modifier.weight(1f).testTag("program-builder-clear"),
-            ) { Text(t("Clear", "Vaciar")) }
+            ) { Text(appText(language, "Clear", "Vaciar", "Buida", "Svuota")) }
         }
         if (current?.workoutId != null) {
             Button(onClick = { commit(current) }, modifier = Modifier.fillMaxWidth().testTag("program-builder-keep")) {
-                Text(t("Save day and notes", "Guardar día y notas"))
+                Text(appText(language, "Save day and notes", "Guardar día y notas", "Desa el dia i les notes", "Salva giorno e note"))
             }
         }
         androidx.compose.material3.OutlinedTextField(
             query,
             { query = it.take(60) },
             Modifier.fillMaxWidth().testTag("program-builder-search"),
-            placeholder = { Text(t("Search workouts", "Buscar entrenamientos")) },
+            placeholder = {
+                Text(
+                    appText(language, "Search workouts", "Buscar entrenamientos", "Cerca entrenaments", "Cerca allenamenti"),
+                )
+            },
             singleLine = true,
         )
         results.forEach { workout ->
@@ -1203,8 +1473,11 @@ private fun SlotSheet(
                 modifier = Modifier.fillMaxWidth().testTag("program-builder-pick-${workout.id}"),
             ) {
                 Column(Modifier.fillMaxWidth()) {
-                    Text(workout.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    Text(workout.category.lowercase().replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        ContentLocalization.workout(workout, language).name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }

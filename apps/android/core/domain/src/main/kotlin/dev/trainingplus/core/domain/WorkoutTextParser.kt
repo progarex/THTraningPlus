@@ -1,5 +1,6 @@
 package dev.trainingplus.core.domain
 
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.Measure
@@ -20,7 +21,7 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
     private val aliases =
         buildMap<String, MutableSet<String>> {
             catalogue.forEach { movement ->
-                val names = listOf(movement.nameEn, movement.nameEn + "s", movement.nameEs, movement.key)
+                val names = AppLanguage.entries.flatMap { listOf(movement.name(it), movement.name(it) + "s") } + movement.key
                 (names + shortNames[movement.key].orEmpty()).forEach {
                     getOrPut(normalize(it)) { mutableSetOf() }.add(movement.key)
                 }
@@ -47,10 +48,10 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
                     block = block.copy(durationSec = timing?.toString().orEmpty())
                 }
                 if (format == WorkoutFormat.EMOM) block = block.copy(intervalSec = "60")
-                if (format == WorkoutFormat.INTERVALS && Regex("\\b(every|cada)\\b").containsMatchIn(line)) {
+                if (format == WorkoutFormat.INTERVALS && Regex("\\b(every|cada|ogni)\\b").containsMatchIn(line)) {
                     block = block.copy(intervalSec = timing?.toString().orEmpty())
                 }
-                val rounds = Regex("(\\d+)\\s*(?:rounds?|rondas?|sets?|series)\\b").find(line)?.groupValues?.get(1)
+                val rounds = Regex("(\\d+)\\s*(?:rounds?|rondas?|rondes?|giri|sets?|series?|serie)\\b").find(line)?.groupValues?.get(1)
                 block = block.copy(rounds = rounds ?: block.rounds)
                 // Do not discard prescriptions printed on the same line as a format heading.
                 val rest = raw.substringAfter(':', "").trim()
@@ -61,7 +62,7 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
                 }
                 continue
             }
-            if (Regex("\\b(time cap|cap|limite|limite de tiempo)\\b").containsMatchIn(line)) {
+            if (Regex("\\b(time cap|cap|limite|limit|limite de tiempo|temps limit|tempo limite)\\b").containsMatchIn(line)) {
                 block =
                     block.copy(
                         capSec = timing?.toString().orEmpty(),
@@ -69,7 +70,7 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
                     )
                 continue
             }
-            if (Regex("^(rest|descanso)\\b").containsMatchIn(line)) {
+            if (Regex("^(rest|descanso|descans|riposo|recupero)\\b").containsMatchIn(line)) {
                 block =
                     block.copy(
                         restSec = timing?.toString().orEmpty(),
@@ -81,7 +82,7 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
                 block = block.copy(scheme = raw.replace('–', '-'))
                 continue
             }
-            val roundsMatch = Regex("^(\\d+)\\s*(?:rounds?|rondas?|sets?|series)$").matchEntire(line)
+            val roundsMatch = Regex("^(\\d+)\\s*(?:rounds?|rondas?|rondes?|giri|sets?|series?|serie)$").matchEntire(line)
             if (roundsMatch != null) {
                 block = block.copy(rounds = roundsMatch.groupValues[1])
                 continue
@@ -109,7 +110,9 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
                 RegexOption.IGNORE_CASE,
             ).find(raw)
         val withoutLoad = (if (loadMatch == null) raw else raw.removeRange(loadMatch.range)).trim().removePrefix("•").trim()
-        val units = "km|meters?|metres?|metros?|m|calories|calorias|cals?|reps?|seconds?|segundos?|sec|s"
+        val units =
+            "km|meters?|metres?|metros?|metri|m|calories|calorias|calorie|cals?|" +
+                "reps?|repeticions?|ripetizioni|seconds?|segundos?|segons?|secondi|sec|s"
         val amount =
             Regex("^\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:($units)\\b)?", RegexOption.IGNORE_CASE).find(withoutLoad)
                 ?: Regex("(\\d+(?:[.,]\\d+)?)\\s*($units)\\s*$", RegexOption.IGNORE_CASE).find(withoutLoad)
@@ -122,10 +125,10 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
         val canonical = normalize(label)
         val expectedMeasure =
             when {
-                unit in setOf("m", "km", "meter", "meters", "metre", "metres", "metro", "metros") -> Measure.DISTANCE
+                unit in setOf("m", "km", "meter", "meters", "metre", "metres", "metro", "metros", "metri") -> Measure.DISTANCE
                 unit.startsWith("cal") -> Measure.CALORIES
-                unit in setOf("s", "sec", "second", "seconds", "segundo", "segundos") -> Measure.TIME
-                unit.startsWith("rep") -> Measure.REPS
+                unit in setOf("s", "sec", "second", "seconds", "segundo", "segundos", "segon", "segons", "secondi") -> Measure.TIME
+                unit.startsWith("rep") || unit == "ripetizioni" -> Measure.REPS
                 else -> null
             }
         val allExact = aliases[canonical].orEmpty()
@@ -142,9 +145,11 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
         val movement = movements[selected]
         val wrongMeasure =
             when {
-                unit in setOf("m", "km", "meter", "meters", "metre", "metres", "metro", "metros") -> movement?.measure != Measure.DISTANCE
+                unit in setOf("m", "km", "meter", "meters", "metre", "metres", "metro", "metros", "metri") ->
+                    movement?.measure != Measure.DISTANCE
                 unit.startsWith("cal") -> movement?.measure != Measure.CALORIES
-                unit in setOf("s", "sec", "second", "seconds", "segundo", "segundos") -> movement?.measure != Measure.TIME
+                unit in setOf("s", "sec", "second", "seconds", "segundo", "segundos", "segon", "segons", "secondi") ->
+                    movement?.measure != Measure.TIME
                 else -> false
             }
         val remainderNumbers = Regex("\\d").containsMatchIn(label)
@@ -311,11 +316,11 @@ class WorkoutTextParser(catalogue: Collection<CatalogMovement>) {
             when {
                 Regex("\\bamrap\\b").containsMatchIn(line) -> WorkoutFormat.AMRAP
                 Regex("\\bemom\\b").containsMatchIn(line) -> WorkoutFormat.EMOM
-                Regex("\\b(for time|por tiempo|chipper)\\b").containsMatchIn(line) -> WorkoutFormat.FOR_TIME
+                Regex("\\b(for time|por tiempo|per temps|a tempo|chipper)\\b").containsMatchIn(line) -> WorkoutFormat.FOR_TIME
                 Regex("\\btabata\\b").containsMatchIn(line) -> WorkoutFormat.TABATA
-                Regex("\\b(intervals?|intervalos?)\\b").containsMatchIn(line) -> WorkoutFormat.INTERVALS
-                Regex("^(every|cada)\\s+\\d+").containsMatchIn(line) -> WorkoutFormat.INTERVALS
-                Regex("\\b(strength|fuerza)\\b").containsMatchIn(line) -> WorkoutFormat.STRENGTH
+                Regex("\\b(intervals?|intervalos?|intervalli)\\b").containsMatchIn(line) -> WorkoutFormat.INTERVALS
+                Regex("^(every|cada|ogni)\\s+\\d+").containsMatchIn(line) -> WorkoutFormat.INTERVALS
+                Regex("\\b(strength|fuerza|forca|forza)\\b").containsMatchIn(line) -> WorkoutFormat.STRENGTH
                 Regex("\\bdeath by\\b").containsMatchIn(line) -> WorkoutFormat.DEATH_BY
                 else -> null
             }

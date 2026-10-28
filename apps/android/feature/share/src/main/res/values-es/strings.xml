@@ -1,4 +1,10 @@
 <resources>
+    <string name="studio_health_source">Origen: %1$s</string>
+    <string name="studio_health_notice">Esta tarjeta incluye datos de salud importados y su origen. Revisa la imagen o el vídeo antes de guardar o compartir. No se envía nada automáticamente. Los datos de salud siguen excluidos de exportaciones e instrucciones para IA.</string>
+    <string name="studio_average_hr">Pulso medio</string>
+    <string name="studio_maximum_hr">Pulso máximo</string>
+    <string name="studio_active_calories">Calorías activas</string>
+    <string name="studio_steps">Pasos</string>
     <!-- Graphics &amp; Media Engineer: Share Studio v2. -->
     <string name="studio_title">Estudio para compartir</string>
     <string name="studio_hero">Puntuación protagonista</string>

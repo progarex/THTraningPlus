@@ -15,11 +15,16 @@ android {
         applicationId = "dev.trainingplus.journal"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -94,4 +99,5 @@ dependencies {
     androidTestImplementation(project(":core:domain"))
     androidTestImplementation(project(":core:featureflags"))
     androidTestImplementation(project(":feature:competition"))
+    androidTestImplementation(project(":feature:health"))
 }

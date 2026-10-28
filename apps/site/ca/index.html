@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenTraining+ – Registre d'entrenament gratuït que guarda les teves dades al telèfon</title>
-<meta name="description" content="OpenTraining+ és una app d'entrenament gratuïta per a Android: biblioteca d'entrenaments, benchmarks de CrossFit, simulacions de Hyrox i DEKA, GPS, mapa muscular i millors marques. Sense anuncis, sense compte i sense recollida de dades.">
+<meta name="description" content="OpenTraining+ és una app gratuïta per a Android: entrenaments, programes, GPS, millors marques i importació local de dispositius amb Health Connect. Sense anuncis, sense compte ni recollida de dades.">
 <meta property="og:title" content="OpenTraining+">
 <meta property="og:description" content="Registre d'entrenament gratuït. Sense anuncis, sense compte i sense recollida de dades. Les teves dades es queden al teu telèfon.">
 <meta property="og:image" content="/assets/og-image.png">
@@ -81,7 +81,7 @@
     <div class="privacy">
       <div class="pill"><h3>Sense compte ni núvol</h3><p>Crea un perfil local només amb el teu nom. Sense correu, sense contrasenya, sense inici de sessió.</p></div>
       <div class="pill"><h3>Sense anuncis ni analítica</h3><p>Sense publicitat, sense rastrejadors, sense informes d'errors i sense SDK de tercers vigilant-te.</p></div>
-      <div class="pill"><h3>Exporta o esborra quan vulguis</h3><p>Fes una còpia de tot en un fitxer que controles tu o esborra totes les dades locals amb un botó.</p></div>
+      <div class="pill"><h3>Exporta o esborra quan vulguis</h3><p>Copia el teu diari a un fitxer que controles tu o esborra totes les dades locals amb un botó. Les importacions de Health Connect es queden al dispositiu i no s'exporten.</p></div>
       <div class="pill"><h3>Intel·ligència al dispositiu</h3><p>L'escaneig de pissarres, les calories estimades i els mapes musculars es calculen al teu telèfon, sense internet.</p></div>
     </div>
   </div>
@@ -144,6 +144,19 @@
           <li>La ubicació només s'usa mentre enregistres, amb una notificació visible</li>
         </ul>
       </div>
+      <div class="card" id="health-connect">
+        <span class="icon" aria-hidden="true">⌚</span>
+        <h3>Dispositius amb Health Connect</h3>
+        <p>Incorpora les activitats acabades d'apps i dispositius compatibles al teu diari local.</p>
+        <ul>
+          <li>Les curses i el trail amb distància es desen com a Cursa lliure; les caminades amb distància, com a Caminada. Les altres activitats conserven el nom</li>
+          <li>Origen, freqüència cardíaca mitjana i màxima, calories actives i passos quan estiguin disponibles</li>
+          <li>Actualització en obrir l'app o amb la icona de sincronització superior</li>
+          <li>Crea una imatge o vídeo de resum amb les mètriques disponibles i el seu origen; revisa-lo abans de desar-lo o compartir-lo</li>
+          <li>Opcional, de només lectura i al dispositiu. No es comparteix res automàticament; les dades de salut queden fora de les exportacions de dades i prompts d'IA</li>
+        </ul>
+        <p>Garmin funciona quan Garmin Connect publica l'activitat a Health Connect. Les apps d'origen poden fer servir el seu propi núvol; OpenTraining+ no necessita iniciar sessió a Garmin ni puja les teves dades de salut. Health Connect requereix Android 9 o posterior i un proveïdor disponible.</p>
+      </div>
       <div class="card">
         <span class="icon" aria-hidden="true">📷</span>
         <h3>Escaneja una pissarra</h3>
@@ -186,7 +199,7 @@
         <h3>Còpia, importació i exportació</h3>
         <p>Els teus entrenaments van amb tu.</p>
         <ul>
-          <li>Exporta-ho tot a un fitxer i restaura-ho després</li>
+          <li>Exporta el teu diari a un fitxer i restaura'l després; les importacions de Health Connect en queden excloses</li>
           <li>Comparteix entrenaments i programes amb amics</li>
           <li>Desfés una importació si t'has equivocat</li>
         </ul>
@@ -226,7 +239,8 @@
     <details><summary>On es desen les meves dades?</summary><p>Només al teu telèfon. No s'inclouen a les còpies al núvol. Pots exportar una còpia en un fitxer que controles tu des de la configuració de l'app.</p></details>
     <details><summary>Recolliu alguna dada?</summary><p>No. No tenim servidors que rebin les teves dades i l'app no té analítica, anuncis ni seguiment. Llegeix la <a href="/ca/privacy.html">política de privadesa</a> completa.</p></details>
     <details><summary>Quina IA fa servir l'app?</summary><p>Cap. L'app només crea un text (prompt) que pots enganxar a l'assistent d'IA que triïs. Tu decideixes què comparteixes.</p></details>
-    <details><summary>Quins telèfons són compatibles?</summary><p>Telèfons amb Android 8.0 o superior. Ara mateix l'app està disponible en anglès i castellà.</p></details>
+    <details><summary>Puc connectar Garmin o un altre dispositiu?</summary><p>Sí, mitjançant <a href="#health-connect">Health Connect</a>, quan l'app d'origen publica registres compatibles. Dona permisos de lectura al telèfon; no es connecta cap compte de Garmin a OpenTraining+. La disponibilitat i les mesures depenen de l'app d'origen i del dispositiu.</p></details>
+    <details><summary>Quins telèfons són compatibles?</summary><p>Telèfons amb Android 8.0 o superior. Health Connect necessita Android 9 o posterior i un proveïdor disponible. Ara mateix l'app està disponible en anglès i castellà.</p></details>
   </div>
 </section>
 </main>

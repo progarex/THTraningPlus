@@ -42,6 +42,7 @@ internal fun MovementSearchPicker(
     initialCandidates: List<String> = emptyList(),
     select: (CatalogMovement) -> Unit,
 ) {
+    val language = currentAppLanguage()
     var query by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -71,8 +72,11 @@ internal fun MovementSearchPicker(
         val needle = LibraryRules.searchable(query.trim())
         val results =
             movements.mapNotNull { movement ->
-                val name = LibraryRules.searchable(movement.name(spanish))
-                val searchable = LibraryRules.searchable(movement.nameEn + " " + movement.nameEs + " " + movement.key)
+                val name = LibraryRules.searchable(movement.name(language))
+                val searchable =
+                    LibraryRules.searchable(
+                        dev.trainingplus.core.model.AppLanguage.entries.joinToString(" ") { movement.name(it) } + " " + movement.key,
+                    )
                 val rank =
                     when {
                         needle.isBlank() && movement.key in initialCandidates -> -1
@@ -120,7 +124,7 @@ internal fun MovementSearchPicker(
                         OpenTrainingTextButton(onClick = {
                             select(movement)
                             close()
-                        }, modifier = Modifier.fillMaxWidth()) { Text(movement.name(spanish)) }
+                        }, modifier = Modifier.fillMaxWidth()) { Text(movement.name(language)) }
                     }
                     if (results.isEmpty()) {
                         item { Text(wording(spanish, "No movements found", "No se encontraron movimientos")) }

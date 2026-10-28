@@ -3,6 +3,7 @@ package dev.trainingplus.feature.workouts
 import dev.trainingplus.core.designsystem.BackdropPreset
 import dev.trainingplus.core.designsystem.OpenTrainingPalette
 import dev.trainingplus.core.designsystem.OpenTrainingTextScale
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.model.LibraryJson
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -13,6 +14,7 @@ data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
     val unit: String get() = value(UNIT, "kg")
     val theme: String get() = value(THEME, "dark")
     val locale: String get() = value(LOCALE, "en")
+    val language: AppLanguage get() = AppLanguage.fromTag(locale)
     val palette: String get() = value(PALETTE, OpenTrainingPalette.Default.key)
     val textSize: String get() = value(TEXT_SIZE, OpenTrainingTextScale.Default.key)
     val background: String get() = value(BACKGROUND, BackdropPreset.NONE_KEY)
@@ -64,7 +66,7 @@ data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
             mapOf(
                 UNIT to listOf("kg", "lb"),
                 THEME to listOf("dark", "light", "system"),
-                LOCALE to listOf("en", "es"),
+                LOCALE to AppLanguage.entries.map { it.tag },
                 PALETTE to OpenTrainingPalette.entries.map { it.key },
                 TEXT_SIZE to listOf(OpenTrainingTextScale.Default.key) + OpenTrainingTextScale.entries.map { it.key },
                 BACKGROUND to listOf(BackdropPreset.NONE_KEY) + BackdropPreset.entries.map { it.key },

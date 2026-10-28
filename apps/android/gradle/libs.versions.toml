@@ -28,6 +28,7 @@ uiautomator = "2.3.0"
 camerax = "1.4.2"
 tesseract = "4.9.0"
 play-billing = "9.1.0"
+health-connect = "1.1.0"
 
 [libraries]
 android-gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -78,6 +79,7 @@ camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = 
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 tesseract = { module = "cz.adaptech.tesseract4android:tesseract4android", version.ref = "tesseract" }
 play-billing = { module = "com.android.billingclient:billing", version.ref = "play-billing" }
+health-connect = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

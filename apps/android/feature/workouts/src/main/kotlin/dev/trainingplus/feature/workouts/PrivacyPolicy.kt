@@ -2,13 +2,15 @@ package dev.trainingplus.feature.workouts
 
 /**
  * The app's privacy policy, shown in Settings › Privacy policy and kept identical to the public copy in
- * `apps/site/{en,es}/privacy.html` (the URL entered in Play Console; CA/IT/FR are translations). Update them together.
+ * `apps/site/{en,es,ca,it}/privacy.html` (the URL entered in Play Console). Update them together.
  */
 internal object PrivacyPolicy {
     const val CONTACT_NAME = "OpenTraining+ Support"
     const val CONTACT_EMAIL = "opentrainingplus@gmail.com"
-    const val LAST_UPDATED_EN = "27 October 2026"
-    const val LAST_UPDATED_ES = "27 de octubre de 2026"
+    const val LAST_UPDATED_EN = "28 October 2026"
+    const val LAST_UPDATED_ES = "28 de octubre de 2026"
+    const val LAST_UPDATED_CA = "28 d'octubre de 2026"
+    const val LAST_UPDATED_IT = "28 ottobre 2026"
 }
 
 internal data class PolicySection(
@@ -56,6 +58,7 @@ internal fun privacyPolicy(spanish: Boolean): List<PolicySection> {
                 ),
             ),
         ),
+        healthPrivacySection(if (spanish) "es" else "en"),
         PolicySection(
             "location",
             t("Location", "Ubicación"),
@@ -83,7 +86,8 @@ internal fun privacyPolicy(spanish: Boolean): List<PolicySection> {
                 t(
                     "The camera is used only when you scan a workout or record a competition video; the microphone only records audio " +
                         "for those videos. Text in scanned photos is read on your phone. The app never uploads photos or videos.",
-                    "La cámara solo se usa cuando escaneas un entrenamiento o grabas un vídeo de competición; el micrófono solo graba el " +
+                    "La cámara solo se usa cuando escaneas un entrenamiento o grabas un vídeo de competición; el " +
+                        "micrófono solo graba el " +
                         "audio de esos vídeos. El texto de las fotos se lee en tu teléfono. La app nunca sube fotos ni vídeos.",
                 ),
             ),
@@ -96,7 +100,8 @@ internal fun privacyPolicy(spanish: Boolean): List<PolicySection> {
                     "To draw your route on a map, the app downloads map images from OpenStreetMap (tile.openstreetmap.org). Like any " +
                         "website, these requests reveal your IP address and the map area shown, never your route or account. See the " +
                         "OpenStreetMap Foundation Privacy Policy (osmfoundation.org/wiki/Privacy_Policy).",
-                    "Para dibujar tu ruta en un mapa, la app descarga imágenes de OpenStreetMap (tile.openstreetmap.org). Como cualquier " +
+                    "Para dibujar tu ruta en un mapa, la app descarga imágenes de OpenStreetMap " +
+                        "(tile.openstreetmap.org). Como cualquier " +
                         "web, estas solicitudes revelan tu dirección IP y la zona del mapa mostrada, " +
                         "nunca tu ruta ni tu cuenta. Consulta la " +
                         "Política de privacidad de la OpenStreetMap Foundation (osmfoundation.org/wiki/Privacy_Policy).",

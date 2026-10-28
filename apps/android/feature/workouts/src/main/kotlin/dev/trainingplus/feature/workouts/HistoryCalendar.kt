@@ -76,8 +76,18 @@ internal fun HistoryScreen(
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!calendar && !records, { dashboard.calendar(false) }, label = { Text(stringResource(R.string.history_list)) })
-            FilterChip(calendar, { dashboard.calendar(true) }, label = { Text(stringResource(R.string.history_calendar)) })
+            FilterChip(
+                !calendar && !records,
+                { dashboard.calendar(false) },
+                label = { Text(stringResource(R.string.history_list)) },
+                modifier = Modifier.testTag("history-list"),
+            )
+            FilterChip(
+                calendar,
+                { dashboard.calendar(true) },
+                label = { Text(stringResource(R.string.history_calendar)) },
+                modifier = Modifier.testTag("history-calendar"),
+            )
             FilterChip(
                 records,
                 dashboard::records,

@@ -1,6 +1,7 @@
 ﻿package dev.trainingplus.feature.workouts
 
 import dev.trainingplus.core.database.LiveTrackRow
+import dev.trainingplus.core.model.HealthConnectSource
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.MetabolicSex
@@ -14,6 +15,26 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class LocalDataExporterTest {
+    @Test
+    fun healthConnectJournalEntriesAreExcludedFromLocalExports() {
+        val profile = LocalProfile("Test")
+        val workout = LibraryWorkout("live-free-run", "Private run", "LIVE", blocks = emptyList(), tags = emptyList())
+        val imported =
+            TrainingResult(
+                "health",
+                workout,
+                profile,
+                emptyList(),
+                "2026-10-25",
+                1,
+                healthConnect = HealthConnectSource("private-record", "com.garmin.android.apps.connectmobile", "Garmin", 56),
+            )
+        val json = Json.parseToJsonElement(LocalDataExporter().assemble(profile, listOf(imported), emptyList())).jsonObject
+        assertEquals(0, json.getValue("results").jsonArray.size)
+        assertFalse(json.toString().contains("Private run"))
+        assertFalse(json.toString().contains("Garmin"))
+    }
+
     @Test fun exportsMetabolicProfileAndTrackSummaryWithoutCredentialsOrCoordinates() {
         val profile = LocalProfile("Athlete", bodyweightKg = 72.0, metabolicSex = MetabolicSex.FEMALE, ageYears = 30, heightCm = 170.0)
         val track = LiveTrackRow("track", "{}", 1_000L, elapsedMs = 60_000L, distanceM = 100.0, status = "FINISHED")

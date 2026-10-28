@@ -1,14 +1,15 @@
 package dev.trainingplus.feature.share
 
 import android.content.Context
+import dev.trainingplus.core.domain.ContentLocalization
 import dev.trainingplus.core.domain.DistanceFormat
 import dev.trainingplus.core.domain.ScoreFormatter
 import dev.trainingplus.core.domain.ScoreRules
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.model.PerformedScore
 import dev.trainingplus.core.model.TrainingResult
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
 
 internal data class StudioSource(val sessionId: String? = null, val trackId: String? = null, val workoutName: String)
 
@@ -24,6 +25,13 @@ internal fun loadStudio(
     ShareStore(context).use { store ->
         val history = if (source.sessionId != null) store.results() else emptyList()
         val result = source.sessionId?.let { id -> requireNotNull(history.find { it.id == id }) { "Result unavailable" } }
+        if (result?.isHealthConnect == true) {
+            return@use StudioLoaded(
+                healthShareCard(context, result, pounds, spanish),
+                emptyList(),
+                store.choices(false),
+            )
+        }
         val track = (source.trackId ?: result?.trackId)?.let(store::track)
         if (result == null) require(track != null && track.status == "FINISHED") { "Only finished recorded activities can be shared" }
         val gps = track != null && track.status == "FINISHED"
@@ -31,7 +39,9 @@ internal fun loadStudio(
         val recordedPoints = if (gps) store.route(requireNotNull(track).id) else emptyList()
         val route = if (gps) RoutePrivacy.trim(recordedPoints, zones = zones) else emptyList()
         val resources = shareResources(context, spanish)
-        val locale = if (spanish) Locale.forLanguageTag("es") else Locale.ENGLISH
+        val locale = resources.configuration.locales[0]
+        val language = AppLanguage.fromTag(locale.toLanguageTag())
+        val displayWorkout = result?.workout?.let { ContentLocalization.workout(it, language) }
         val stats =
             if (gps) {
                 val recorded = requireNotNull(track)
@@ -45,7 +55,7 @@ internal fun loadStudio(
                         resources.getString(R.string.studio_unknown)
                     }
                 listOf(
-                    CardStat(resources.getString(R.string.studio_distance), DistanceFormat.display(recorded.distanceM, spanish)),
+                    CardStat(resources.getString(R.string.studio_distance), DistanceFormat.display(recorded.distanceM, language)),
                     CardStat(
                         resources.getString(if (moving == null) R.string.studio_elapsed else R.string.studio_moving),
                         duration((moving ?: recorded.elapsedMs) / 1000),
@@ -54,20 +64,31 @@ internal fun loadStudio(
                 )
             } else {
                 listOf(
-                    CardStat(resources.getString(R.string.studio_score), ScoreFormatter.session(requireNotNull(result), pounds, spanish)),
+                    CardStat(resources.getString(R.string.studio_score), ScoreFormatter.session(requireNotNull(result), pounds, language)),
                     CardStat(resources.getString(R.string.studio_blocks), result.blocks.size.toString()),
-                    CardStat(resources.getString(R.string.studio_division), division(result, spanish)),
+                    CardStat(resources.getString(R.string.studio_division), division(result, resources.getString(R.string.studio_scaled))),
                 )
             }
         val prBlocks =
             result?.let { current ->
-                current.blocks.indices.filter { runCatching { ScoreRules.isPr(current, it, history) }.getOrDefault(false) }
+                current.blocks.indices.filter {
+                    runCatching {
+                        ScoreRules.isPr(
+                            current,
+                            it,
+                            history.filterNot {
+                                    previous ->
+                                previous.isHealthConnect
+                            },
+                        )
+                    }.getOrDefault(false)
+                }
             }.orEmpty()
         val rows =
             result?.let {
-                val formatted = ScoreFormatter.blocks(it, pounds, spanish)
+                val formatted = ScoreFormatter.blocks(it, pounds, language)
                 it.blocks.flatMapIndexed { index, performed ->
-                    val block = it.workout.blocks[index]
+                    val block = requireNotNull(displayWorkout).blocks[index]
                     listOf(
                         CardRow(
                             block.label ?: resources.getString(R.string.share_result_block, index + 1),
@@ -98,7 +119,7 @@ internal fun loadStudio(
                                 resources.getString(R.string.studio_prescribed),
                             )
                         }
-                } + CardRow(resources.getString(R.string.studio_total), ScoreFormatter.session(it, pounds, spanish)) +
+                } + CardRow(resources.getString(R.string.studio_total), ScoreFormatter.session(it, pounds, language)) +
                     if (prBlocks.isEmpty()) {
                         emptyList()
                     } else {
@@ -130,13 +151,13 @@ internal fun loadStudio(
                         resources.getString(R.string.studio_ascent, ascent.toLong())
                     }
             } else {
-                division(requireNotNull(result), spanish)
+                division(requireNotNull(result), resources.getString(R.string.studio_scaled))
             }
         StudioLoaded(
             ShareCardData(
-                title = track?.title?.takeIf(String::isNotBlank) ?: result?.workout?.name ?: source.workoutName,
+                title = track?.title?.takeIf(String::isNotBlank) ?: displayWorkout?.name ?: source.workoutName,
                 date = result?.date ?: requireNotNull(track).let { recordedTrackDate(it.startedAt, it.zoneId) },
-                score = if (result != null) ScoreFormatter.session(result, pounds, spanish) else stats.first().value,
+                score = if (result != null) ScoreFormatter.session(result, pounds, language) else stats.first().value,
                 supporting = supporting,
                 rows = rows,
                 splits = splits,
@@ -160,12 +181,12 @@ internal fun recordedTrackDate(
 
 private fun division(
     result: TrainingResult,
-    spanish: Boolean,
+    scaledLabel: String,
 ): String =
     result.blocks.map {
         when (it.division.name) {
             "RX_PLUS" -> "Rx+"
-            "SCALED" -> if (spanish) "Adaptado" else "Scaled"
+            "SCALED" -> scaledLabel
             else -> "Rx"
         }
     }.distinct().joinToString(" · ")

@@ -28,8 +28,11 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
         SessionCompletionRow::class,
         ImportBatchRow::class,
         InboxProposalRow::class,
+        HealthActivityRow::class,
+        HealthSuppressionRow::class,
+        HealthSyncRow::class,
     ],
-    version = 11,
+    version = 13,
     exportSchema = true,
 )
 abstract class JournalDatabase : RoomDatabase() {
@@ -45,6 +48,8 @@ abstract class JournalDatabase : RoomDatabase() {
 
     abstract fun programs(): ProgramDao
 
+    abstract fun health(): HealthDao
+
     companion object {
         fun open(
             context: Context,
@@ -54,8 +59,7 @@ abstract class JournalDatabase : RoomDatabase() {
                 .databaseBuilder(context.applicationContext, JournalDatabase::class.java, name)
                 .enableMultiInstanceInvalidation()
                 .openHelperFactory(PreservingOpenHelperFactory)
-                // Covers upgrades and downgrades; adding ...OnDowngrade() would re-require upgrade migrations.
-                .fallbackToDestructiveMigration(dropAllTables = true)
+                .addMigrations(MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                 .addCallback(
                     object : Callback() {
                         override fun onOpen(db: SupportSQLiteDatabase) {

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gps_channel">Attività GPS in diretta</string>
+    <string name="gps_notification_title">OpenTraining+ · Tracciamento in diretta</string>
+    <string name="gps_starting">Ripristino dell’attività GPS…</string>
+    <string name="gps_active">GPS attivo</string>
+    <string name="gps_engine_paused">In pausa</string>
+    <string name="gps_engine_auto_paused">Pausa automatica</string>
+    <string name="gps_engine_discarded">Scartata · annullamento disponibile per 10 secondi</string>
+    <string name="gps_progress">%1$d m · %2$ds · %3$s</string>
+    <string name="gps_engine_pause">Pausa</string>
+    <string name="gps_engine_resume">Riprendi</string>
+    <string name="gps_engine_finish">Termina…</string>
+    <string name="gps_engine_undo">Annulla</string>
+    <string name="gps_precise_required">È necessaria la posizione precisa. Abilitala e riprendi l’attività salvata.</string>
+    <string name="gps_visible_required">Apri la schermata attività prima di avviare o recuperare il tracciamento GPS.</string>
+    <string name="gps_start_restricted">Android non ha potuto avviare il GPS. Apri l’app e riprova; l’attività salvata viene conservata.</string>
+    <string name="gps_engine_interrupted">Il tracciamento GPS è stato interrotto. L’attività salvata viene conservata; apri l’app per riprendere.</string>
+    <string name="gps_signal_unavailable">In attesa di un nuovo segnale GPS. Il percorso salvato viene conservato.</string>
+    <string name="gps_workout_unsupported">Questo allenamento non supporta il GPS.</string>
+    <string name="gps_profile_required">Crea il tuo account locale prima di avviare il tracciamento GPS.</string>
+    <string name="gps_undo_expired">Il tempo per annullare è scaduto.</string>
+    <string name="gps_other_activity">Termina o scarta prima l’altra attività in corso.</string>
+    <string name="gps_pause_reminder">La tua attività è in pausa da due ore. Riprendila o salvala nell’app.</string>
+    <string name="gps_pause_saved">Dopo 24 ore l’attività in pausa è stata salvata all’ora della pausa.</string>
+</resources>

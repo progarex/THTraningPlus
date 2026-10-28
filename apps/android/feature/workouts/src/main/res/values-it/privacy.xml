@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_disabled">Funzioni online disabilitate. Configura APP_API_BASE_URL e APP_API_KEY per connetterti.</string>
+    <string name="secure_session">La sessione è crittografata su questo dispositivo. Esci per rimuoverla.</string>
+    <string name="export_data">Esporta i miei dati</string>
+    <string name="delete_local">Elimina tutti i dati locali</string>
+    <string name="delete_local_confirm">Eliminare definitivamente profilo locale, risultati, bozze, foto scansionate, allenamenti personali, metadati registrazioni e dati GPS? Termina prima sessioni GPS e registrazioni attive. Account online, video nella galleria e file già esportati non vengono eliminati.</string>
+    <string name="export_media_note">Le esportazioni JSON contengono dati di allenamento, non foto scansionate o video. Condividi i video da Registrazione gara.</string>
+    <string name="delete_online">Elimina account online</string>
+    <string name="delete_online_confirm">Eliminare definitivamente account online e iscrizioni? Non si può annullare. Allenamenti locali e file esportati non vengono eliminati.</string>
+    <string name="data_cancel">Annulla</string>
+    <string name="export_complete">Dati esportati. Mantieni privato il file: contiene informazioni personali.</string>
+    <string name="delete_complete">Dati locali eliminati.</string>
+    <string name="data_failed">Impossibile completare l’azione. Termina eventuali sessioni GPS attive e riprova.</string>
+</resources>

@@ -19,6 +19,7 @@ import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramSource
 import dev.trainingplus.core.model.TrainingResult
+import dev.trainingplus.core.model.isHealthConnect
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonObject
@@ -242,22 +243,31 @@ object ExchangeStore {
         contents = contents,
     )
 
-    /** Everything on the device: custom workouts, user/imported programs, enrollments, completions, results, profile and settings. */
+    /** Local journal backup, excluding health-derived results, templates and their dependent program metadata. */
     fun backup(database: JournalDatabase): ExchangeContents =
         database.runInTransaction(
             java.util.concurrent.Callable {
                 val converter = converter(database)
+                val custom = database.tracking().customWorkouts().map { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
+                val privateWorkouts = custom.filter { it.isHealthConnect }.map { it.id }.toSet()
+                val programs = database.readPrograms()
+                val privatePrograms =
+                    programs.filter { program ->
+                        program.sessions.any { it.workoutId in privateWorkouts }
+                    }.map { it.id }.toSet()
+                val results = database.training().results().map { LibraryJson.decodeFromString<TrainingResult>(it.payload) }
+                val privateResults = results.filter { it.isHealthConnect }.map { it.id }.toSet()
+                val enrollments = database.programs().enrollments().filterNot { it.programId in privatePrograms }
+                val enrollmentIds = enrollments.map { it.id }.toSet()
                 ExchangeContents(
-                    workouts =
-                        database.tracking().customWorkouts().map {
-                            converter.export(
-                                LibraryJson.decodeFromString<LibraryWorkout>(it.payload),
-                            )
-                        },
-                    programs = database.readPrograms().filter { it.source != ProgramSource.BUILT_IN }.map(converter::export),
-                    results = database.training().results().map { LibraryJson.decodeFromString<TrainingResult>(it.payload) },
-                    enrollments = database.programs().enrollments().map { it.toModel() },
-                    sessionCompletions = database.programs().completions().map { it.toModel() },
+                    workouts = custom.filterNot { it.isHealthConnect }.map(converter::export),
+                    programs = programs.filter { it.source != ProgramSource.BUILT_IN && it.id !in privatePrograms }.map(converter::export),
+                    results = results.filterNot { it.isHealthConnect },
+                    enrollments = enrollments.map { it.toModel() },
+                    sessionCompletions =
+                        database.programs().completions().filter {
+                            it.enrollmentId in enrollmentIds && it.resultId !in privateResults
+                        }.map { it.toModel() },
                     profile = database.training().profile()?.let { LibraryJson.decodeFromString<LocalProfile>(it) },
                     settings =
                         database.settings().read()?.let {

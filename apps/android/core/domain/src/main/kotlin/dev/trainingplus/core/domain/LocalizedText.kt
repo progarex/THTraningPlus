@@ -1,5 +1,7 @@
 package dev.trainingplus.core.domain
 
+import dev.trainingplus.core.model.AppLanguage
+
 /** Stores bilingual generated text with a separator that cannot be confused with prose punctuation. */
 object LocalizedText {
     private const val SEPARATOR = "\u2063"
@@ -8,6 +10,22 @@ object LocalizedText {
         english: String,
         spanish: String,
     ): String = "$english$SEPARATOR$spanish"
+
+    fun pick(
+        text: String,
+        language: AppLanguage,
+    ): String {
+        val parts = text.split(SEPARATOR)
+        if (parts.size == 4) return parts[language.ordinal]
+        return pick(text, language == AppLanguage.SPANISH)
+    }
+
+    fun multilingual(
+        english: String,
+        spanish: String,
+        catalan: String,
+        italian: String,
+    ): String = listOf(english, spanish, catalan, italian).joinToString(SEPARATOR)
 
     fun pick(
         text: String,
@@ -22,7 +40,7 @@ object LocalizedText {
 
     private fun split(text: String): Pair<String, String>? {
         val tagged = text.indexOf(SEPARATOR)
-        if (tagged >= 0) return text.substring(0, tagged) to text.substring(tagged + SEPARATOR.length)
+        if (tagged >= 0) return text.substring(0, tagged) to text.substring(tagged + SEPARATOR.length).substringBefore(SEPARATOR)
 
         val legacyScale = LEGACY_SCALE_PATTERN.matchEntire(text)
         if (legacyScale != null) {

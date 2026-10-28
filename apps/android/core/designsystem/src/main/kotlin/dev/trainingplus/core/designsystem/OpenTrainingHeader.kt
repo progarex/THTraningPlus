@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+/** App-scoped trailing action, also inherited by standalone offline screens. */
+val LocalOpenTrainingHeaderAction = staticCompositionLocalOf<@Composable RowScope.() -> Unit> { {} }
 
 @Composable
 fun OpenTrainingHeader(
@@ -42,14 +46,17 @@ fun OpenTrainingHeader(
             modifier = Modifier.weight(1f, fill = false).height(30.dp),
             background = MaterialTheme.colorScheme.background,
         )
-        actions()
-        OpenTrainingChip(
-            text = statusLabel,
-            background = colors.muted,
-            ink = colors.ink2,
-            icon = iconRes,
-            modifier = Modifier.heightIn(min = 32.dp).testTag("app-header-status"),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            actions()
+            LocalOpenTrainingHeaderAction.current(this)
+            OpenTrainingChip(
+                text = statusLabel,
+                background = colors.muted,
+                ink = colors.ink2,
+                icon = iconRes,
+                modifier = Modifier.heightIn(min = 32.dp).testTag("app-header-status"),
+            )
+        }
     }
 }
 

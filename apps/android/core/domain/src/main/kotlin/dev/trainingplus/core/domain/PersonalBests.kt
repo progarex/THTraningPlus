@@ -1,5 +1,6 @@
 package dev.trainingplus.core.domain
 
+import dev.trainingplus.core.model.HealthConnectSource
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.PerformedScore
 import dev.trainingplus.core.model.ScoreType
@@ -43,6 +44,8 @@ data class PersonalBest(
     val resultId: String? = null,
     val gps: Boolean = false,
     val attempts: Int = 1,
+    val sourceName: String? = null,
+    val estimated: Boolean = false,
 )
 
 data class HybridEvent(val id: String, val name: String)
@@ -149,31 +152,15 @@ object PersonalBests {
     fun bestEffortSeconds(
         points: List<RunPoint>,
         target: Double,
-    ): Long? {
-        if (points.size < 2 || points.last().distanceM - points.first().distanceM < target) return null
-        var best = Long.MAX_VALUE
-        var start = 0
-        for (end in 1 until points.size) {
-            val endPoint = points[end]
-            while (start + 1 < end && endPoint.distanceM - points[start + 1].distanceM >= target) start++
-            val from = points[start]
-            if (endPoint.distanceM - from.distanceM < target) continue
-            val next = points[start + 1]
-            val startDistance = endPoint.distanceM - target
-            val span = next.distanceM - from.distanceM
-            val startMs =
-                if (span > 0) {
-                    from.movingMs + (next.movingMs - from.movingMs) * ((startDistance - from.distanceM) / span).coerceIn(0.0, 1.0)
-                } else {
-                    from.movingMs.toDouble()
-                }
-            val ms = endPoint.movingMs - startMs
-            if (ms > 0) best = minOf(best, Math.round(ms / 1000.0))
-        }
-        return best.takeIf { it != Long.MAX_VALUE && it > 0 }
-    }
+    ): Long? = RunningEfforts.best(points, target)?.seconds
 
-    private data class RunEntry(val metres: Double, val seconds: Long?, val date: String, val resultId: String?)
+    private data class RunEntry(
+        val metres: Double,
+        val seconds: Long?,
+        val date: String,
+        val resultId: String?,
+        val source: HealthConnectSource? = null,
+    )
 
     private fun runEntries(result: TrainingResult): List<RunEntry> =
         result.workout.blocks.mapIndexedNotNull { index, block ->
@@ -188,7 +175,7 @@ object PersonalBests {
                     singleDistance(block)?.takeIf { score.finished }?.let { RunEntry(it, score.seconds, result.date, result.id) }
                 else -> null
             }
-        }
+        }.map { it.copy(source = result.healthConnect) }
 
     /** A timed single-effort run (e.g. "5 km for time"); intervals and repeats are not race distances. */
     private fun singleDistance(block: WorkoutBlock): Double? =
@@ -206,7 +193,14 @@ object PersonalBests {
             candidate.kg != null && current.kg != null ->
                 candidate.kg > current.kg || (candidate.kg == current.kg && candidate.date < current.date)
             candidate.seconds != null && current.seconds != null ->
-                candidate.seconds < current.seconds || (candidate.seconds == current.seconds && candidate.date < current.date)
+                candidate.seconds < current.seconds ||
+                    (
+                        candidate.seconds == current.seconds &&
+                            (
+                                (!candidate.estimated && current.estimated) ||
+                                    (candidate.estimated == current.estimated && candidate.date < current.date)
+                            )
+                    )
             else -> false
         }
 
@@ -225,8 +219,8 @@ object PersonalBests {
         val trackIds = tracks.map { it.id }.toSet()
         results.filter { it.trackId == null || it.trackId !in trackIds }.flatMap(::runEntries).forEach { entry ->
             runTargets.forEach { target ->
-                if (entry.seconds != null && entry.metres >= target.metres && entry.metres <= target.metres * DISTANCE_TOLERANCE) {
-                    bests.offer(
+                val whole =
+                    if (entry.seconds != null && entry.metres >= target.metres && entry.metres <= target.metres * DISTANCE_TOLERANCE) {
                         PersonalBest(
                             PbSection.RUNNING,
                             target.id,
@@ -234,9 +228,30 @@ object PersonalBests {
                             seconds = entry.seconds,
                             date = entry.date,
                             resultId = entry.resultId,
-                        ),
-                    )
-                }
+                            sourceName = entry.source?.name,
+                        )
+                    } else {
+                        null
+                    }
+                val effort =
+                    entry.source?.runningEfforts?.find {
+                        it.targetId == target.id && target.metres <= entry.metres && it.seconds > 0 &&
+                            (entry.seconds == null || it.seconds <= entry.seconds)
+                    }?.let {
+                        PersonalBest(
+                            PbSection.RUNNING,
+                            target.id,
+                            target.id,
+                            seconds = it.seconds,
+                            date = entry.date,
+                            resultId = entry.resultId,
+                            sourceName = entry.source.name,
+                            estimated = it.estimated,
+                        )
+                    }
+                listOfNotNull(whole, effort).minWithOrNull(
+                    compareBy<PersonalBest> { it.seconds }.thenBy { it.estimated },
+                )?.let { bests.offer(it) }
             }
             bests.offer(
                 PersonalBest(
@@ -247,6 +262,7 @@ object PersonalBests {
                     seconds = entry.seconds,
                     date = entry.date,
                     resultId = entry.resultId,
+                    sourceName = entry.source?.name,
                 ),
             )
         }

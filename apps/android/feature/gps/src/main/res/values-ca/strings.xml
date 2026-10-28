@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gps_channel">Activitats GPS en directe</string>
+    <string name="gps_notification_title">OpenTraining+ · Seguiment en directe</string>
+    <string name="gps_starting">S’està restaurant l’activitat GPS…</string>
+    <string name="gps_active">GPS actiu</string>
+    <string name="gps_engine_paused">En pausa</string>
+    <string name="gps_engine_auto_paused">Pausa automàtica</string>
+    <string name="gps_engine_discarded">Descartada · pots desfer-ho durant 10 segons</string>
+    <string name="gps_progress">%1$d m · %2$ds · %3$s</string>
+    <string name="gps_engine_pause">Pausa</string>
+    <string name="gps_engine_resume">Reprèn</string>
+    <string name="gps_engine_finish">Atura…</string>
+    <string name="gps_engine_undo">Desfés</string>
+    <string name="gps_precise_required">Cal el permís d’ubicació precisa. Activa’l i reprèn l’activitat desada.</string>
+    <string name="gps_visible_required">Obre la pantalla d’activitat abans d’iniciar o recuperar el seguiment GPS.</string>
+    <string name="gps_start_restricted">Android no ha pogut iniciar el GPS. Obre l’app i torna-ho a provar; l’activitat desada es conserva.</string>
+    <string name="gps_engine_interrupted">S’ha interromput el seguiment GPS. L’activitat desada es conserva; obre l’app per reprendre-la.</string>
+    <string name="gps_signal_unavailable">S’espera un senyal GPS nou. La ruta desada es conserva.</string>
+    <string name="gps_workout_unsupported">Aquest entrenament no admet GPS.</string>
+    <string name="gps_profile_required">Crea el teu compte local abans d’iniciar el seguiment GPS.</string>
+    <string name="gps_undo_expired">Ha vençut el termini per desfer.</string>
+    <string name="gps_other_activity">Acaba o descarta primer l’altra activitat activa.</string>
+    <string name="gps_pause_reminder">L’activitat fa dues hores que està en pausa. Reprèn-la o desa-la a l’app.</string>
+    <string name="gps_pause_saved">L’activitat en pausa s’ha desat amb l’hora de pausa després de 24 hores.</string>
+</resources>

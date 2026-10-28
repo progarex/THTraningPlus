@@ -43,10 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.trainingplus.core.designsystem.LocalOpenTrainingHeaderAction
 import dev.trainingplus.core.designsystem.OpenTrainingBackground
 import dev.trainingplus.core.designsystem.OpenTrainingHeader
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.designsystem.OpenTrainingTheme
+import dev.trainingplus.core.domain.ContentLocalization
 import dev.trainingplus.core.featureflags.FeatureFlags
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
@@ -56,6 +58,10 @@ import dev.trainingplus.feature.competition.CompetitionTimerKind
 import dev.trainingplus.feature.competition.CompetitionWorkoutSnapshot
 import dev.trainingplus.feature.gps.LiveTrackingScreen
 import dev.trainingplus.feature.gps.TrackingViewModel
+import dev.trainingplus.feature.health.HealthConnectHeaderAction
+import dev.trainingplus.feature.health.HealthConnectScreen
+import dev.trainingplus.feature.health.HealthConnectViewModel
+import dev.trainingplus.feature.health.HealthManualResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -74,10 +80,19 @@ private fun OnboardingSurface(content: @Composable () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OpenTrainingApp(viewModel: LibraryViewModel) {
+fun OpenTrainingApp(
+    viewModel: LibraryViewModel,
+    healthHeaderAction: (@Composable (onOpen: () -> Unit) -> Unit)? = null,
+    healthScreen: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val preferences = state.preferences
+    val language = preferences.language
     val spanish = preferences.locale == "es"
+    val health: HealthConnectViewModel = viewModel()
+    val healthState by health.state.collectAsStateWithLifecycle()
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { health.onForeground() }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { health.onBackground() }
     val search: SearchViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
     // Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. When off, the club/account ViewModels are never created.
@@ -150,6 +165,13 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
     val tracks by tracking.tracks.collectAsStateWithLifecycle()
     val trackingError by tracking.error.collectAsStateWithLifecycle()
     var route by rememberSaveable { mutableStateOf("home") }
+    var healthReturnRoute by rememberSaveable { mutableStateOf("settings") }
+    val openHealth: () -> Unit = {
+        if (route != "health") {
+            healthReturnRoute = route
+            route = "health"
+        }
+    }
     var competitionPayload by rememberSaveable { mutableStateOf<String?>(null) }
     var competitionError by rememberSaveable { mutableStateOf<String?>(null) }
     val openCompetition: (LibraryWorkout) -> Unit = {
@@ -183,6 +205,7 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
         route = "home"
     }
     BackHandler(editProfile && !state.saving) { editProfile = false }
+    BackHandler(route == "health") { route = healthReturnRoute }
     BackHandler(route == "help" && !editProfile && state.activeDraft == null) { route = "settings" }
     BackHandler(route == "support" && state.activeDraft == null) { route = "settings" }
     BackHandler(route == "privacy" && state.activeDraft == null) { route = "settings" }
@@ -222,15 +245,13 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
             val originalContext = LocalContext.current
             val originalConfig = LocalConfiguration.current
             val localized =
-                remember(originalContext, originalConfig, spanish) {
+                remember(originalContext, originalConfig, language) {
                     val device = originalConfig.locales[0]
                     val locale =
-                        if (spanish) {
-                            java.util.Locale.forLanguageTag("es-ES")
-                        } else if (device.language == "en") {
+                        if (device.language == language.tag) {
                             device
                         } else {
-                            java.util.Locale.forLanguageTag("en-US")
+                            java.util.Locale.forLanguageTag(language.tag)
                         }
                     android.view.ContextThemeWrapper(originalContext, originalContext.theme).apply {
                         applyOverrideConfiguration(android.content.res.Configuration(originalConfig).apply { setLocale(locale) })
@@ -239,6 +260,19 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
             CompositionLocalProvider(
                 LocalContext provides localized,
                 LocalConfiguration provides localized.resources.configuration,
+                LocalOpenTrainingHeaderAction provides {
+                    if (healthHeaderAction != null) {
+                        healthHeaderAction(openHealth)
+                    } else {
+                        HealthConnectHeaderAction(
+                            state = healthState,
+                            localeTag = preferences.locale,
+                            onRefresh = health::refresh,
+                            onOpen = openHealth,
+                            modifier = Modifier.testTag("header-health"),
+                        )
+                    }
+                },
             ) {
                 if (qaConfirm && BuildConfig.DEBUG) {
                     androidx.compose.material3.AlertDialog(
@@ -257,6 +291,33 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                             ) { Text(localized.resources.getString(R.string.history_cancel)) }
                         },
                     )
+                }
+                if (route == "health") {
+                    Scaffold(
+                        containerColor = Color.Transparent,
+                        topBar = {
+                            OpenTrainingHeader(
+                                androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                BrandR.drawable.ic_on_device,
+                            )
+                        },
+                    ) { padding ->
+                        Box(Modifier.fillMaxSize().padding(padding)) {
+                            if (healthScreen != null) {
+                                healthScreen { route = healthReturnRoute }
+                            } else {
+                                HealthConnectScreen(
+                                    health,
+                                    preferences.locale,
+                                    manualResults =
+                                        state.results.filterNot { it.isHealthConnect }.map { result ->
+                                            HealthManualResult(result.id, result.workout.name, result.savedAt)
+                                        },
+                                ) { route = healthReturnRoute }
+                            }
+                        }
+                    }
+                    return@CompositionLocalProvider
                 }
                 if (state.loading || (state.profile == null && state.error != null)) {
                     OnboardingSurface { WelcomeScreen(state.error, spanish, viewModel::load) }
@@ -287,7 +348,12 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                 if (draft != null) {
                     Scaffold(
                         containerColor = Color.Transparent,
-                        topBar = { OpenTrainingHeader(wording(spanish, "On device", "En el dispositivo"), BrandR.drawable.ic_on_device) },
+                        topBar = {
+                            OpenTrainingHeader(
+                                androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                BrandR.drawable.ic_on_device,
+                            )
+                        },
                     ) { padding ->
                         Column(Modifier.fillMaxSize().padding(padding)) {
                             LoggingScreen(
@@ -306,7 +372,19 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                     return@CompositionLocalProvider
                 }
                 if (route == "clock") {
-                    WorkoutClockScreen(spanish, preferences.paletteChoice) { route = "home" }
+                    Scaffold(
+                        containerColor = Color.Transparent,
+                        topBar = {
+                            OpenTrainingHeader(
+                                androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                BrandR.drawable.ic_on_device,
+                            )
+                        },
+                    ) { padding ->
+                        Box(Modifier.fillMaxSize().padding(padding)) {
+                            WorkoutClockScreen(spanish, preferences.paletteChoice) { route = "home" }
+                        }
+                    }
                     return@CompositionLocalProvider
                 }
                 if (route == "competition") {
@@ -314,14 +392,17 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                     if (workout == null) {
                         OnboardingSurface {
                             Column(Modifier.fillMaxSize()) {
-                                OpenTrainingHeader(wording(spanish, "On device", "En el dispositivo"), BrandR.drawable.ic_on_device)
+                                OpenTrainingHeader(
+                                    androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                    BrandR.drawable.ic_on_device,
+                                )
                                 CompetitionWorkoutPicker(state, openCompetition) { route = "home" }
                             }
                         }
                     } else {
                         val block = workout.blocks.singleOrNull()
                         val snapshot =
-                            remember(workout) {
+                            remember(workout, language) {
                                 val phased =
                                     block != null && block.format in
                                         setOf(
@@ -329,12 +410,12 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                         ) && block.intervalSec != null && block.rounds != null
                                 CompetitionWorkoutSnapshot(
                                     id = workout.id,
-                                    title = workout.name,
+                                    title = ContentLocalization.workout(workout, language).name,
                                     description =
                                         workout.blocks.joinToString("\n") { part ->
                                             part.format.name + ": " +
                                                 part.items.joinToString(", ") { item ->
-                                                    state.movements[item.movement]?.name(spanish) ?: item.movement
+                                                    state.movements[item.movement]?.name(language) ?: item.movement
                                                 }
                                         },
                                     timerKind =
@@ -353,10 +434,15 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                             }
                         OnboardingSurface {
                             Column(Modifier.fillMaxSize()) {
+                                OpenTrainingHeader(
+                                    androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                    BrandR.drawable.ic_on_device,
+                                )
                                 (competitionError ?: state.error)?.let {
                                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
                                 }
                                 CompetitionScreen(
+                                    modifier = Modifier.weight(1f),
                                     workout = snapshot,
                                     athleteName = state.profile?.name.orEmpty(),
                                     category = "",
@@ -391,7 +477,7 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                 if (online) {
                                     wording(spanish, "Clubs · Online", "Clubes · En línea")
                                 } else {
-                                    wording(spanish, "On device", "En el dispositivo")
+                                    androidx.compose.ui.res.stringResource(R.string.app_on_device)
                                 },
                             iconRes = if (online) null else BrandR.drawable.ic_on_device,
                         )
@@ -404,12 +490,12 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                 clubNavigationTargets(clubStatus).forEach { target ->
                                     val label =
                                         when (target) {
-                                            "settings" -> if (spanish) "Ajustes" else "Settings"
-                                            "history" -> if (spanish) "Resultados" else "Results"
-                                            "home" -> if (spanish) "Inicio" else "Home"
-                                            "programs" -> if (spanish) "Programas" else "Programs"
-                                            "clubs" -> if (spanish) "Clubes" else "Clubs"
-                                            else -> if (spanish) "Biblioteca" else "Library"
+                                            "settings" -> androidx.compose.ui.res.stringResource(R.string.nav_settings)
+                                            "history" -> androidx.compose.ui.res.stringResource(R.string.nav_results)
+                                            "home" -> androidx.compose.ui.res.stringResource(R.string.nav_home)
+                                            "programs" -> androidx.compose.ui.res.stringResource(R.string.nav_programs)
+                                            "clubs" -> androidx.compose.ui.res.stringResource(R.string.nav_clubs)
+                                            else -> androidx.compose.ui.res.stringResource(R.string.nav_library)
                                         }
                                     NavigationBarItem(
                                         selected = route == target || (route in SETTINGS_CHILD_ROUTES && target == "settings"),
@@ -477,7 +563,10 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                 Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                Text(if (spanish) "Ajustes" else "Settings", style = MaterialTheme.typography.headlineMedium)
+                                Text(
+                                    androidx.compose.ui.res.stringResource(R.string.nav_settings),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                )
                                 Text(state.profile?.name.orEmpty(), style = MaterialTheme.typography.titleLarge)
                                 OpenTrainingOutlinedButton(
                                     onClick = { route = "support" },
@@ -490,7 +579,7 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
                                     Text(
-                                        wording(spanish, "Support the developer", "Apoya al desarrollador"),
+                                        androidx.compose.ui.res.stringResource(R.string.settings_support),
                                         Modifier.padding(start = 8.dp),
                                     )
                                 }
@@ -498,20 +587,20 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                     onClick = { editProfile = true },
                                     modifier = Modifier.fillMaxWidth().testTag("settings-account"),
                                 ) {
-                                    Text(wording(spanish, "Local account", "Cuenta local"))
+                                    Text(androidx.compose.ui.res.stringResource(R.string.settings_account))
                                 }
                                 OpenTrainingOutlinedButton(
                                     onClick = { route = "data" },
                                     modifier = Modifier.fillMaxWidth().testTag("settings-data"),
-                                ) { Text(wording(spanish, "Data & sharing", "Datos y compartir")) }
+                                ) { Text(androidx.compose.ui.res.stringResource(R.string.settings_data)) }
                                 OpenTrainingOutlinedButton(
                                     onClick = { route = "help" },
                                     modifier = Modifier.fillMaxWidth().testTag("settings-help"),
-                                ) { Text(wording(spanish, "Help & FAQ", "Ayuda y preguntas frecuentes")) }
+                                ) { Text(androidx.compose.ui.res.stringResource(R.string.settings_help)) }
                                 OpenTrainingOutlinedButton(
                                     onClick = { route = "privacy" },
                                     modifier = Modifier.fillMaxWidth().testTag("settings-privacy"),
-                                ) { Text(wording(spanish, "Privacy policy", "Política de privacidad")) }
+                                ) { Text(androidx.compose.ui.res.stringResource(R.string.settings_privacy)) }
                                 if (clubsViewModel != null && onlineAccountViewModel != null) {
                                     if (clubStatus.configured) {
                                         ClubStatusNotice(clubStatus, spanish, clubsViewModel::refreshStatus, Modifier.fillMaxWidth())
@@ -540,6 +629,10 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                         ) { Text(wording(spanish, "Discover clubs", "Descubrir clubes")) }
                                     }
                                 }
+                                OpenTrainingOutlinedButton(
+                                    onClick = openHealth,
+                                    modifier = Modifier.fillMaxWidth().testTag("settings-health"),
+                                ) { Text(androidx.compose.ui.res.stringResource(R.string.app_health)) }
                                 if (state.loading) CircularProgressIndicator()
                                 state.error?.let {
                                     Text(it, color = MaterialTheme.colorScheme.error)
@@ -561,14 +654,9 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                                         onClick = { viewModel.updatePreference("unit", if (preferences.unit == "kg") "lb" else "kg") },
                                         modifier = Modifier.fillMaxWidth().testTag("settings-unit"),
                                     ) {
-                                        Text("${if (spanish) "Unidad" else "Unit"}: ${preferences.unit}")
+                                        Text(androidx.compose.ui.res.stringResource(R.string.settings_unit, preferences.unit))
                                     }
-                                    OpenTrainingOutlinedButton(
-                                        onClick = { viewModel.updatePreference("locale", if (spanish) "en" else "es") },
-                                        modifier = Modifier.fillMaxWidth().testTag("settings-language"),
-                                    ) {
-                                        Text(if (spanish) "Idioma: Espa\u00f1ol" else "Language: English")
-                                    }
+                                    LanguageSettings(language) { viewModel.updatePreference("locale", it.tag) }
                                     AppearanceSettings(
                                         preferences,
                                         spanish,
@@ -581,9 +669,9 @@ fun OpenTrainingApp(viewModel: LibraryViewModel) {
                         } else if (route == "support") {
                             dev.trainingplus.feature.support.TipJarScreen(spanish, back = { route = "settings" })
                         } else if (route == "help") {
-                            HelpScreen(spanish) { route = "settings" }
+                            HelpScreen(language) { route = "settings" }
                         } else if (route == "privacy") {
-                            PrivacyPolicyScreen(spanish) { route = "settings" }
+                            PrivacyPolicyScreen(language) { route = "settings" }
                         } else if (route == "data") {
                             DataScreen(
                                 spanish,

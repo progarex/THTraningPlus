@@ -46,6 +46,7 @@ internal data class ExportRequest(
     val pounds: Boolean = false,
     val gallery: Boolean = false,
     val imageFallback: Boolean = false,
+    val localeTag: String = if (spanish) "es" else "en",
 )
 
 internal data class ExportStatus(
@@ -66,6 +67,7 @@ class StudioExportService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var job: Job? = null
     private var spanish = false
+    private var localeTag = "en"
     private var output: File? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -87,12 +89,13 @@ class StudioExportService : Service() {
         }
         pendingRequest = null
         spanish = request.spanish
+        localeTag = request.localeTag
         try {
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL,
-                    shareResources(this, spanish).getString(R.string.studio_export_channel),
+                    shareResources(withShareLocale(localeTag), spanish).getString(R.string.studio_export_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 ),
             )
@@ -126,7 +129,9 @@ class StudioExportService : Service() {
                 var successful = false
                 try {
                     val loaded =
-                        withContext(Dispatchers.IO) { loadStudio(this@StudioExportService, request.source, request.pounds, spanish) }
+                        withContext(Dispatchers.IO) {
+                            loadStudio(withShareLocale(localeTag), request.source, request.pounds, spanish)
+                        }
                     require(request.layout in applicableLayouts(loaded.card))
                     request.media?.setLastModified(System.currentTimeMillis())
                     val video = request.background.kind == BackgroundKind.VIDEO && !request.imageFallback
@@ -134,7 +139,9 @@ class StudioExportService : Service() {
                     coroutineContext.ensureActive()
                     if (loaded.card.gps) {
                         val latest =
-                            withContext(Dispatchers.IO) { loadStudio(this@StudioExportService, request.source, request.pounds, spanish) }
+                            withContext(Dispatchers.IO) {
+                                loadStudio(withShareLocale(localeTag), request.source, request.pounds, spanish)
+                            }
                         check(latest.card.route == loaded.card.route) { "Privacy geometry changed during export; retry required" }
                     }
                     if (request.gallery) StudioFiles.publish(this@StudioExportService, file)
@@ -181,7 +188,7 @@ class StudioExportService : Service() {
             val bitmap =
                 try {
                     ShareCardRenderer.render(
-                        this@StudioExportService,
+                        withShareLocale(localeTag),
                         data,
                         background,
                         request.ratio,
@@ -218,7 +225,7 @@ class StudioExportService : Service() {
             val bitmap =
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Default) {
                     ShareCardRenderer.render(
-                        this@StudioExportService,
+                        withShareLocale(localeTag),
                         data,
                         request.background,
                         request.ratio,
@@ -252,7 +259,7 @@ class StudioExportService : Service() {
     }
 
     private fun notification(): Notification {
-        val resources = shareResources(this, spanish)
+        val resources = shareResources(withShareLocale(localeTag), spanish)
         val cancel =
             PendingIntent.getService(
                 this,

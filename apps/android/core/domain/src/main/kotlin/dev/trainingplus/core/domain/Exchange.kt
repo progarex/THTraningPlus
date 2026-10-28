@@ -18,6 +18,7 @@ import dev.trainingplus.core.model.SessionCompletion
 import dev.trainingplus.core.model.TrainingResult
 import dev.trainingplus.core.model.WorkoutBlock
 import dev.trainingplus.core.model.WorkoutFormat
+import dev.trainingplus.core.model.isHealthConnect
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -287,7 +288,7 @@ class MovementResolver(catalog: Collection<CatalogMovement>) {
     private val names: Map<String, String> =
         buildMap {
             catalog.forEach { movement ->
-                listOf(movement.key, movement.nameEn, movement.nameEs).forEach { name ->
+                (listOf(movement.key) + dev.trainingplus.core.model.AppLanguage.entries.map { movement.name(it) }).forEach { name ->
                     norm(name).let { putIfAbsent(it, movement.key) }
                     norm(name).replace(" ", "").let { putIfAbsent(it, movement.key) }
                 }
@@ -468,8 +469,9 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
             "%d:%02d".format(seconds / 60, seconds % 60)
         }
 
-    fun export(workout: LibraryWorkout): ExchangeWorkout =
-        ExchangeWorkout(
+    fun export(workout: LibraryWorkout): ExchangeWorkout {
+        require(!workout.isHealthConnect) { "Health Connect workouts remain local and cannot be exported." }
+        return ExchangeWorkout(
             id = workout.id,
             name = workout.name,
             category = workout.category,
@@ -512,6 +514,7 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
             gpsTracking = workout.gpsTracking,
             clubProvenance = workout.clubProvenance,
         )
+    }
 
     fun export(program: Program): ExchangeProgram =
         ExchangeProgram(

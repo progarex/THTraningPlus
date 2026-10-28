@@ -152,6 +152,7 @@ internal fun LastWorkoutCard(
                 )
             }
             result.trackId?.let { dev.trainingplus.feature.share.ResultRouteThumbnail(it, Modifier.fillMaxWidth().height(70.dp)) }
+            dev.trainingplus.feature.health.HealthJournalMetrics(result.healthConnect, state.preferences.locale)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = { repeat(result.workout) },

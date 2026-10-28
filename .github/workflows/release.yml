@@ -22,7 +22,7 @@ jobs:
     env:
       RG: ${{ vars.AZURE_RESOURCE_GROUP || 'rg-opentrainingplus' }}
       WEB_APP: ${{ vars.AZURE_WEB_APP || 'app-opentrainingplus-myc54bm7r6-r2' }}
-      ANDROID_VERSION: '1.0.0'
+      ANDROID_VERSION: '1.2.0'
     steps:
       - uses: actions/checkout@v4.2.2
         with:

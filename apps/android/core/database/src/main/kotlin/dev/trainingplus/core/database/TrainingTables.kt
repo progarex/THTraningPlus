@@ -77,6 +77,12 @@ abstract class TrainingDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     abstract fun insertResult(row: TrainingResultRow)
 
+    @Query("UPDATE training_results SET payload = :payload WHERE id = :id")
+    abstract fun updateResultPayload(
+        id: String,
+        payload: String,
+    )
+
     @Query("SELECT * FROM log_drafts ORDER BY id")
     abstract fun drafts(): List<LogDraftRow>
 

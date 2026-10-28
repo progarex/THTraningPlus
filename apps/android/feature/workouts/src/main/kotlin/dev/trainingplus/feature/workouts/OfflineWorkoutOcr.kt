@@ -18,6 +18,8 @@ internal object OfflineWorkoutOcr {
         mapOf(
             "eng" to "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
             "spa" to "6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464",
+            "cat" to "250db73cd5b380d2798581295dc12f20d0828cdb335a65d833d12dfdbf57117d",
+            "ita" to "b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827",
         )
 
     fun recognise(
@@ -44,7 +46,7 @@ internal object OfflineWorkoutOcr {
         }
         val engine = TessBaseAPI()
         try {
-            check(engine.init(root.absolutePath, "eng+spa")) { "Cannot initialise bundled offline OCR." }
+            check(engine.init(root.absolutePath, models.keys.joinToString("+"))) { "Cannot initialise bundled offline OCR." }
             engine.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO
             engine.setImage(bitmap)
             val raw = engine.getUTF8Text().orEmpty()

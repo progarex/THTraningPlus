@@ -37,6 +37,76 @@ class StudioVideoExportTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
+    fun healthSummaryExportsAsH264VideoWithSourceAttribution() =
+        runBlocking {
+            val input = createVideoFixture()
+            val output = StudioFiles.newFile(context, "mp4")
+            val card =
+                ShareCardData(
+                    title = "Free run",
+                    date = "2026-10-28",
+                    score = "12.00 km",
+                    stats =
+                        listOf(
+                            CardStat("Distance", "12.00 km"),
+                            CardStat("Elapsed", "01:00:00"),
+                            CardStat("Average heart rate", "145 bpm"),
+                            CardStat("Active calories", "600 kcal"),
+                        ),
+                    healthSource = "Source: Garmin",
+                )
+            val background = Background(BackgroundKind.VIDEO)
+            val bitmap =
+                ShareCardRenderer.render(
+                    context,
+                    card,
+                    background,
+                    AspectRatio.SQUARE,
+                    ShareLayout.SCORE_HERO,
+                    videoOverlay = true,
+                )
+            try {
+                StudioVideo.export(
+                    context, input, output, ClipTrim(0, 3000), true,
+                    AspectRatio.SQUARE, background, bitmap, false,
+                ) { }
+                assertTrue(StudioFiles.videoDuration(output) in 2950..3050)
+                val frame = decodeFullResolutionFrame(output, 1500)
+                try {
+                    assertEquals(1080, frame.width)
+                    assertEquals(1080, frame.height)
+                    var sourcePixels = 0
+                    for (y in 940 until 980) for (x in 518 until 1008) {
+                        if (android.graphics.Color.alpha(bitmap.getPixel(x, y)) == 255 &&
+                            CardContrast.luminance(bitmap.getPixel(x, y)) > .95 &&
+                            CardContrast.luminance(frame.getPixel(x, y)) > .6
+                        ) {
+                            sourcePixels++
+                        }
+                    }
+                    assertTrue("Source attribution must survive the encoded video", sourcePixels > 50)
+                } finally {
+                    frame.recycle()
+                }
+                val extractor = MediaExtractor()
+                try {
+                    extractor.setDataSource(output.absolutePath)
+                    assertTrue(
+                        (0 until extractor.trackCount).any {
+                            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == "video/avc"
+                        },
+                    )
+                } finally {
+                    extractor.release()
+                }
+            } finally {
+                bitmap.recycle()
+                output.delete()
+                input.delete()
+            }
+        }
+
+    @Test
     fun sourceCropKeepsZoomAndPanWithoutSingleTextureFrameDropper() {
         val background = Background(BackgroundKind.VIDEO, zoom = 1.7f, panX = .25f, panY = -.5f)
         AspectRatio.entries.forEach { ratio ->

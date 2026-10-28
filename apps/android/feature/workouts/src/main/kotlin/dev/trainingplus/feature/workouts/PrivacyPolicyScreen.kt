@@ -17,18 +17,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingCard
+import dev.trainingplus.core.model.AppLanguage
 
 /** Settings › Privacy policy: the full policy, readable offline. */
 @Composable
 internal fun PrivacyPolicyScreen(
-    spanish: Boolean,
+    language: AppLanguage,
     back: () -> Unit,
 ) {
-    val sections = remember(spanish) { privacyPolicy(spanish) }
+    val sections = remember(language) { privacyPolicy(language) }
     LazyColumn(
         Modifier.fillMaxSize().testTag("privacy-screen"),
         contentPadding = PaddingValues(20.dp),
@@ -37,11 +39,11 @@ internal fun PrivacyPolicyScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    wording(spanish, "Privacy policy", "Política de privacidad"),
+                    stringResource(R.string.settings_privacy),
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                TextButton(onClick = back, modifier = Modifier.testTag("privacy-back")) { Text(wording(spanish, "Back", "Volver")) }
+                TextButton(onClick = back, modifier = Modifier.testTag("privacy-back")) { Text(stringResource(R.string.history_back)) }
             }
         }
         items(sections, key = { it.id }) { section ->

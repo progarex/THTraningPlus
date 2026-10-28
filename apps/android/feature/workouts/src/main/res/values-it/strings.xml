@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curated_library">Libreria allenamenti</string>
+    <string name="library_count">%1$d allenamenti disponibili</string>
+    <string name="library_search">Cerca nomi o movimenti</string>
+    <string name="library_all">Tutti</string>
+    <string name="library_girl">Girls</string>
+    <string name="library_hero">Eroi</string>
+    <string name="library_classic">Classici</string>
+    <string name="library_hyrox">HYROX e DEKA</string>
+    <string name="library_running">Corsa</string>
+    <string name="library_strength">Forza</string>
+    <string name="library_engine">Resistenza</string>
+    <string name="library_functional">Funzionale</string>
+    <string name="library_bodybuilding">Bodybuilding</string>
+    <string name="library_calisthenics">Calistenia</string>
+    <string name="library_cycling">Ciclismo</string>
+    <string name="library_rowing">Canottaggio</string>
+    <string name="library_score_filter">Tipo di punteggio</string>
+    <string name="library_tag_filter">Durata / etichetta</string>
+    <string name="library_empty">Nessun allenamento corrisponde a questi filtri.</string>
+    <string name="library_error">Impossibile aprire la libreria allenamenti: %1$s</string>
+    <string name="library_retry">Riprova</string>
+    <string name="library_back">Torna agli allenamenti</string>
+    <string name="library_male_rx">Rx maschile</string>
+    <string name="library_female_rx">Rx femminile</string>
+    <string name="library_read_only">Prescrizione della libreria · sola lettura</string>
+    <string name="library_disclaimer">Simulazione non ufficiale; nessuna affiliazione con HYROX o DEKA.</string>
+    <string name="library_rounds">%1$d round</string>
+    <string name="library_cap">Tempo limite: %1$s</string>
+    <string name="library_duration">Durata: %1$s</string>
+    <string name="library_interval">Ogni %1$s</string>
+    <string name="library_rest">Riposo tra i round: %1$s</string>
+    <string name="library_rep_scheme">Schema ripetizioni: %1$s</string>
+    <string name="library_reps">%1$d ripetizioni</string>
+    <string name="library_bodyweight">%1$s × peso corporeo</string>
+    <string name="library_box">Box: %1$s cm</string>
+    <string name="library_optional_vest">Giubbotto opzionale: %1$s</string>
+</resources>

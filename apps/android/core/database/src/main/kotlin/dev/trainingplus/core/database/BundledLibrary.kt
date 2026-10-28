@@ -1,5 +1,6 @@
 package dev.trainingplus.core.database
 
+import dev.trainingplus.core.domain.ContentLocalization
 import dev.trainingplus.core.domain.ExpansionLibrary
 import dev.trainingplus.core.domain.LibraryRules
 import dev.trainingplus.core.model.CatalogMovement
@@ -14,24 +15,16 @@ object BundledLibrary {
         source: () -> String,
     ): Boolean {
         val dao = database.library()
+        refreshSearch(database)
         if (dao.seedVersion() != null) return false
         val library = LibraryRules.decode(source())
+        val movements = library.movements.associateBy { it.key }
+        val movementRows = library.movements.map { LibraryMovementRow(it.key, LibraryJson.encodeToString(it)) }
+        val workoutRows = library.workouts.map { row(it, movements) }
         database.runInTransaction {
             if (dao.seedVersion() == null) {
-                val movements = library.movements.associateBy { it.key }
-                dao.insertMovements(library.movements.map { LibraryMovementRow(it.key, LibraryJson.encodeToString(it)) })
-                dao.insertWorkouts(
-                    library.workouts.map { workout ->
-                        val names = workout.blocks.flatMap { it.items }.map { movements.getValue(it.movement) }
-                        val search =
-                            listOf(
-                                workout.name,
-                                workout.description.orEmpty(),
-                                names.joinToString(" ") { "${it.nameEn} ${it.nameEs}" },
-                            ).joinToString(" ")
-                        LibraryWorkoutRow(workout.id, LibraryJson.encodeToString(workout), LibraryRules.searchable(search))
-                    },
-                )
+                dao.insertMovements(movementRows)
+                dao.insertWorkouts(workoutRows)
                 dao.markImported(LibraryMetadataRow("bundled", library.schemaVersion))
             }
         }
@@ -45,9 +38,11 @@ object BundledLibrary {
         val base = dao.movements().map { LibraryJson.decodeFromString<CatalogMovement>(it.payload) }
         val library = ExpansionLibrary.validated(base)
         val movements = library.movements.associateBy { it.key }
+        val movementRows = ExpansionLibrary.movements.map { LibraryMovementRow(it.key, LibraryJson.encodeToString(it)) }
+        val workoutRows = library.workouts.map { row(it, movements) }
         database.runInTransaction {
-            dao.insertMissingMovements(ExpansionLibrary.movements.map { LibraryMovementRow(it.key, LibraryJson.encodeToString(it)) })
-            dao.insertMissingWorkouts(library.workouts.map { row(it, movements) })
+            dao.insertMissingMovements(movementRows)
+            dao.insertMissingWorkouts(workoutRows)
             dao.markVersion(LibraryMetadataRow(ExpansionLibrary.MARKER, ExpansionLibrary.VERSION))
         }
         return true
@@ -57,15 +52,32 @@ object BundledLibrary {
         workout: LibraryWorkout,
         movements: Map<String, CatalogMovement>,
     ): LibraryWorkoutRow {
-        val names = workout.blocks.flatMap { it.items }.mapNotNull { movements[it.movement] }
-        val search =
-            listOf(
-                workout.name,
-                workout.description.orEmpty(),
-                workout.category,
-                names.joinToString(" ") { "${it.nameEn} ${it.nameEs}" },
-            ).joinToString(" ")
-        return LibraryWorkoutRow(workout.id, LibraryJson.encodeToString(workout), LibraryRules.searchable(search))
+        return LibraryWorkoutRow(workout.id, LibraryJson.encodeToString(workout), ContentLocalization.searchText(workout, movements))
+    }
+
+    /** Upgrade only the derived index on existing installs, never payloads, visibility or snapshots. */
+    fun refreshSearch(database: JournalDatabase): Boolean {
+        val dao = database.library()
+        if (dao.seedVersion() == null || (dao.markerVersion("content-search") ?: 0) >= ContentLocalization.VERSION) return false
+        val movements =
+            dao.movements().associate { row ->
+                val movement = LibraryJson.decodeFromString<CatalogMovement>(row.payload)
+                movement.key to movement
+            }
+        // Translation and tokenization must not hold SQLite's writer lock while other screens subscribe.
+        val indexed =
+            dao.allWorkouts().map { row ->
+                val workout = LibraryJson.decodeFromString<LibraryWorkout>(row.payload)
+                row to ContentLocalization.searchText(workout, movements)
+            }
+        var complete = true
+        database.runInTransaction {
+            indexed.forEach { (row, searchText) ->
+                if (dao.updateSearchText(row.id, row.payload, searchText) == 0) complete = false
+            }
+            if (complete) dao.markVersion(LibraryMetadataRow("content-search", ContentLocalization.VERSION))
+        }
+        return complete
     }
 
     fun read(database: JournalDatabase): WorkoutLibrary =

@@ -31,24 +31,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 
 /** Settings › Help & FAQ: explains each offline feature and what can be customised. */
 @Composable
 internal fun HelpScreen(
-    spanish: Boolean,
+    language: AppLanguage,
     back: () -> Unit,
 ) {
-    fun t(
-        en: String,
-        es: String,
-    ) = wording(spanish, en, es)
-    val content = remember(spanish) { helpContent(spanish) }
+    val content = remember(language) { helpContent(language) }
     var query by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(setOf<String>()) }
     val features = content.features.filter { it.matches(query) }
@@ -63,19 +61,16 @@ internal fun HelpScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    t("Help & FAQ", "Ayuda y preguntas frecuentes"),
+                    stringResource(R.string.settings_help),
                     Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                TextButton(onClick = back, modifier = Modifier.testTag("help-back")) { Text(t("Back", "Volver")) }
+                TextButton(onClick = back, modifier = Modifier.testTag("help-back")) { Text(stringResource(R.string.history_back)) }
             }
         }
         item {
             Text(
-                t(
-                    "Everything below works on this phone without an internet connection.",
-                    "Todo lo siguiente funciona en este teléfono sin conexión a internet.",
-                ),
+                stringResource(R.string.help_offline),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -85,12 +80,12 @@ internal fun HelpScreen(
                 query,
                 { query = it.take(60) },
                 Modifier.fillMaxWidth().testTag("help-search"),
-                placeholder = { Text(t("Search help", "Buscar en la ayuda")) },
+                placeholder = { Text(stringResource(R.string.help_search)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }, modifier = Modifier.testTag("help-search-clear")) {
-                            Icon(Icons.Default.Close, t("Clear search", "Borrar búsqueda"))
+                            Icon(Icons.Default.Close, stringResource(R.string.help_clear))
                         }
                     }
                 },
@@ -98,21 +93,21 @@ internal fun HelpScreen(
             )
         }
         if (features.isNotEmpty()) {
-            item { HelpSectionTitle(t("Features", "Funciones")) }
+            item { HelpSectionTitle(stringResource(R.string.help_features)) }
             items(features, key = { it.id }) { entry ->
-                HelpCard(entry, entry.id in expanded || query.isNotBlank(), spanish) { toggle(entry.id) }
+                HelpCard(entry, entry.id in expanded || query.isNotBlank()) { toggle(entry.id) }
             }
         }
         if (questions.isNotEmpty()) {
-            item { HelpSectionTitle(t("Frequent questions", "Preguntas frecuentes")) }
+            item { HelpSectionTitle(stringResource(R.string.help_questions)) }
             items(questions, key = { it.id }) { entry ->
-                HelpCard(entry, entry.id in expanded || query.isNotBlank(), spanish) { toggle(entry.id) }
+                HelpCard(entry, entry.id in expanded || query.isNotBlank()) { toggle(entry.id) }
             }
         }
         if (features.isEmpty() && questions.isEmpty()) {
             item {
                 Text(
-                    t("No help topics match your search.", "Ningún tema coincide con tu búsqueda."),
+                    stringResource(R.string.help_empty),
                     Modifier.testTag("help-empty"),
                 )
             }
@@ -135,9 +130,9 @@ private fun HelpSectionTitle(text: String) {
 private fun HelpCard(
     entry: HelpEntry,
     open: Boolean,
-    spanish: Boolean,
     toggle: () -> Unit,
 ) {
+    val expandedDescription = stringResource(if (open) R.string.help_expanded else R.string.help_collapsed)
     Card(
         Modifier.fillMaxWidth().testTag("help-${entry.id}"),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -147,7 +142,7 @@ private fun HelpCard(
                 .fillMaxWidth()
                 .clickable(onClick = toggle)
                 .semantics {
-                    stateDescription = wording(spanish, if (open) "Expanded" else "Collapsed", if (open) "Desplegado" else "Plegado")
+                    stateDescription = expandedDescription
                 }.padding(16.dp)
                 .animateContentSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp),

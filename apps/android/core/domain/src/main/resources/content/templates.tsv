@@ -1,0 +1,78 @@
+# Numeric placeholders retain the exact prescription in each language.
+Easy {0} min.|{0} min suaus.|{0} min facili.
+Easy {0}–{1} min.|{0}–{1} min suaus.|{0}–{1} min facili.
+Easy {0} min + relaxed strides.|{0} min suaus i progressius relaxats.|{0} min facili e allunghi rilassati.
+{0} min easy jog.|{0} min de trot suau.|{0} min di corsa lenta facile.
+{0} min total run/walk, finishing fresh.|{0} min totals de cursa i caminada, acabant amb bones sensacions.|{0} min totali di corsa e camminata, finendo freschi.
+{0}–{1} min easy run/walk.|{0}–{1} min suaus de cursa i caminada.|{0}–{1} min facili di corsa e camminata.
+{0} min total run/walk at conversational effort.|{0} min totals de cursa i caminada a un esforç que permeti conversar.|{0} min totali di corsa e camminata a intensità che permetta di conversare.
+{0} min easy run/walk; add no extra speed.|{0} min suaus de cursa i caminada; no afegeixis velocitat.|{0} min facili di corsa e camminata; non aggiungere velocità.
+{0} min easy run/walk.|{0} min suaus de cursa i caminada.|{0} min facili di corsa e camminata.
+{0} min easy; use walk breaks if needed.|{0} min suaus; fes pauses caminant si cal.|{0} min facili; fai pause camminando se necessario.
+{0}–{1} min easy with {2} relaxed strides.|{0}–{1} min suaus amb {2} progressius relaxats.|{0}–{1} min facili con {2} allunghi rilassati.
+{0} × {1} min at planned effort.|{0} × {1} min a l'esforç previst.|{0} × {1} min all'intensità prevista.
+{0} × {1} min relaxed strides.|{0} × {1} min de progressius relaxats.|{0} × {1} min di allunghi rilassati.
+{0} × {1} min relaxed.|{0} × {1} min relaxats.|{0} × {1} min rilassati.
+{0} × {1} min comfortably steady with {2} min walk/jog.|{0} × {1} min sostinguts i còmodes amb {2} min de caminada/trot.|{0} × {1} min a ritmo costante e agevole con {2} min di camminata/corsa lenta.
+{0} × {1} min tempo / {2} min easy.|{0} × {1} min a ritme sostingut / {2} min suaus.|{0} × {1} min a ritmo sostenuto / {2} min facili.
+{0} × {1} min controlled / {2} min easy.|{0} × {1} min controlats / {2} min suaus.|{0} × {1} min controllati / {2} min facili.
+{0}–{1} × {2} min at controlled {3}K effort with {4} min easy recovery.|{0}–{1} × {2} min a esforç controlat de {3} km amb {4} min de recuperació suau.|{0}–{1} × {2} min a intensità controllata da {3} km con {4} min di recupero facile.
+{0} × {1} min brisk / {2} min easy.|{0} × {1} min vius / {2} min suaus.|{0} × {1} min vivaci / {2} min facili.
+{0} × {1} sec brisk / {2} min easy.|{0} × {1} s vius / {2} min suaus.|{0} × {1} s vivaci / {2} min facili.
+Accumulate {0} clean push-ups in small submaximal sets; rest before failure.|Acumula {0} flexions netes en sèries petites i submàximes; descansa abans de la fallada.|Accumula {0} piegamenti puliti in piccole serie submassimali; riposa prima del cedimento.
+Cutback long run about {0} km at easy effort; reduce other volume too.|Tirada llarga reduïda d'uns {0} km a esforç suau; redueix també la resta del volum.|Corsa lunga ridotta di circa {0} km a intensità facile; riduci anche il resto del volume.
+Long easy run {0} km; avoid turning it into a tempo run.|Tirada llarga suau de {0} km; evita convertir-la en una cursa a ritme sostingut.|Corsa lunga facile di {0} km; evita di trasformarla in una corsa a ritmo sostenuto.
+Long easy run {0} km; use a relaxed pace and extend gradually.|Tirada llarga suau de {0} km; mantén un ritme relaxat i allarga-la gradualment.|Corsa lunga facile di {0} km; mantieni un ritmo rilassato e allungala gradualmente.
+Long easy run {0} km.|Tirada llarga suau de {0} km.|Corsa lunga facile di {0} km.
+Long easy run {0}–{1} km.|Tirada llarga suau de {0}–{1} km.|Corsa lunga facile di {0}–{1} km.
+Long run about {0} km at conversational effort; use only familiar hydration and fueling.|Tirada llarga d'uns {0} km a un esforç que permeti conversar; utilitza només hidratació i alimentació conegudes.|Corsa lunga di circa {0} km a intensità che permetta di conversare; usa solo idratazione e alimentazione già sperimentate.
+Jog {0} min / walk {1} min × {2}; relaxed breathing.|Trota {0} min / camina {1} min × {2}; respiració relaxada.|Corri lentamente {0} min / cammina {1} min × {2}; respirazione rilassata.
+Jog {0} min / walk {1} min × {2}; keep every interval easy.|Trota {0} min / camina {1} min × {2}; mantén suaus tots els intervals.|Corri lentamente {0} min / cammina {1} min × {2}; mantieni facili tutti gli intervalli.
+Jog {0} min / walk {1} sec × {2}.|Trota {0} min / camina {1} s × {2}.|Corri lentamente {0} min / cammina {1} s × {2}.
+Jog {0} sec / walk {1} min × {2}.|Trota {0} s / camina {1} min × {2}.|Corri lentamente {0} s / cammina {1} min × {2}.
+Run {0} min / walk {1} min × {2}, then {3} min easy.|Corre {0} min / camina {1} min × {2}, després {3} min suaus.|Corri {0} min / cammina {1} min × {2}, poi {3} min facili.
+Run {0} min / walk {1} min × {2}.|Corre {0} min / camina {1} min × {2}.|Corri {0} min / cammina {1} min × {2}.
+Controlled tempo: {0} × {1}–{2} min comfortably hard with easy jog recoveries.|Ritme sostingut controlat: {0} × {1}–{2} min exigents però còmodes amb recuperacions de trot suau.|Ritmo sostenuto controllato: {0} × {1}–{2} min impegnativi ma gestibili con recuperi di corsa lenta facile.
+Deload/taper: {0} × {1} min steady with generous easy recovery.|Descàrrega/afinament: {0} × {1} min constants amb recuperació suau generosa.|Scarico/rifinitura: {0} × {1} min costanti con ampio recupero facile.
+Deload: {0} × {1} min controlled, with generous recovery.|Descàrrega: {0} × {1} min controlats, amb recuperació generosa.|Scarico: {0} × {1} min controllati, con ampio recupero.
+Deload: {0} × {1} min comfortably fast with full recovery.|Descàrrega: {0} × {1} min ràpids però còmodes amb recuperació completa.|Scarico: {0} × {1} min veloci ma gestibili con recupero completo.
+Deload: easy {0}–{1} min.|Descàrrega: {0}–{1} min suaus.|Scarico: {0}–{1} min facili.
+Easy {0}–{1} min conversational run; add four relaxed strides if fresh.|Cursa suau de {0}–{1} min que permeti conversar; afegeix quatre progressius relaxats si et trobes fresc.|Corsa facile di {0}–{1} min che permetta di conversare; aggiungi quattro allunghi rilassati se sei fresco.
+Easy {0}–{1} km conversational run.|Cursa suau de {0}–{1} km que permeti conversar.|Corsa facile di {0}–{1} km che permetta di conversare.
+Quality: {0}–{1} × {2}–{3} min at controlled tempo with easy jog recovery.|Qualitat: {0}–{1} × {2}–{3} min a ritme sostingut controlat amb recuperació de trot suau.|Qualità: {0}–{1} × {2}–{3} min a ritmo sostenuto controllato con recupero di corsa lenta facile.
+Recovery jog {0}–{1} km, or rest if fatigue remains.|Trot de recuperació de {0}–{1} km, o descans si persisteix la fatiga.|Corsa lenta di recupero di {0}–{1} km, oppure riposo se resta la fatica.
+Recovery run {0}–{1} km very easy, or replace with rest if tired.|Cursa de recuperació de {0}–{1} km molt suau, o descansa si estàs cansat.|Corsa di recupero di {0}–{1} km molto facile, oppure riposa se sei stanco.
+Taper: {0}-{1} min very easy; rest well before the test.|Afinament: {0}-{1} min molt suaus; descansa bé abans de la prova.|Rifinitura: {0}-{1} min molto facili; riposa bene prima del test.
+Taper: {0} min easy technique row with a few short rate-ups.|Afinament: {0} min de rem tècnic suau amb alguns augments breus de cadència.|Rifinitura: {0} min di vogata tecnica facile con qualche breve aumento di cadenza.
+Taper: {0} short cadence efforts with full recovery; stay fresh.|Afinament: {0} esforços breus de cadència amb recuperació completa; mantén-te fresc.|Rifinitura: {0} brevi sforzi di cadenza con recupero completo; resta fresco.
+Taper: {0} x {1} m at goal {2}K pace with full recovery.|Afinament: {0} x {1} m a ritme objectiu de {2} km amb recuperació completa.|Rifinitura: {0} x {1} m al ritmo obiettivo sui {2} km con recupero completo.
+Taper: ride {0}-{1} min easy with a few {2}-minute cadence lifts.|Afinament: pedala {0}-{1} min suaus amb alguns augments de cadència d'{2} minut.|Rifinitura: pedala {0}-{1} min facili con qualche aumento di cadenza di {2} minuto.
+{0}K test: start controlled, settle into goal pace, and lift the rate over the last {1} m.|Prova de {0} km: comença de manera controlada, estabilitza't al ritme objectiu i augmenta la cadència als últims {1} m.|Test di {0} km: parti controllato, stabilizzati al ritmo obiettivo e aumenta la cadenza negli ultimi {1} m.
+~{0} min incl.|~{0} min incl.|~{0} min incl.
+~{0} min incl. warm-up.|~{0} min amb escalfament.|~{0} min con riscaldamento.
+Functional fitness session ~{0} min incl. warm-up. Scale to your ability.|Sessió d'entrenament funcional d'uns {0} min amb escalfament. Adapta-la al teu nivell.|Sessione di allenamento funzionale di circa {0} min con riscaldamento. Adattala alle tue capacità.
+Hypertrophy session ~{0} min incl. warm-up. Scale to your ability.|Sessió d'hipertròfia d'uns {0} min amb escalfament. Adapta-la al teu nivell.|Sessione di ipertrofia di circa {0} min con riscaldamento. Adattala alle tue capacità.
+Bodyweight skill and strength session ~{0} min incl. warm-up. Scale to your ability.|Sessió d'habilitat i força amb pes corporal d'uns {0} min amb escalfament. Adapta-la al teu nivell.|Sessione di abilità e forza a corpo libero di circa {0} min con riscaldamento. Adattala alle tue capacità.
+Running session; cool down 5-10 min easy. ~{0} min incl. warm-up. Scale to your ability.|Sessió de cursa; torna a la calma durant 5-10 min suaus. Uns {0} min amb escalfament. Adapta-la al teu nivell.|Sessione di corsa; defatica per 5-10 min facili. Circa {0} min con riscaldamento. Adattala alle tue capacità.
+Cycling session; spin easy 5-10 min to cool down. ~{0} min incl. warm-up. Scale to your ability.|Sessió de ciclisme; pedala suaument 5-10 min per tornar a la calma. Uns {0} min amb escalfament. Adapta-la al teu nivell.|Sessione di ciclismo; pedala facilmente 5-10 min per defaticare. Circa {0} min con riscaldamento. Adattala alle tue capacità.
+Indoor rowing session; finish with 5 min easy. ~{0} min incl. warm-up. Scale to your ability.|Sessió de rem interior; acaba amb 5 min suaus. Uns {0} min amb escalfament. Adapta-la al teu nivell.|Sessione di vogata al chiuso; termina con 5 min facili. Circa {0} min con riscaldamento. Adattala alle tue capacità.
+HYROX-style fitness-race training (unofficial) / Entrenamiento estilo HYROX (no oficial). ~{0} min incl. warm-up. Scale to your ability.|Entrenament de cursa funcional estil HYROX (no oficial). Uns {0} min amb escalfament. Adapta'l al teu nivell.|Allenamento di gara funzionale in stile HYROX (non ufficiale). Circa {0} min con riscaldamento. Adattalo alle tue capacità.
+Easy {0}K|Cursa suau de {0} km|Corsa facile di {0} km
+Tempo {0}K|Ritme sostingut de {0} km|Ritmo sostenuto di {0} km
+Long Run {0}K|Tirada llarga de {0} km|Corsa lunga di {0} km
+Progression {0}K|Progressió de {0} km|Progressione di {0} km
+Fartlek {0}K|Fartlek de {0} km|Fartlek di {0} km
+Track {0}x{1}|Pista {0}x{1}|Pista {0}x{1}
+Hill Repeats {0}x{1}|Repeticions en pujada {0}x{1}|Ripetute in salita {0}x{1}
+Ride {0}K|Pedalada de {0} km|Pedalata di {0} km
+Sweet Spot {0}x{1}|Zona de treball òptima {0}x{1}|Zona di lavoro ottimale {0}x{1}
+VO2 {0}x{1}|VO2 {0}x{1}|VO2 {0}x{1}
+Sprints {0}x{1}|Esprints {0}x{1}|Scatti {0}x{1}
+Climb {0}x{1}|Pujada {0}x{1}|Salita {0}x{1}
+Air Bike {0}x{1}|Bicicleta d'aire {0}x{1}|Bici ad aria {0}x{1}
+Steady Row {0}K|Rem constant de {0} km|Vogata costante di {0} km
+Row {0}m Test|Prova de rem de {0} m|Test di vogata di {0} m
+Row {0}K Test|Prova de rem de {0} km|Test di vogata di {0} km
+Row {0}x{1}|Rem {0}x{1}|Vogata {0}x{1}
+Row {0}x{1}min|Rem {0}x{1}min|Vogata {0}x{1}min
+Zone {0}.|Zona {0}.|Zona {0}.

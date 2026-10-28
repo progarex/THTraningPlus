@@ -1,5 +1,6 @@
 package dev.trainingplus.core.domain
 
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.Measure
@@ -14,6 +15,28 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 object TrackingRules {
+    fun activityName(
+        workout: LibraryWorkout,
+        language: AppLanguage,
+    ): String {
+        if (language == AppLanguage.ENGLISH || language == AppLanguage.SPANISH) {
+            return activityName(
+                workout,
+                language == AppLanguage.SPANISH,
+            )
+        }
+        val index = listOf("live-free-run", "live-hike", "live-bike", "live-walk", "live-trail-run").indexOf(workout.id)
+        val original = activities.getOrNull(index) ?: return workout.name
+        if (original.name != workout.name) return workout.name
+        return (
+            if (language == AppLanguage.ITALIAN) {
+                listOf("Corsa libera", "Escursionismo", "Bicicletta", "Camminata", "Corsa in montagna")
+            } else {
+                listOf("Cursa lliure", "Senderisme", "Bicicleta", "Caminada", "Cursa de muntanya")
+            }
+        )[index]
+    }
+
     fun activityName(
         workout: LibraryWorkout,
         spanish: Boolean,

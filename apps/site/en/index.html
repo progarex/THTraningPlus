@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenTraining+ – Free training log that keeps your data on your phone</title>
-<meta name="description" content="OpenTraining+ is a free Android training app: workout library, CrossFit benchmarks, Hyrox and DEKA simulations, GPS tracking, body map and personal bests. No ads, no account, no data collection.">
+<meta name="description" content="OpenTraining+ is a free Android training app: workouts, programs, GPS, personal bests and local wearable imports through Health Connect. No ads, no account, no data collection.">
 <meta property="og:title" content="OpenTraining+">
 <meta property="og:description" content="Free training log. No ads, no account, no data collection. Your data stays on your phone.">
 <meta property="og:image" content="/assets/og-image.png">
@@ -81,7 +81,7 @@
     <div class="privacy">
       <div class="pill"><h3>No account, no cloud</h3><p>Create a local profile with just a name. No email, no password, no sign-in.</p></div>
       <div class="pill"><h3>No ads, no analytics</h3><p>No advertising, no trackers, no crash reporting and no third-party SDKs watching you.</p></div>
-      <div class="pill"><h3>Export or delete anytime</h3><p>Back up everything to a file you control, or wipe all local data with one button.</p></div>
+      <div class="pill"><h3>Export or delete anytime</h3><p>Back up your journal to a file you control, or wipe all local data with one button. Health Connect imports stay local and are excluded from exports.</p></div>
       <div class="pill"><h3>On-device intelligence</h3><p>Whiteboard scanning, calorie estimates and muscle maps are calculated on your phone, without internet.</p></div>
     </div>
   </div>
@@ -144,6 +144,19 @@
           <li>Location used only while you track, with a visible notification</li>
         </ul>
       </div>
+      <div class="card" id="health-connect">
+        <span class="icon" aria-hidden="true">⌚</span>
+        <h3>Wearables through Health Connect</h3>
+        <p>Bring completed activities from compatible apps and wearables into your local training journal.</p>
+        <ul>
+          <li>Runs and trail runs with distance become Free run; walks with distance become Walk. Other activities keep their name</li>
+          <li>Source attribution, average and peak heart rate, active calories and steps when provided</li>
+          <li>Refresh when opening the app or using the top sync icon</li>
+          <li>Create a summary image or video with available metrics and source attribution; review it before saving or sharing</li>
+          <li>Optional, read-only and on-device. Nothing is shared automatically; health imports stay out of data exports and AI prompts</li>
+        </ul>
+        <p>Garmin works when Garmin Connect publishes the activity to Health Connect. Source apps may use their own cloud; OpenTraining+ needs no Garmin login and never uploads your health data. Health Connect requires Android 9 or later and an available provider.</p>
+      </div>
       <div class="card">
         <span class="icon" aria-hidden="true">📷</span>
         <h3>Scan a whiteboard</h3>
@@ -186,7 +199,7 @@
         <h3>Backup, import &amp; export</h3>
         <p>Your training is portable.</p>
         <ul>
-          <li>Export everything to a file and restore it later</li>
+          <li>Export your journal to a file and restore it later; Health Connect imports are excluded</li>
           <li>Share workouts and programs with friends</li>
           <li>Undo an import if you made a mistake</li>
         </ul>
@@ -226,7 +239,8 @@
     <details><summary>Where is my data stored?</summary><p>Only on your phone. It is not included in cloud backups. Use Settings › Data &amp; sharing to export a backup file you control.</p></details>
     <details><summary>Do you collect any data?</summary><p>No. We run no servers that receive your data and the app has no analytics, ads or tracking. Read the full <a href="/en/privacy.html">privacy policy</a>.</p></details>
     <details><summary>Which AI does the app use?</summary><p>None. The app only creates a text prompt that you can paste into any AI assistant you choose. You decide what to share.</p></details>
-    <details><summary>Which phones are supported?</summary><p>Android phones running Android 8.0 or later. The app is available in English and Spanish.</p></details>
+    <details><summary>Can I connect Garmin or another wearable?</summary><p>Yes, through <a href="#health-connect">Health Connect</a>, when the source app publishes compatible records. Give read permissions on your phone; no Garmin account is connected to OpenTraining+. Availability and measurements depend on the source app and device.</p></details>
+    <details><summary>Which phones are supported?</summary><p>Android phones running Android 8.0 or later. Health Connect needs Android 9 or later and an available provider. The app is available in English and Spanish.</p></details>
   </div>
 </section>
 </main>

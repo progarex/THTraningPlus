@@ -120,6 +120,32 @@ data class BlockResult(
 )
 
 @Serializable
+data class HealthRunningEffort(
+    val targetId: String,
+    val seconds: Long,
+    val estimated: Boolean = false,
+)
+
+@Serializable
+data class HealthConnectSource(
+    val recordId: String,
+    val origin: String,
+    val name: String,
+    val exerciseType: Int,
+    val averageHeartRate: Long? = null,
+    val maximumHeartRate: Long? = null,
+    val activeKilocalories: Double? = null,
+    val steps: Long? = null,
+    val runningEfforts: List<HealthRunningEffort> = emptyList(),
+) {
+    companion object {
+        const val WORKOUT_TAG = "health-connect"
+    }
+}
+
+val LibraryWorkout.isHealthConnect: Boolean get() = HealthConnectSource.WORKOUT_TAG in tags
+
+@Serializable
 data class TrainingResult(
     val id: String,
     val workout: LibraryWorkout,
@@ -140,7 +166,12 @@ data class TrainingResult(
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val programContext: ProgramContext? = null,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val healthConnect: HealthConnectSource? = null,
 ) {
+    val isHealthConnect: Boolean get() = healthConnect != null || workout.isHealthConnect
+
     init {
         require(clubProvenance == workout.clubProvenance) { "Result club attribution must match its workout snapshot." }
     }

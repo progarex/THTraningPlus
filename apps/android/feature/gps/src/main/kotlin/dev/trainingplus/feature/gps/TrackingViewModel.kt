@@ -184,7 +184,13 @@ internal fun gpsResources(spanish: Boolean): Resources {
     return remember(context, configuration, spanish) {
         context.createConfigurationContext(
             Configuration(configuration).apply {
-                setLocale(Locale.forLanguageTag(if (spanish) "es-ES" else "en-GB"))
+                setLocale(
+                    if (configuration.locales[0].language in setOf("ca", "it")) {
+                        configuration.locales[0]
+                    } else {
+                        Locale.forLanguageTag(if (spanish) "es-ES" else "en-GB")
+                    },
+                )
             },
         ).resources
     }

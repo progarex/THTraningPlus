@@ -12,7 +12,7 @@ object ResultsCsv {
     ): String =
         buildString {
             append(header.joinToString(",")).append("\r\n")
-            results.sortedWith(compareBy({ it.date }, { it.savedAt })).forEach { result ->
+            results.filterNot { it.isHealthConnect }.sortedWith(compareBy({ it.date }, { it.savedAt })).forEach { result ->
                 val scores = ScoreFormatter.blocks(result, pounds)
                 result.blocks.forEachIndexed { index, block ->
                     val row =

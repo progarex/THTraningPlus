@@ -204,13 +204,13 @@ internal fun LoggingScreen(
                         compatible.firstOrNull()?.let {
                             Text("${label("Last", "\u00daltimo")}: ${ScoreRules.summary(it.blocks[index].score, draft.pounds)}")
                         }
-                        val best =
-                            compatible.reduceOrNull { current, next ->
-                                if (ScoreRules.compare(block, next.blocks[index].score, current.blocks[index].score) == 1) next else current
-                            }
-                        if (best != null && block.effectiveScoreType !in setOf(ScoreType.DISTANCE_TIME, ScoreType.COMPLETION)) {
+                        val distance =
+                            raw.primary.replace(',', '.').toDoubleOrNull()
+                                ?.times(ScoreRules.metresPerUnit(raw.distanceUnit))?.takeIf { it.isFinite() && it in 0.000001..1_000_000.0 }
+                        val best = ScoreRules.best(block, compatible.map { it.blocks[index].score }, distance)
+                        if (best != null && ScoreRules.isRanked(block)) {
                             Text(
-                                "PR: ${ScoreRules.summary(best.blocks[index].score, draft.pounds)}",
+                                "PR: ${ScoreRules.summary(best, draft.pounds)}",
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         }
@@ -432,8 +432,13 @@ internal fun ResultHistory(
                     }
                     dev.trainingplus.feature.share.ClubBranding(result.clubProvenance, spanish)
                     Text("${result.date} \u00b7 ${result.profile.rxSex.name} Rx")
+                    dev.trainingplus.feature.health.HealthJournalMetrics(result.healthConnect, state.preferences.locale)
                     val energy =
-                        if (result.trackId == null) energyCell(EnergyEstimates.forResult(result), spanish, completeProfile) else null
+                        if (result.trackId == null && !result.isHealthConnect) {
+                            energyCell(EnergyEstimates.forResult(result), spanish, completeProfile)
+                        } else {
+                            null
+                        }
                     result.blocks.forEachIndexed { index, block ->
                         Text("${result.workout.blocks[index].label ?: "${index + 1}"} \u00b7 ${block.division.name.replace('_', ' ')}")
                         if (result.trackId == null || block.score !is dev.trainingplus.core.model.PerformedScore.DistanceTime) {
@@ -454,15 +459,24 @@ internal fun ResultHistory(
                             )
                         }
                         if (block.modifications.isNotBlank()) Text(block.modifications)
-                        val type = result.workout.blocks[index].effectiveScoreType
                         if (result.workout.blocks[index].freeform) {
                             FreeformBadge(spanish, dev.trainingplus.core.domain.PersonalBests.isHybridEvent(result.workout))
-                        } else if (type == ScoreType.DISTANCE_TIME || type == ScoreType.COMPLETION) {
+                        } else if (!ScoreRules.isRanked(result.workout.blocks[index])) {
                             Text(
                                 wording(
                                     spanish,
                                     "Tracked without automatic PR ranking",
                                     "Registrado sin clasificaci\u00f3n PR autom\u00e1tica",
+                                ),
+                            )
+                        } else if (result.workout.blocks[index].effectiveScoreType == ScoreType.DISTANCE_TIME) {
+                            Text(
+                                appText(
+                                    currentAppLanguage(),
+                                    "PRs compare pace for distances within 1%.",
+                                    "Los récords comparan el ritmo entre distancias con una diferencia máxima del 1%.",
+                                    "Els rècords comparen el ritme entre distàncies amb una diferència màxima de l’1%.",
+                                    "I record confrontano il ritmo tra distanze con una differenza massima dell’1%.",
                                 ),
                             )
                         }

@@ -32,7 +32,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -69,6 +73,28 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     init {
         load()
         SessionBackfill.enqueue(application)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                combine(database.tracking().observeCustomWorkouts(), state.map { it.loading }.distinctUntilChanged()) { rows, loading ->
+                    rows to loading
+                }.collect { (rows, loading) ->
+                    if (!loading) {
+                        val custom = rows.map { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
+                        val indexed = custom.associate { it.id to searchText(it, mutableState.value.movements) }
+                        mutableState.update { current ->
+                            current.copy(
+                                workouts = current.workouts.filterNot { it.id.startsWith("custom-") } + custom,
+                                search = current.search.filterKeys { !it.startsWith("custom-") } + indexed,
+                            )
+                        }
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                mutableState.update { it.copy(error = error.message ?: error.javaClass.simpleName) }
+            }
+        }
         viewModelScope.launch {
             try {
                 database.training().observeResults().collect { rows ->
@@ -107,6 +133,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             storageMutex.withLock {
                 check(database.tracking().active() == null) { "Finish the active GPS session before deleting local data." }
                 check(!isCompetitionRecordingActive()) { "Finish competition recording before deleting local data." }
+                dev.trainingplus.feature.health.HealthConnectManager.resetLocalData(getApplication())
                 CompetitionAttemptStore(getApplication()).use { it.clearLocalMetadata() }
                 WorkoutScanViewModel.deleteTemporaryData(getApplication())
                 database.clearAllTables()
@@ -163,7 +190,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                                 workouts = workouts,
                                 movements = movements,
                                 search =
-                                    database.library().workouts().associate { it.id to it.searchText } +
+                                    workouts.associate {
+                                        it.id to dev.trainingplus.core.domain.ContentLocalization.searchText(it, movements)
+                                    } +
                                         custom.associate { it.id to searchText(it, movements) },
                                 preferences = preferences,
                                 profile = profile,
@@ -493,6 +522,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             {
                 CompetitionAttemptStore(getApplication()).use { it.unlinkSavedResult(id) }
                 database.runInTransaction {
+                    dev.trainingplus.core.database.HealthJournal.suppressResultImport(database, id)
                     database.training().deleteResult(id)
                     database.programs().unlinkResult(id)
                     trackId?.let {
@@ -583,10 +613,4 @@ fun LibraryState.find(
 private fun searchText(
     workout: LibraryWorkout,
     movements: Map<String, CatalogMovement>,
-): String =
-    LibraryRules.searchable(
-        workout.name + " " + workout.tags.joinToString(" ") + " " +
-            workout.blocks.flatMap { it.items }.joinToString(" ") {
-                movements.getValue(it.movement).let { movement -> "${movement.nameEn} ${movement.nameEs}" }
-            },
-    )
+): String = dev.trainingplus.core.domain.ContentLocalization.searchText(workout, movements)

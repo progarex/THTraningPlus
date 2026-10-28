@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="curated_library">Biblioteca d’entrenaments</string>
+    <string name="library_count">%1$d entrenaments disponibles</string>
+    <string name="library_search">Cerca noms o moviments</string>
+    <string name="library_all">Tots</string>
+    <string name="library_girl">Girls</string>
+    <string name="library_hero">Herois</string>
+    <string name="library_classic">Clàssics</string>
+    <string name="library_hyrox">HYROX i DEKA</string>
+    <string name="library_running">Cursa</string>
+    <string name="library_strength">Força</string>
+    <string name="library_engine">Resistència</string>
+    <string name="library_functional">Funcional</string>
+    <string name="library_bodybuilding">Culturisme</string>
+    <string name="library_calisthenics">Cal·listènia</string>
+    <string name="library_cycling">Ciclisme</string>
+    <string name="library_rowing">Rem</string>
+    <string name="library_score_filter">Tipus de puntuació</string>
+    <string name="library_tag_filter">Durada / etiqueta</string>
+    <string name="library_empty">Cap entrenament coincideix amb aquests filtres.</string>
+    <string name="library_error">No s’ha pogut obrir la biblioteca: %1$s</string>
+    <string name="library_retry">Torna-ho a provar</string>
+    <string name="library_back">Torna als entrenaments</string>
+    <string name="library_male_rx">Rx masculí</string>
+    <string name="library_female_rx">Rx femení</string>
+    <string name="library_read_only">Prescripció de la biblioteca · només lectura</string>
+    <string name="library_disclaimer">Simulació no oficial; sense afiliació amb HYROX ni DEKA.</string>
+    <string name="library_rounds">%1$d rondes</string>
+    <string name="library_cap">Temps límit: %1$s</string>
+    <string name="library_duration">Durada: %1$s</string>
+    <string name="library_interval">Cada %1$s</string>
+    <string name="library_rest">Descans entre rondes: %1$s</string>
+    <string name="library_rep_scheme">Esquema de repeticions: %1$s</string>
+    <string name="library_reps">%1$d repeticions</string>
+    <string name="library_bodyweight">%1$s × pes corporal</string>
+    <string name="library_box">Calaix: %1$s cm</string>
+    <string name="library_optional_vest">Armilla opcional: %1$s</string>
+</resources>

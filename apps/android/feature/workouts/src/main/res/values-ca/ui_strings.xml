@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pb_sources">Les teves marques de resultats registrats, curses GPS i activitats de cursa importades.</string>
+    <string name="pb_explanation">Les marques inclouen el tram més ràpid de curses GPS llargues i voltes o intervals de distància detallats del proveïdor. Els temps interpolats s\'indiquen com a estimacions; el ritme mitjà de tota la cursa no genera mai rècords més curts. La distància més llarga fa servir la cursa completa. Els aixecaments fan servir la càrrega màxima d\'un sol moviment. Els registres ràpids escanejats no compten. Híbrid inclou HYROX i les curses que afegeixis.</string>
+    <string name="pb_estimated">Estimat a partir d\'intervals del proveïdor</string>
+    <string name="pb_health_source">%1$s · Health Connect</string>
+    <string name="app_health">Health Connect</string>
+    <string name="app_on_device">Al dispositiu</string>
+    <string name="nav_settings">Configuració</string>
+    <string name="nav_results">Resultats</string>
+    <string name="nav_home">Inici</string>
+    <string name="nav_programs">Programes</string>
+    <string name="nav_clubs">Clubs</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_unit">Unitat: %1$s</string>
+    <string name="settings_support">Dona suport al desenvolupador</string>
+    <string name="settings_account">Compte local</string>
+    <string name="settings_data">Dades i compartició</string>
+    <string name="settings_help">Ajuda i preguntes freqüents</string>
+    <string name="settings_privacy">Política de privadesa</string>
+    <string name="help_offline">Tot el que segueix funciona en aquest telèfon sense connexió a internet.</string>
+    <string name="help_search">Cerca a l’ajuda</string>
+    <string name="help_clear">Esborra la cerca</string>
+    <string name="help_features">Funcions</string>
+    <string name="help_questions">Preguntes freqüents</string>
+    <string name="help_empty">Cap tema coincideix amb la cerca.</string>
+    <string name="help_expanded">Desplegat</string>
+    <string name="help_collapsed">Plegat</string>
+</resources>

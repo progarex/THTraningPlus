@@ -1,6 +1,12 @@
 <resources>
     <!-- Graphics &amp; Media Engineer: Share Studio v2. -->
     <string name="studio_title">Share Studio</string>
+    <string name="studio_health_source">Source: %1$s</string>
+    <string name="studio_health_notice">This card includes imported health data and its source. Review the image or video before saving or sharing. Nothing is sent automatically. Health data remains excluded from data exports and AI prompts.</string>
+    <string name="studio_average_hr">Average heart rate</string>
+    <string name="studio_maximum_hr">Maximum heart rate</string>
+    <string name="studio_active_calories">Active calories</string>
+    <string name="studio_steps">Steps</string>
     <string name="studio_hero">Score Hero</string>
     <string name="studio_breakdown">Breakdown</string>
     <string name="studio_splits">Splits</string>

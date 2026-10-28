@@ -39,7 +39,7 @@ class JournalDatabaseTest {
             db.library().markImported(LibraryMetadataRow("bundled", 1))
         }
         JournalDatabase.open(context, name).use { db ->
-            assertEquals(11, db.openHelper.readableDatabase.version)
+            assertEquals(12, db.openHelper.readableDatabase.version)
             assertEquals("""{"locale":"es"}""", db.settings().read())
             assertEquals("movement", db.library().movements().single().payload)
             assertEquals("workout", db.library().workouts().single().payload)
@@ -48,16 +48,16 @@ class JournalDatabaseTest {
     }
 
     @Test
-    fun versionNineFileIsWipedIncludingUnknownTablesAndUsableAtEleven() {
-        assertDestructiveReset(9)
+    fun unsupportedUpgradePreservesOriginalJournal() {
+        assertUnsupportedVersionPreserved(9)
     }
 
     @Test
-    fun downgradeAlsoDiscardsDisposableData() {
-        assertDestructiveReset(99)
+    fun unsupportedDowngradePreservesOriginalJournal() {
+        assertUnsupportedVersionPreserved(99)
     }
 
-    private fun assertDestructiveReset(version: Int) {
+    private fun assertUnsupportedVersionPreserved(version: Int) {
         context.openOrCreateDatabase(name, 0, null).use { db ->
             db.execSQL("CREATE TABLE app_settings (id INTEGER NOT NULL PRIMARY KEY, payload TEXT NOT NULL)")
             db.execSQL("INSERT INTO app_settings VALUES (1, '{\"locale\":\"es\"}')")
@@ -67,22 +67,21 @@ class JournalDatabaseTest {
             db.execSQL("INSERT INTO obsolete_user_data VALUES ('disposable')")
             db.version = version
         }
+        var failed = false
         JournalDatabase.open(context, name).use { db ->
-            assertEquals(11, db.openHelper.readableDatabase.version)
-            assertNull(db.settings().read())
-            assertNull(db.library().seedVersion())
-            assertTrue(db.library().workouts().isEmpty())
-            assertTrue(db.training().results().isEmpty())
-            db.openHelper.readableDatabase.query("SELECT count(*) FROM sqlite_master WHERE name='obsolete_user_data'").use {
-                assertTrue(it.moveToFirst())
-                assertEquals(0, it.getInt(0))
+            try {
+                db.settings().read()
+            } catch (_: IllegalStateException) {
+                failed = true
             }
-            db.settings().write(AppSettingsRow(payload = "fresh"))
-            db.training().saveDraft(LogDraftRow("new-workout", "new draft"))
         }
-        JournalDatabase.open(context, name).use { db ->
-            assertEquals("fresh", db.settings().read())
-            assertEquals("new draft", db.training().drafts().single().payload)
+        assertTrue("Unsupported versions must not silently erase the journal", failed)
+        context.openOrCreateDatabase(name, 0, null).use { db ->
+            assertEquals(version, db.version)
+            db.rawQuery("SELECT payload FROM app_settings WHERE id=1", null).use {
+                assertTrue(it.moveToFirst())
+                assertEquals("{\"locale\":\"es\"}", it.getString(0))
+            }
         }
     }
 

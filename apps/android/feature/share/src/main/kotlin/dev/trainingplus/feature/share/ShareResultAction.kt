@@ -134,13 +134,14 @@ private class StudioViewModel(
     private val source: StudioSource,
     private val spanish: Boolean,
     private val pounds: Boolean,
+    private val localeTag: String,
 ) : ViewModel() {
     suspend fun observe(onData: (StudioLoaded) -> Unit) =
         withContext(Dispatchers.IO) {
             StudioFiles.cleanupExpired(application)
             ShareStore(application).use { store ->
                 store.changes().collect {
-                    val loaded = loadStudio(application, source, pounds, spanish)
+                    val loaded = loadStudio(application.withShareLocale(localeTag), source, pounds, spanish)
                     withContext(Dispatchers.Main.immediate) { onData(loaded) }
                 }
             }
@@ -164,16 +165,17 @@ private fun StudioSheet(
 ) {
     val context = LocalContext.current
     val resources = remember(context, spanish) { shareResources(context, spanish) }
+    val localeTag = resources.configuration.locales[0].toLanguageTag()
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     val model: StudioViewModel =
         viewModel(
-            key = "studio-${source.sessionId}-${source.trackId}-$spanish-$pounds",
+            key = "studio-${source.sessionId}-${source.trackId}-$localeTag-$pounds",
             factory =
                 object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                        StudioViewModel(context.applicationContext as Application, source, spanish, pounds) as T
+                        StudioViewModel(context.applicationContext as Application, source, spanish, pounds, localeTag) as T
                 },
         )
     var loaded by remember { mutableStateOf<StudioLoaded?>(null) }
@@ -347,6 +349,9 @@ private fun StudioSheet(
             return@Column
         }
         val layouts = applicableLayouts(current.card)
+        if (current.card.healthSource != null) {
+            Text(resources.getString(R.string.studio_health_notice), Modifier.testTag("studio-health-notice"))
+        }
         val initialIndex = layouts.indexOf(selected.layout).coerceAtLeast(0)
         val pager = rememberPagerState(initialPage = initialIndex, pageCount = { layouts.size })
         val selectedLayout = layouts[pager.currentPage.coerceIn(layouts.indices)]
@@ -688,6 +693,7 @@ private fun StudioSheet(
                             pounds,
                             gallery,
                             fallback,
+                            localeTag,
                         ),
                     )
             } catch (exception: Exception) {

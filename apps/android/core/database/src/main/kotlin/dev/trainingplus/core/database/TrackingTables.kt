@@ -65,6 +65,9 @@ interface TrackingDao {
     @Query("SELECT * FROM custom_workouts ORDER BY id")
     fun customWorkouts(): List<CustomWorkoutRow>
 
+    @Query("SELECT * FROM custom_workouts ORDER BY id")
+    fun observeCustomWorkouts(): Flow<List<CustomWorkoutRow>>
+
     @Query("SELECT * FROM custom_workouts WHERE id = :id")
     fun customWorkout(id: String): CustomWorkoutRow?
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
 import dev.trainingplus.core.designsystem.OpenTrainingTextButton
+import dev.trainingplus.core.domain.ContentLocalization
 import dev.trainingplus.core.domain.FreeformWorkouts
 import dev.trainingplus.core.domain.LocalizedText
 import dev.trainingplus.core.domain.ScoreFormatter
@@ -52,6 +53,7 @@ import dev.trainingplus.core.domain.SearchSort
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.Prescription
 import dev.trainingplus.core.model.RxLoad
+import dev.trainingplus.core.model.isHealthConnect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.NumberFormat
 import java.util.Locale
@@ -72,10 +74,10 @@ fun WorkoutLibraryScreen(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val localizedContext =
-        remember(context, configuration, spanish) {
+        remember(context, configuration, state.preferences.language) {
             context.createConfigurationContext(
                 Configuration(configuration).apply {
-                    setLocale(Locale(if (spanish) "es" else "en"))
+                    setLocale(Locale.forLanguageTag(state.preferences.locale))
                 },
             )
         }
@@ -113,7 +115,7 @@ private fun LibraryContent(
     val workout = state.workouts.firstOrNull { it.id == selected }
     BackHandler(workout != null) { search.select(null) }
     if (workout != null) {
-        LibraryPrescription(workout, state, spanish, pounds, {
+        LibraryPrescription(ContentLocalization.workout(workout, state.preferences.language), state, spanish, pounds, {
             log(workout)
         }, { live(workout) }, { competition(workout) }, share?.let { { it(workout) } }) {
             search.select(null)
@@ -269,7 +271,7 @@ private fun LibraryContent(
         items(results, key = { it.id }) { row ->
             Card(onClick = { search.select(row.id) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(row.name, style = MaterialTheme.typography.titleLarge)
+                    Text(ContentLocalization.workout(row, state.preferences.language).name, style = MaterialTheme.typography.titleLarge)
                     if (row.supportsGps) GpsBadge(spanish)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(
@@ -286,7 +288,9 @@ private fun LibraryContent(
                     }
                     Text(
                         row.blocks.firstOrNull()?.repScheme?.joinToString("-").orEmpty() + " · " +
-                            row.blocks.flatMap { it.items }.map { state.movements[it.movement]?.name(spanish) ?: it.movement }
+                            row.blocks.flatMap { it.items }.map {
+                                state.movements[it.movement]?.name(state.preferences.language) ?: it.movement
+                            }
                                 .distinct().joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
@@ -365,6 +369,7 @@ private fun LibraryPrescription(
     share: (() -> Unit)?,
     back: () -> Unit,
 ) {
+    val language = state.preferences.language
     var female by rememberSaveable(workout.id, state.profile?.rxSex) {
         mutableStateOf(state.profile?.rxSex == dev.trainingplus.core.model.RxSex.FEMALE)
     }
@@ -377,21 +382,31 @@ private fun LibraryPrescription(
             Text(workout.name, style = MaterialTheme.typography.headlineLarge)
             dev.trainingplus.feature.share.ClubBranding(workout.clubProvenance, spanish)
             Text(stringResource(R.string.library_read_only))
-            OpenTrainingOutlinedButton(onClick = log) { Text(wording(spanish, "Log result", "Registrar resultado")) }
+            OpenTrainingOutlinedButton(onClick = log) {
+                Text(appText(language, "Log result", "Registrar resultado", "Registra el resultat", "Registra risultato"))
+            }
             OpenTrainingOutlinedButton(onClick = competition, modifier = Modifier.testTag("library-competition")) {
-                Text(wording(spanish, "Record competition attempt", "Grabar intento de competición"))
+                Text(
+                    appText(
+                        language,
+                        "Record competition attempt",
+                        "Grabar intento de competición",
+                        "Grava un intent de competició",
+                        "Registra tentativo di gara",
+                    ),
+                )
             }
             if (workout.supportsGps) {
                 OpenTrainingOutlinedButton(onClick = live, modifier = Modifier.testTag("library-track-live")) {
                     TrackLiveLabel(spanish)
                 }
             }
-            share?.let {
+            share?.takeUnless { workout.isHealthConnect }?.let {
                 OpenTrainingOutlinedButton(onClick = it, modifier = Modifier.testTag("library-share")) {
-                    Text(wording(spanish, "Share workout", "Compartir entrenamiento"))
+                    Text(appText(language, "Share workout", "Compartir entrenamiento", "Comparteix l'entrenament", "Condividi allenamento"))
                 }
             }
-            workout.description?.let { Text(LocalizedText.pick(it, spanish)) }
+            workout.description?.let { Text(LocalizedText.pick(it, state.preferences.language)) }
             if (FreeformWorkouts.isFreeform(workout)) {
                 FreeformBadge(spanish, dev.trainingplus.core.domain.PersonalBests.isHybridEvent(workout))
             }
@@ -417,12 +432,12 @@ private fun LibraryPrescription(
                     block.restBetweenRoundsSec?.let { Text(stringResource(R.string.library_rest, ScoreRules.clock(it.toLong()))) }
                     block.items.forEach { item ->
                         Text(
-                            state.movements[item.movement]?.name(spanish) ?: item.movement,
+                            state.movements[item.movement]?.name(state.preferences.language) ?: item.movement,
                             style = MaterialTheme.typography.titleMedium,
                         )
                         PrescriptionQuantities(item, female, pounds, spanish)
                     }
-                    block.note?.let { Text(LocalizedText.pick(it, spanish)) }
+                    block.note?.let { Text(LocalizedText.pick(it, state.preferences.language)) }
                 }
             }
         }
@@ -456,5 +471,6 @@ internal fun PrescriptionQuantities(
     item.rxLoadKg?.let { Text(formatLoad(it, female, pounds)) }
     item.relativeLoad?.let { Text(stringResource(R.string.library_bodyweight, number(it.factor))) }
     item.rxBoxCm?.let { Text(stringResource(R.string.library_box, number(if (female) it.female else it.male))) }
-    item.note?.let { Text(LocalizedText.pick(it, spanish)) }
+    val language = currentAppLanguage()
+    item.note?.let { Text(LocalizedText.pick(it, language)) }
 }

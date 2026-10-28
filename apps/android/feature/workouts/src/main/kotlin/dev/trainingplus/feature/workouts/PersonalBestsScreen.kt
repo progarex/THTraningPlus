@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -81,23 +82,12 @@ internal fun PersonalBestsView(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    wording(
-                        spanish,
-                        "Your records from logged results and GPS runs.",
-                        "Tus marcas de resultados registrados y carreras GPS.",
-                    ),
+                    stringResource(R.string.pb_sources),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
                 InfoTip(
-                    wording(
-                        spanish,
-                        "Running bests include the fastest stretch inside longer GPS runs. Lifts use your heaviest single-movement " +
-                            "load. Scanned quick logs are never ranked. Hybrid holds HYROX and any race you add, like DEKA or ATHX.",
-                        "Las marcas de carrera incluyen el tramo más rápido dentro de carreras GPS largas. Los levantamientos usan " +
-                            "tu carga más alta de un solo movimiento. Los registros rápidos escaneados nunca cuentan. Híbrido incluye " +
-                            "HYROX y cualquier carrera que añadas, como DEKA o ATHX.",
-                    ),
+                    stringResource(R.string.pb_explanation),
                 )
             }
         }
@@ -114,7 +104,7 @@ internal fun PersonalBestsView(
                         best?.seconds?.let(ScoreRules::clock),
                         best?.let {
                                 b ->
-                            listOfNotNull(pace(b.seconds, target.metres), date(b.date, spanish), gps(b, spanish)).joinToString(" · ")
+                            listOfNotNull(pace(b.seconds, target.metres), date(b.date, spanish), runningSource(b)).joinToString(" · ")
                         },
                         "pb-run-${target.id}",
                         best?.let(::open),
@@ -126,7 +116,7 @@ internal fun PersonalBestsView(
                     longest?.metres?.let { DistanceFormat.display(it, spanish) },
                     longest?.let {
                             b ->
-                        listOfNotNull(b.seconds?.let(ScoreRules::clock), date(b.date, spanish), gps(b, spanish)).joinToString(" · ")
+                        listOfNotNull(b.seconds?.let(ScoreRules::clock), date(b.date, spanish), runningSource(b)).joinToString(" · ")
                     },
                     "pb-run-longest",
                     longest?.let(::open),
@@ -317,10 +307,12 @@ private fun pace(
     metres: Double,
 ): String? = seconds?.let { "${ScoreRules.clock(Math.round(it * 1000 / metres))}/km" }
 
-private fun gps(
-    best: PersonalBest,
-    spanish: Boolean,
-): String? = if (best.gps) wording(spanish, "GPS", "GPS") else null
+@Composable
+private fun runningSource(best: PersonalBest): String? =
+    listOfNotNull(
+        best.sourceName?.let { stringResource(R.string.pb_health_source, it) } ?: "GPS".takeIf { best.gps },
+        stringResource(R.string.pb_estimated).takeIf { best.estimated },
+    ).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
 private fun attempts(
     best: PersonalBest,

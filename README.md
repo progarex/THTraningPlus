@@ -111,6 +111,13 @@ the entire product acceptance specification has been met.
 
 ### Repository and data boundaries
 
+The local Health Connect and Catalan/Italian workstream is documented in
+[Health Connect and four-language support](docs/milestones/health-connect-localization.md),
+including its on-device data boundary, migration requirements and external
+release gates. Health Connect data remains excluded from data exports and AI
+prompts. Users can explicitly review, save and share summary images or videos
+with available metrics and source attribution; nothing is sent automatically.
+
 | Location | Responsibility |
 | --- | --- |
 | `apps/android` | Kotlin/Compose Android journal, SQLite repository, native file adapters |

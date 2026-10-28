@@ -19,7 +19,7 @@ class LocalDataExporter {
         buildJsonObject {
             put("schemaVersion", JsonPrimitive(1))
             put("profile", profile?.let { LibraryJson.parseToJsonElement(LibraryJson.encodeToString(it)) } ?: JsonNull)
-            put("results", LibraryJson.parseToJsonElement(LibraryJson.encodeToString(results)))
+            put("results", LibraryJson.parseToJsonElement(LibraryJson.encodeToString(results.filterNot { it.isHealthConnect })))
             put(
                 "liveTracks",
                 JsonArray(

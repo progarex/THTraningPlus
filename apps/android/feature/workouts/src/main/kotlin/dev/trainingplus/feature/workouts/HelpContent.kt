@@ -318,10 +318,16 @@ internal fun helpContent(spanish: Boolean): HelpContent {
                 "share",
                 t("Share Studio", "Estudio para compartir"),
                 t(
-                    "Turn any result into an image or video to share.",
-                    "Convierte cualquier resultado en una imagen o vídeo para compartir.",
+                    "Turn results, including Health Connect imports, into images or videos to share.",
+                    "Convierte resultados, incluidas las importaciones de Health Connect, en imágenes o vídeos para compartir.",
                 ),
                 listOf(
+                    t(
+                        "Imported health cards include available metrics and their source. " +
+                            "Review before sharing; nothing is sent automatically.",
+                        "Las tarjetas de salud incluyen las métricas disponibles y su origen. " +
+                            "Revísalas antes de compartir; no se envía nada automáticamente.",
+                    ),
                     t(
                         "Layouts: Score hero, Breakdown, Splits, Route and overlay styles (Minimal or Stats strip).",
                         "Diseños: Marca destacada, Desglose, Parciales, Ruta y superposiciones (Mínima o Franja de datos).",

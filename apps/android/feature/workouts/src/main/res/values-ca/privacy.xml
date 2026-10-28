@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="online_disabled">Les funcions en línia estan desactivades. Configura APP_API_BASE_URL i APP_API_KEY per connectar.</string>
+    <string name="secure_session">La sessió està xifrada en aquest dispositiu. Tanca la sessió per eliminar-la.</string>
+    <string name="export_data">Exporta les meves dades</string>
+    <string name="delete_local">Esborra totes les dades locals</string>
+    <string name="delete_local_confirm">Vols eliminar permanentment el perfil local, els resultats, els esborranys, les fotos escanejades, els entrenaments propis, les metadades de gravació i el GPS? Acaba primer les sessions GPS i gravacions actives. No s’elimina el compte en línia, els vídeos de la galeria ni els fitxers ja exportats.</string>
+    <string name="export_media_note">Les exportacions JSON contenen dades d’entrenament, no fotos ni vídeos. Comparteix els vídeos des de Gravació de competició.</string>
+    <string name="delete_online">Elimina el compte en línia</string>
+    <string name="delete_online_confirm">Vols eliminar permanentment el compte en línia i les afiliacions? No es pot desfer. No s’eliminen els entrenaments locals ni els fitxers exportats.</string>
+    <string name="data_cancel">Cancel·la</string>
+    <string name="export_complete">Dades exportades. Mantén el fitxer privat; conté informació personal.</string>
+    <string name="delete_complete">Dades locals eliminades.</string>
+    <string name="data_failed">No s’ha pogut completar l’acció. Acaba qualsevol sessió GPS activa i torna-ho a provar.</string>
+</resources>

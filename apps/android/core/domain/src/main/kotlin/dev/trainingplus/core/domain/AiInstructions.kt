@@ -1,6 +1,7 @@
 package dev.trainingplus.core.domain
 
 import dev.trainingplus.core.model.LibraryWorkout
+import dev.trainingplus.core.model.isHealthConnect
 
 /** Fills the `assets/ai/instructions.md` template that users paste into any AI chat app. */
 object AiInstructions {
@@ -25,11 +26,12 @@ object AiInstructions {
         val wanted =
             request.replace(Regex("\\s+"), " ").replace("{{", "{ {").trim().take(MAX_REQUEST_CHARS)
                 .ifBlank { REQUEST_PLACEHOLDER }
+        val available = workouts.filterNot { it.isHealthConnect }
         val list =
-            if (includeWorkouts && workouts.isNotEmpty()) {
-                val shown = workouts.sortedBy { it.name.lowercase() }.take(MAX_LISTED_WORKOUTS)
+            if (includeWorkouts && available.isNotEmpty()) {
+                val shown = available.sortedBy { it.name.lowercase() }.take(MAX_LISTED_WORKOUTS)
                 shown.joinToString("\n") { "- ${it.id}: ${it.name}" } +
-                    if (workouts.size > shown.size) "\n- … ${workouts.size - shown.size} more not listed" else ""
+                    if (available.size > shown.size) "\n- … ${available.size - shown.size} more not listed" else ""
             } else {
                 "(none listed — create every workout you reference in this file)"
             }

@@ -8,6 +8,7 @@ plugins {
 android.buildFeatures.buildConfig = true
 
 dependencies {
+    implementation(project(":feature:health"))
     implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))

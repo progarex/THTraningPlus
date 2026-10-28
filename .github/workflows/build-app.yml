@@ -50,10 +50,10 @@ jobs:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Lint, JVM tests, and debug/release builds
         run: ./gradlew lintDebug testDebugUnitTest :core:domain:test :core:domain:jacocoTestCoverageVerification :core:model:test :app:detekt ktlintCheck :app:assembleDebug :app:assembleRelease --no-daemon
-      - name: Require the single committed Room baseline
+      - name: Verify committed Room migration schemas
         run: |
-          test "$(find core/database/schemas -name '*.json' | wc -l)" -eq 1
-          test -f core/database/schemas/dev.trainingplus.core.database.JournalDatabase/10.json
+          test -f core/database/schemas/dev.trainingplus.core.database.JournalDatabase/11.json
+          test -f core/database/schemas/dev.trainingplus.core.database.JournalDatabase/12.json
           git diff --exit-code -- core/database/schemas
           test -z "$(git ls-files --others --exclude-standard core/database/schemas)"
       - uses: actions/upload-artifact@v4.6.2

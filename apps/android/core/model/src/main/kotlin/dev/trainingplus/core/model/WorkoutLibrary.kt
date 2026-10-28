@@ -48,8 +48,18 @@ data class CatalogMovement(
     val nameEs: String,
     val measure: Measure,
     val category: String,
+    val nameCa: String? = null,
+    val nameIt: String? = null,
 ) {
     fun name(spanish: Boolean): String = if (spanish) nameEs else nameEn
+
+    fun name(language: AppLanguage): String =
+        when (language) {
+            AppLanguage.ENGLISH -> nameEn
+            AppLanguage.SPANISH -> nameEs
+            AppLanguage.CATALAN -> nameCa ?: MovementTranslations.name(this, language) ?: nameEn
+            AppLanguage.ITALIAN -> nameIt ?: MovementTranslations.name(this, language) ?: nameEn
+        }
 
     val supportsLoad: Boolean get() = category in setOf("WEIGHTLIFTING", "STRONGMAN")
 }

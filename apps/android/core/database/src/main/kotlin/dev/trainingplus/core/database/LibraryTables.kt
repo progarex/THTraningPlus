@@ -64,4 +64,11 @@ interface LibraryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun upsertWorkouts(rows: List<LibraryWorkoutRow>)
+
+    @Query("UPDATE library_workouts SET searchText = :searchText WHERE id = :id AND payload = :payload")
+    fun updateSearchText(
+        id: String,
+        payload: String,
+        searchText: String,
+    ): Int
 }

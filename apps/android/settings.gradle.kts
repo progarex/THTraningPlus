@@ -41,4 +41,5 @@ include(
     ":feature:community",
     ":feature:competition",
     ":feature:support",
+    ":feature:health",
 )

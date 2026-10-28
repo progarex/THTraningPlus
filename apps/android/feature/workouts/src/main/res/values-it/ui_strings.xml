@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pb_sources">I tuoi record da risultati registrati, corse GPS e attività di corsa importate.</string>
+    <string name="pb_explanation">I record includono il tratto più veloce delle corse GPS lunghe e giri o intervalli di distanza dettagliati del fornitore. I tempi interpolati sono indicati come stime; il ritmo medio dell’intera corsa non genera mai record più brevi. La distanza più lunga usa la corsa completa. I sollevamenti usano il carico massimo di un solo movimento. I registri rapidi scansionati non contano. Ibrido include HYROX e le gare che aggiungi.</string>
+    <string name="pb_estimated">Stimato dagli intervalli del fornitore</string>
+    <string name="pb_health_source">%1$s · Health Connect</string>
+    <string name="app_health">Health Connect</string>
+    <string name="app_on_device">Sul dispositivo</string>
+    <string name="nav_settings">Impostazioni</string>
+    <string name="nav_results">Risultati</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_programs">Programmi</string>
+    <string name="nav_clubs">Club</string>
+    <string name="nav_library">Libreria</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_unit">Unità: %1$s</string>
+    <string name="settings_support">Sostieni lo sviluppatore</string>
+    <string name="settings_account">Account locale</string>
+    <string name="settings_data">Dati e condivisione</string>
+    <string name="settings_help">Aiuto e domande frequenti</string>
+    <string name="settings_privacy">Informativa sulla privacy</string>
+    <string name="help_offline">Tutto ciò che segue funziona su questo telefono senza connessione internet.</string>
+    <string name="help_search">Cerca nell’aiuto</string>
+    <string name="help_clear">Cancella ricerca</string>
+    <string name="help_features">Funzioni</string>
+    <string name="help_questions">Domande frequenti</string>
+    <string name="help_empty">Nessun argomento corrisponde alla ricerca.</string>
+    <string name="help_expanded">Espanso</string>
+    <string name="help_collapsed">Compresso</string>
+</resources>

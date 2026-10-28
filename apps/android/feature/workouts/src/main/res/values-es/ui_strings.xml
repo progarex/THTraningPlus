@@ -1,0 +1,29 @@
+<resources>
+    <string name="pb_sources">Tus marcas de resultados registrados, carreras GPS y actividades de carrera importadas.</string>
+    <string name="pb_explanation">Las marcas incluyen el tramo más rápido de carreras GPS largas y vueltas o intervalos de distancia detallados del proveedor. Los tiempos interpolados se indican como estimaciones; el ritmo medio de toda la carrera nunca genera récords más cortos. La distancia más larga usa la carrera completa. Los levantamientos usan tu mayor carga de un solo movimiento. Los registros rápidos escaneados no cuentan. Híbrido incluye HYROX y las carreras que añadas.</string>
+    <string name="pb_estimated">Estimado a partir de intervalos del proveedor</string>
+    <string name="pb_health_source">%1$s · Health Connect</string>
+    <string name="app_on_device">En el dispositivo</string>
+    <string name="app_health">Health Connect</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_results">Resultados</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_programs">Programas</string>
+    <string name="nav_clubs">Clubes</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_unit">Unidad: %1$s</string>
+    <string name="settings_support">Apoya al desarrollador</string>
+    <string name="settings_account">Cuenta local</string>
+    <string name="settings_data">Datos y compartir</string>
+    <string name="settings_help">Ayuda y preguntas frecuentes</string>
+    <string name="settings_privacy">Política de privacidad</string>
+    <string name="help_offline">Todo lo siguiente funciona en este teléfono sin conexión a internet.</string>
+    <string name="help_search">Buscar en la ayuda</string>
+    <string name="help_clear">Borrar búsqueda</string>
+    <string name="help_features">Funciones</string>
+    <string name="help_questions">Preguntas frecuentes</string>
+    <string name="help_empty">Ningún tema coincide con tu búsqueda.</string>
+    <string name="help_expanded">Desplegado</string>
+    <string name="help_collapsed">Plegado</string>
+</resources>

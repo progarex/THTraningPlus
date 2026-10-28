@@ -45,6 +45,18 @@ OS sticky restart is not a promise after force-stop, reboot or OEM battery kill.
 
 ## External release checklist (not submitted)
 
+Local export demonstrations recorded on 2026-10-27:
+
+- [Data-sync demonstration (Android 14 / API34)](../../assets/store/review-videos/02-data-sync.mp4).
+- [Media-processing demonstration (Android 16 / API36)](../../assets/store/review-videos/03-media-processing.mp4).
+
+Both show user-selected video input, a user-triggered gallery export, continued
+processing after leaving the app, the foreground notification with its cancel
+action, successful gallery-save confirmation, and the Android share sheet.
+The running service types were verified as dataSync (`0x00000001`) on API34 and
+mediaProcessing (`0x00002000`) on API36. These are emulator recordings, not
+physical-device sign-off or evidence of Play Console submission.
+
 - [ ] Play Console location/media-processing declarations and demonstration video.
 - [ ] Data safety answers reconciled with the actual distribution and enabled SDKs.
 - [ ] Privacy text reviewed in English and Spanish.

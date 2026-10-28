@@ -58,6 +58,11 @@ No server verification is used, because tips unlock no content or entitlement.
 
    Set the price once and let Play Console convert it for other countries, or set prices per country. Add a
    *purchase option* (buy) and **activate** each product.
+
+   Product images are in [`assets/store/tip-products/`](../assets/store/tip-products/): `tip_coffee.png` (coffee),
+   `tip_meal.png` (meal), and `tip_generous.png` (heart). Upload the matching image to each product.
+   Each is a text-free, unbranded 1024×1024, 32-bit RGBA PNG under 8 MB.
+
 4. The store listing will show "Contains in-app purchases". In **Data safety**, declare *Financial info › Purchase
    history* as collected by Google Play if required. The app itself doesn't store any payment data.
 

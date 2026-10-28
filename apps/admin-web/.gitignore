@@ -1,8 +1,0 @@
-node_modules/
-dist/
-public/brand/
-public/release.json
-.env
-.env.local
-*.local
-src/generated/*.js

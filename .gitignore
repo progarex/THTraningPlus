@@ -15,7 +15,6 @@ key.properties
 .env
 .env.*
 !.env.example
-android/.gradle/
 **/.gradle/
 **/.kotlin/
 **/build/
@@ -30,9 +29,4 @@ supabase/.temp/
 .toolchain/
 .dart-toolchain-check/
 **/node_modules/
-apps/web/dist/
-apps/web/public/
-apps/web/src/generated/
-apps/web/.artifacts/
-apps/web/test-results/
-apps/web/*.tsbuildinfo
+.wrangler/

@@ -1,0 +1,17 @@
+{
+  "name": "opentrainingplus-repository-tools",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check:repo": "node tools/check-repository.mjs",
+    "check:seed": "node tools/seed/generate-library.mjs --check",
+    "generate:seed": "node tools/seed/generate-library.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "yaml": "2.8.1"
+  }
+}

@@ -1,0 +1,104 @@
+name: Android signed release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-production-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: apps/android
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: production
+    env:
+      ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/android-upload.jks
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+      ANDROID_UPLOAD_CERT_SHA256: ${{ vars.ANDROID_UPLOAD_CERT_SHA256 || 'D7:78:EE:0F:2D:71:93:8E:9B:4F:7B:27:CB:A8:37:6A:77:E4:38:36:32:8E:A0:36:2C:7A:5A:2E:AA:5B:30:D6' }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3.2.2
+      - name: Install release verification tools
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4.4.0
+        with:
+          cache-disabled: true
+      - name: Restore original protected upload key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS ANDROID_UPLOAD_CERT_SHA256; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing production signing configuration: $name"
+              exit 1
+            fi
+          done
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+      - name: Build signed AAB and APK and run release lint
+        run: ./gradlew :app:bundleRelease :app:assembleRelease :app:lintRelease --no-configuration-cache --no-daemon
+      - name: Verify signatures and package version
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          aab=app/build/outputs/bundle/release/app-release.aab
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -s "$aab"
+          test -s "$apk"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          test -x "$tools/apksigner"
+          test -x "$tools/aapt2"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
+          jarsigner -verify "$aab" > "$RUNNER_TEMP/aab-signature.txt" 2>&1
+          grep -q '^jar verified\.' "$RUNNER_TEMP/aab-signature.txt"
+          expected=$(printf '%s' "$ANDROID_UPLOAD_CERT_SHA256" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')
+          [[ "$expected" =~ ^[0-9A-F]{64}$ ]]
+          apk_cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signature.txt" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')
+          aab_cert=$(keytool -printcert -jarfile "$aab" | sed -n 's/.*SHA256: //p' | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')
+          if [ "$apk_cert" != "$expected" ] || [ "$aab_cert" != "$expected" ]; then
+            echo "::error::APK/AAB signer does not match the original upload certificate"
+            exit 1
+          fi
+          package=$("$tools/aapt2" dump badging "$apk" | sed -n '1p')
+          app_id=$(printf '%s' "$package" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          code=$(printf '%s' "$package" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+          version=$(printf '%s' "$package" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          test "$app_id" = dev.trainingplus.journal
+          [[ "$code" =~ ^[0-9]+$ ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          out="$RUNNER_TEMP/verified-android-release"
+          mkdir -p "$out"
+          cp "$aab" "$out/OpenTrainingPlus-$version-$code-signed.aab"
+          cp "$apk" "$out/OpenTrainingPlus-$version-$code-signed.apk"
+          cp app/build/outputs/mapping/release/mapping.txt "$out/mapping.txt"
+          cp "$RUNNER_TEMP/apk-signature.txt" "$RUNNER_TEMP/aab-signature.txt" "$out/"
+          printf 'package=%s\nversionName=%s\nversionCode=%s\nuploadCertificateSHA256=%s\ncommit=%s\n' "$app_id" "$version" "$code" "$expected" "$GITHUB_SHA" > "$out/release.txt"
+          (cd "$out" && sha256sum ./*.aab ./*.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: verified-android-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-android-release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove temporary upload keystore
+        if: always()
+        run: rm -f -- "$ANDROID_KEYSTORE_FILE"

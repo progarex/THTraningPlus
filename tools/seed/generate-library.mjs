@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 import path from 'node:path';
+import Ajv from 'ajv';
 
 // Fixed provenance date keeps regeneration byte-for-byte deterministic.
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -115,9 +115,7 @@ workouts.push({
 const library = { schemaVersion: 1, units: { load: 'kg', distance: 'm', duration: 's', box: 'cm' },
   notes: 'Original library, generated 2026-10-23. No third-party benchmark names. English names and bilingual descriptions; localized movement names are retained. Scale prescriptions to ability.',
   scoreTypes, movements, workouts };
-const require = createRequire(path.join(root, 'apps/admin-web/package.json'));
-const Ajv = require('ajv');
-const validate = new Ajv({ allErrors: true }).compile(read('contracts/workout.schema.json'));
+const validate = new Ajv({ allErrors: true }).compile(read('tools/seed/workout.schema.json'));
 for (const workout of workouts) {
   if (!validate(workout)) throw new Error(`${workout.id}: ${JSON.stringify(validate.errors)}`);
 }

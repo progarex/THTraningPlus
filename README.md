@@ -12,6 +12,11 @@ for the default app.
 - [Recreate the Android app](docs/prompts/RECREATE-ANDROID.md).
 - [Recreate the static website](docs/prompts/RECREATE-WEBSITE.md).
 - [Rebuild the retired online platform](docs/prompts/RECREATE-ONLINE-PLATFORM.md).
+- [Android video-analysis agent skills](.github/skills/README.md): selected
+  official Android guidance and project-specific MediaPipe biomechanics rules.
+- [Biomechanics, velocity/power and RM feature plan](docs/PLAN-BIOMECANICA-VELOCIDAD-RM.md):
+  researched proposal for three self-contained, local-only features, packaged
+  models and validation gates; existing integrations unchanged (Spanish; planned).
 - [Milestones and remaining work](docs/MILESTONES.md).
 - [Release notes](docs/releases/).
 - [Cleanup decisions and scope](docs/REPOSITORY-CLEANUP-PLAN.md).

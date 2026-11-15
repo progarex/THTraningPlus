@@ -3,6 +3,7 @@ package dev.trainingplus.feature.workouts
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.WorkManager
 import dev.trainingplus.core.database.AppSettingsRow
 import dev.trainingplus.core.database.BundledLibrary
 import dev.trainingplus.core.database.CustomWorkoutRow
@@ -46,7 +47,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /** Bump when the bundled programs in assets/programs change so they are re-seeded. */
-internal const val PROGRAMS_VERSION = 2
+internal const val PROGRAMS_VERSION = 4
 
 data class LibraryState(
     val loading: Boolean = true,
@@ -136,6 +137,13 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 dev.trainingplus.feature.health.HealthConnectManager.resetLocalData(getApplication())
                 CompetitionAttemptStore(getApplication()).use { it.clearLocalMetadata() }
                 WorkoutScanViewModel.deleteTemporaryData(getApplication())
+                cancelRetiredVideoJobs()
+                val retiredVideos = java.io.File(getApplication<Application>().noBackupFilesDir, "video-analysis")
+                check(!retiredVideos.exists() || retiredVideos.deleteRecursively()) {
+                    "Could not delete retired video analysis data."
+                }
+                clearRmData(getApplication())
+                TrainingToolsRepository(getApplication<Application>().noBackupFilesDir).clear()
                 database.clearAllTables()
                 java.io.File(getApplication<Application>().cacheDir, "share").deleteRecursively()
                 getApplication<Application>().getSharedPreferences("public-clubs-v1", android.content.Context.MODE_PRIVATE)
@@ -153,6 +161,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 try {
                     val loaded =
                         withContext(Dispatchers.IO) {
+                            cancelRetiredVideoJobs()
                             val preferences = database.settings().read()?.let(AppPreferences::decode) ?: AppPreferences()
                             BundledLibrary.importOnce(database) {
                                 getApplication<Application>().assets.open("opentraining_workout_library.json")
@@ -160,11 +169,19 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                             }
                             BundledLibrary.importExpansion(database)
                             val assets = getApplication<Application>().assets
-                            ExchangeStore.seedPrograms(database, PROGRAMS_VERSION, {
-                                assets.list("programs").orEmpty().filter { it.endsWith(".json") }.sorted().map { file ->
-                                    assets.open("programs/$file").bufferedReader(Charsets.UTF_8).use { it.readText() }
-                                }
-                            })
+                            ExchangeStore.seedPrograms(
+                                database,
+                                PROGRAMS_VERSION,
+                                {
+                                    assets.list("programs").orEmpty().filter { it.endsWith(".json") }.sorted().map { file ->
+                                        assets.open("programs/$file").bufferedReader(Charsets.UTF_8).use { it.readText() }
+                                    }
+                                },
+                                additionalPrograms =
+                                    dev.trainingplus.core.domain.RoutineCatalog.programs(
+                                        dev.trainingplus.core.model.AppLanguage.ENGLISH,
+                                    ),
+                            )
                             val library = BundledLibrary.read(database)
                             SessionIndex.rebuild(database)
                             val custom =
@@ -230,6 +247,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
+    }
+
+    private fun cancelRetiredVideoJobs() {
+        WorkManager.getInstance(getApplication()).cancelAllWorkByTag("private-video-analysis").result.get()
     }
 
     fun saveProfile(profile: LocalProfile) {

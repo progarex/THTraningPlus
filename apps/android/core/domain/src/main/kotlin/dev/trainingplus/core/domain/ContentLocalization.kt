@@ -74,6 +74,14 @@ object ContentLocalization {
         language: AppLanguage,
     ): Program {
         if (program.source != ProgramSource.BUILT_IN) return program
+        val routineOriginal = RoutineCatalog.programs(AppLanguage.ENGLISH).firstOrNull { it.id == program.id }
+        if (routineOriginal != null) {
+            val translated = RoutineCatalog.programs(language).first { it.id == program.id }
+            return program.copy(
+                name = if (program.name == routineOriginal.name) translated.name else program.name,
+                description = if (program.description == routineOriginal.description) translated.description else program.description,
+            )
+        }
         val source = originals.programs[program.id] ?: return program
 
         fun text(
@@ -120,7 +128,7 @@ object ContentLocalization {
         value: String,
         language: AppLanguage,
     ): String =
-        when (language) {
+        RoutineCatalog.translate(value, language) ?: when (language) {
             AppLanguage.ENGLISH -> LocalizedText.pick(value, false)
             AppLanguage.SPANISH -> LocalizedText.pick(value, true)
             else -> BuiltInText.translate(LocalizedText.pick(value, false), language) ?: value
@@ -169,6 +177,7 @@ internal object BuiltInText {
         language: AppLanguage,
         cache: MutableMap<String, String?>,
     ): String? {
+        RoutineCatalog.translate(source, language)?.let { return it }
         val italian = language == AppLanguage.ITALIAN
         phrases[source]?.let { return if (italian) it.second else it.first }
         templates.forEach { (pattern, ca, it) ->

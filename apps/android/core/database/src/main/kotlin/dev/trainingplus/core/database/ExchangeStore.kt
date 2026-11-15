@@ -190,6 +190,7 @@ object ExchangeStore {
         version: Int,
         files: () -> List<String>,
         now: Long = System.currentTimeMillis(),
+        additionalPrograms: List<dev.trainingplus.core.model.Program> = emptyList(),
     ): Boolean {
         val library = database.library()
         if ((library.markerVersion(PROGRAMS_MARKER) ?: 0) >= version) return false
@@ -223,6 +224,11 @@ object ExchangeStore {
                         )
                     database.writeProgram(program.copy(createdAt = existing?.createdAt ?: now))
                 }
+            }
+            additionalPrograms.forEach { program ->
+                check(program.sessions.all { it.workoutId in known }) { "Routine program has an unavailable workout." }
+                val existing = database.programs().program(program.id)
+                database.writeProgram(program.copy(createdAt = existing?.createdAt ?: now, updatedAt = now))
             }
             library.markVersion(LibraryMetadataRow(PROGRAMS_MARKER, version))
         }

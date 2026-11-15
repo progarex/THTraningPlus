@@ -4,14 +4,14 @@
 
 OpenTraining+ is a native Android, offline-first personal training journal.
 Package ID: `dev.trainingplus.journal`; activity: `dev.trainingplus.MainActivity`.
-The last prepared signed release is **1.2.0, version code 4**.
+The last prepared signed release is **1.3.0, version code 5**.
 Minimum Android is 8.0/API 26; target and compile SDK are 36. Health Connect
 requires Android 9/API 28 or later and an available provider; competition
 recording requires Android 10/API 29 or later.
 
-This repository cleanup does not modify anything inside `apps/android`, change
-its version, build it or publish it. The external club SPA/API/backend projects
-are removed. Native club/account code, build flags and historical club metadata
+The earlier repository cleanup removed the external club SPA/API/backend
+projects without publishing an Android release. Native club/account code,
+build flags and historical club metadata
 remain unchanged, disabled by default. Existing native module READMEs describe
 those implementation details, not a currently available hosted club service.
 Never enable that integration without rebuilding an authorized server first.
@@ -125,6 +125,183 @@ linking an athlete-entered result; recording time never manufactures a score.
 Published gallery MP4s are not removed when local attempt metadata is deleted.
 Camera/microphone permissions are contextual; denied audio is not silently
 substituted with success-shaped silent recording.
+
+### More tools: local training tools
+
+Home's **More tools** panel includes routine suggestions, RM, strength sets,
+weekly goals, weight/measurements and equipment profiles alongside the timer,
+scanner and competition recording. They open separate local screens and return to Home.
+The new screens and help have English, Spanish, Catalan and Italian resources.
+These source changes do not constitute a newly published release.
+
+**Routine suggestion**
+
+Answer one question at a time: Cardio, Strength or Mixed; upper/lower/full body
+for strength or mixed; indoors/outdoors; available equipment; 15–60 minutes
+including preparation/rests; then effort. Bicycles remain available outdoors.
+Outdoor strength uses calisthenics, optionally a pull-up bar; indoor strength
+offers bodyweight, dumbbells or the explicitly listed gym machines.
+Avoiding jumps/running is enabled initially; this is not an injury adaptation.
+
+The local engine offers two generated options and adds the fully described
+catalog sessions that match your answers. Cardio is no longer a generic
+"keep moving" block. By effort it builds:
+
+- **Easy:** steady aerobic running (or the chosen machine) and **fartlek**
+  with short, free surges.
+- **Moderate:** **threshold** blocks of several minutes at "comfortably hard"
+  and a fartlek with longer surges.
+- **Challenging:** **intervals** with defined work and recovery times, rounds
+  scaled to the duration, always with warm-up and cool-down.
+
+Cardio is guided by RPE (1–10) and the talk test, not by invented paces or heart
+rates. Strength lifts for barbell work (back squat, bench press, deadlift, strict
+press) are prescribed as **sets × reps @ % of your 1RM** (for example 5 × 5 @ 75 %);
+everything else uses **RPE** with the rest time shown. Enter your 1RM once in
+the results screen (or reuse the RM calculator) and the screen shows the weight
+for each percentage, rounded to 2.5 kg steps. Without a 1RM nothing is converted
+to kilos. Strength results keep the actual-sets logger, so you record what you
+really lifted.
+
+There is no remote AI, login, GPS permission or use of health/analysis/RM data.
+Back and rotation preserve the transient answers. A detail explains the exact
+minute-by-minute work/rest budget; doing more preparation or resting longer
+extends the planned duration. No maximal loads are prescribed.
+
+**Save to my library** stores only the selected generated routine and prevents
+duplicate saves. Existing catalog sessions are already saved. **Log a result**
+opens the existing form; canceling returns to the suggestion and does not
+create a completed workout.
+
+The additive catalog includes **36 original routines (`rs2-`) and six four-week plans**
+with three sessions per week and intervening rest days: running intervals,
+fartlek, threshold and steady sessions for cardio, and %1RM or RPE strength.
+The earlier generic `rs-` routines stay in the database but are hidden.
+Plans remain explicitly
+not professionally reviewed; they are general practice examples, not personalized
+programming or a guarantee of meeting weekly activity recommendations.
+
+Exercise equipment metadata uses stable IDs and includes ancillary supports,
+not only weights: benches, racks, bars, rings, platforms, walls and other
+requirements. **521 of 522 bundled movements** have complete declared
+requirements; assisted one-arm pull-ups remain explicitly partial because the
+assistance method is unspecified. Unknown/custom/freeform requirements never
+mean “no equipment.” Library filters distinguish these cases and the workout
+detail shows the aggregate requirements of every block, warm-up included.
+Material filters mean “requires this material,” not “requires only this material.”
+Movement names, instructions and new plans have EN/ES/CA/IT display text.
+
+See the [researched design and acceptance evidence](PLAN-SUGERENCIA-RUTINA.md).
+
+**Strength sets**
+
+Choose up to eight movements, then confirm external load and actual repetitions
+for each set. Load includes the bar or both dumbbells; zero means no external
+load, not zero body mass. RIR 0–10 and warm-up classification are optional.
+Copying previous values never confirms them. Edited sets become pending again;
+confirm or skip every set before saving, with at least one completed set per
+exercise. Add/remove sets within the 1–20 range. The rest countdown uses the
+existing timer engine in this process; it is not a guaranteed background alarm.
+
+Results and drafts use the existing journal. The tool shows recent per-movement
+sets/reps and external load × reps, excluding warm-ups. This is not mechanical
+work, muscle stimulus or a fatigue score. No automatic progression is prescribed.
+These variable-repetition blocks do not use legacy maximum-load PR ranking.
+Older load-only records never acquire inferred performed reps.
+
+Native JSON includes the confirmed sets; CSV and sharing display their actual
+repetitions. Exchange files containing actual-set workouts/results use schema 2,
+so older schema-1 apps reject them rather than silently discarding this information.
+Ordinary exchange exports remain schema 1; the updated reader accepts both.
+
+**Weekly goals**
+
+Pick the **training days per week (1–7)** and the **active minutes per training
+day (5–300)**; the screen shows the weekly total (days × minutes). The goal
+applies to the current Monday–Sunday week. The last four weeks, each with its own
+stored target, are folded at the bottom of the screen, after the long-term goals,
+behind **View previous weeks** (**Hide previous weeks** collapses them again). Only saved results and
+finished GPS activities count; a linked result/track counts once and multiple
+sessions on the same date count as one active day. Unknown durations remain
+explicitly incomplete; drafts, suggested routines and future dates do not count.
+Goals saved earlier with a plain weekly total of minutes keep working.
+
+While a goal exists, **Home shows a notice under the greeting** with the days
+and minutes done, whether you are on track, behind or have already met it, and
+how many days are left. Tapping it opens the goal. The notice is only visible
+inside the app. Rest days do not trigger punitive daily-streak messages. No new
+notification permission, scheduled reminders or online challenges are introduced.
+
+**Long-term goals**
+
+On the same screen, pick one lift (back squat, bench press, deadlift, strict
+press…) with a target weight, such as 150 kg, or a running distance, such as
+20 km. Progress is the heaviest load you confirmed in a saved result or the
+longest finished GPS run, shown as a bar with the percentage; reaching the target
+marks it achieved. Reps and time targets are not included. Units follow the kg/lb
+and km/mi preference. Goals can be removed at any time.
+
+**Weight and measurements**
+
+Date plus weight and/or waist; save replaces the entry for that date. Entries can
+be edited or deleted. Weight follows kg/lb preference; waist is explicitly cm.
+A dated point chart and weekly averages use recorded samples only, with sample
+counts; missing days are not interpolated. No automatic body-fat or health
+judgement, calorie adjustment, profile changes or rewriting historical snapshots.
+
+**My equipment**
+
+Save home/gym/outdoor inventories and activate one. Benches, racks and supports
+are requirements too. Machine/cable inventories require marking the specific
+available movements, not assuming every machine exists. Routine suggestions
+reuse the profile, skip place/equipment questions and verify the whole routine,
+including warm-ups. No complete match produces an explicit explanation.
+
+Select a workout to inspect incompatible movements. A small explicit set of
+strength-pattern groups offers equipment-compatible alternatives; it is not an
+injury, mobility or difficulty assessment. Confirming creates a new custom
+workout without the original benchmark identity or replacement's prescribed
+load. Review other incompatibilities and adjust reps/load/technique with a coach.
+The original and its records stay unchanged. Unsupported substitutions remain
+unavailable rather than being guessed from names or muscles.
+
+Goals, body entries and equipment profiles use a versioned private atomic file
+under Android's no-backup directory. Their explicit JSON export asks for consent
+and does not include them in workout images, AI or Health Connect. The export
+is not currently an in-app restore format. Global local-data deletion removes
+this file too and invalidates pending stale writes. Corrupt data is reported,
+not silently replaced with an empty diary.
+
+See the [six-pillar audit, revised plan and test evidence](PLAN-NUEVAS-HERRAMIENTAS.md).
+This is a personal journal/complement to coaching, not a multi-client management
+platform or a clinically validated prescription engine.
+
+**RM calculator**
+
+1. Choose the movement and either a known 1RM or maximum completed repetitions
+   with a load. Enter total load, including the bar; enter 2–10 repetitions only
+   for a completed set. Planned repetitions are not performed repetitions.
+2. Tap **Calculate**. No dates, checkboxes, formula, plate or target settings
+   are needed. New calculations use Epley and kg. Known 1RM remains exact.
+3. Read both two-column tables: **10RM down to 1RM**, then **50% through 100%**
+   in 5% steps. These are estimated loads, not a plate-loading plan or a
+   recommendation to attempt a maximum. Olympic rep estimates remain unvalidated.
+4. Help and private history expand on request. Saved entries retain their
+   formula, unit and source; reusing one requires pressing Calculate again.
+
+**Retired video analysis**
+
+Biomechanics and bar velocity/power video analysis were removed on
+15 November 2026. Their screens, navigation, engines, model assets and
+MediaPipe/OpenCV dependencies are no longer shipped. Competition recording,
+workout scanning, sharing, GPS and other existing camera/media features remain.
+
+Pending jobs from older installations are canceled when the app loads.
+Old private analysis files are not automatically erased on upgrade;
+the explicit global local-data deletion action removes that retired private
+directory without touching the original gallery videos. RM's private history
+also remains excluded from diary exports, sharing and AI tools.
+The [former feature plan](PLAN-BIOMECANICA-VELOCIDAD-RM.md) is historical only.
 
 ### Workout insights and appearance
 
@@ -371,9 +548,11 @@ JDK `jarsigner -verify` and `keytool -printcert -jarfile`. Android upload
 certificates normally are self-signed; do not confuse that trust warning with
 an invalid archive signature. Keep the R8 mapping, embedded in the bundle.
 
-The prepared 1.2.0 files remain under the existing Android build outputs:
-`bundle/release/OpenTrainingPlus-1.2.0-4-signed.aab` and
-`apk/release/OpenTrainingPlus-1.2.0-4-signed.apk`.
+The prepared 1.3.0 files are under the existing Android build outputs:
+`bundle/release/OpenTrainingPlus-1.3.0-5-signed.aab` and
+`apk/release/OpenTrainingPlus-1.3.0-5-signed.apk`; the 1.1.0 and 1.2.0 bundles
+remain beside the new AAB. Their checksums are in
+[release-notes-1.3.0.md](releases/release-notes-1.3.0.md).
 Do not run `clean` to perform a documentation cleanup or delete these files.
 
 ## 10. Website operations

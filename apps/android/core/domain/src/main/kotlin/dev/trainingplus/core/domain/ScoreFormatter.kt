@@ -9,6 +9,28 @@ import dev.trainingplus.core.model.WorkoutFormat
 
 /** The same score text for history, previews and exported cards. */
 object ScoreFormatter {
+    fun performedSet(
+        set: dev.trainingplus.core.model.PerformedStrengthSet,
+        pounds: Boolean,
+        language: AppLanguage,
+    ): String {
+        val words =
+            when (language) {
+                AppLanguage.ENGLISH -> "Skipped" to "warm-up"
+                AppLanguage.SPANISH -> "Omitida" to "calentamiento"
+                AppLanguage.CATALAN -> "Omesa" to "escalfament"
+                AppLanguage.ITALIAN -> "Saltata" to "riscaldamento"
+            }
+        val value =
+            if (set.status == dev.trainingplus.core.model.StrengthSetStatus.SKIPPED) {
+                words.first
+            } else {
+                "${score(PerformedScore.Load(requireNotNull(set.loadKg)), pounds, language)} × ${set.reps}" +
+                    (set.rir?.let { " · RIR $it" } ?: "")
+            }
+        return value + if (set.warmUp) " (${words.second})" else ""
+    }
+
     fun score(
         score: PerformedScore,
         pounds: Boolean = false,
@@ -79,13 +101,32 @@ object ScoreFormatter {
         pounds: Boolean = false,
         language: AppLanguage,
     ): List<String> =
-        result.blocks.mapIndexed { index, resultBlock -> block(result.workout.blocks[index], resultBlock.score, pounds, language) }
+        result.blocks.mapIndexed { index, resultBlock ->
+            if (resultBlock.performedSets.isNotEmpty()) {
+                resultBlock.performedSets.mapIndexed { setIndex, set ->
+                    "${setIndex + 1}: ${performedSet(set, pounds, language)}"
+                }.joinToString("; ")
+            } else {
+                block(result.workout.blocks[index], resultBlock.score, pounds, language)
+            }
+        }
 
     fun session(
         result: TrainingResult,
         pounds: Boolean = false,
         language: AppLanguage,
     ): String {
+        if (result.blocks.all { it.performedSets.isNotEmpty() }) {
+            val sets = result.blocks.flatMap { StrengthSets.work(it.performedSets) }
+            val label =
+                when (language) {
+                    AppLanguage.ENGLISH -> "work sets"
+                    AppLanguage.SPANISH -> "series de trabajo"
+                    AppLanguage.CATALAN -> "sèries de treball"
+                    AppLanguage.ITALIAN -> "serie di lavoro"
+                }
+            return "${sets.size} $label · ${sets.sumOf { requireNotNull(it.reps) }} reps"
+        }
         if (result.blocks.size > 1 && result.workout.blocks.size == result.blocks.size &&
             result.workout.blocks.all { it.format == WorkoutFormat.STRENGTH && it.effectiveScoreType == ScoreType.LOAD } &&
             result.blocks.all { it.score is PerformedScore.Load }
@@ -144,16 +185,16 @@ object ScoreFormatter {
         result: TrainingResult,
         pounds: Boolean = false,
         spanish: Boolean = false,
-    ): List<String> =
-        result.blocks.mapIndexed { index, resultBlock ->
-            block(result.workout.blocks[index], resultBlock.score, pounds, spanish)
-        }
+    ): List<String> = blocks(result, pounds, if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH)
 
     fun session(
         result: TrainingResult,
         pounds: Boolean = false,
         spanish: Boolean = false,
     ): String {
+        if (result.blocks.all { it.performedSets.isNotEmpty() }) {
+            return session(result, pounds, if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH)
+        }
         if (result.blocks.size > 1 &&
             result.workout.blocks.size == result.blocks.size &&
             result.workout.blocks.all { it.format == WorkoutFormat.STRENGTH && it.effectiveScoreType == ScoreType.LOAD } &&

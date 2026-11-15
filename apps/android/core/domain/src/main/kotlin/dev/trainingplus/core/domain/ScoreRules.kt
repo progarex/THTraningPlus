@@ -90,7 +90,14 @@ object ScoreRules {
                 ScoreType.ROUNDS_REPS -> PerformedScore.RoundsReps(count(draft.primary), count(draft.secondary))
                 ScoreType.ROUNDS, ScoreType.REPS, ScoreType.CALORIES -> PerformedScore.Count(count(draft.primary))
                 ScoreType.LOAD -> PerformedScore.Load(quantity(draft.primary) * kg)
-                ScoreType.LOAD_SETS -> PerformedScore.LoadSets(draft.rows.map { quantity(it) * kg })
+                ScoreType.LOAD_SETS ->
+                    PerformedScore.LoadSets(
+                        if (block.recordActualSets) {
+                            StrengthSets.loads(StrengthSets.parse(draft.sets, pounds))
+                        } else {
+                            draft.rows.map { quantity(it) * kg }
+                        },
+                    )
                 ScoreType.DISTANCE -> PerformedScore.Distance(quantity(draft.primary) * metresPerUnit(draft.distanceUnit))
                 ScoreType.DISTANCE_TIME ->
                     PerformedScore.DistanceTime(quantity(draft.primary) * metresPerUnit(draft.distanceUnit), time(draft.secondary))
@@ -150,7 +157,11 @@ object ScoreRules {
             is PerformedScore.LoadSets -> {
                 require(type == ScoreType.LOAD_SETS)
                 validateRows(block, score.kg)
-                score.kg.forEach(::positive)
+                if (block.recordActualSets) {
+                    score.kg.forEach { require(it.isFinite() && it in 0.0..2000.0) }
+                } else {
+                    score.kg.forEach(::positive)
+                }
             }
             is PerformedScore.Distance -> {
                 require(type == ScoreType.DISTANCE)
@@ -183,7 +194,9 @@ object ScoreRules {
         rows: List<*>,
     ) {
         require(rows.size in 1..1000) { "Enter at least one completed set or round." }
-        require(rowCount(block)?.let { rows.size == it } != false) { "Enter every prescribed set or round." }
+        require(rowCount(block)?.let { if (block.recordActualSets) rows.size <= it else rows.size == it } != false) {
+            "Enter every prescribed set or round."
+        }
     }
 
     fun validate(
@@ -208,13 +221,29 @@ object ScoreRules {
             require(block.modifications.length <= 2000)
             require(block.division == Division.RX || block.modifications.isNotBlank())
             validate(result.workout.blocks[index], block.score)
+            val prescription = result.workout.blocks[index]
+            WorkoutSchemes.validate(prescription)
+            if (prescription.recordActualSets) {
+                StrengthSets.validate(block.performedSets)
+                require(block.performedSets.size == prescription.rounds)
+                require((block.score as? PerformedScore.LoadSets)?.kg == StrengthSets.loads(block.performedSets)) {
+                    "Loads must match confirmed sets."
+                }
+            } else {
+                require(block.performedSets.isEmpty()) { "Unexpected performed sets." }
+            }
         }
     }
 
     fun blocks(draft: LogDraft): List<BlockResult> {
         require(draft.blocks.size == draft.workout.blocks.size)
         return draft.blocks.mapIndexed { index, raw ->
-            BlockResult(parse(draft.workout.blocks[index], raw, draft.pounds), raw.division, raw.modifications.trim())
+            BlockResult(
+                parse(draft.workout.blocks[index], raw, draft.pounds),
+                raw.division,
+                raw.modifications.trim(),
+                if (draft.workout.blocks[index].recordActualSets) StrengthSets.parse(raw.sets, draft.pounds) else emptyList(),
+            )
         }
     }
 
@@ -234,7 +263,7 @@ object ScoreRules {
     }
 
     fun isRanked(block: WorkoutBlock): Boolean =
-        !block.freeform && block.effectiveScoreType != ScoreType.COMPLETION &&
+        !block.freeform && !block.recordActualSets && block.effectiveScoreType != ScoreType.COMPLETION &&
             (
                 block.effectiveScoreType != ScoreType.DISTANCE_TIME ||
                     (

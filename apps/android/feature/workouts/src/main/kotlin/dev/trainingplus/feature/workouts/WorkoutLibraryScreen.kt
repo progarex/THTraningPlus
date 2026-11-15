@@ -163,10 +163,22 @@ private fun LibraryContent(
                 }
 
                 Text(stringResource(R.string.search_equipment))
-                FilterChip(ui.filters.equipment != null, {
-                    search.filter("equipment", if (ui.filters.equipment == null) "UNKNOWN" else null)
-                }, label = { Text(stringResource(R.string.search_unknown_equipment)) })
-                Text(stringResource(R.string.search_equipment_note), style = MaterialTheme.typography.bodySmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("NONE", "DUMBBELL", "BARBELL", "MACHINE", "CABLE", "UNKNOWN").forEach { equipment ->
+                        val label =
+                            when (equipment) {
+                                "NONE" -> stringResource(R.string.routine_none)
+                                "UNKNOWN" -> stringResource(R.string.search_unknown_equipment)
+                                else -> dev.trainingplus.core.domain.TrainingEquipment.valueOf(equipment).label(state.preferences.language)
+                            }
+                        FilterChip(
+                            ui.filters.equipment == equipment,
+                            { search.filter("equipment", if (ui.filters.equipment == equipment) null else equipment) },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+                Text(stringResource(R.string.routine_equipment_filter_help), style = MaterialTheme.typography.bodySmall)
                 FilterChip(
                     ui.filters.logged,
                     { search.logged(!ui.filters.logged) },
@@ -407,6 +419,7 @@ private fun LibraryPrescription(
                 }
             }
             workout.description?.let { Text(LocalizedText.pick(it, state.preferences.language)) }
+            EquipmentFacts(workout)
             if (FreeformWorkouts.isFreeform(workout)) {
                 FreeformBadge(spanish, dev.trainingplus.core.domain.PersonalBests.isHybridEvent(workout))
             }

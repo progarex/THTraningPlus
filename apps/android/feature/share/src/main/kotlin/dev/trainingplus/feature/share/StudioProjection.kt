@@ -63,10 +63,12 @@ internal fun loadStudio(
                     CardStat(resources.getString(R.string.studio_pace), if (moving == null) pace else "$pace /km"),
                 )
             } else {
-                listOf(
+                listOfNotNull(
                     CardStat(resources.getString(R.string.studio_score), ScoreFormatter.session(requireNotNull(result), pounds, language)),
                     CardStat(resources.getString(R.string.studio_blocks), result.blocks.size.toString()),
-                    CardStat(resources.getString(R.string.studio_division), division(result, resources.getString(R.string.studio_scaled))),
+                    division(result, resources.getString(R.string.studio_scaled)).takeIf { it.isNotEmpty() }?.let {
+                        CardStat(resources.getString(R.string.studio_division), it)
+                    },
                 )
             }
         val prBlocks =
@@ -89,6 +91,15 @@ internal fun loadStudio(
                 val formatted = ScoreFormatter.blocks(it, pounds, language)
                 it.blocks.flatMapIndexed { index, performed ->
                     val block = requireNotNull(displayWorkout).blocks[index]
+                    if (performed.performedSets.isNotEmpty()) {
+                        return@flatMapIndexed performed.performedSets.mapIndexed { setIndex, set ->
+                            CardRow(
+                                "${block.label ?: (index + 1).toString()} #${setIndex + 1}",
+                                ScoreFormatter.performedSet(set, pounds, language),
+                                resources.getString(R.string.studio_actual),
+                            )
+                        }
+                    }
                     listOf(
                         CardRow(
                             block.label ?: resources.getString(R.string.share_result_block, index + 1),
@@ -179,17 +190,21 @@ internal fun recordedTrackDate(
     zoneId: String?,
 ): String = Instant.ofEpochMilli(startedAt).atZone(ZoneId.of(zoneId ?: "UTC")).toLocalDate().toString()
 
-private fun division(
+internal fun division(
     result: TrainingResult,
     scaledLabel: String,
 ): String =
-    result.blocks.map {
-        when (it.division.name) {
-            "RX_PLUS" -> "Rx+"
-            "SCALED" -> scaledLabel
-            else -> "Rx"
-        }
-    }.distinct().joinToString(" · ")
+    if (!dev.trainingplus.core.domain.WorkoutPresentation.usesRx(result.workout)) {
+        ""
+    } else {
+        result.blocks.map {
+            when (it.division.name) {
+                "RX_PLUS" -> "Rx+"
+                "SCALED" -> scaledLabel
+                else -> "Rx"
+            }
+        }.distinct().joinToString(" · ")
+    }
 
 /** Complete kilometres in supplied recorded segments; never interpolate across pauses or gaps. */
 fun measuredKilometreSplits(route: List<List<RoutePoint>>): List<CardSplit> {

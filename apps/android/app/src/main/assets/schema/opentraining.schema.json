@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentraining.app/schema/opentraining.schema.json",
   "title": "OpenTraining+ exchange file",
-  "description": "Schema version 1 of the OpenTraining+ exchange envelope (.otjson). Used for backups, sharing, built-in programs and AI-generated content. The app also accepts a bare {\"contents\": ...}, {\"workouts\": [...]}, or a single workout or program object, and extracts the first JSON object from surrounding text. Text longer than the documented limits is truncated and control characters are removed on import.",
+  "description": "Schema versions 1 and 2 of the OpenTraining+ exchange envelope (.otjson); version 2 preserves confirmed strength sets. Used for backups, sharing, built-in programs and AI-generated content. The app also accepts a bare {\"contents\": ...}, {\"workouts\": [...]}, or a single workout or program object, and extracts the first JSON object from surrounding text. Text longer than the documented limits is truncated and control characters are removed on import.",
   "type": "object",
   "required": ["format", "contents"],
   "properties": {
     "format": { "const": "opentraining" },
-    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 1, "default": 1 },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 2, "default": 1, "description": "Use 2 when workouts or results contain recordActualSets/performedSets; earlier apps must reject these instead of losing performed repetitions." },
     "exportedAt": { "type": "string", "format": "date-time" },
     "app": {
       "type": "object",
@@ -102,7 +102,8 @@
         "autoFillFromGps": { "type": "boolean" },
         "label": { "type": "string", "maxLength": 80 },
         "note": { "type": "string", "maxLength": 500 },
-        "freeform": { "type": "boolean" }
+        "freeform": { "type": "boolean" },
+        "recordActualSets": { "type": "boolean", "default": false }
       }
     },
     "workout": {

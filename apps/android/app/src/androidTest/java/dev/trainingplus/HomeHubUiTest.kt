@@ -9,9 +9,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LocalProfileRow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -55,6 +57,10 @@ class HomeHubUiTest {
         compose.onNodeWithTag("home-scan").assertDoesNotExist()
         compose.onNodeWithTag("home-competition").assertDoesNotExist()
         compose.onNodeWithTag("home-clock").assertDoesNotExist()
+        compose.onNodeWithTag("home-posture").assertDoesNotExist()
+        compose.onNodeWithTag("home-velocity").assertDoesNotExist()
+        compose.onNodeWithTag("home-rm").assertDoesNotExist()
+        compose.onNodeWithTag("home-routine-suggestion").assertDoesNotExist()
         compose.onNodeWithTag("live-activity-search").assertDoesNotExist()
         compose.onNodeWithTag("home-more").performClick()
         compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-scan"))
@@ -70,9 +76,62 @@ class HomeHubUiTest {
             assertEquals(tiles.first().width, it.width, 1f)
             assertEquals(tools.first().height, it.height, 1f)
         }
+        compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-rm"))
+        compose.onNodeWithTag("home-posture").assertDoesNotExist()
+        compose.onNodeWithTag("home-velocity").assertDoesNotExist()
+        val localTools =
+            listOf("home-rm", "home-routine-suggestion").map {
+                compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot
+            }
+        localTools.forEach {
+            assertEquals(localTools.first().top, it.top, 1f)
+            assertEquals(tiles.first().width, it.width, 1f)
+            assertEquals(localTools.first().height, it.height, 1f)
+        }
+        assertTrue(localTools.zipWithNext().all { (left, right) -> left.right < right.left })
         compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-more"))
         compose.onNodeWithTag("home-more").performClick()
         compose.onNodeWithTag("home-scan").assertDoesNotExist()
+        compose.onNodeWithTag("home-posture").assertDoesNotExist()
+        compose.onNodeWithTag("home-velocity").assertDoesNotExist()
+        compose.onNodeWithTag("home-rm").assertDoesNotExist()
+    }
+
+    @Test fun eachNewToolOpensItsOwnScreenAndBackReturnsHome() {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        for ((tile, screen) in
+            listOf(
+                "home-rm" to "rm-calculator",
+                "home-routine-suggestion" to "routine-suggestion",
+                "home-strength-sets" to "strength-tool",
+                "home-weekly-goals" to "goals-tool",
+                "home-body-measurements" to "body-tool",
+                "home-material-profiles" to "material-tool",
+            )
+        ) {
+            waitForHome()
+            compose.onNodeWithTag("home-more").performScrollTo().performClick()
+            compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag(tile))
+            compose.onNodeWithTag(tile).performClick()
+            compose.waitUntil(20_000) {
+                compose.onAllNodes(hasTestTag(screen)).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+            }
+            compose.onNodeWithTag("nav-home").assertDoesNotExist()
+            device.pressBack()
+            waitForHome()
+        }
+    }
+
+    @Test fun calculatorDestinationSurvivesActivityRecreation() {
+        waitForHome()
+        compose.onNodeWithTag("home-more").performScrollTo().performClick()
+        compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-rm"))
+        compose.onNodeWithTag("home-rm").performClick()
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(20_000) {
+            compose.onAllNodes(hasTestTag("rm-calculator")).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        }
+        compose.onNodeWithTag("nav-home").assertDoesNotExist()
     }
 
     @Test fun liveActivitiesAreInTheirOwnHub() {

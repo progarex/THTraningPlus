@@ -300,6 +300,7 @@ machine_pullover|Pullover machine|Pullover en máquina|Extensió sobre el cap en
 machine_row|Machine row|Remo en máquina de fuerza|Rem en màquina|Remata alla macchina
 machine_shoulder_press|Machine shoulder press|Press de hombros en máquina|Press d'espatlles en màquina|Distensione per le spalle alla macchina
 machine_triceps_extension|Triceps extension machine|Extensión de tríceps en máquina|Extensió de tríceps en màquina|Estensione dei tricipiti alla macchina
+march_in_place|March in place|Marcha en el sitio|Marxa al lloc|Marcia sul posto
 meadows_row|Meadows row|Remo Meadows|Rem Meadows|Remata Meadows
 med_ball_chest_pass|Medicine ball chest pass|Pase de pecho con balón medicinal|Passada de pit amb pilota medicinal|Passaggio dal petto con palla medica
 med_ball_rotational_throw|Rotational medicine ball throw|Lanzamiento rotacional de balón medicinal|Llançament amb rotació de pilota medicinal|Lancio con rotazione della palla medica
@@ -480,8 +481,8 @@ swim_catch_up_drill|Catch-up freestyle drill|Crol con punto muerto|Exercici de c
 swim_kickboard|Kickboard swim drill|Batido de piernas con tabla|Exercici de natació amb taula|Esercizio di nuoto con tavoletta
 swim_pull_buoy|Pull-buoy swim drill|Natación con flotador entre las piernas|Exercici de natació amb flotador de cames|Esercizio di nuoto con galleggiante tra le gambe
 swim_sculling|Swim sculling drill|Remadas de natación|Exercici d'escombrada de mans a l'aigua|Esercizio di remata delle mani in acqua
-t_bar_row|T-bar row|Remo con barra en T|Rem amb barra en T|Remata con bilanciere a T
 t2b|Toes-to-bar|Pies a barra|
+t_bar_row|T-bar row|Remo con barra en T|Rem amb barra en T|Remata con bilanciere a T
 tempo_back_squat|Tempo back squat|Sentadilla trasera con tempo|Esquat posterior amb ritme controlat|Squat posteriore a ritmo controllato
 tempo_push_up|Tempo push-up|Flexión con tempo|Flexió amb ritme controlat|Piegamento a ritmo controllato
 tempo_run|Tempo run|Carrera a ritmo umbral|Cursa a ritme sostingut|Corsa a ritmo sostenuto

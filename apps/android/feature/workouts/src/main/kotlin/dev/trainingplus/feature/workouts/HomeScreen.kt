@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,6 +89,12 @@ internal fun HomeScreen(
     detail: (String) -> Unit,
     calendar: () -> Unit,
     clubs: () -> Unit,
+    rmCalculator: () -> Unit,
+    routineSuggestion: () -> Unit = {},
+    strengthSets: () -> Unit = {},
+    weeklyGoals: () -> Unit = {},
+    bodyMeasurements: () -> Unit = {},
+    materialProfiles: () -> Unit = {},
     scan: () -> Unit = {},
     competition: () -> Unit = {},
     clubsLive: Boolean = false,
@@ -96,6 +103,7 @@ internal fun HomeScreen(
     today: FollowedProgram? = null,
     startProgramSession: (LibraryWorkout, ProgramContext) -> Unit = { _, _ -> },
     openProgram: (String) -> Unit = {},
+    goalSnapshot: WeeklyGoalSnapshot? = null,
 ) {
     val spanish = state.preferences.locale == "es"
     val language = state.preferences.language
@@ -167,6 +175,11 @@ internal fun HomeScreen(
                         Modifier.heightIn(min = 28.dp),
                     )
                 }
+            }
+        }
+        if (goalSnapshot != null) {
+            item {
+                WeeklyGoalCard(goalSnapshot, language, Modifier.testTag("home-weekly-goal"), weeklyGoals)
             }
         }
         if (today != null) {
@@ -290,6 +303,42 @@ internal fun HomeScreen(
                             BrandR.drawable.ic_record_workout,
                             competition,
                         ),
+                        Triple(
+                            appText(language, "RM calculator", "Calculadora RM", "Calculadora RM", "Calcolatrice RM"),
+                            BrandR.drawable.ic_tool_rm,
+                            rmCalculator,
+                        ),
+                        Triple(
+                            appText(
+                                language,
+                                "Routine suggestion",
+                                "Sugerencia de Rutina",
+                                "Suggeriment de rutina",
+                                "Suggerimento routine",
+                            ),
+                            BrandR.drawable.ic_tool_suggestion,
+                            routineSuggestion,
+                        ),
+                        Triple(
+                            appText(language, "Strength sets", "Fuerza por series", "Força per sèries", "Forza per serie"),
+                            BrandR.drawable.ic_tool_strength,
+                            strengthSets,
+                        ),
+                        Triple(
+                            appText(language, "Weekly goals", "Objetivos semanales", "Objectius setmanals", "Obiettivi settimanali"),
+                            BrandR.drawable.ic_tool_goals,
+                            weeklyGoals,
+                        ),
+                        Triple(
+                            appText(language, "Weight & measurements", "Peso y medidas", "Pes i mesures", "Peso e misure"),
+                            BrandR.drawable.ic_tool_body,
+                            bodyMeasurements,
+                        ),
+                        Triple(
+                            appText(language, "My equipment", "Mi material", "El meu material", "La mia attrezzatura"),
+                            BrandR.drawable.ic_tool_material,
+                            materialProfiles,
+                        ),
                     )
                 val tile: @Composable (Int, Modifier) -> Unit = { index, modifier ->
                     val tool = tools[index]
@@ -299,7 +348,19 @@ internal fun HomeScreen(
                         colors.emberSoft,
                         colors.emberInk,
                         tool.third,
-                        modifier.testTag(listOf("home-clock", "home-scan", "home-competition")[index]),
+                        modifier.testTag(
+                            listOf(
+                                "home-clock",
+                                "home-scan",
+                                "home-competition",
+                                "home-rm",
+                                "home-routine-suggestion",
+                                "home-strength-sets",
+                                "home-weekly-goals",
+                                "home-body-measurements",
+                                "home-material-profiles",
+                            )[index],
+                        ),
                     )
                 }
                 if (largeText) {
@@ -307,8 +368,13 @@ internal fun HomeScreen(
                         tools.indices.forEach { tile(it, Modifier.fillMaxWidth()) }
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        tools.indices.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        tools.indices.chunked(3).forEach { row ->
+                            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
+                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                        }
                     }
                 }
             }

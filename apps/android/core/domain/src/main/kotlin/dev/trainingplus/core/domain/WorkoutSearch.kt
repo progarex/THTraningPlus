@@ -32,7 +32,7 @@ object WorkoutSearch {
                 (filters.category == null || filters.category == workout.category) &&
                     (filters.score == null || workout.blocks.any { it.effectiveScoreType.name == filters.score }) &&
                     (filters.duration == null || filters.duration in workout.tags) &&
-                    (filters.equipment == null || filters.equipment == "UNKNOWN") &&
+                    MovementEquipment.matches(workout, filters.equipment) &&
                     (!filters.logged || logCounts.getOrDefault(workout.id, 0) > 0) &&
                     (!filters.hasPr || workout.id in prWorkouts) &&
                     words.all { it in index.getValue(workout.id) }

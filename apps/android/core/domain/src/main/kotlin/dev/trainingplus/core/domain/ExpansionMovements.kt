@@ -2239,5 +2239,12 @@ object ExpansionMovements {
                 FULL_BODY,
                 setOf(FUNCTIONAL, CALISTHENICS, WARMUP),
             ),
-        ) + GymMovements.all.map { it.expansion }
+        ) + GymMovements.all.map { it.expansion } +
+            ExpansionMovement(
+                dev.trainingplus.core.model.CatalogMovement(
+                    "march_in_place", "March in place", "Marcha en el sitio", Measure.TIME, "ENDURANCE",
+                ),
+                RUN,
+                setOf(RUNNING, WARMUP),
+            )
 }

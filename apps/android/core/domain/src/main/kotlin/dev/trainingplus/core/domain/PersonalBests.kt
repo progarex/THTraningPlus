@@ -293,6 +293,8 @@ object PersonalBests {
         results.forEach { result ->
             result.workout.blocks.forEachIndexed { index, block ->
                 if (block.freeform) return@forEachIndexed
+                // A max load alone does not compare sessions with different confirmed repetitions.
+                if (block.recordActualSets) return@forEachIndexed
                 val item = block.items.singleOrNull() ?: return@forEachIndexed
                 val kg =
                     when (val score = result.blocks.getOrNull(index)?.score) {

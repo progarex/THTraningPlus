@@ -59,7 +59,7 @@ class ExpansionLibraryTest {
             block.items.forEach { item ->
                 val movement = movements.getValue(item.movement)
                 val quantity =
-                    when (movement.measure) {
+                    item.durationSec?.toDouble() ?: when (movement.measure) {
                         Measure.REPS -> item.reps?.toDouble() ?: block.repScheme?.first()?.toDouble()
                         Measure.DISTANCE -> item.distanceM
                         Measure.CALORIES -> item.calories?.toDouble()

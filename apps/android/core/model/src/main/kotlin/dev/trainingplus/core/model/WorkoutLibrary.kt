@@ -102,6 +102,9 @@ data class WorkoutBlock(
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val freeform: Boolean = false,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val recordActualSets: Boolean = false,
 ) {
     val effectiveScoreType: ScoreType
         get() = if (format == WorkoutFormat.FOR_TIME && timeCapSec != null) ScoreType.TIME_OR_REPS else scoreType

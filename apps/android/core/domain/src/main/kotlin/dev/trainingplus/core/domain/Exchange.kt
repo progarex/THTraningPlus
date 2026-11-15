@@ -30,12 +30,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.time.DayOfWeek
 
 /*
- * OpenTraining+ exchange format, schema version 1. The JSON Schema in
+ * OpenTraining+ exchange format, schema 1 or 2 (confirmed strength sets). The JSON Schema in
  * app/src/main/assets/schema/opentraining.schema.json documents the same contract for backups, sharing and AI agents.
  */
 
 const val EXCHANGE_FORMAT = "opentraining"
 const val EXCHANGE_SCHEMA_VERSION = 1
+private const val EXCHANGE_MAX_SCHEMA_VERSION = 2
 
 /** A user-facing import/export failure; [message] is safe to show as plain text. */
 class ExchangeException(message: String) : IllegalArgumentException(message)
@@ -84,6 +85,9 @@ data class ExchangeBlock(
     val label: String? = null,
     val note: String? = null,
     val freeform: Boolean = false,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val recordActualSets: Boolean = false,
 )
 
 @Serializable
@@ -226,7 +230,7 @@ object ExchangeText {
         val version =
             element["schemaVersion"]?.let { runCatching { it.jsonPrimitive.content.toInt() }.getOrNull() }
                 ?: EXCHANGE_SCHEMA_VERSION
-        if (version > EXCHANGE_SCHEMA_VERSION) {
+        if (version > EXCHANGE_MAX_SCHEMA_VERSION) {
             throw ExchangeException(
                 "This file was made by a newer version of OpenTraining+ (schema $version). Update the app to import it.",
             )
@@ -383,6 +387,7 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
                     label = ExchangeText.clean(block.label, 80),
                     note = ExchangeText.clean(block.note, ExchangeLimits.TEXT),
                     freeform = block.freeform,
+                    recordActualSets = block.recordActualSets,
                 )
             }
         val candidate =
@@ -507,6 +512,7 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
                         label = block.label,
                         note = block.note,
                         freeform = block.freeform,
+                        recordActualSets = block.recordActualSets,
                     )
                 },
             benchmarkKey = workout.benchmarkKey,
@@ -613,4 +619,15 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
     }
 }
 
-fun ExchangeEnvelope.encode(): String = ExchangeJson.encodeToString(ExchangeEnvelope.serializer(), this)
+fun ExchangeEnvelope.encode(): String {
+    val hasActualSets =
+        contents.workouts.any { it.blocks.any { block -> block.recordActualSets } } ||
+            contents.results.any {
+                it.workout.blocks.any {
+                        block ->
+                    block.recordActualSets
+                } || it.blocks.any { block -> block.performedSets.isNotEmpty() }
+            }
+    val output = if (hasActualSets) copy(schemaVersion = maxOf(schemaVersion, 2)) else this
+    return ExchangeJson.encodeToString(ExchangeEnvelope.serializer(), output)
+}

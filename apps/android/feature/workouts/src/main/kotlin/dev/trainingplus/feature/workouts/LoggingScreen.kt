@@ -132,6 +132,7 @@ internal fun LoggingScreen(
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(block.effectiveScoreType.name.replace('_', ' '))
+                        block.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                         block.repScheme?.let {
                             Text("${label("Rep scheme", "Esquema de repeticiones")}: ${it.joinToString("-")}")
                             Text(
@@ -148,7 +149,9 @@ internal fun LoggingScreen(
                                 buildString {
                                     append("${itemIndex + 1}. ")
                                     append(state.movements.getValue(item.movement).name(spanish))
-                                    if (block.repScheme != null && item.usesRepScheme) {
+                                    if (block.recordActualSets) {
+                                        // Repetitions are confirmed below, never inferred from this prescription.
+                                    } else if (block.repScheme != null && item.usesRepScheme) {
                                         append(" \u00b7 ${block.repScheme?.joinToString("-")} reps")
                                     } else {
                                         item.reps?.let { append(" \u00b7 $it reps") }
@@ -199,7 +202,7 @@ internal fun LoggingScreen(
                                         draft.date,
                                         Long.MAX_VALUE,
                                     )
-                                ScoreRules.comparable(reference, it, index)
+                                !block.recordActualSets && ScoreRules.comparable(reference, it, index)
                             }.sortedWith(compareByDescending<TrainingResult> { it.date }.thenByDescending { it.savedAt })
                         compatible.firstOrNull()?.let {
                             Text("${label("Last", "\u00daltimo")}: ${ScoreRules.summary(it.blocks[index].score, draft.pounds)}")
@@ -214,38 +217,68 @@ internal fun LoggingScreen(
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         }
-                        ScoreInput(
-                            block,
-                            raw,
-                            draft.pounds,
-                            state.profile?.rxSex == RxSex.FEMALE,
-                            spanish,
-                            distanceLocked = draft.trackId != null && TrackingRules.gpsDistanceLocked(draft.workout, index),
-                        ) { updated -> change(draft.copy(blocks = draft.blocks.toMutableList().apply { set(index, updated) })) }
-                        Row(
-                            Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Division.entries.forEach { division ->
-                                FilterChip(
-                                    raw.division == division,
-                                    {
-                                        change(
-                                            draft.copy(
-                                                blocks = draft.blocks.toMutableList().apply { set(index, raw.copy(division = division)) },
+                        if (block.recordActualSets) {
+                            ActualSetsInput(
+                                "${draft.workout.id}-$index",
+                                raw,
+                                draft.pounds,
+                                dev.trainingplus.core.domain.StrengthSets.last(state.results, block.items.single().movement, draft.date),
+                            ) { updated ->
+                                change(
+                                    draft.copy(
+                                        workout =
+                                            draft.workout.copy(
+                                                blocks =
+                                                    draft.workout.blocks.mapIndexed { i, part ->
+                                                        if (i == index) part.copy(rounds = updated.sets.size) else part
+                                                    },
                                             ),
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            when (division) {
-                                                Division.RX -> "Rx"
-                                                Division.SCALED -> "Scaled"
-                                                Division.RX_PLUS -> "Rx+"
-                                            },
-                                        )
-                                    },
+                                        blocks = draft.blocks.mapIndexed { i, part -> if (i == index) updated else part },
+                                    ),
                                 )
+                            }
+                        } else {
+                            ScoreInput(
+                                block,
+                                raw,
+                                draft.pounds,
+                                state.profile?.rxSex == RxSex.FEMALE,
+                                spanish,
+                                distanceLocked = draft.trackId != null && TrackingRules.gpsDistanceLocked(draft.workout, index),
+                            ) { updated -> change(draft.copy(blocks = draft.blocks.toMutableList().apply { set(index, updated) })) }
+                        }
+                        if (dev.trainingplus.core.domain.WorkoutPresentation.usesRx(draft.workout)) {
+                            Row(
+                                Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Division.entries.forEach { division ->
+                                    FilterChip(
+                                        raw.division == division,
+                                        {
+                                            change(
+                                                draft.copy(
+                                                    blocks =
+                                                        draft.blocks.toMutableList().apply {
+                                                            set(
+                                                                index,
+                                                                raw.copy(division = division),
+                                                            )
+                                                        },
+                                                ),
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                when (division) {
+                                                    Division.RX -> "Rx"
+                                                    Division.SCALED -> "Scaled"
+                                                    Division.RX_PLUS -> "Rx+"
+                                                },
+                                            )
+                                        },
+                                    )
+                                }
                             }
                         }
                         if (raw.division != Division.RX) {
@@ -431,7 +464,8 @@ internal fun ResultHistory(
                         ShareResultAction(result.id, result.workout.name, spanish, pounds)
                     }
                     dev.trainingplus.feature.share.ClubBranding(result.clubProvenance, spanish)
-                    Text("${result.date} \u00b7 ${result.profile.rxSex.name} Rx")
+                    val usesRx = dev.trainingplus.core.domain.WorkoutPresentation.usesRx(result.workout)
+                    Text(result.date + if (usesRx) " \u00b7 ${result.profile.rxSex.name} Rx" else "")
                     dev.trainingplus.feature.health.HealthJournalMetrics(result.healthConnect, state.preferences.locale)
                     val energy =
                         if (result.trackId == null && !result.isHealthConnect) {
@@ -440,7 +474,11 @@ internal fun ResultHistory(
                             null
                         }
                     result.blocks.forEachIndexed { index, block ->
-                        Text("${result.workout.blocks[index].label ?: "${index + 1}"} \u00b7 ${block.division.name.replace('_', ' ')}")
+                        Text(
+                            "${result.workout.blocks[index].label ?: "${index + 1}"}" +
+                                if (usesRx) " \u00b7 ${block.division.name.replace('_', ' ')}" else "",
+                        )
+                        if (block.performedSets.isNotEmpty()) PerformedSetsText(block.performedSets, pounds)
                         if (result.trackId == null || block.score !is dev.trainingplus.core.model.PerformedScore.DistanceTime) {
                             SummaryMetricsGrid(
                                 ResultMetrics.forBlock(result.workout.blocks[index], block.score, pounds, spanish),

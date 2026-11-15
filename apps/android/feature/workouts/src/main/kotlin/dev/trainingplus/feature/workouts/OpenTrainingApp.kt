@@ -164,7 +164,21 @@ fun OpenTrainingApp(
     }
     val tracks by tracking.tracks.collectAsStateWithLifecycle()
     val trackingError by tracking.error.collectAsStateWithLifecycle()
+    val toolsModel: TrainingToolsViewModel = viewModel()
+    val toolsData by toolsModel.state.collectAsStateWithLifecycle()
     var route by rememberSaveable { mutableStateOf("home") }
+    val goalSnapshot =
+        remember(toolsData.data.goals, toolsData.readable, state.results, tracks, route) {
+            if (route == "home" && toolsData.readable) {
+                weeklyGoalSnapshot(toolsData.data.goals, goalActivities(state.results, tracks), java.time.LocalDate.now())
+            } else {
+                null
+            }
+        }
+    LaunchedEffect(route) { if (route == "home") toolsModel.reload() }
+    LaunchedEffect(route) {
+        if (route in setOf("analysis-posture", "analysis-velocity")) route = "home"
+    }
     var healthReturnRoute by rememberSaveable { mutableStateOf("settings") }
     val openHealth: () -> Unit = {
         if (route != "health") {
@@ -205,6 +219,12 @@ fun OpenTrainingApp(
         route = "home"
     }
     BackHandler(editProfile && !state.saving) { editProfile = false }
+    BackHandler(
+        route in setOf("rm-calculator", "routine-suggestion", "strength-sets", "weekly-goals", "body-measurements", "material-profiles") &&
+            state.activeDraft == null,
+    ) {
+        route = "home"
+    }
     BackHandler(route == "health") { route = healthReturnRoute }
     BackHandler(route == "help" && !editProfile && state.activeDraft == null) { route = "settings" }
     BackHandler(route == "support" && state.activeDraft == null) { route = "settings" }
@@ -363,7 +383,7 @@ fun OpenTrainingApp(
                                 viewModel::saveResult,
                                 {
                                     viewModel.closeLog()
-                                    route = "home"
+                                    if (route !in setOf("routine-suggestion", "strength-sets")) route = "home"
                                 },
                                 { viewModel.discardDraft(draft.workout.id) },
                             )
@@ -383,6 +403,52 @@ fun OpenTrainingApp(
                     ) { padding ->
                         Box(Modifier.fillMaxSize().padding(padding)) {
                             WorkoutClockScreen(spanish, preferences.paletteChoice) { route = "home" }
+                        }
+                    }
+                    return@CompositionLocalProvider
+                }
+                if (route in
+                    setOf(
+                        "rm-calculator", "routine-suggestion", "strength-sets", "weekly-goals", "body-measurements", "material-profiles",
+                    )
+                ) {
+                    val tools = toolsModel
+                    val toolsState = toolsData
+                    LaunchedEffect(route) { tools.reload() }
+                    Scaffold(
+                        containerColor = Color.Transparent,
+                        topBar = {
+                            OpenTrainingHeader(
+                                androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                BrandR.drawable.ic_on_device,
+                            )
+                        },
+                    ) { padding ->
+                        Box(Modifier.fillMaxSize().padding(padding)) {
+                            when (route) {
+                                "rm-calculator" -> RmCalculatorScreen(onBack = { route = "home" })
+                                "routine-suggestion" ->
+                                    RoutineSuggestionScreen(
+                                        state,
+                                        onSave = { workout -> viewModel.saveCustom(workout, log = false) },
+                                        onLog = viewModel::beginLog,
+                                        onPlans = { route = "programs" },
+                                        onBack = { route = "home" },
+                                        onMaterial = { route = "material-profiles" },
+                                    )
+                                "strength-sets" -> StrengthTrainingScreen(state, { viewModel.saveCustom(it) }, { route = "home" })
+                                "weekly-goals" -> WeeklyGoalsScreen(state, tracks, tools, toolsState) { route = "home" }
+                                "body-measurements" -> BodyMeasurementsScreen(state, tools, toolsState) { route = "home" }
+                                "material-profiles" ->
+                                    MaterialProfilesScreen(
+                                        state,
+                                        tools,
+                                        toolsState,
+                                        { viewModel.saveCustom(it, log = false) },
+                                        { route = "routine-suggestion" },
+                                        { route = "home" },
+                                    )
+                            }
                         }
                     }
                     return@CompositionLocalProvider
@@ -758,12 +824,18 @@ fun OpenTrainingApp(
                                     route = "clubs"
                                 },
                                 scan = { route = "scan" },
+                                strengthSets = { route = "strength-sets" },
+                                weeklyGoals = { route = "weekly-goals" },
+                                bodyMeasurements = { route = "body-measurements" },
+                                materialProfiles = { route = "material-profiles" },
                                 competition = {
                                     competitionPayload = null
                                     route = "competition"
                                 },
                                 clubsLive = clubStatus.live && !clubStatus.failure,
                                 clock = { route = "clock" },
+                                rmCalculator = { route = "rm-calculator" },
+                                routineSuggestion = { route = "routine-suggestion" },
                                 history = {
                                     dashboardViewModel.detail(null)
                                     dashboardViewModel.calendar(false)
@@ -775,6 +847,7 @@ fun OpenTrainingApp(
                                     openProgramId = it
                                     route = "programs"
                                 },
+                                goalSnapshot = goalSnapshot,
                             )
                         } else if (route == "programs") {
                             ProgramsScreen(

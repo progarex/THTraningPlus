@@ -12,12 +12,21 @@ for the default app.
 - [Recreate the Android app](docs/prompts/RECREATE-ANDROID.md).
 - [Recreate the static website](docs/prompts/RECREATE-WEBSITE.md).
 - [Rebuild the retired online platform](docs/prompts/RECREATE-ONLINE-PLATFORM.md).
-- [Android video-analysis agent skills](.github/skills/README.md): selected
-  official Android guidance and project-specific MediaPipe biomechanics rules.
-- [Biomechanics, velocity/power and RM feature plan](docs/PLAN-BIOMECANICA-VELOCIDAD-RM.md):
-  researched proposal for three self-contained, local-only features, packaged
-  models and validation gates; existing integrations unchanged (Spanish; planned).
+- [Android agent skills](.github/skills/README.md): camera, permissions and UI
+  guidance. The video-biomechanics workflow is retained only as reference;
+  video analysis is no longer part of the app.
+- [Historical biomechanics, velocity/power and RM plan](docs/PLAN-BIOMECANICA-VELOCIDAD-RM.md):
+  archived design and development evidence. Biomechanics and velocity/power
+  video analysis were removed; the RM calculator remains available.
 - [Milestones and remaining work](docs/MILESTONES.md).
+- [Routine suggestions and catalog expansion](docs/PLAN-SUGERENCIA-RUTINA.md):
+  researched questionnaire, equipment metadata, 36 original routines (running
+  intervals, fartlek, threshold, %1RM and RPE strength), six four-week plans
+  and manual-testing APK evidence (Spanish; not a release).
+- [New tools and professional-use audit](docs/PLAN-NUEVAS-HERRAMIENTAS.md):
+  confirmed strength sets, weekly goals (days × active minutes, Home notice),
+  long-term goals, body measurements, equipment profiles and substitutions;
+  offline implementation and separate test APK.
 - [Release notes](docs/releases/).
 - [Cleanup decisions and scope](docs/REPOSITORY-CLEANUP-PLAN.md).
 
@@ -46,7 +55,8 @@ From `apps\android` on Windows:
 ```
 
 This is a future development command, not something run by the repository
-cleanup. The last prepared signed app is **1.2.0 / version code 4**. This cleanup
+cleanup. The last prepared signed app is **1.3.0 / version code 5**
+([release notes](docs/releases/release-notes-1.3.0.md)). This cleanup
 does not increment, build or publish it.
 
 Optional repository/content checks use Node 24:

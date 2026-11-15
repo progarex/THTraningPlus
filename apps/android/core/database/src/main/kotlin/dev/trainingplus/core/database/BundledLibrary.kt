@@ -43,6 +43,8 @@ object BundledLibrary {
         database.runInTransaction {
             dao.insertMissingMovements(movementRows)
             dao.insertMissingWorkouts(workoutRows)
+            // Version 1 routine sessions were superseded by the rs2- catalogue; hide, never delete, so past logs stay valid.
+            dao.hideByPrefix("rs-")
             dao.markVersion(LibraryMetadataRow(ExpansionLibrary.MARKER, ExpansionLibrary.VERSION))
         }
         return true

@@ -75,6 +75,27 @@ sealed class PerformedScore {
 }
 
 @Serializable
+enum class StrengthSetStatus { PENDING, COMPLETED, SKIPPED }
+
+@Serializable
+data class StrengthSetDraft(
+    val load: String = "",
+    val reps: String = "",
+    val rir: String = "",
+    val warmUp: Boolean = false,
+    val status: StrengthSetStatus = StrengthSetStatus.PENDING,
+)
+
+@Serializable
+data class PerformedStrengthSet(
+    val loadKg: Double? = null,
+    val reps: Int? = null,
+    val rir: Int? = null,
+    val warmUp: Boolean = false,
+    val status: StrengthSetStatus,
+)
+
+@Serializable
 data class ScoreDraft(
     val primary: String = "",
     val secondary: String = "",
@@ -83,12 +104,21 @@ data class ScoreDraft(
     val division: Division = Division.RX,
     val modifications: String = "",
     val distanceUnit: String = "m",
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val sets: List<StrengthSetDraft> = emptyList(),
 )
 
 @Serializable
 data class LogDraft(
     val workout: LibraryWorkout,
-    val blocks: List<ScoreDraft> = workout.blocks.map { ScoreDraft(finished = it.effectiveScoreType != ScoreType.COMPLETION) },
+    val blocks: List<ScoreDraft> =
+        workout.blocks.map {
+            ScoreDraft(
+                finished = it.effectiveScoreType != ScoreType.COMPLETION,
+                sets = if (it.recordActualSets) List(it.rounds ?: 3) { StrengthSetDraft() } else emptyList(),
+            )
+        },
     val date: String,
     val rpe: String = "",
     val notes: String = "",
@@ -117,6 +147,9 @@ data class BlockResult(
     val score: PerformedScore,
     val division: Division,
     val modifications: String = "",
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val performedSets: List<PerformedStrengthSet> = emptyList(),
 )
 
 @Serializable

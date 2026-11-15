@@ -1,9 +1,267 @@
 # Plan de producto e implementación: biomecánica, velocidad/potencia y RM
 
+> **Actualización posterior — 15 de noviembre de 2026: análisis de vídeo retirado.**
+> Por decisión del usuario se eliminaron biomecánica y velocidad/potencia:
+> accesos, pantallas, motores, modelos, MediaPipe/OpenCV y pruebas exclusivas.
+> RM y Sugerencia de Rutina permanecen disponibles. Este documento conserva
+> el diseño y las pruebas anteriores como archivo histórico, no como una
+> especificación vigente ni una instrucción para reconstruir las funciones.
+> Los APK y comandos de aceptación de vídeo que aparecen abajo son históricos.
+> La app actual se compila con `.\gradlew.bat :app:assembleDebug`, sin modelos
+> ni propiedades especiales de análisis. No se publica una release.
+
+### Verificación de la retirada
+
+- Módulo Android, motores de dominio, modelos, SDK auditado local, OpenCV,
+  iconos y pruebas exclusivas eliminados. Media3 y CameraX permanecen donde
+  los usan grabación de competición, OCR y compartir.
+- Los trabajos antiguos se cancelan al cargar la app. Los archivos privados
+  anteriores se conservan hasta que el usuario solicite el borrado global;
+  esa acción elimina también la carpeta retirada, sin borrar la galería.
+- 30 pruebas JVM y siete instrumentadas pasan: ausencia de accesos retirados,
+  navegación, RM, rutinas y conservación/borrado explícito de datos antiguos.
+  Compilación debug y lint sin errores; se mantienen 17 advertencias de lint.
+- APK inspeccionado: sin `.task`, MediaPipe/OpenCV ni clases de los paquetes
+  retirados, con firma de desarrollo y alineación de 16 KB verificadas.
+- Instalador actual:
+  `apps/android/app/build/outputs/apk/manual/OpenTrainingPlus-1.2.0-sin-analisis-video-20261115.apk`
+  (**101.392.407 bytes**, aproximadamente 101 MB).
+- SHA-256: `b4f5e719baf20348a4f0d87f57b4aa6f969d30424ec5a3b040c0108bcfbedfee`.
+
+El resto del documento describe exclusivamente el estado anterior a la retirada.
+
+## Revisión de usabilidad solicitada: 15 de noviembre de 2026
+
+**Entrega de pruebas manuales; release bloqueada hasta validación del usuario.**
+Esta revisión sustituye los límites y formularios anteriores cuando difieren.
+No elimina historiales ni modifica el diario, los modelos o la física.
+
+### Investigación y decisiones
+
+- [Android Photo Picker](https://developer.android.com/training/data-storage/shared/photo-picker):
+  selección de un vídeo con previsualización del sistema, sin enumerar la
+  biblioteca ni pedir permisos generales de almacenamiento. Android puede
+  mostrar proveedores remotos: solicitar contenido local y verificar la URI
+  antes de abrirla; una fuente remota/no verificable se rechaza sin descargar.
+  Copiar solamente el vídeo seleccionado al almacenamiento privado con límites
+  de espacio y cancelación; no depender del permiso temporal para WorkManager.
+- [CDC Clear Communication Index](https://www.cdc.gov/ccindex/tool/page-1.html):
+  un mensaje principal y una acción concreta al principio del informe.
+  Usar palabras cotidianas, unidades junto al valor y explicar qué falta cuando
+  no se puede medir. No interpretar ausencia como cero ni dar veredictos de
+  técnica correcta, lesión o rendimiento.
+- [NN/g: divulgación progresiva](https://www.nngroup.com/articles/progressive-disclosure/):
+  mostrar lo imprescindible y reservar gráficos, hashes y opciones poco
+  frecuentes para detalles voluntarios. No ocultar calibración o hipótesis
+  necesarias para obtener magnitudes físicas válidas.
+- [LeSuer et al., 1997: comparación de siete ecuaciones](https://doi.org/10.1519/00124278-199711000-00001):
+  las predicciones dependen del movimiento y no equivalen a máximos medidos.
+  Reutilizar Epley, sin añadir nuevas fórmulas ni promesas de precisión;
+  mantener máximo conocido exacto, entradas realizadas de 2–10 repeticiones y
+  advertencia específica para movimientos olímpicos. Las tablas son
+  orientativas, no una recomendación de intentar el máximo.
+
+### Plan de ejecución
+
+1. **Entrada común de vídeo:** botón «Cargar vídeo», selector nativo de un vídeo;
+   cancelar no cambia la pantalla. Rechazar fuentes de más de 30 segundos con
+   «El vídeo debe durar como máximo 30 segundos para analizarlo», sin truncarlas.
+   Aplicar el límite también a captura y ejecución; conservar informes antiguos.
+2. **Biomecánica:** selección de movimiento, vídeo y analizar; no mostrar
+   calibración de barra, masa o hipótesis de potencia en el recorrido básico.
+   Vista/modelo/recorte y revisión de fases quedan en opciones.
+3. **Velocidad/potencia:** mismo acceso al vídeo; mantener visibles los pasos
+   imprescindibles (centro real de barra, referencia medida, tramo del movimiento
+   y confirmación de tiempo/condiciones). Ocultar radio de tracking y
+   diagnósticos, no sustituirlos por supuestos automáticos.
+4. **Informes:** resumen antes de configuración; en biomecánica, disponibilidad
+   de pose y ángulos del fotograma con explicación breve; en velocidad, medias
+   por tramo con m/s y W, signo y explicación sencilla. Las razones de ausencia
+   deben ser específicas del modo, sin avisos de barra en biomecánica.
+   Gráficos, observaciones detalladas y procedencia se consultan bajo demanda.
+5. **RM:** movimiento, máximo conocido o serie máxima realizada, carga y
+   repeticiones solo para la serie. Sin fecha, checkboxes, fórmula, incremento,
+   barra ni objetivos configurables. El botón Calcular usa los datos que la
+   persona declara; no extraer repeticiones prescritas del diario.
+   Mostrar dos tablas de dos columnas: 10RM→1RM (10 filas) y 50→100 %
+   en pasos de 5 % (11 filas). Una carga por fila, sin inventar discos montables.
+   Historial y ayuda siguen disponibles al desplegarlos.
+6. **Validación y entrega:** pruebas enfocadas de tablas/errores/restauración,
+   URI/localidad/duración y estados de informe, compilación y lint de módulos.
+   Generar APK debug optimizado con SDK auditado, modelos sin compresión y
+   firma de desarrollo; registrar hash y pruebas realmente ejecutadas.
+   No firmar/publicar release ni cambiar los controles de distribución.
+
+### Comprobación manual pendiente
+
+- Cargar y cancelar desde ambos analizadores; probar 29,999 s, 30 s y
+  más de 30 s, además de archivo corrupto/proveedor remoto.
+- Biomecánica sin configuración de barra; informe sin pose y con pose.
+- Velocidad sin calibración/masa y con un levantamiento calibrado;
+  no confundir bajada negativa con un error ni desconocido con cero.
+- RM conocido de 100 kg: 1RM = 100 kg, 10RM = 75 kg; 50 % = 50 kg,
+  55 % = 55 kg y 100 % = 100 kg. Serie de 100 kg × 5:
+  e1RM ≈ 116,7 kg. Contar 10 y 11 filas; probar 0, 11 y decimales en reps.
+- Texto grande, giro, cierre/reapertura, modo avión y vídeo real en teléfono.
+  La aceptación instrumental y la publicación siguen pendientes.
+
+### Ejecución y APK de esta revisión
+
+Implementado el plan anterior, con recursos EN/ES/CA/IT y sin borrar cambios o
+historiales previos. La calibración reúne sus cuatro condiciones explícitas en
+una sola confirmación conjunta; no las presupone. La duración se valida antes
+de copiar y de nuevo al inspeccionar la copia privada, incluyendo pistas que
+puedan prolongar el archivo. Los informes antiguos siguen disponibles.
+
+Validación realizada:
+
+- **47 pruebas JVM enfocadas**, sin fallos: 32 de análisis y 15 de RM,
+  incluyendo tablas completas y ordenadas, fuente real/restauración de borrador
+  anterior, privacidad, traducciones, URI local y límite exacto de
+  30 000 000 µs; 30 000 001 µs se rechaza.
+- **8 casos instrumentados distintos en debug**, corregidos y repetidos cuando
+  fue necesario: RM mínimo/tablas/errores; guardado, recreación y borrado global;
+  selector nativo/recorte/preview; aceptación de fuente real de 30 s;
+  rechazo de fuente superior a 30 s sin copia privada; cancelación desde ambos
+  analizadores; opciones de cámara/grabación/modelo; selección persistida
+  Lite/Full con inferencia e informe. Emulador API 35 en modo avión.
+- `ktlint` de los dos módulos y `lintDebug` sin errores
+  (lint informa 9 advertencias en análisis y 15 en workouts).
+- **APK final optimizado con R8**, no depurable, probado desde la UI externa
+  sin APIs ni reglas de conservación especiales para pruebas:
+  selector nativo → Heavy → informe, 8 PTS irregulares originales y
+  **33 landmarks por frame**, sin fallo Pose y con informe privado de la
+  revisión correspondiente. RM conocido de 100 kg conserva 100 kg y muestra
+  10RM de 75 kg. Revisión visual adicional para acortar el informe y mostrar
+  los ángulos en grados enteros, sin cambiar las mediciones archivadas.
+- Los tres modelos del APK coinciden en tamaño y SHA-256 con el inventario
+  aprobado para desarrollo y están **sin compresión**. JNI coincide con los
+  AAR auditados. Verificadas firma Android Debug v2 y alineación ZIP de 16 KB.
+  La fotografía de las pruebas no se incluye en el APK principal.
+
+Instalador: `apps/android/app/build/outputs/apk/manual/OpenTrainingPlus-1.2.0-usabilidad-20261115.apk`
+
+- Versión de aplicación: **1.2.0**; APK de pruebas optimizado, no release.
+- Tamaño: **325 845 946 bytes** (aproximadamente 326 MB).
+- SHA-256: `444854bd2642c86b181ae306426b967b4d0946b77419aeb609c53bd5d4274936`.
+- Firma de desarrollo: puede no actualizar una instalación firmada con otra
+  clave. No desinstalar una app con datos importantes sin comprobar antes
+  las opciones de conservación; los análisis privados no forman parte del
+  backup/exportación del diario.
+
+Reproducción desde `apps/android`:
+
+```powershell
+.\gradlew.bat :feature:analysis:testDebugUnitTest :feature:workouts:testDebugUnitTest --tests '*Rm*Test' --tests '*Analysis*Test'
+.\gradlew.bat :feature:analysis:ktlintCheck :feature:workouts:ktlintCheck :feature:analysis:lintDebug :feature:workouts:lintDebug
+.\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest
+.\gradlew.bat :app:assembleDebug -PminifyAnalysisAcceptance=true
+```
+
+La instrumentación se ejecuta con el APK debug normal; el optimizado se
+comprueba externamente por su incompatibilidad con dependencias compartidas de
+AndroidJUnitRunner. No se han cambiado permisos o integraciones ajenos a estas
+herramientas, ni actualizado librerías, ni abierto las puertas de distribución.
+**Release en espera de validación manual del usuario.** Estas pruebas no
+demuestran precisión biomecánica ni rendimiento sostenido en teléfonos físicos.
+
 Fecha de investigación: **14 de noviembre de 2026**.
-Estado: **propuesta técnica investigada; funcionalidades todavía no implementadas**.
+Estado: **tres herramientas experimentales implementadas y verificadas en desarrollo; publicación pendiente de validación física**.
 Revisión: **autocontención exclusivamente de las tres nuevas funcionalidades**.
-Esta revisión no instala dependencias Android ni acredita un APK ya construido.
+La implementación añade un módulo Android de análisis, motores Kotlin y accesos
+en «Más herramientas». Se han verificado inferencia Pose real, licencias de los
+tres modelos y ejecución optimizada. Esto no acredita precisión instrumental,
+rendimiento sostenido en teléfonos físicos ni aprobación de publicación.
+
+### Estado de implementación
+
+- Tres tarjetas e iconos propios reutilizan el componente visual de las
+  herramientas existentes, con navegación independiente y traducciones.
+- RM dispone de fórmulas, formulario, tablas y almacenamiento privado; el motor
+  biomecánico dispone de pruebas sintéticas de ángulos, filtros y magnitudes.
+- El módulo de video comparte decodificación, tracking y almacenamiento local.
+  Un motor Pose ausente debe mostrarse como **no disponible**, nunca como un
+  análisis correcto ni como una razón para descargar modelos en ejecución.
+- La integración nativa sin telemetría y la aprobación de los assets se controlan
+  en el paquete MediaPipe local (`apps/android/vendor/mediapipe/`, eliminado).
+  No sustituir estos controles por el AAR publicado con logging remoto.
+- El SDK auditado se habilita en las compilaciones normales de desarrollo.
+  Heavy es el modelo predeterminado para nuevos análisis y para la guía de
+  cámara opcional; Lite y Full siguen disponibles mediante selección explícita.
+  No se reescriben las elecciones de análisis anteriores.
+- Los nuevos historiales se aíslan en `noBackupFilesDir`, no en las tablas del
+  diario exportable. El borrado global debe cancelar trabajos antes de eliminar
+  estos datos. Se preservan las integraciones existentes.
+
+Las fases y criterios de aceptación siguientes siguen siendo la referencia:
+una prueba sintética no sustituye la validación con video real e instrumentos.
+
+### Evidencia de validación de esta implementación
+
+- Compilación debug normal y optimizada, compilación `minifyReleaseWithR8`,
+  lint/Detekt de la app y ktlint de análisis/workouts, sin errores.
+- **312 pruebas JVM**: 264 de dominio, 18 de RM y 30 de análisis; sin fallos
+  ni omisiones. Otras **35 pruebas** verifican herramientas/auditoría del SDK.
+- **24 casos instrumentados distintos** con el SDK completo y Heavy:
+  12 de navegación/RM/pipelines en API 35 con páginas de 16 KB; 9 de
+  almacenamiento/recuperación y 3 nativos, repetidos en ARMv7/API 30/4 KB
+  y ARM64/API 35/16 KB. Sin fallos ni omisiones y con la red desactivada.
+  Navegación adicional con fuente al 180 % en la validación anterior.
+- Los tres modelos pasan VIDEO, LIVE_STREAM y ráfagas con backpressure en
+  x86, x86_64, armeabi-v7a y arm64-v8a. Las dos ABIs ARM se ejecutaron mediante
+  traducción nativa de Android: **no son mediciones de teléfonos ARM físicos**.
+- RM: máximo conocido exacto, Epley/Brzycki, repetición inválida, persistencia,
+  recreación, exportación del diario sin cambios y borrado global.
+- Video: importación MediaStore desde la UI, preview real y recorte que cambia
+  el PTS de 0,000000 a 0,500000 s, conservado al recrear la actividad.
+- Pipeline real MediaCodec/WorkManager/OpenCV con un MP4 sintético: 60 PTS
+  originales, centros dentro de 1,5 px del patrón, velocidad de 0,6 m/s
+  con tolerancia de 0,03 m/s y potencia de 58,8399 W con tolerancia de 4 W.
+  Estas tolerancias describen **solo ese fixture**, no exactitud con deportistas.
+- Pipeline Pose con Lite/Full/Heavy: 8 PTS irregulares originales y 33 landmarks
+  persistidos por frame. La imagen de prueba es de dominio público y no se
+  incluye en el APK principal.
+- APK optimizado, probado desde la UI real mediante ADB: Lite, Full y Heavy
+  producen 16 PTS originales y 33 landmarks por frame, sin fallos de Pose y
+  con informes privados de la revisión correcta. Reejecutar el análisis Heavy
+  antes fallido sustituye sus frames incompletos; no reutiliza un éxito obsoleto.
+- CameraX con Heavy y LIVE_STREAM en el APK optimizado: inicio, grabación privada,
+  selección conservada en editor/SQLite y cierre del grafo sin errores. La cámara
+  virtual no contenía un deportista: esta prueba no acredita landmarks en vivo
+  de una persona ni precisión de movimiento.
+- Selector de modelo en la app real (build por defecto, sin `-P`): el runtime
+  Pose está disponible; editor y cámara muestran Lite/Full/Heavy con su carga
+  relativa para el teléfono y tiempo de análisis esperado. La elección persiste al
+  reabrir el borrador y al grabar. Lite y luego Full analizan con su propio
+  modelo y hash. La cámara solo bloquea el selector al grabar o con guía en
+  vivo. Son comparaciones relativas, no tiempos medidos en el teléfono.
+- En la UI optimizada, un 1RM conocido de 100 kg mantiene 100 kg y Epley devuelve
+  3RM de 90,909 kg y 5RM de 85,714 kg; con el montaje probado redondea a 90 y 85 kg.
+- APK normal y optimizado: tres modelos sin compresión, hashes/tamaños correctos,
+  cuatro bibliotecas JNI idénticas a los AAR auditados, 114 assets/avisos del SDK
+  verificados y alineación de 16 KB. Sin incluir la foto de las pruebas.
+- Pendientes para publicar: teléfonos físicos representativos, memoria/temperatura
+  y latencia sostenidas, validación con levantamientos reales e instrumentos de
+  referencia, y aprobación de distribución. No se habilitaron picos ni garantías
+  clínicas, de técnica correcta o de exactitud científica.
+
+### Reproducir las compilaciones
+
+Desde `apps/android`, en PowerShell:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:assembleDebug -PminifyAnalysisAcceptance=true
+```
+
+La segunda orden optimiza la compilación debug y la hace no depurable, sin
+abrir los controles de publicación ni crear otro flavor. Su aceptación usa
+la UI externa; no se retienen APIs de pruebas para eludir la incompatibilidad
+entre el APK optimizado y dependencias compartidas de AndroidJUnitRunner.
+Las reglas de consumidor (`apps/android/feature/analysis/consumer-rules.pro`, eliminado)
+preservan únicamente los contratos de pila de Flogger, los campos reflejados
+de protobuf lite y los miembros/clases accedidos desde JNI. No se desactiva R8
+ni se conserva todo el SDK. Volver a la primera orden restaura el APK debug normal.
 
 ## 1. Resumen ejecutivo
 
@@ -225,7 +483,7 @@ las funciones de compartir ya existentes para otros datos.
 | Componente | Decisión de empaquetado | ¿Instalación adicional en el teléfono? |
 | --- | --- | --- |
 | PoseLandmarker y runtime nativo | AARs propios coherentes de MediaPipe, sin logging remoto; Java/JNI y transitivas auditadas, sección 3.3 | No |
-| Modelo de pose | Bundles oficiales Lite y Full, ambos en assets desde instalación; sección 3.4 | No |
+| Modelo de pose | Bundles oficiales Heavy, Full y Lite en assets desde instalación; Heavy por defecto por decisión del usuario; sección 3.4 | No |
 | Tracking de barra | Candidato `org.opencv:opencv:4.13.0`, cargado con `OpenCVLoader.initLocal()` [S24]; incluir su `.so` para cada ABI entregada | No; nunca OpenCV Manager |
 | Captura y análisis de cámara | CameraX 1.4.2 existente y añadir `androidx.camera:camera-video:1.4.2` para `Recorder`/`VideoCapture`; `ImageAnalysis.Analyzer` para MediaPipe | No; permiso de cámara cuando se usa |
 | Decodificación y reproducción | MediaExtractor, MediaCodec y Media3 1.6.1; reproductor limitado a fuentes locales | No; capacidades de codecs del SO |
@@ -290,7 +548,11 @@ eventos [S34]. Su `core/BUILD` genera una factory que lo usa [S33]; el macro AAR
 condiciona las dependencias de logging a `ENABLE_TASKS_USAGE_LOGGING` [S35].
 Referencia de fuente inspeccionada:
 `02ca022d573c004c463d8c61eb3f8ce17e95a7fc`, con versión interna **1.2.4** y
-Bazel **7.7.0**. No es el mismo artefacto que Maven 1.2.3.
+Bazel **7.7.0**. Fue una referencia de investigación, no el SDK finalmente
+integrado. La implementación usa la revisión estable **v0.10.32**
+`8317ba78778738ba90a521e7e4580a2ba0129c81`, compilada con Bazel 7.4.1 y
+NDK r28b. El candidato local `.3` contiene las cuatro ABIs originales.
+La receta y auditorías se conservan en el paquete MediaPipe local.
 
 **Ruta elegida para P0-MP:**
 
@@ -305,7 +567,7 @@ Bazel **7.7.0**. No es el mismo artefacto que Maven 1.2.3.
    transportes CCT, inicializadores/jobs ni referencias rotas. Revisar también
    el runtime nativo y dependencias incorporadas por Bazel.
 4. Probar `detectForVideo`, `detectAsync`, callback/error/cierre, CPU/GPU ofrecidas
-   y R8 release con ambos modelos. Auditar ausencia de red según sección 8.4.
+   y R8 release con los tres modelos. Auditar ausencia de red según sección 8.4.
 
 **No** excluir DataTransport a ciegas del AAR publicado: sus referencias pueden
 romper la inicialización. **No** parchear bytecode ni confiar en que R8 o retirar
@@ -320,15 +582,22 @@ Paquete propuesto, bajo assets del módulo de análisis salvo recursos compartid
 
 | Contenido | Inclusión y uso local |
 | --- | --- |
-| `models/pose_landmarker_lite.task` | Modo ligero/directo y alternativa explícita para CPU; versión float16/1 [S36] |
-| `models/pose_landmarker_full.task` | Análisis de video con mayor coste; versión float16/1 [S37] |
-| `analysis/asset-manifest.json` | ID, versión, origen, ruta, bytes, SHA-256 y referencia de licencia de cada asset |
+| `models/pose_landmarker_heavy.task` | Opción predeterminada solicitada para nuevas sesiones y directo; mayor coste de memoria/tiempo; float16/1 [S38] |
+| `models/pose_landmarker_full.task` | Alternativa explícita de coste intermedio; versión float16/1 [S37] |
+| `models/pose_landmarker_lite.task` | Alternativa explícita de menor coste; versión float16/1 [S36] |
+| `models/asset-manifest.json` | ID, versión, origen, ruta, bytes, SHA-256 y referencia de licencia de cada asset |
 | Reglas y parámetros versionados | Fases, observaciones, calidad, filtros y calibración; reglas en Kotlin o JSON empaquetado, sin configuración remota |
 | Ayuda/calibración/legal | Tutoriales originales, ejemplos/esquemas con derechos, límites, fórmulas, privacidad y notices accesibles dentro de la app |
 | Recursos compartidos | Estilos, iconos, fuentes Archivo/Barlow/Inter y EN/ES/CA/IT; reutilizar lo empaquetado y añadir los textos propios sin descargas |
 
-Se incluyen **Lite y Full**, no Heavy, segmentadores adicionales, detectores YOLO
-ni modelos de lenguaje. La UI solo ofrece modelos presentes y aprobados.
+Se incluyen **Heavy, Full y Lite**. El usuario pidió priorizar Heavy siempre que
+fuera gratuito; la licencia de los pesos permite uso y redistribución sin regalías.
+Heavy es el nuevo valor predeterminado, sin sobrescribir selecciones/historiales
+anteriores ni cambiar silenciosamente de modelo. Full/Lite siguen disponibles
+para equipos con menor presupuesto de memoria o tiempo. Esto afecta la estimación
+de pose, no sustituye calibración/tracking de barra ni cambia las fórmulas de RM.
+No se añaden segmentadores adicionales, detectores YOLO ni modelos de lenguaje.
+La UI solo ofrece modelos presentes y aprobados para el entorno de ejecución.
 Cada `.task` inspeccionado ya contiene detector de persona y landmarker;
 no hace falta descargar un detector separado al iniciar.
 
@@ -339,7 +608,8 @@ Tamaños verificados en los artefactos consultados; bytes de descarga,
 | --- | ---: |
 | Modelo Lite float16/1 | 5.777.746 |
 | Modelo Full float16/1 | 9.398.198 |
-| Ambos modelos | 15.175.944 |
+| Modelo Heavy float16/1 | 30.664.242 |
+| Los tres modelos | 45.840.186 |
 | `tasks-vision:1.2.3` AAR de referencia, no aprobado | 486.255 |
 | `tasks-core:1.2.3` AAR de referencia, no aprobado | 32.552.186 |
 | `org.opencv:opencv:4.13.0` AAR candidato | 121.695.690 |
@@ -351,6 +621,8 @@ pose_landmarker_lite.task
 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
 pose_landmarker_full.task
 5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1
+pose_landmarker_heavy.task
+64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b
 ```
 
 Los AAR incluyen ABIs y contenido que cambian al empaquetar; el SDK propio tendrá
@@ -362,16 +634,23 @@ No reducir tamaño trasladando modelos a una descarga posterior.
   en el repositorio de distribución de artefactos y empaquetarlos; el código
   Android nunca usa esas URLs. Fijar versión, no `latest`/`latest.release`.
 - Abrir modelos con `BaseOptions.setModelAssetPath` o buffer/descriptor local.
-  Si se usa descriptor/mmap, configurar `noCompress` para el formato necesario
-  y comprobar el APK real. Copiar desde assets a disco privado, si hace falta,
+  Configurar `androidResources.noCompress += "task"` en la app y en la librería:
+  la declaración de la librería no se propagó al APK durante la validación.
+  Comprobar las entradas reales del APK. Copiar desde assets a disco privado, si hace falta,
   no requiere red pero sí espacio y tratamiento de errores.
 - Verificar integridad antes de usar; asset ausente/corrupto produce error
   reparable mediante reinstalación/actualización, **nunca descarga de rescate**.
 - Apache-2.0 del SDK **no acredita por sí sola la licencia de los pesos**.
-  La revisión verificó origen/hash/contenido de los bundles, no sus condiciones
-  completas de redistribución. Archivar la licencia aplicable a ambos componentes
-  de cada bundle y revisar la ficha enlazada por [S01] antes de distribuir.
-  **Esta aprobación de licencia es un gate pendiente**, no una suposición.
+  La implementación archivó la ficha oficial que nombra Lite/Full/Heavy y declara
+  Apache-2.0 [S39], y la distribución oficial licenciada del detector con sus
+  150 tensores constantes verificados. La ficha de Heavy en Kaggle [S40] aporta
+  corroboración: su serialización TFJS no se presenta como idéntica al TFLite.
+  La evidencia y obligaciones están en `licenses/pose-heavy-provenance.json`
+  y `licenses/pose-model-NOTICE.txt`. Se permiten uso offline y redistribución
+  comercial sin cargo/regalías, conservando licencia y atribuciones; no hay
+  tarifa por inferencia, cuenta ni clave API. **Licencia verificada no equivale
+  a aprobación del APK**: rendimiento, memoria, termal y aceptación siguen separados.
+  Heavy no garantiza mayor exactitud en cada video ni FPS de tiempo real.
 - Distribuir notices de los nuevos SDKs, transitivas y modelos junto a las
   licencias ya existentes. Revisar las exclusiones `META-INF` del packaging:
   reducir duplicados no permite perder atribuciones obligatorias.
@@ -983,7 +1262,7 @@ reestructurar ni certificar como offline todas las funciones existentes.
    inicializadores ni jobs de telemetría. Revisar DEX, `.so` y transitivas
    añadidas. La existencia de permisos o SDKs previos para otras funciones no
    es un fallo de esta prueba; sí lo es invocarlos desde el nuevo pipeline.
-2. **Inventario completo:** verificar hashes/tamaños de Lite y Full, runtime
+2. **Inventario completo:** verificar hashes/tamaños de Heavy, Full y Lite, runtime
    para cada ABI soportada, tutoriales, reglas, textos y licencias nuevos.
    Recursos compartidos presentes desde instalación, sin assets on-demand.
    Inspeccionar APK instalado, no solo fuentes.
@@ -1116,7 +1395,8 @@ Decisiones propuestas:
   proveedores auxiliares, descarga inicial ni compartición de sus datos.
 - Sin variantes nuevas ni cambios a GPS, mapas, pagos, cuentas o Health Connect.
 - MediaPipe compilado de fuentes con factory dummy; AAR Maven 1.2.3 no aprobado
-  sin cambios. Lite y Full incluidos, CPU completa y GPU opcional.
+  sin cambios. Heavy predeterminado por petición del usuario; Full/Lite incluidos
+  como alternativas explícitas. CPU completa; no forzar GPU para ocultar fallos.
 - Modelos, ayuda, reglas, textos y avisos legales nuevos dentro del paquete;
   reutilizar recursos locales existentes.
 - Entrada local y resultados privados; sin integrar informes/RM a compartir,
@@ -1130,8 +1410,9 @@ Decisiones propuestas:
 
 Por resolver con evidencia durante P0, antes de comprometer precisión:
 
-1. Revisión final y build reproducible de MediaPipe sin telemetría; licencia
-   redistribuible de Lite/Full, compatibilidad API/ABI/16 KB y coste de OpenCV.
+1. Cerrar aceptación de integración MediaPipe/OpenCV y de los tres modelos
+   en las plataformas objetivo; las licencias de pesos ya están verificadas.
+   Validar especialmente memoria/latencia de Heavy, sin confundirlas con exactitud.
 2. Trackers y parámetros de filtrado que realmente funcionen en el conjunto objetivo.
 3. Referencia instrumental disponible y protocolo aceptado para potencia.
 4. Reglas de técnica revisadas por entrenador para cada variante/vista.
@@ -1183,8 +1464,11 @@ Las fórmulas y decisiones se explican de forma original, sin reproducir artícu
 | [S33] | MediaPipe core/BUILD, revisión fijada | Generación de factory dummy y flag de logging |
 | [S34] | MediaPipe TasksStatsDummyLogger, revisión fijada | Logger oficial sin envíos |
 | [S35] | MediaPipe macro de empaquetado AAR, revisión fijada | Inclusión condicional de dependencias de logging |
-| [S36] | Google, bundle Pose Lite float16/1 | Archivo oficial leído para bytes, contenido y SHA-256; licencia por cerrar |
-| [S37] | Google, bundle Pose Full float16/1 | Archivo oficial leído para bytes, contenido y SHA-256; licencia por cerrar |
+| [S36] | Google, bundle Pose Lite float16/1 | Archivo oficial y componentes verificados; licencia archivada |
+| [S37] | Google, bundle Pose Full float16/1 | Archivo oficial y componentes verificados; licencia archivada |
+| [S38] | Google, bundle Pose Heavy float16/1 | Archivo oficial y componentes verificados; 30.664.242 bytes |
+| [S39] | Google, Model Card BlazePose GHUM 3D | Nombra los tres modelos y declara Apache-2.0 para los pesos; no es una inferencia desde el SDK |
+| [S40] | MediaPipe en Kaggle, landmark-heavy | Corroboración de licencia de pesos Heavy; TFJS distinto del contenedor TFLite distribuido |
 
 La evidencia estática de SDK/artefactos no sustituye una prueba de la futura
 build propia. Los enlaces de código fijan la revisión consultada; las páginas
@@ -1222,8 +1506,11 @@ de documentación pueden cambiar. No se afirma haber ejecutado el protocolo 8.4.
 [S30]: https://developer.android.com/build/dependencies
 [S31]: https://dl.google.com/dl/android/maven2/com/google/mediapipe/tasks-vision/1.2.3/tasks-vision-1.2.3.pom
 [S32]: https://dl.google.com/dl/android/maven2/com/google/mediapipe/tasks-core/1.2.3/tasks-core-1.2.3.pom
-[S33]: https://github.com/google-ai-edge/mediapipe/blob/02ca022d573c004c463d8c61eb3f8ce17e95a7fc/mediapipe/tasks/java/com/google/mediapipe/tasks/core/BUILD
-[S34]: https://github.com/google-ai-edge/mediapipe/blob/02ca022d573c004c463d8c61eb3f8ce17e95a7fc/mediapipe/tasks/java/com/google/mediapipe/tasks/core/logging/TasksStatsDummyLogger.java
-[S35]: https://github.com/google-ai-edge/mediapipe/blob/02ca022d573c004c463d8c61eb3f8ce17e95a7fc/mediapipe/tasks/java/com/google/mediapipe/tasks/mediapipe_tasks_aar.bzl
+[S33]: https://github.com/google-ai-edge/mediapipe/blob/8317ba78778738ba90a521e7e4580a2ba0129c81/mediapipe/tasks/java/com/google/mediapipe/tasks/core/BUILD
+[S34]: https://github.com/google-ai-edge/mediapipe/blob/8317ba78778738ba90a521e7e4580a2ba0129c81/mediapipe/tasks/java/com/google/mediapipe/tasks/core/logging/TasksStatsDummyLogger.java
+[S35]: https://github.com/google-ai-edge/mediapipe/blob/8317ba78778738ba90a521e7e4580a2ba0129c81/mediapipe/tasks/java/com/google/mediapipe/tasks/mediapipe_tasks_aar.bzl
 [S36]: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
 [S37]: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+[S38]: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task
+[S39]: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20BlazePose%20GHUM%203D.pdf
+[S40]: https://www.kaggle.com/models/mediapipe/blazepose-3d/TfJs/landmark-heavy/2

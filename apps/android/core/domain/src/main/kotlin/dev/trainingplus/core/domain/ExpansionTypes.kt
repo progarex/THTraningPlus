@@ -68,10 +68,11 @@ internal fun move(
 /** Additive catalogue imported next to the canonical seed, which stays unchanged (ADR 0008/0010). */
 object ExpansionLibrary {
     const val MARKER = "expansion"
-    const val VERSION = 4
+    const val VERSION = 6
 
     val movements: List<CatalogMovement> get() = ExpansionMovements.all.map { it.movement }
-    val workouts: List<LibraryWorkout> get() = ExpansionWorkouts.all + BenchmarkStyleWorkouts.all + ClassicBenchmarks.all
+    val workouts: List<LibraryWorkout>
+        get() = ExpansionWorkouts.all + BenchmarkStyleWorkouts.all + ClassicBenchmarks.all + RoutineCatalog.workouts
 
     /** Validates the expansion against the canonical movements it may reference. */
     fun validated(base: List<CatalogMovement>): WorkoutLibrary =

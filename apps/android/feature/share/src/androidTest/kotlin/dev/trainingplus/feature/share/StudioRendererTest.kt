@@ -4,6 +4,15 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.trainingplus.core.database.JournalDatabase
+import dev.trainingplus.core.database.TrainingResultRow
+import dev.trainingplus.core.domain.TrackingRules
+import dev.trainingplus.core.model.BlockResult
+import dev.trainingplus.core.model.Division
+import dev.trainingplus.core.model.LibraryJson
+import dev.trainingplus.core.model.LocalProfile
+import dev.trainingplus.core.model.PerformedScore
+import dev.trainingplus.core.model.TrainingResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,6 +31,45 @@ class StudioRendererTest {
             route = listOf((0..20).map { RoutePoint(0.0, it * .001, it, it * 1_000_000_000L) }),
             gps = true, personalRecord = true,
         )
+
+    @Test fun outdoorResultsLoadAndRenderWithoutDivisionInEveryLayout() {
+        val id = "outdoor-projection-test"
+        val database = JournalDatabase.open(context)
+        try {
+            TrackingRules.activities.forEach { workout ->
+                database.training().deleteResult(id)
+                val result = TrainingResult(
+                    id, workout, LocalProfile("Test"),
+                    listOf(BlockResult(PerformedScore.DistanceTime(1000.0, 300), Division.RX)),
+                    "2026-01-01", 1,
+                )
+                database.training().insertResult(
+                    TrainingResultRow(id, 1, LibraryJson.encodeToString(TrainingResult.serializer(), result)),
+                )
+                listOf(false, true).forEach { spanish ->
+                    val card = loadStudio(context, StudioSource(sessionId = id, workoutName = workout.name), false, spanish).card
+                    assertEquals("", card.supporting)
+                    assertEquals(2, card.stats.size)
+                    assertTrue(card.stats.none { it.value.contains("Rx", ignoreCase = true) })
+                    applicableLayouts(card).forEach { layout ->
+                        val bitmap = ShareCardRenderer.render(
+                            context, card, Background(), AspectRatio.SQUARE, layout, preview = true, spanish = spanish,
+                        )
+                        try {
+                            val png = java.io.ByteArrayOutputStream()
+                            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, png))
+                            assertTrue(png.size() > 0)
+                        } finally {
+                            bitmap.recycle()
+                        }
+                    }
+                }
+            }
+        } finally {
+            database.training().deleteResult(id)
+            database.close()
+        }
+    }
 
     @Test fun everyLayoutEveryRatioAndLanguageRendersFullSizeAndBoundedPreview() {
         listOf(false, true).forEach { spanish ->

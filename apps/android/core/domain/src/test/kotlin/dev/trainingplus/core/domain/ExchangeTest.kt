@@ -44,7 +44,7 @@ class ExchangeTest {
 
     @Test
     fun rejectsNewerSchemasForeignFormatsAndOversizedText() {
-        val newer = assertThrows<ExchangeException> { ExchangeText.parse("""{"format":"opentraining","schemaVersion":2}""") }
+        val newer = assertThrows<ExchangeException> { ExchangeText.parse("""{"format":"opentraining","schemaVersion":3}""") }
         assertTrue(newer.message!!.contains("newer version"))
         assertThrows<ExchangeException> { ExchangeText.parse("""{"format":"other","contents":{}}""") }
         assertThrows<ExchangeException> { ExchangeText.parse("no json here") }

@@ -30,13 +30,30 @@ MediaPipe Tasks requires `ImageAnalysis.Analyzer`; **do not apply** the generic
 
 ## Offline assets and API contract
 
-- Pin an actual compatible `com.google.mediapipe:tasks-vision` version when
-  implementing; never commit `latest.release` or dynamic versions.
+- Use this repository's pinned, audited `com.trainingplus.mediapipe:tasks-vision`
+  SDK built from one upstream revision with the official dummy statistics
+  logger. Do not replace it with published Google Maven artifacts that enable
+  remote logging, mix Java/JNI revisions, or use dynamic versions. Preserve
+  artifact-hash, runtime-closure, model-license and distribution gates.
+- Preserve the analysis consumer rules (`apps/android/feature/analysis/consumer-rules.pro`, removed with the video-analysis feature):
+  Flogger needs its two caller-lookup stack frames; protobuf lite and JNI need
+  the specified field/member names and native callback/exception contracts.
+  Test inference and cleanup in the actual optimized APK, not just compilation.
+  Do not disable R8, keep the entire SDK, or add test-only keeps to claim success.
 - Bundle the chosen `.task` model in the APK's assets. Use
-  `BaseOptions.builder().setModelAssetPath("pose_landmarker_lite.task").build()`
-  (or the explicitly selected full/heavy asset). Record its version, checksum,
+  `BaseOptions.builder().setModelAssetPath("models/pose_landmarker_heavy.task").build()`
+  (or the explicitly selected Full/Lite asset). Heavy is the product default for
+  new VIDEO and LIVE_STREAM analyses; preserve existing model selections.
+  Record its version, checksum,
   license and measured device performance. A missing/corrupt model is an
   explicit startup error, not a runtime download or silent fallback.
+- The bundled Heavy weights have model-specific Apache-2.0 provenance and no
+  per-inference fee. Keep the license/attributions in the app. Explain its higher
+  memory and latency cost without guaranteeing higher accuracy or real-time FPS;
+  model choice does not replace bar calibration or change RM mathematics.
+- Set `androidResources.noCompress += "task"` in the application module as well
+  as the analysis library, and verify the final APK entries are uncompressed.
+  A library-only declaration does not guarantee application packaging.
 - The analysis path must run without network, login, remote inference or
   telemetry uploads. Development-time documentation/dependency retrieval is
   separate from runtime offline operation. Do not remove unrelated existing

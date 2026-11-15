@@ -21,6 +21,13 @@ object WorkoutSchemes {
     }
 
     fun validate(block: WorkoutBlock) {
+        if (block.recordActualSets) {
+            require(
+                block.format == dev.trainingplus.core.model.WorkoutFormat.STRENGTH &&
+                    block.effectiveScoreType == dev.trainingplus.core.model.ScoreType.LOAD_SETS &&
+                    block.items.size == 1 && block.rounds in 1..20 && block.repScheme == null && !block.freeform,
+            ) { "Actual sets require one strength movement and 1-20 sets." }
+        }
         block.repScheme?.let {
             validate(it)
             require(block.rounds == null || block.rounds == it.size) {

@@ -292,7 +292,14 @@ private fun LiftRow(
     open: (PersonalBest) -> (() -> Unit)?,
 ) {
     val name = state.movements[best.key]?.name(spanish) ?: best.key.replace('_', ' ').replaceFirstChar { it.uppercase() }
-    val reps = best.reps?.let { if (it == 1) "1RM" else wording(spanish, "$it reps", "$it reps") }
+    val reps =
+        best.reps?.let {
+            if (it == 1) {
+                if (best.estimated) wording(spanish, "estimated 1RM", "1RM estimado") else "1RM"
+            } else {
+                "$it reps"
+            }
+        }
     PbRow(
         name,
         best.kg?.let { ScoreRules.summary(PerformedScore.Load(it), pounds) },

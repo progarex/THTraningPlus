@@ -1,5 +1,6 @@
 package dev.trainingplus.feature.workouts
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -23,13 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.domain.MaterialRules
-import dev.trainingplus.core.domain.StrengthSets
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.PerformedStrengthSet
 import dev.trainingplus.core.model.Prescription
 import dev.trainingplus.core.model.ScoreType
 import dev.trainingplus.core.model.StrengthSetStatus
-import dev.trainingplus.core.model.TrainingResult
 import dev.trainingplus.core.model.WorkoutBlock
 import dev.trainingplus.core.model.WorkoutFormat
 import java.util.UUID
@@ -54,6 +55,19 @@ internal fun StrengthTrainingScreen(
         remember(library.movements) {
             library.movements.values.filter { it.supportsLoad || it.key in MaterialRules.families.flatten() }
         }
+    var historyMovement by rememberSaveable { mutableStateOf<String?>(null) }
+    val historicalMovements =
+        remember(library.results) {
+            library.results.flatMap { result ->
+                result.workout.blocks.mapIndexedNotNull { index, block ->
+                    block.items.singleOrNull()?.movement?.takeIf {
+                        block.recordActualSets && result.blocks.getOrNull(index)?.performedSets?.isNotEmpty() == true
+                    }
+                }
+            }.distinct().sorted()
+        }
+    val historyChoices = (selected + historicalMovements).distinct()
+    val shownHistory = historyMovement?.takeIf { it in historyChoices } ?: historyChoices.firstOrNull()
     val pounds = library.preferences.unit == "lb"
     LazyColumn(
         Modifier.fillMaxSize().testTag("strength-tool"),
@@ -146,10 +160,7 @@ internal fun StrengthTrainingScreen(
                 ),
             )
         }
-        val history =
-            library.results.filter { result -> result.blocks.any { it.performedSets.isNotEmpty() } }
-                .sortedWith(compareByDescending<TrainingResult> { it.date }.thenByDescending { it.savedAt }).take(20)
-        if (history.isEmpty()) {
+        if (historyChoices.isEmpty()) {
             item {
                 Text(
                     text(
@@ -158,25 +169,36 @@ internal fun StrengthTrainingScreen(
                         "Encara no hi ha sèries confirmades.",
                         "Nessuna serie confermata.",
                     ),
+                    modifier = Modifier.testTag("strength-history-empty"),
                 )
             }
-        }
-        items(history, key = { it.id }) { result ->
-            Text(result.date, style = MaterialTheme.typography.titleMedium)
-            result.blocks.forEachIndexed { index, block ->
-                if (block.performedSets.isNotEmpty()) {
-                    val movement = result.workout.blocks[index].items.single().movement
-                    Text(library.movements[movement]?.name(language) ?: movement)
-                    val work = StrengthSets.work(block.performedSets)
-                    val volume = StrengthSets.volumeKg(block.performedSets) / if (pounds) 0.45359237 else 1.0
-                    Text(
-                        "${work.size} ${text("sets", "series", "sèries", "serie")} · ${work.sumOf { it.reps ?: 0 }} reps · " +
-                            "${"%.1f".format(volume)} ${if (pounds) "lb" else "kg"}",
-                    )
-                    PerformedSetsText(block.performedSets, pounds)
+        } else {
+            item {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    historyChoices.forEach { movement ->
+                        val label = library.movements[movement]?.name(language) ?: movement.replace('_', ' ')
+                        FilterChip(
+                            selected = movement == shownHistory,
+                            onClick = { historyMovement = movement },
+                            label = { Text(label) },
+                            modifier = Modifier.testTag("strength-history-select-$movement"),
+                        )
+                    }
                 }
             }
-            result.rpe?.let { Text("RPE $it/10") }
+            shownHistory?.let { movement ->
+                item {
+                    StrengthMovementHistory(
+                        library.results,
+                        movement,
+                        library.movements[movement]?.name(language) ?: movement.replace('_', ' '),
+                        pounds,
+                    )
+                }
+            }
         }
     }
 }
@@ -196,14 +218,13 @@ internal fun PerformedSetsText(
                 "${"%.1f".format(load)} ${if (pounds) "lb" else "kg"} × ${set.reps}" +
                     (set.rir?.let { " · RIR $it" } ?: "")
             }
-        Text(
-            "${index + 1}. $status" +
-                if (set.warmUp) {
-                    " · " +
-                        appText(language, "Warm-up", "Calentamiento", "Escalfament", "Riscaldamento")
-                } else {
-                    ""
-                },
-        )
+        val warmUp =
+            if (set.warmUp) {
+                " · " + appText(language, "Warm-up", "Calentamiento", "Escalfament", "Riscaldamento")
+            } else {
+                ""
+            }
+        val notes = set.notes.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+        Text("${index + 1}. $status$warmUp$notes")
     }
 }

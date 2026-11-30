@@ -1,6 +1,6 @@
 {
   "format": "opentraining",
-  "schemaVersion": 1,
+  "schemaVersion": 3,
   "metadata": {
     "reviewed": false,
     "source": "built-in"
@@ -201,6 +201,7 @@
         "level": "BEGINNER",
         "weeks": 8,
         "sessionsPerWeek": 3,
+        "scheduleMode": "CALENDAR",
         "reviewed": false,
         "sessions": [
           {

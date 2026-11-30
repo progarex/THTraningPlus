@@ -135,12 +135,13 @@ object ExpansionWorkouts {
         label: String? = null,
     ) = WorkoutBlock(
         WorkoutFormat.STRENGTH,
-        ScoreType.LOAD,
+        ScoreType.LOAD_SETS,
         listOf(Prescription(key, reps = reps)),
         rounds = sets,
         restBetweenRoundsSec = restSec,
         label = label,
         note = note,
+        recordActualSets = true,
     )
 
     private fun session(

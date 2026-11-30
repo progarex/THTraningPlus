@@ -83,5 +83,8 @@ object ExpansionLibrary {
             scoreTypes = ScoreType.entries,
             movements = base + movements.filter { added -> base.none { it.key == added.key } },
             workouts = workouts,
-        ).also(LibraryRules::validate)
+        ).also {
+            LibraryRules.validate(it)
+            MovementKnowledge.validate(it.movements)
+        }
 }

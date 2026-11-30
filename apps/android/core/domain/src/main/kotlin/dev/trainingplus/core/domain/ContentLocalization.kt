@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
  */
 object ContentLocalization {
     const val VERSION = 1
+    const val SEARCH_VERSION = 2
 
     @Serializable
     private data class Originals(
@@ -116,7 +117,10 @@ object ContentLocalization {
                         add(block.note.orEmpty())
                         block.items.forEach { item ->
                             add(item.note.orEmpty())
-                            movements[item.movement]?.let { add(it.name(language)) }
+                            movements[item.movement]?.let { movement ->
+                                add(movement.name(language))
+                                addAll(MovementKnowledge.forMovement(movement).localized.forLanguage(language).aliases)
+                            }
                         }
                     }
                 }

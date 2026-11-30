@@ -1,6 +1,7 @@
 package dev.trainingplus.core.domain
 
 import dev.trainingplus.core.model.ProgramDiscipline
+import dev.trainingplus.core.model.ProgramScheduleMode
 import dev.trainingplus.core.model.ProgramSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -24,6 +25,7 @@ class BuiltInProgramsTest {
     fun everySeedFileParsesAndConvertsWithoutFallbackOrEmptySlots() {
         val files = programFiles()
         assertTrue(files.isNotEmpty(), "No program seed files found")
+        assertEquals(27, files.size, "Bundled program inventory changed unexpectedly")
         files.forEach { file ->
             val envelope = ExchangeText.parse(file.readText())
             assertEquals(false, envelope.metadata?.reviewed, file.name)
@@ -31,6 +33,7 @@ class BuiltInProgramsTest {
             val programId = file.nameWithoutExtension
             assertEquals(programId, source.id)
             assertEquals(false, source.reviewed, file.name)
+            assertEquals(ProgramScheduleMode.CALENDAR, source.scheduleMode, "${file.name}: missing calendar migration")
             val fileWorkoutIds = envelope.contents.workouts.map { it.id }.toSet()
 
             envelope.contents.workouts.forEach { workout ->

@@ -351,6 +351,7 @@ object ScoreRules {
         all: List<TrainingResult>,
     ): Boolean {
         val block = result.workout.blocks[index]
+        if (block.recordActualSets) return StrengthSets.isPr(result, index, all)
         if (!isRanked(block)) return false
         val earlier =
             all.filter {

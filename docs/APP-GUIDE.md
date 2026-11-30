@@ -42,6 +42,12 @@ functional conditioning, running, cycling, gymnastics and hybrid disciplines.
 Search, category/equipment/duration/score filters and sorting operate locally.
 Custom workouts do not overwrite immutable bundled content.
 
+Every runtime movement has original offline technique guidance in native
+localized Compose text. The "More details" sheet includes the description,
+equipment, target muscles, setup, steps, cues, common mistakes, breathing,
+prerequisites and aliases. It requires no bundled movement media or network
+connection, keeping accessibility and translations in the app's text system.
+
 Workouts contain ordered blocks and movement prescriptions, warm-ups,
 descriptions, optional rounds, rest, caps and rep schemes. Formats are For time,
 AMRAP, EMOM, Intervals, Tabata, Strength, Max reps, Death by and Endurance.
@@ -72,11 +78,15 @@ prescriptions or turn missing values into zero.
 
 There are 27 bundled program JSON files under
 `apps/android/app/src/main/assets/programs`. Programs cover running, strength,
-gymnastics and hybrid/endurance goals, with levels, weeks and scheduled sessions.
-Start with a date, follow Today's workout, skip, pause, resume or leave.
-Saving an explicitly started program session completes the corresponding
-session transactionally. A Health Connect import never completes a program
-session automatically.
+gymnastics and hybrid/endurance goals, with levels, weeks, optional structured
+targets and scheduled sessions. Programs may use fixed calendar dates, flexible
+weeks or a rolling sequence. Start with a date, follow Today's workout, and
+reschedule, move, swap, repeat a week, add a recovery week, skip, mark missed or
+modified, pause, resume or leave. Pause time shifts the remaining schedule;
+enrollment-local changes preserve the shared definition and can be safely
+undone while no dependent completion would disappear. Saving an explicitly
+started program session completes the corresponding session transactionally.
+A Health Connect import never completes a program session automatically.
 
 Built-in/generated content is not a personalized prescription and remains
 subject to qualified-coach and fitness-language review. Preserve the

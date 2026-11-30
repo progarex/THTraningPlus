@@ -110,7 +110,9 @@ class AgentFacade(
                 program.weeks,
                 program.sessionsPerWeek,
                 enrollment?.status?.name,
-                enrollment?.let { ProgramSchedule.progress(program, dao.completions(it.id).map { c -> c.toModel() }).percent },
+                enrollment?.let {
+                    ProgramSchedule.progress(program, it, dao.completions(it.id).map { c -> c.toModel() }).percent
+                },
             )
         }
     }

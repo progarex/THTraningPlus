@@ -84,6 +84,9 @@ data class StrengthSetDraft(
     val rir: String = "",
     val warmUp: Boolean = false,
     val status: StrengthSetStatus = StrengthSetStatus.PENDING,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val notes: String = "",
 )
 
 @Serializable
@@ -92,7 +95,10 @@ data class PerformedStrengthSet(
     val reps: Int? = null,
     val rir: Int? = null,
     val warmUp: Boolean = false,
-    val status: StrengthSetStatus,
+    val status: StrengthSetStatus = StrengthSetStatus.COMPLETED,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val notes: String = "",
 )
 
 @Serializable

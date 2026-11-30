@@ -31,7 +31,9 @@ data class ExistingData(
     val sessionOwners: Map<String, String> = emptyMap(),
     val resultIds: Set<String> = emptySet(),
     val enrollmentIds: Set<String> = emptySet(),
+    val enrollments: Map<String, Enrollment> = emptyMap(),
     val completionIds: Set<String> = emptySet(),
+    val completionKeys: Set<Pair<String, String>> = emptySet(),
 )
 
 data class ImportPlan(
@@ -168,7 +170,35 @@ object ImportPlanner {
         val newPrograms = mutableListOf<Program>()
         val replacedPrograms = mutableListOf<Program>()
         val programRefs = mutableMapOf<String, String>()
+        val sessionRefs = mutableMapOf<Pair<String, String>, String>()
+        val sessionOwners = existing.sessionOwners.toMutableMap()
         val programNames = existing.programs.values.groupBy { it.name.trim().lowercase() }.mapValues { it.value.first() }
+
+        fun preservesExistingProgress(program: Program): Boolean =
+            existing.enrollments.values
+                .filter { it.programId == program.id }
+                .all { enrollment ->
+                    ProgramSchedule.replacementPreservesProgress(
+                        program,
+                        enrollment,
+                        existing.completionKeys.filter { it.first == enrollment.id }.map { it.second },
+                    )
+                }
+
+        fun rememberSessionRefs(
+            source: ExchangeProgram,
+            target: Program,
+        ) {
+            val bySlot = target.sessions.associateBy { it.week to it.index }
+            source.sessions.forEach { exchangeSession ->
+                val sourceId = exchangeSession.id ?: return@forEach
+                bySlot[exchangeSession.week to exchangeSession.index]?.let { targetSession ->
+                    sessionRefs[source.id to sourceId] = targetSession.id
+                }
+            }
+            target.sessions.forEach { sessionOwners[it.id] = target.id }
+        }
+
         val reviewedDefault = envelope.metadata?.reviewed ?: true
         contents.programs.forEach { source ->
             val fileId = if (source.id.matches(safeId)) source.id else newId()
@@ -187,7 +217,7 @@ object ImportPlanner {
                         now,
                         sessionId = { session ->
                             val given = session.id
-                            val owner = given?.let(existing.sessionOwners::get)
+                            val owner = given?.let(sessionOwners::get)
                             if (!positional && given != null && given.matches(safeId) && fileSessionIds.count { it == given } == 1 &&
                                 (owner == null || owner == id)
                             ) {
@@ -211,6 +241,7 @@ object ImportPlanner {
                     sameId != null && sameId.copy(createdAt = 0, updatedAt = 0, source = ProgramSource.IMPORTED) ==
                         candidate.copy(createdAt = 0, updatedAt = 0) -> {
                         programRefs[source.id] = fileId
+                        rememberSessionRefs(source, sameId)
                         skipped++
                         return@forEach
                     }
@@ -220,7 +251,7 @@ object ImportPlanner {
                             ConflictKind.SAME_ID,
                             candidate.name,
                             fileId,
-                            sameId.source != ProgramSource.BUILT_IN,
+                            sameId.source != ProgramSource.BUILT_IN && preservesExistingProgress(candidate),
                             ConflictChoice.SKIP,
                         )
                     sameName != null ->
@@ -237,22 +268,36 @@ object ImportPlanner {
             if (conflict == null) {
                 newPrograms += candidate
                 programRefs[source.id] = fileId
+                rememberSessionRefs(source, candidate)
                 return@forEach
             }
             conflicts += conflict
             when (choices[conflict.key]?.takeIf { it != ConflictChoice.REPLACE || conflict.replaceAllowed } ?: conflict.default) {
                 ConflictChoice.SKIP -> {
                     programRefs[source.id] = conflict.existingId
+                    existing.programs[conflict.existingId]?.let { rememberSessionRefs(source, it) }
                     skipped++
                 }
                 ConflictChoice.COPY ->
                     build(newId(), positional = true)?.let {
                         newPrograms += it
                         programRefs[source.id] = it.id
+                        rememberSessionRefs(source, it)
                     }
                 ConflictChoice.REPLACE ->
                     build(conflict.existingId, positional = false)?.let {
-                        replacedPrograms += it.copy(createdAt = existing.programs[conflict.existingId]?.createdAt ?: now)
+                        if (preservesExistingProgress(it)) {
+                            replacedPrograms += it.copy(createdAt = existing.programs[conflict.existingId]?.createdAt ?: now)
+                            rememberSessionRefs(source, it)
+                        } else {
+                            warnings +=
+                                "Program ${candidate.name} was not replaced because existing progress uses sessions " +
+                                "that would be removed."
+                            existing.programs[conflict.existingId]?.let { current ->
+                                rememberSessionRefs(source, current)
+                            }
+                            skipped++
+                        }
                         programRefs[source.id] = conflict.existingId
                     }
             }
@@ -273,19 +318,109 @@ object ImportPlanner {
                         null
                     }
                 }
-            val programIds = existing.programs.keys + newPrograms.map { it.id } + replacedPrograms.map { it.id }
+            val finalPrograms =
+                (existing.programs + (newPrograms + replacedPrograms).associateBy { it.id }).toMutableMap()
+            val programIds = finalPrograms.keys
+
+            fun remapSessionId(
+                sourceProgramId: String,
+                sourceSessionId: String,
+            ): String {
+                sessionRefs[sourceProgramId to sourceSessionId]?.let { return it }
+                val repeated =
+                    sessionRefs
+                        .entries
+                        .asSequence()
+                        .filter { it.key.first == sourceProgramId && sourceSessionId.endsWith("--${it.key.second}") }
+                        .sortedByDescending { it.key.second.length }
+                        .firstOrNull()
+                return repeated?.let {
+                    sourceSessionId.dropLast(it.key.second.length) + it.value
+                } ?: sourceSessionId
+            }
+
             enrollments =
                 contents.enrollments.filter { it.id !in existing.enrollmentIds }.mapNotNull { enrollment ->
                     val programId = programRefs[enrollment.programId] ?: enrollment.programId
-                    if (programId !in programIds || runCatching { java.time.LocalDate.parse(enrollment.startDate) }.isFailure) {
+                    val adjusted =
+                        enrollment.copy(
+                            programId = programId,
+                            adjustments =
+                                enrollment.adjustments.map { adjustment ->
+                                    adjustment.copy(
+                                        programSessionId =
+                                            adjustment.programSessionId?.let {
+                                                remapSessionId(enrollment.programId, it)
+                                            },
+                                        workoutId = adjustment.workoutId?.let { workoutRef(it) ?: it },
+                                    )
+                                },
+                        )
+                    val program = finalPrograms[programId]
+                    if (programId !in programIds || program == null) {
                         warnings += "A program enrollment was skipped because its program is missing."
                         null
                     } else {
-                        enrollment.copy(programId = programId)
+                        try {
+                            ProgramSchedule.validate(program, adjusted)
+                            adjusted
+                        } catch (error: IllegalArgumentException) {
+                            warnings += "A program enrollment was skipped because its schedule is invalid: ${error.message}"
+                            null
+                        }
                     }
                 }
             val enrollmentIds = existing.enrollmentIds + enrollments.map { it.id }
-            completions = contents.sessionCompletions.filter { it.id !in existing.completionIds && it.enrollmentId in enrollmentIds }
+            val sourceEnrollmentPrograms = contents.enrollments.associate { it.id to it.programId }
+            val importedEnrollments = enrollments.associateBy { it.id }
+            val completionCandidates =
+                contents.sessionCompletions
+                    .asSequence()
+                    .filter { it.id !in existing.completionIds && it.enrollmentId in enrollmentIds }
+                    .map { completion ->
+                        val sourceProgramId = sourceEnrollmentPrograms[completion.enrollmentId]
+                        val remapped =
+                            if (sourceProgramId == null) {
+                                completion
+                            } else {
+                                completion.copy(
+                                    programSessionId = remapSessionId(sourceProgramId, completion.programSessionId),
+                                )
+                            }
+                        remapped.copy(
+                            performedWorkoutId = remapped.performedWorkoutId?.let { workoutRef(it) ?: it },
+                        )
+                    }.toList()
+            val acceptedCompletionKeys = existing.completionKeys.toMutableSet()
+            completions =
+                completionCandidates.filter { completion ->
+                    val completionKey = completion.enrollmentId to completion.programSessionId
+                    if (completionKey in acceptedCompletionKeys) return@filter false
+                    val importedEnrollment = importedEnrollments[completion.enrollmentId]
+                    val enrollment =
+                        importedEnrollment
+                            ?: existing.enrollments[completion.enrollmentId]
+                            ?: return@filter false
+                    if (importedEnrollment == null) {
+                        val sourceProgramId = sourceEnrollmentPrograms[completion.enrollmentId]
+                        if (sourceProgramId != null && (programRefs[sourceProgramId] ?: sourceProgramId) != enrollment.programId) {
+                            return@filter false
+                        }
+                    }
+                    val program = finalPrograms[enrollment.programId] ?: return@filter false
+                    val valid =
+                        runCatching {
+                            ProgramSchedule.scheduled(program, enrollment).any {
+                                it.id == completion.programSessionId
+                            }
+                        }.getOrDefault(false)
+                    if (valid) acceptedCompletionKeys += completionKey
+                    valid
+                }
+            val rejectedCompletions = completionCandidates.size - completions.size
+            if (rejectedCompletions > 0) {
+                warnings += "$rejectedCompletions program completion(s) were skipped because the enrollment or session no longer matches."
+            }
         }
         val profile = contents.profile?.takeIf { includeResults }
         val settings = contents.settings?.takeIf { includeResults }

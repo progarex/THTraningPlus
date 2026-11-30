@@ -1,11 +1,14 @@
 package dev.trainingplus.core.domain
 
+import dev.trainingplus.core.model.AppLanguage
 import dev.trainingplus.core.model.BlockResult
+import dev.trainingplus.core.model.Division
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.LogDraft
 import dev.trainingplus.core.model.PerformedScore
+import dev.trainingplus.core.model.PerformedStrengthSet
 import dev.trainingplus.core.model.Prescription
 import dev.trainingplus.core.model.ScoreDraft
 import dev.trainingplus.core.model.ScoreType
@@ -17,6 +20,7 @@ import dev.trainingplus.core.model.WorkoutFormat
 import kotlinx.serialization.encodeToString
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -109,5 +113,203 @@ class StrengthSetsTest {
         assertThrows(IllegalArgumentException::class.java) {
             ScoreRules.validate(block.copy(recordActualSets = false), legacy.score)
         }
+    }
+
+    @Test fun notesAndLegacyStatusDefaultsRoundTripWithoutInferringMeasuredValues() {
+        val parsed =
+            StrengthSets.parse(
+                listOf(
+                    StrengthSetDraft(
+                        "80",
+                        "5",
+                        "2",
+                        warmUp = false,
+                        status = StrengthSetStatus.COMPLETED,
+                        notes = " Controlled descent ",
+                    ),
+                ),
+                false,
+            ).single()
+        assertEquals("Controlled descent", parsed.notes)
+        assertTrue(
+            ScoreFormatter.performedSet(parsed, false, AppLanguage.ENGLISH).contains("Controlled descent"),
+        )
+        val legacy =
+            LibraryJson.decodeFromString<PerformedStrengthSet>(
+                """{"loadKg":80.0,"reps":5,"warmUp":false}""",
+            )
+        assertEquals(StrengthSetStatus.COMPLETED, legacy.status)
+        assertEquals("", legacy.notes)
+        val missing =
+            PerformedStrengthSet(
+                loadKg = 100.0,
+                reps = null,
+                status = StrengthSetStatus.COMPLETED,
+            )
+        assertNull(StrengthSets.volumeKgOrNull(listOf(missing)))
+        assertNull(StrengthSets.topSet(listOf(missing)))
+        assertNull(StrengthSets.preview(StrengthSetDraft(load = "100"), false))
+        assertNull(StrengthSets.oneRepMax(missing).kilograms)
+    }
+
+    @Test fun pureMetricsKeepEstimateStatusAndComparableDeltasExplicit() {
+        val sets =
+            listOf(
+                PerformedStrengthSet(60.0, 5, 2, status = StrengthSetStatus.COMPLETED),
+                PerformedStrengthSet(65.0, 3, 1, status = StrengthSetStatus.COMPLETED),
+                PerformedStrengthSet(20.0, 10, 4, warmUp = true, status = StrengthSetStatus.COMPLETED),
+                PerformedStrengthSet(status = StrengthSetStatus.SKIPPED),
+            )
+        assertEquals(495.0, StrengthSets.volumeKg(sets), 0.0)
+        assertEquals(8, StrengthSets.totalRepsOrNull(sets))
+        assertEquals(65.0, StrengthSets.topSet(sets)?.loadKg ?: 0.0, 0.0)
+        val estimate = StrengthSets.bestOneRepMax(sets)
+        assertEquals(71.5, estimate.kilograms ?: 0.0, 0.000001)
+        assertEquals(StrengthOneRepMaxStatus.ESTIMATED, estimate.status)
+        assertTrue(estimate.estimated)
+        assertEquals(
+            81.25,
+            StrengthSets.externalLoadPercentBodyweight(requireNotNull(StrengthSets.topSet(sets)).loadKg!!, 80.0)!!,
+            0.0,
+        )
+        assertNull(StrengthSets.externalLoadPercentBodyweight(65.0, null))
+        val comparison =
+            requireNotNull(
+                StrengthSets.compare(
+                    PerformedStrengthSet(70.0, 5, status = StrengthSetStatus.COMPLETED),
+                    PerformedStrengthSet(60.0, 5, status = StrengthSetStatus.COMPLETED),
+                ),
+            )
+        assertNotNull(StrengthSets.preview(StrengthSetDraft(load = "60", reps = "5"), false))
+        assertEquals(10.0, comparison.loadDeltaKg, 0.0)
+        assertEquals(0, comparison.repsDelta)
+        assertEquals(50.0, comparison.volumeDeltaKg ?: 0.0, 0.0)
+        val single = StrengthSets.oneRepMax(PerformedStrengthSet(100.0, 1, status = StrengthSetStatus.COMPLETED))
+        assertEquals(StrengthOneRepMaxStatus.SINGLE_REP_SET, single.status)
+        assertFalse(single.estimated)
+    }
+
+    @Test fun movementHistoryRecordsTrendsAndMigrationPreserveKnownLoadsOnly() {
+        val workout =
+            LibraryWorkout(
+                "strength-history",
+                "Strength history",
+                "STRENGTH",
+                blocks = listOf(block),
+                tags = emptyList(),
+            )
+
+        fun result(
+            id: String,
+            date: String,
+            savedAt: Long,
+            sets: List<PerformedStrengthSet>,
+            bodyweightKg: Double? = 80.0,
+        ) = TrainingResult(
+            id,
+            workout,
+            LocalProfile("Test", bodyweightKg = bodyweightKg),
+            listOf(
+                BlockResult(
+                    PerformedScore.LoadSets(StrengthSets.loads(sets)),
+                    Division.RX,
+                    performedSets = sets,
+                ),
+            ),
+            date,
+            savedAt,
+        )
+        val old =
+            result(
+                "old",
+                "2026-01-01",
+                1,
+                listOf(PerformedStrengthSet(60.0, 5, status = StrengthSetStatus.COMPLETED)),
+            )
+        val new =
+            result(
+                "new",
+                "2026-01-08",
+                2,
+                listOf(
+                    PerformedStrengthSet(65.0, 5, status = StrengthSetStatus.COMPLETED),
+                    PerformedStrengthSet(60.0, 4, status = StrengthSetStatus.COMPLETED),
+                ),
+                bodyweightKg = 80.0,
+            )
+        val history = StrengthSets.movementSessions(listOf(new, old), "back_squat")
+        assertEquals(listOf("old", "new"), history.map { it.resultId })
+        assertEquals(300.0, history.first().volumeKg ?: 0.0, 0.0)
+        assertEquals(565.0, history.last().volumeKg ?: 0.0, 0.0)
+        assertEquals(565.0, StrengthSets.sessionVolumeKg(new) ?: 0.0, 0.0)
+        val trend = StrengthSets.trend(history.last(), history.first())
+        assertEquals(265.0, trend.volumeDeltaKg ?: 0.0, 0.0)
+        assertEquals(5.0, trend.topLoadDeltaKg ?: 0.0, 0.0)
+        val records = StrengthSets.repRecords(listOf(old, new), "back_squat")
+        assertEquals(60.0, records.first { it.reps == 4 }.loadKg, 0.0)
+        assertEquals(65.0, records.first { it.reps == 5 }.loadKg, 0.0)
+        assertTrue(StrengthSets.isPr(old, 0, listOf(old)))
+        assertTrue(StrengthSets.isPr(new, 0, listOf(old, new)))
+
+        val legacyBlock =
+            WorkoutBlock(
+                WorkoutFormat.STRENGTH,
+                ScoreType.LOAD,
+                listOf(Prescription("back_squat", reps = 5)),
+                rounds = 3,
+            )
+        val legacyWorkout =
+            LibraryWorkout("legacy-sets", "Legacy", "STRENGTH", blocks = listOf(legacyBlock), tags = emptyList())
+        val legacyDraft =
+            LogDraft(
+                legacyWorkout,
+                blocks = listOf(ScoreDraft(primary = "60")),
+                date = "2026-01-01",
+            )
+        val migrated = StrengthSets.migrateDraft(legacyDraft)
+        assertTrue(migrated.workout.blocks.single().recordActualSets)
+        assertEquals(ScoreType.LOAD_SETS, migrated.workout.blocks.single().scoreType)
+        assertEquals(listOf("60", "", ""), migrated.blocks.single().sets.map { it.load })
+        assertTrue(migrated.blocks.single().sets.all { it.reps.isBlank() && it.status == StrengthSetStatus.PENDING })
+    }
+
+    @Test fun sameSessionSetsArePartOfLivePersonalRecordBaselines() {
+        val stronger =
+            PerformedStrengthSet(
+                loadKg = 80.0,
+                reps = 5,
+                status = StrengthSetStatus.COMPLETED,
+            )
+        val weaker =
+            PerformedStrengthSet(
+                loadKg = 75.0,
+                reps = 5,
+                status = StrengthSetStatus.COMPLETED,
+            )
+
+        assertTrue(StrengthSets.personalRecords(listOf(weaker), null, emptyList()).isNotEmpty())
+        assertTrue(StrengthSets.personalRecords(listOf(weaker), null, emptyList(), listOf(stronger)).isEmpty())
+    }
+
+    @Test fun perSetNotesRequireSchemaFourWhileOldBackupsRemainReadable() {
+        val set = StrengthSetDraft("60", "5", status = StrengthSetStatus.COMPLETED, notes = "Paused rep")
+        val current =
+            TrainingResult(
+                "noted",
+                LibraryWorkout("noted-workout", "Noted", "STRENGTH", blocks = listOf(block), tags = emptyList()),
+                LocalProfile("Test"),
+                ScoreRules.blocks(
+                    LogDraft(
+                        LibraryWorkout("noted-workout", "Noted", "STRENGTH", blocks = listOf(block), tags = emptyList()),
+                        blocks = listOf(ScoreDraft(sets = listOf(set, StrengthSetDraft(status = StrengthSetStatus.SKIPPED)))),
+                        date = "2026-01-01",
+                    ),
+                ),
+                "2026-01-01",
+                1,
+            )
+        val envelope = ExchangeEnvelope(contents = ExchangeContents(results = listOf(current)))
+        assertEquals(4, ExchangeText.parse(envelope.encode()).schemaVersion)
+        assertEquals(current, ExchangeText.parse(envelope.encode()).contents.results.single())
     }
 }

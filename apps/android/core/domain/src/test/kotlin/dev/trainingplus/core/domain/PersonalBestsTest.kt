@@ -5,8 +5,10 @@ import dev.trainingplus.core.model.Division
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.PerformedScore
+import dev.trainingplus.core.model.PerformedStrengthSet
 import dev.trainingplus.core.model.Prescription
 import dev.trainingplus.core.model.ScoreType
+import dev.trainingplus.core.model.StrengthSetStatus
 import dev.trainingplus.core.model.TrainingResult
 import dev.trainingplus.core.model.WorkoutBlock
 import dev.trainingplus.core.model.WorkoutFormat
@@ -100,6 +102,43 @@ class PersonalBestsTest {
     fun freeformScansNeverBecomeRecords() {
         val scanned = FreeformWorkouts.build("custom-a", "Max clean", "Find a heavy clean", FreeformType.MAX_LOAD, null)
         assertTrue(PersonalBests.compute(listOf(result(scanned, PerformedScore.Load(150.0)))).isEmpty())
+    }
+
+    @Test
+    fun confirmedSetsContributeExplicitlyEstimatedOneRmRecords() {
+        val block =
+            WorkoutBlock(
+                WorkoutFormat.STRENGTH,
+                ScoreType.LOAD_SETS,
+                listOf(Prescription("back_squat", reps = 5)),
+                rounds = 2,
+                recordActualSets = true,
+            )
+        val performed =
+            listOf(
+                PerformedStrengthSet(100.0, 5, status = StrengthSetStatus.COMPLETED),
+                PerformedStrengthSet(105.0, 5, status = StrengthSetStatus.COMPLETED),
+            )
+        val strength =
+            workout("squat-sets", block)
+        val result =
+            TrainingResult(
+                "actual-set-result",
+                strength,
+                LocalProfile("Athlete"),
+                listOf(
+                    BlockResult(
+                        PerformedScore.LoadSets(listOf(100.0, 105.0)),
+                        Division.RX,
+                        performedSets = performed,
+                    ),
+                ),
+                "2025-04-01",
+                1,
+            )
+        val best = PersonalBests.compute(listOf(result)).single { it.key == "back_squat" }
+        assertEquals(122.5, best.kg ?: 0.0, 0.000001)
+        assertTrue(best.estimated)
     }
 
     @Test

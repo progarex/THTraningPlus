@@ -4,8 +4,11 @@ import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramDiscipline
 import dev.trainingplus.core.model.ProgramLevel
+import dev.trainingplus.core.model.ProgramScheduleMode
 import dev.trainingplus.core.model.ProgramSession
 import dev.trainingplus.core.model.ProgramSource
+import dev.trainingplus.core.model.ProgramTarget
+import dev.trainingplus.core.model.ProgramTargetMetric
 import dev.trainingplus.core.model.ScoreType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -44,7 +47,7 @@ class ExchangeTest {
 
     @Test
     fun rejectsNewerSchemasForeignFormatsAndOversizedText() {
-        val newer = assertThrows<ExchangeException> { ExchangeText.parse("""{"format":"opentraining","schemaVersion":3}""") }
+        val newer = assertThrows<ExchangeException> { ExchangeText.parse("""{"format":"opentraining","schemaVersion":5}""") }
         assertTrue(newer.message!!.contains("newer version"))
         assertThrows<ExchangeException> { ExchangeText.parse("""{"format":"other","contents":{}}""") }
         assertThrows<ExchangeException> { ExchangeText.parse("no json here") }
@@ -100,6 +103,8 @@ class ExchangeTest {
                 sessionsPerWeek = 2,
                 source = ProgramSource.USER,
                 sessions = listOf(ProgramSession("a", 1, 1, workout.id, suggestedDay = 2), ProgramSession("b", 1, 2, notes = "Walk")),
+                scheduleMode = ProgramScheduleMode.FLEXIBLE_WEEK,
+                targets = listOf(ProgramTarget(ProgramTargetMetric.SESSIONS, 2.0, label = "Finish both sessions")),
             )
         val envelope =
             ExchangeEnvelope(
@@ -107,7 +112,7 @@ class ExchangeTest {
             )
         val text = envelope.encode()
         assertTrue(text.contains("\"format\": \"opentraining\""))
-        assertTrue(text.contains("\"schemaVersion\": 1"))
+        assertTrue(text.contains("\"schemaVersion\": 3"))
         val back = ExchangeText.parse(text)
         val again = converter.workout(back.contents.workouts.single(), workout.id, "X")
         assertTrue(again.warnings.isEmpty(), again.warnings.toString())
@@ -134,5 +139,36 @@ class ExchangeTest {
         assertThrows<ExchangeException> { converter.program(badDay, "p", ProgramSource.IMPORTED, false, 0, { "s" }, { it }) }
         val tooBig = source.copy(weeks = 60)
         assertThrows<ExchangeException> { converter.program(tooBig, "p", ProgramSource.IMPORTED, false, 0, { "s" }, { it }) }
+    }
+
+    @Test
+    fun structuredProgramDraftsRemainDraftsAcrossSharing() {
+        val draft =
+            Program(
+                id = "draft",
+                name = "Draft plan",
+                discipline = ProgramDiscipline.OTHER,
+                level = ProgramLevel.BEGINNER,
+                weeks = 1,
+                sessionsPerWeek = 2,
+                source = ProgramSource.USER,
+                sessions = emptyList(),
+                draft = true,
+            )
+        val text = ExchangeEnvelope(contents = ExchangeContents(programs = listOf(converter.export(draft)))).encode()
+        val source = ExchangeText.parse(text).contents.programs.single()
+        val restored =
+            converter.program(
+                source,
+                draft.id,
+                ProgramSource.IMPORTED,
+                true,
+                0,
+                { "unused" },
+                { it },
+            )
+
+        assertTrue(restored.draft)
+        assertTrue(text.contains("\"schemaVersion\": 3"))
     }
 }

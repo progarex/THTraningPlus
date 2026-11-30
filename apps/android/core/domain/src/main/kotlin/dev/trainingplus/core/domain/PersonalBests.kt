@@ -191,7 +191,14 @@ object PersonalBests {
             candidate.metres != null && current.metres != null ->
                 candidate.metres > current.metres || (candidate.metres == current.metres && candidate.date < current.date)
             candidate.kg != null && current.kg != null ->
-                candidate.kg > current.kg || (candidate.kg == current.kg && candidate.date < current.date)
+                candidate.kg > current.kg ||
+                    (
+                        candidate.kg == current.kg &&
+                            (
+                                (!candidate.estimated && current.estimated) ||
+                                    (candidate.estimated == current.estimated && candidate.date < current.date)
+                            )
+                    )
             candidate.seconds != null && current.seconds != null ->
                 candidate.seconds < current.seconds ||
                     (
@@ -293,15 +300,21 @@ object PersonalBests {
         results.forEach { result ->
             result.workout.blocks.forEachIndexed { index, block ->
                 if (block.freeform) return@forEachIndexed
-                // A max load alone does not compare sessions with different confirmed repetitions.
-                if (block.recordActualSets) return@forEachIndexed
                 val item = block.items.singleOrNull() ?: return@forEachIndexed
-                val kg =
-                    when (val score = result.blocks.getOrNull(index)?.score) {
-                        is PerformedScore.Load -> score.kg
-                        is PerformedScore.LoadSets -> score.kg.maxOrNull()
-                        else -> null
-                    } ?: return@forEachIndexed
+                val performed = result.blocks.getOrNull(index) ?: return@forEachIndexed
+                if (performed.modifications.isNotBlank()) return@forEachIndexed
+                val (kg, reps, estimated) =
+                    if (block.recordActualSets) {
+                        val estimate = StrengthSets.bestOneRepMax(performed.performedSets)
+                        Triple(estimate.kilograms, 1, estimate.estimated)
+                    } else {
+                        when (val score = performed.score) {
+                            is PerformedScore.Load -> Triple(score.kg, item.reps, false)
+                            is PerformedScore.LoadSets -> Triple(score.kg.maxOrNull(), item.reps, false)
+                            else -> Triple(null, item.reps, false)
+                        }
+                    }
+                if (kg == null) return@forEachIndexed
                 val group = liftGroupByMovement[item.movement]
                 bests.offer(
                     PersonalBest(
@@ -309,9 +322,10 @@ object PersonalBests {
                         group?.id ?: OTHER,
                         item.movement,
                         kg = kg,
-                        reps = item.reps,
+                        reps = reps,
                         date = result.date,
                         resultId = result.id,
+                        estimated = estimated,
                     ),
                 )
             }

@@ -60,8 +60,13 @@ import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramContext
 import dev.trainingplus.core.model.ProgramDiscipline
 import dev.trainingplus.core.model.ProgramLevel
+import dev.trainingplus.core.model.ProgramScheduleMode
 import dev.trainingplus.core.model.ProgramSession
 import dev.trainingplus.core.model.ProgramSource
+import dev.trainingplus.core.model.ProgramTarget
+import dev.trainingplus.core.model.ProgramTargetComparison
+import dev.trainingplus.core.model.ProgramTargetMetric
+import dev.trainingplus.core.model.SessionCompletionStatus
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -330,6 +335,12 @@ private fun ProgramChips(
             colors.muted,
             colors.ink2,
         )
+        if (program.scheduleMode != ProgramScheduleMode.CALENDAR) {
+            HomeChip(scheduleModeLabel(program.scheduleMode, spanish, language), colors.muted, colors.ink2)
+        }
+        program.targets.firstOrNull()?.let {
+            HomeChip(targetLabel(it, language), colors.emberSoft, colors.emberInk)
+        }
         if (program.draft) HomeChip(appText(language, "Draft", "Borrador", "Esborrany", "Bozza"), colors.muted, colors.ink2)
         if (program.source == ProgramSource.IMPORTED) {
             HomeChip(
@@ -351,6 +362,79 @@ private fun ProgramChips(
                 colors.ink2,
             )
         }
+    }
+}
+
+private fun scheduleModeLabel(
+    mode: ProgramScheduleMode,
+    spanish: Boolean,
+    language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
+) = when (mode) {
+    ProgramScheduleMode.CALENDAR ->
+        appText(language, "Calendar", "Calendario", "Calendari", "Calendario")
+    ProgramScheduleMode.FLEXIBLE_WEEK ->
+        appText(language, "Flexible week", "Semana flexible", "Setmana flexible", "Settimana flessibile")
+    ProgramScheduleMode.ROLLING_SEQUENCE ->
+        appText(language, "Rolling sequence", "Secuencia continua", "Seqüència contínua", "Sequenza continua")
+}
+
+private fun targetMetricLabel(
+    metric: ProgramTargetMetric,
+    language: AppLanguage,
+) = when (metric) {
+    ProgramTargetMetric.DISTANCE_M -> appText(language, "Distance", "Distancia", "Distància", "Distanza")
+    ProgramTargetMetric.DURATION_SEC -> appText(language, "Duration", "Duración", "Durada", "Durata")
+    ProgramTargetMetric.REPETITIONS -> appText(language, "Repetitions", "Repeticiones", "Repeticions", "Ripetizioni")
+    ProgramTargetMetric.LOAD_KG -> appText(language, "Load", "Carga", "Càrrega", "Carico")
+    ProgramTargetMetric.CALORIES -> appText(language, "Calories", "Calorías", "Calories", "Calorie")
+    ProgramTargetMetric.POWER_W -> appText(language, "Power", "Potencia", "Potència", "Potenza")
+    ProgramTargetMetric.HEART_RATE -> appText(language, "Heart rate", "Pulsaciones", "Pols", "Frequenza")
+    ProgramTargetMetric.RPE -> "RPE"
+    ProgramTargetMetric.PERCENT -> appText(language, "Percent", "Porcentaje", "Percentatge", "Percentuale")
+    ProgramTargetMetric.SESSIONS -> appText(language, "Sessions", "Sesiones", "Sessions", "Sessioni")
+}
+
+internal fun targetLabel(
+    target: ProgramTarget,
+    language: AppLanguage,
+): String {
+    val unit =
+        when (target.metric) {
+            ProgramTargetMetric.DISTANCE_M -> "m"
+            ProgramTargetMetric.DURATION_SEC -> "s"
+            ProgramTargetMetric.REPETITIONS -> appText(language, "reps", "reps", "reps", "rip.")
+            ProgramTargetMetric.LOAD_KG -> "kg"
+            ProgramTargetMetric.CALORIES -> "kcal"
+            ProgramTargetMetric.POWER_W -> "W"
+            ProgramTargetMetric.HEART_RATE -> "bpm"
+            ProgramTargetMetric.RPE -> "RPE"
+            ProgramTargetMetric.PERCENT -> "%"
+            ProgramTargetMetric.SESSIONS -> appText(language, "sessions", "sesiones", "sessions", "sessioni")
+        }
+    val value = target.value.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }
+    val upper = target.upperValue?.let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }
+    val amount =
+        when (target.comparison) {
+            ProgramTargetComparison.AT_LEAST -> "≥ $value $unit"
+            ProgramTargetComparison.AT_MOST -> "≤ $value $unit"
+            ProgramTargetComparison.EXACTLY -> "$value $unit"
+            ProgramTargetComparison.BETWEEN -> "$value–${upper ?: value} $unit"
+        }
+    return target.label?.takeIf { it.isNotBlank() } ?: amount
+}
+
+internal fun editedProgramTarget(
+    original: ProgramTarget?,
+    metric: ProgramTargetMetric?,
+    value: Double?,
+    label: String,
+): ProgramTarget? {
+    if (metric == null || value == null || value <= 0) return null
+    val normalizedLabel = label.trim().ifBlank { null }
+    return if (original?.metric == metric) {
+        original.copy(value = value, label = normalizedLabel)
+    } else {
+        ProgramTarget(metric = metric, value = value, label = normalizedLabel)
     }
 }
 
@@ -478,7 +562,12 @@ internal fun todayLine(
     language: AppLanguage = if (spanish) AppLanguage.SPANISH else AppLanguage.ENGLISH,
 ): String {
     fun title(session: ProgramSession): String =
-        sessionTitle(program.sessions.firstOrNull { it.id == session.id } ?: session, workouts, spanish, language)
+        sessionTitle(
+            localizedScheduledSession(program, session),
+            workouts,
+            spanish,
+            language,
+        )
     return when (plan) {
         is TodayPlan.Workout ->
             if (plan.timing == SessionTiming.TOMORROW) {
@@ -533,6 +622,27 @@ internal fun todayLine(
     }
 }
 
+internal fun localizedScheduledSession(
+    program: Program,
+    session: ProgramSession,
+): ProgramSession {
+    val original =
+        program.sessions.firstOrNull { it.id == session.id }
+            ?: program.sessions.firstOrNull { session.id.endsWith("--${it.id}") }
+            ?: return session
+    return if (original.workoutId != session.workoutId) {
+        session
+    } else {
+        original.copy(
+            id = session.id,
+            week = session.week,
+            index = session.index,
+            notes = session.notes,
+            targets = session.targets,
+        )
+    }
+}
+
 internal fun disciplineLabel(
     discipline: ProgramDiscipline,
     spanish: Boolean,
@@ -578,14 +688,24 @@ private fun ProgramDetail(
     var options by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var restartPicking by rememberSaveable { mutableStateOf(false) }
+    var rescheduling by remember { mutableStateOf<ProgramSession?>(null) }
+    var moving by remember { mutableStateOf<ProgramSession?>(null) }
+    var swapping by remember { mutableStateOf<ProgramSession?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var primary by rememberSaveable { mutableStateOf(true) }
     val enrollment = followed?.enrollment
     val handled = followed?.completions.orEmpty().associateBy { it.programSessionId }
-    val next = followed?.let { ProgramSchedule.next(program, it.completions) }
-    val start = enrollment?.let { LocalDate.parse(it.startDate) }
+    val scheduled =
+        if (followed != null) {
+            ProgramSchedule.scheduled(program, followed.enrollment)
+        } else {
+            ProgramSchedule.ordered(program).map {
+                dev.trainingplus.core.domain.ScheduledProgramSession(it, it.id)
+            }
+        }
+    val next = followed?.let { ProgramSchedule.next(program, it.enrollment, it.completions) }
     val active = enrollment?.status == EnrollmentStatus.ACTIVE
-    val missing = program.sessions.mapNotNull { it.workoutId }.filterNot { it in workouts }.distinct()
+    val missing = scheduled.mapNotNull { it.session.workoutId }.filterNot { it in workouts }.distinct()
 
     LazyColumn(
         Modifier.fillMaxSize().testTag("programs-detail"),
@@ -694,15 +814,51 @@ private fun ProgramDetail(
                 }
             }
         }
-        (1..program.weeks).forEach { week ->
-            val sessions = program.sessions.filter { it.week == week }.sortedBy { it.index }
+        (1..(scheduled.maxOfOrNull { it.session.week } ?: program.weeks)).forEach { week ->
+            val sessions = scheduled.filter { it.session.week == week }
+            val repeatSourceWeek = ProgramSchedule.singleSourceWeek(program, sessions)
             item(key = "week-$week") {
-                Text(
-                    appText(language, "Week $week", "Semana $week", "Setmana $week", "Settimana $week"),
-                    Modifier.padding(top = 8.dp).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        appText(language, "Week $week", "Semana $week", "Setmana $week", "Settimana $week"),
+                        Modifier.padding(top = 8.dp).semantics { heading() },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (active && repeatSourceWeek != null && sessions.any { it.sourceSessionId == it.id }) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OpenTrainingOutlinedButton(
+                                onClick = {
+                                    viewModel.repeatWeek(enrollment!!.id, repeatSourceWeek, insertAfterWeek = week)
+                                },
+                                modifier = Modifier.testTag("programs-repeat-week-$week"),
+                            ) {
+                                Text(appText(language, "Repeat week", "Repetir semana", "Repeteix setmana", "Ripeti settimana"))
+                            }
+                            OpenTrainingOutlinedButton(
+                                onClick = {
+                                    viewModel.repeatWeek(
+                                        enrollment!!.id,
+                                        repeatSourceWeek,
+                                        recovery = true,
+                                        insertAfterWeek = week,
+                                    )
+                                },
+                                modifier = Modifier.testTag("programs-recovery-week-$week"),
+                            ) {
+                                Text(
+                                    appText(
+                                        language,
+                                        "Add recovery week",
+                                        "Añadir semana de descarga",
+                                        "Afegeix setmana de descàrrega",
+                                        "Aggiungi settimana di recupero",
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
             }
             if (sessions.isEmpty()) {
                 item(key = "week-$week-empty") {
@@ -718,19 +874,32 @@ private fun ProgramDetail(
                     )
                 }
             }
-            items(sessions, key = { it.id }) { session ->
+            items(sessions, key = { it.id }) { scheduledSession ->
+                val session = scheduledSession.session
                 val completion = handled[session.id]
                 val workout = session.workoutId?.let(workouts::get)
                 SessionRow(
                     session = session,
                     title = sessionTitle(session, workouts, spanish, language),
-                    date = start?.let { ProgramSchedule.sessionDate(it, session) },
+                    date =
+                        followed?.let {
+                            ProgramSchedule.scheduledDate(program, it.enrollment, scheduledSession, it.completions)
+                        },
                     status =
                         when {
                             session.rest -> appText(language, "Rest", "Descanso", "Descans", "Riposo")
-                            completion?.skipped == true -> appText(language, "Skipped", "Omitida", "Omesa", "Saltata")
+                            completion?.status == SessionCompletionStatus.SKIPPED ||
+                                completion?.skipped == true ->
+                                appText(language, "Skipped", "Omitida", "Omesa", "Saltata")
+                            completion?.status == SessionCompletionStatus.MISSED ->
+                                appText(language, "Missed", "Perdida", "Perduda", "Mancata")
+                            completion?.status == SessionCompletionStatus.MODIFIED ->
+                                appText(language, "Modified ✓", "Modificada ✓", "Modificada ✓", "Modificata ✓")
                             completion != null -> appText(language, "Done ✓", "Hecha ✓", "Feta ✓", "Completata ✓")
-                            session.id == next?.id && enrollment != null -> appText(language, "Next", "Siguiente", "Següent", "Successiva")
+                            scheduledSession.recovery ->
+                                appText(language, "Recovery", "Descarga", "Descàrrega", "Recupero")
+                            session.id == next?.id && enrollment != null ->
+                                appText(language, "Next", "Siguiente", "Següent", "Successiva")
                             else -> null
                         },
                     spanish = spanish,
@@ -753,13 +922,81 @@ private fun ProgramDetail(
                                 appText(language, "Done", "Hecha", "Feta", "Completata") to {
                                     viewModel.mark(enrollment.id, session.id, false)
                                 },
+                                appText(language, "Modified", "Modificada", "Modificada", "Modificata") to {
+                                    viewModel.mark(enrollment.id, session.id, SessionCompletionStatus.MODIFIED)
+                                },
                                 appText(language, "Skip", "Omitir", "Omet", "Salta") to {
                                     viewModel.mark(enrollment.id, session.id, true)
+                                },
+                                appText(language, "Missed", "Perdida", "Perduda", "Mancata") to {
+                                    viewModel.mark(enrollment.id, session.id, SessionCompletionStatus.MISSED)
+                                },
+                                appText(language, "Reschedule", "Reprogramar", "Reprograma", "Riprogramma") to {
+                                    rescheduling = session
+                                },
+                                appText(language, "Move", "Mover", "Mou", "Sposta") to {
+                                    moving = session
+                                },
+                                appText(
+                                    language,
+                                    "Swap workout",
+                                    "Cambiar entrenamiento",
+                                    "Canvia entrenament",
+                                    "Sostituisci allenamento",
+                                ) to {
+                                    swapping = session
                                 },
                             )
                         },
                 )
             }
+        }
+    }
+
+    rescheduling?.let { session ->
+        if (enrollment != null) {
+            EnrollmentDateDialog(
+                title =
+                    appText(
+                        language,
+                        "Reschedule session",
+                        "Reprogramar sesión",
+                        "Reprograma la sessió",
+                        "Riprogramma sessione",
+                    ),
+                dismiss = { rescheduling = null },
+                pick = { date ->
+                    viewModel.reschedule(enrollment.id, session.id, date)
+                    rescheduling = null
+                },
+            )
+        }
+    }
+
+    moving?.let { session ->
+        if (enrollment != null) {
+            MoveSessionSheet(
+                session = session,
+                program = program,
+                close = { moving = null },
+                move = { week, index ->
+                    viewModel.move(enrollment.id, session.id, week, index)
+                    moving = null
+                },
+            )
+        }
+    }
+
+    swapping?.let { session ->
+        if (enrollment != null) {
+            WorkoutSwapSheet(
+                workouts = workouts.values.toList(),
+                close = { swapping = null },
+                pick = { workout ->
+                    viewModel.swapWorkout(enrollment.id, session.id, workout.id)
+                    swapping = null
+                },
+            )
         }
     }
 
@@ -803,6 +1040,21 @@ private fun ProgramDetail(
                 if (enrollment.status == EnrollmentStatus.PAUSED) {
                     SheetOption(appText(language, "Resume", "Reanudar", "Reprèn", "Riprendi"), "programs-option-resume") {
                         viewModel.resume(enrollment.id)
+                        close()
+                    }
+                }
+                if (enrollment.adjustments.isNotEmpty()) {
+                    SheetOption(
+                        appText(
+                            language,
+                            "Undo last schedule change",
+                            "Deshacer último cambio del plan",
+                            "Desfés l'últim canvi del pla",
+                            "Annulla l'ultima modifica al piano",
+                        ),
+                        "programs-undo-schedule",
+                    ) {
+                        viewModel.undoScheduleChange(enrollment.id)
                         close()
                     }
                 }
@@ -955,6 +1207,13 @@ private fun SessionRow(
             session.notes?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (session.targets.isNotEmpty()) {
+                Text(
+                    session.targets.joinToString(" · ") { targetLabel(it, language) },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = homeDesignColors.emberInk,
+                )
+            }
             if (actions.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     actions.forEachIndexed { index, (label, action) ->
@@ -970,6 +1229,150 @@ private fun SessionRow(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EnrollmentDateDialog(
+    title: String,
+    dismiss: () -> Unit,
+    pick: (LocalDate) -> Unit,
+) {
+    val language = currentAppLanguage()
+    val today = LocalDate.now()
+    val earliest = today.minusDays(365).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val latest = today.plusDays(730).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val state =
+        rememberDatePickerState(
+            initialSelectedDateMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            yearRange = today.year - 1..today.year + 2,
+            selectableDates =
+                object : SelectableDates {
+                    override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis in earliest..latest
+                },
+        )
+    DatePickerDialog(
+        onDismissRequest = dismiss,
+        confirmButton = {
+            Button(
+                onClick = { state.selectedDateMillis?.let { pick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) } },
+                enabled = state.selectedDateMillis != null,
+                modifier = Modifier.testTag("programs-reschedule-confirm"),
+            ) { Text(appText(language, "Apply", "Aplicar", "Aplica", "Applica")) }
+        },
+        dismissButton = { TextButton(onClick = dismiss) { Text(appText(language, "Cancel", "Cancelar", "Cancel·la", "Annulla")) } },
+    ) {
+        DatePicker(
+            state,
+            modifier = Modifier.fillMaxWidth().testTag("programs-reschedule-picker"),
+            title = { Text(title, Modifier.padding(start = 24.dp, top = 16.dp)) },
+        )
+    }
+}
+
+@Composable
+private fun MoveSessionSheet(
+    session: ProgramSession,
+    program: Program,
+    close: () -> Unit,
+    move: (Int, Int) -> Unit,
+) {
+    val language = currentAppLanguage()
+    var week by rememberSaveable(session.id) { mutableStateOf(session.week) }
+    var index by rememberSaveable(session.id) { mutableStateOf(session.index) }
+    OpenTrainingSheet(
+        title =
+            appText(
+                language,
+                "Move session",
+                "Mover sesión",
+                "Mou la sessió",
+                "Sposta sessione",
+            ),
+        onClose = close,
+        closeLabel = appText(language, "Close", "Cerrar", "Tanca", "Chiudi"),
+        tag = "programs-move-session",
+    ) {
+        Stepper(
+            appText(language, "Week", "Semana", "Setmana", "Settimana"),
+            week,
+            1..104,
+            "programs-move-week",
+        ) { week = it }
+        Stepper(
+            appText(language, "Position", "Posición", "Posició", "Posizione"),
+            index,
+            1..program.sessionsPerWeek,
+            "programs-move-index",
+        ) { index = it }
+        Text(
+            appText(
+                language,
+                "If that slot is occupied, the two sessions exchange places.",
+                "Si ese hueco está ocupado, las dos sesiones intercambian posición.",
+                "Si aquest espai està ocupat, les dues sessions intercanvien la posició.",
+                "Se lo spazio è occupato, le due sessioni si scambiano.",
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(
+            onClick = { move(week, index) },
+            modifier = Modifier.fillMaxWidth().testTag("programs-move-confirm"),
+        ) { Text(appText(language, "Move", "Mover", "Mou", "Sposta")) }
+    }
+}
+
+@Composable
+private fun WorkoutSwapSheet(
+    workouts: List<LibraryWorkout>,
+    close: () -> Unit,
+    pick: (LibraryWorkout) -> Unit,
+) {
+    val language = currentAppLanguage()
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown =
+        remember(query, workouts) {
+            workouts
+                .asSequence()
+                .filter { workout ->
+                    query.isBlank() || ContentLocalization.workout(workout, language).name.contains(query, ignoreCase = true)
+                }.take(50)
+                .toList()
+        }
+    OpenTrainingSheet(
+        title =
+            appText(
+                language,
+                "Swap workout",
+                "Cambiar entrenamiento",
+                "Canvia l'entrenament",
+                "Sostituisci allenamento",
+            ),
+        onClose = close,
+        closeLabel = appText(language, "Close", "Cerrar", "Tanca", "Chiudi"),
+        tag = "programs-swap-workout",
+    ) {
+        androidx.compose.material3.OutlinedTextField(
+            query,
+            { query = it.take(80) },
+            Modifier.fillMaxWidth().testTag("programs-swap-search"),
+            label = { Text(appText(language, "Find workout", "Buscar entrenamiento", "Cerca entrenament", "Trova allenamento")) },
+            singleLine = true,
+        )
+        shown.forEach { workout ->
+            OpenTrainingTextButton(
+                onClick = { pick(workout) },
+                modifier = Modifier.fillMaxWidth().testTag("programs-swap-${workout.id}"),
+            ) {
+                Text(
+                    ContentLocalization.workout(workout, language).name,
+                    Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }
@@ -1035,10 +1438,21 @@ private fun ProgramBuilder(
     var step by rememberSaveable { mutableStateOf(0) }
     var slot by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var confirmEmpty by remember { mutableStateOf(false) }
+    val initialTarget = remember(initial.id) { initial.targets.firstOrNull() }
+    var targetMetric by remember(initial.id) { mutableStateOf(initialTarget?.metric) }
+    var targetValue by remember(initial.id) { mutableStateOf(initialTarget?.value?.toString().orEmpty()) }
+    var targetLabel by remember(initial.id) { mutableStateOf(initialTarget?.label.orEmpty()) }
     val workouts = remember(library.workouts) { library.workouts.associateBy { it.id } }
     val trimmed = program.sessions.filter { it.week <= program.weeks && it.index <= program.sessionsPerWeek }
     val sized = program.copy(sessions = trimmed)
     val empty = ProgramSchedule.emptySlots(sized)
+    val targetIsValid = targetMetric == null || targetValue.replace(',', '.').toDoubleOrNull()?.let { it > 0 } == true
+
+    fun withTarget(): Program {
+        val value = targetValue.replace(',', '.').toDoubleOrNull()
+        val target = editedProgramTarget(initialTarget, targetMetric, value, targetLabel)
+        return program.copy(targets = listOfNotNull(target) + program.targets.drop(1))
+    }
 
     LazyColumn(
         Modifier.fillMaxSize().testTag("program-builder"),
@@ -1145,12 +1559,127 @@ private fun ProgramBuilder(
                 }
             }
             item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        appText(language, "Schedule", "Calendario", "Calendari", "Calendario"),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ProgramScheduleMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = program.scheduleMode == mode,
+                                onClick = { program = program.copy(scheduleMode = mode) },
+                                label = { Text(scheduleModeLabel(mode, spanish, language)) },
+                                modifier = Modifier.testTag("program-builder-schedule-${mode.name.lowercase()}"),
+                            )
+                        }
+                    }
+                    Text(
+                        when (program.scheduleMode) {
+                            ProgramScheduleMode.CALENDAR ->
+                                appText(
+                                    language,
+                                    "Sessions follow their suggested weekdays from the start date.",
+                                    "Las sesiones siguen sus días sugeridos desde la fecha inicial.",
+                                    "Les sessions segueixen els dies suggerits des de la data inicial.",
+                                    "Le sessioni seguono i giorni suggeriti dalla data iniziale.",
+                                )
+                            ProgramScheduleMode.FLEXIBLE_WEEK ->
+                                appText(
+                                    language,
+                                    "Do each week's sessions in any order and on any day of that week.",
+                                    "Haz las sesiones de cada semana en cualquier orden y día.",
+                                    "Fes les sessions de cada setmana en qualsevol ordre i dia.",
+                                    "Esegui le sessioni della settimana in qualsiasi ordine e giorno.",
+                                )
+                            ProgramScheduleMode.ROLLING_SEQUENCE ->
+                                appText(
+                                    language,
+                                    "The next session starts after the previous one is completed.",
+                                    "La siguiente sesión empieza después de completar la anterior.",
+                                    "La sessió següent comença després de completar l'anterior.",
+                                    "La sessione successiva parte dopo il completamento della precedente.",
+                                )
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (program.scheduleMode == ProgramScheduleMode.ROLLING_SEQUENCE) {
+                        Stepper(
+                            appText(language, "Rest days", "Días de descanso", "Dies de descans", "Giorni di riposo"),
+                            program.restDaysBetweenSessions,
+                            0..14,
+                            "program-builder-rest-days",
+                        ) { program = program.copy(restDaysBetweenSessions = it) }
+                    }
+                }
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        appText(
+                            language,
+                            "Program target (optional)",
+                            "Objetivo del programa (opcional)",
+                            "Objectiu del programa (opcional)",
+                            "Obiettivo del programma (facoltativo)",
+                        ),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = targetMetric == null,
+                            onClick = { targetMetric = null },
+                            label = { Text(appText(language, "None", "Ninguno", "Cap", "Nessuno")) },
+                            modifier = Modifier.testTag("program-builder-target-none"),
+                        )
+                        ProgramTargetMetric.entries.forEach { metric ->
+                            FilterChip(
+                                selected = targetMetric == metric,
+                                onClick = { targetMetric = metric },
+                                label = { Text(targetMetricLabel(metric, language)) },
+                                modifier = Modifier.testTag("program-builder-target-${metric.name.lowercase()}"),
+                            )
+                        }
+                    }
+                    if (targetMetric != null) {
+                        androidx.compose.material3.OutlinedTextField(
+                            targetValue,
+                            { targetValue = it.take(12) },
+                            Modifier.fillMaxWidth().testTag("program-builder-target-value"),
+                            label = {
+                                Text(appText(language, "Target value", "Valor objetivo", "Valor objectiu", "Valore obiettivo"))
+                            },
+                            isError = !targetIsValid,
+                            singleLine = true,
+                        )
+                        androidx.compose.material3.OutlinedTextField(
+                            targetLabel,
+                            { targetLabel = it.take(80) },
+                            Modifier.fillMaxWidth().testTag("program-builder-target-label"),
+                            label = {
+                                Text(
+                                    appText(
+                                        language,
+                                        "Display label (optional)",
+                                        "Etiqueta visible (opcional)",
+                                        "Etiqueta visible (opcional)",
+                                        "Etichetta visibile (facoltativa)",
+                                    ),
+                                )
+                            },
+                            singleLine = true,
+                        )
+                    }
+                }
+            }
+            item {
                 Button(
                     onClick = {
                         program = sized
                         step = 1
                     },
-                    enabled = program.name.isNotBlank(),
+                    enabled = program.name.isNotBlank() && targetIsValid,
                     modifier = Modifier.fillMaxWidth().testTag("program-builder-next"),
                 ) {
                     Text(
@@ -1280,15 +1809,15 @@ private fun ProgramBuilder(
                         Text(appText(language, "Back", "Atrás", "Torna", "Indietro"))
                     }
                     OpenTrainingOutlinedButton(
-                        onClick = { save(program.copy(draft = true)) },
+                        onClick = { save(withTarget().copy(draft = true)) },
                         modifier = Modifier.weight(1f).testTag("program-builder-draft"),
                     ) { Text(appText(language, "Save draft", "Guardar borrador", "Desa l'esborrany", "Salva bozza")) }
                 }
             }
             item {
                 Button(
-                    onClick = { if (empty.isNotEmpty()) confirmEmpty = true else save(program.copy(draft = false)) },
-                    enabled = program.sessions.any { !it.rest },
+                    onClick = { if (empty.isNotEmpty()) confirmEmpty = true else save(withTarget().copy(draft = false)) },
+                    enabled = program.sessions.any { !it.rest } && targetIsValid,
                     modifier = Modifier.fillMaxWidth().testTag("program-builder-save"),
                 ) { Text(appText(language, "Save program", "Guardar programa", "Desa el programa", "Salva programma")) }
             }
@@ -1333,7 +1862,7 @@ private fun ProgramBuilder(
                 TextButton(
                     onClick = {
                         confirmEmpty = false
-                        save(program.copy(draft = false))
+                        save(withTarget().copy(draft = false))
                     },
                     modifier = Modifier.testTag("program-builder-save-confirm"),
                 ) { Text(appText(language, "Save", "Guardar", "Desa", "Salva")) }
@@ -1390,6 +1919,8 @@ private fun SlotSheet(
     var query by rememberSaveable { mutableStateOf("") }
     var day by remember { mutableStateOf(current?.suggestedDay) }
     var notes by remember { mutableStateOf(current?.notes.orEmpty()) }
+    var targetMetric by remember { mutableStateOf(current?.targets?.firstOrNull()?.metric) }
+    var targetValue by remember { mutableStateOf(current?.targets?.firstOrNull()?.value?.toString().orEmpty()) }
     val base = current ?: ProgramSession(id = "", week = week, index = index)
     val results =
         remember(query, library.workouts) {
@@ -1397,7 +1928,19 @@ private fun SlotSheet(
         }
 
     fun commit(session: ProgramSession?) {
-        update(session?.copy(suggestedDay = day, notes = notes.trim().ifBlank { null }))
+        val value = targetValue.replace(',', '.').toDoubleOrNull()
+        val originalTarget = current?.targets?.firstOrNull()
+        val targets =
+            listOfNotNull(
+                editedProgramTarget(originalTarget, targetMetric, value, originalTarget?.label.orEmpty()),
+            ) + current?.targets.orEmpty().drop(1)
+        update(
+            session?.copy(
+                suggestedDay = day,
+                notes = notes.trim().ifBlank { null },
+                targets = targets,
+            ),
+        )
         close()
     }
     OpenTrainingSheet(
@@ -1433,6 +1976,46 @@ private fun SlotSheet(
             Modifier.fillMaxWidth().testTag("program-builder-notes"),
             label = { Text(appText(language, "Notes (optional)", "Notas (opcional)", "Notes (opcional)", "Note (facoltative)")) },
         )
+        Text(
+            appText(
+                language,
+                "Session target (optional)",
+                "Objetivo de sesión (opcional)",
+                "Objectiu de sessió (opcional)",
+                "Obiettivo sessione (facoltativo)",
+            ),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = targetMetric == null,
+                onClick = { targetMetric = null },
+                label = { Text(appText(language, "None", "Ninguno", "Cap", "Nessuno")) },
+            )
+            listOf(
+                ProgramTargetMetric.DISTANCE_M,
+                ProgramTargetMetric.DURATION_SEC,
+                ProgramTargetMetric.REPETITIONS,
+                ProgramTargetMetric.LOAD_KG,
+                ProgramTargetMetric.RPE,
+            ).forEach { metric ->
+                FilterChip(
+                    selected = targetMetric == metric,
+                    onClick = { targetMetric = metric },
+                    label = { Text(targetMetricLabel(metric, language)) },
+                    modifier = Modifier.testTag("program-builder-session-target-${metric.name.lowercase()}"),
+                )
+            }
+        }
+        if (targetMetric != null) {
+            androidx.compose.material3.OutlinedTextField(
+                targetValue,
+                { targetValue = it.take(12) },
+                Modifier.fillMaxWidth().testTag("program-builder-session-target-value"),
+                label = { Text(appText(language, "Target value", "Valor objetivo", "Valor objectiu", "Valore obiettivo")) },
+                singleLine = true,
+            )
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OpenTrainingOutlinedButton(
                 onClick = {

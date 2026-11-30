@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://opentraining.app/schema/opentraining.schema.json",
   "title": "OpenTraining+ exchange file",
-  "description": "Schema versions 1 and 2 of the OpenTraining+ exchange envelope (.otjson); version 2 preserves confirmed strength sets. Used for backups, sharing, built-in programs and AI-generated content. The app also accepts a bare {\"contents\": ...}, {\"workouts\": [...]}, or a single workout or program object, and extracts the first JSON object from surrounding text. Text longer than the documented limits is truncated and control characters are removed on import.",
+  "description": "OpenTraining+ exchange schemas 1-4. Version 2 preserves confirmed strength sets, version 3 adds structured programs, and version 4 preserves per-set notes. Used for backups, sharing, built-in programs and AI-generated content. The app also accepts a bare {\"contents\": ...}, {\"workouts\": [...]}, or a single workout or program object, and extracts the first JSON object from surrounding text. Text longer than the documented limits is truncated and control characters are removed on import.",
   "type": "object",
   "required": ["format", "contents"],
   "properties": {
     "format": { "const": "opentraining" },
-    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 2, "default": 1, "description": "Use 2 when workouts or results contain recordActualSets/performedSets; earlier apps must reject these instead of losing performed repetitions." },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 4, "default": 1, "description": "Use 2 for confirmed strength sets, 3 for structured programs and 4 for per-set notes. Older apps reject newer schemas instead of losing data." },
     "exportedAt": { "type": "string", "format": "date-time" },
     "app": {
       "type": "object",
@@ -146,7 +146,19 @@
         },
         "title": { "type": "string", "maxLength": 80 },
         "notes": { "type": "string", "maxLength": 500 },
-        "suggestedDayOfWeek": { "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] }
+        "suggestedDayOfWeek": { "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] },
+        "targets": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/programTarget" } }
+      }
+    },
+    "programTarget": {
+      "type": "object",
+      "required": ["metric", "value"],
+      "properties": {
+        "metric": { "enum": ["DISTANCE_M", "DURATION_SEC", "REPETITIONS", "LOAD_KG", "CALORIES", "POWER_W", "HEART_RATE", "RPE", "PERCENT", "SESSIONS"] },
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "comparison": { "enum": ["AT_LEAST", "AT_MOST", "EXACTLY", "BETWEEN"], "default": "AT_LEAST" },
+        "upperValue": { "type": "number", "exclusiveMinimum": 0 },
+        "label": { "type": "string", "maxLength": 80 }
       }
     },
     "program": {
@@ -166,7 +178,29 @@
           "description": "At most one session per (week, index); week ≤ weeks and index ≤ sessionsPerWeek.",
           "items": { "$ref": "#/$defs/session" }
         },
-        "reviewed": { "type": "boolean" }
+        "reviewed": { "type": "boolean" },
+        "scheduleMode": { "enum": ["CALENDAR", "FLEXIBLE_WEEK", "ROLLING_SEQUENCE"], "default": "CALENDAR" },
+        "restDaysBetweenSessions": { "type": "integer", "minimum": 0, "maximum": 14, "default": 0 },
+        "targets": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/programTarget" } },
+        "draft": { "type": "boolean", "default": false }
+      }
+    },
+    "enrollmentAdjustment": {
+      "type": "object",
+      "required": ["id", "type", "createdAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["RESCHEDULE", "MOVE", "SWAP_WORKOUT", "REPEAT_WEEK", "RECOVERY_WEEK"] },
+        "createdAt": { "type": "integer", "minimum": 0 },
+        "programSessionId": { "$ref": "#/$defs/id" },
+        "scheduledDate": { "type": "string", "format": "date" },
+        "targetWeek": { "type": "integer", "minimum": 1, "maximum": 104 },
+        "targetIndex": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "workoutId": { "$ref": "#/$defs/id" },
+        "sourceWeek": { "type": "integer", "minimum": 1, "maximum": 52 },
+        "insertAfterWeek": { "type": "integer", "minimum": 1, "maximum": 103 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "scheduleShiftDaysAtCreation": { "type": "integer", "minimum": 0, "maximum": 3650, "default": 0 }
       }
     },
     "enrollment": {
@@ -178,7 +212,11 @@
         "startDate": { "type": "string", "format": "date" },
         "status": { "enum": ["ACTIVE", "PAUSED", "COMPLETED", "ABANDONED"] },
         "isPrimary": { "type": "boolean" },
-        "createdAt": { "type": "integer", "minimum": 0 }
+        "createdAt": { "type": "integer", "minimum": 0 },
+        "pausedAt": { "type": ["integer", "null"], "minimum": 0 },
+        "scheduleShiftDays": { "type": "integer", "minimum": 0, "maximum": 3650, "default": 0 },
+        "adjustments": { "type": "array", "items": { "$ref": "#/$defs/enrollmentAdjustment" } },
+        "updatedAt": { "type": "integer", "minimum": 0 }
       }
     },
     "sessionCompletion": {
@@ -190,8 +228,23 @@
         "programSessionId": { "$ref": "#/$defs/id" },
         "resultId": { "type": ["string", "null"] },
         "completedAt": { "type": "integer", "minimum": 0 },
-        "skipped": { "type": "boolean" }
+        "skipped": { "type": "boolean" },
+        "status": { "enum": ["COMPLETED", "MODIFIED", "SKIPPED", "MISSED"], "default": "COMPLETED" },
+        "performedWorkoutId": { "type": ["string", "null"], "maxLength": 90 },
+        "notes": { "type": ["string", "null"], "maxLength": 500 }
       }
+    },
+    "performedStrengthSet": {
+      "type": "object",
+      "properties": {
+        "loadKg": { "type": ["number", "null"], "minimum": 0, "maximum": 2000 },
+        "reps": { "type": ["integer", "null"], "minimum": 1, "maximum": 1000 },
+        "rir": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
+        "warmUp": { "type": "boolean", "default": false },
+        "status": { "enum": ["PENDING", "COMPLETED", "SKIPPED"], "default": "COMPLETED" },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "description": "A confirmed or skipped set. Missing repetitions are never inferred."
     },
     "profile": {
       "type": "object",
@@ -225,7 +278,12 @@
             "properties": {
               "score": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } } },
               "division": { "enum": ["RX", "SCALED", "RX_PLUS"] },
-              "modifications": { "type": "string", "maxLength": 500 }
+              "modifications": { "type": "string", "maxLength": 500 },
+              "performedSets": {
+                "type": "array",
+                "maxItems": 20,
+                "items": { "$ref": "#/$defs/performedStrengthSet" }
+              }
             }
           }
         },

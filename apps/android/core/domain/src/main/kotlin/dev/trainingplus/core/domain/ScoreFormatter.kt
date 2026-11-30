@@ -28,7 +28,9 @@ object ScoreFormatter {
                 "${score(PerformedScore.Load(requireNotNull(set.loadKg)), pounds, language)} × ${set.reps}" +
                     (set.rir?.let { " · RIR $it" } ?: "")
             }
-        return value + if (set.warmUp) " (${words.second})" else ""
+        return value +
+            (if (set.warmUp) " (${words.second})" else "") +
+            set.notes.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     }
 
     fun score(

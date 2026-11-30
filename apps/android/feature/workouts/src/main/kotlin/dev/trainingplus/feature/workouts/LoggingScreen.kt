@@ -145,45 +145,52 @@ internal fun LoggingScreen(
                         }
                         block.rounds?.let { Text("${label("Rounds / sets", "Rondas / series")}: $it") }
                         block.items.forEachIndexed { itemIndex, item ->
-                            Text(
-                                buildString {
-                                    append("${itemIndex + 1}. ")
-                                    append(state.movements.getValue(item.movement).name(spanish))
-                                    if (block.recordActualSets) {
-                                        // Repetitions are confirmed below, never inferred from this prescription.
-                                    } else if (block.repScheme != null && item.usesRepScheme) {
-                                        append(" \u00b7 ${block.repScheme?.joinToString("-")} reps")
-                                    } else {
-                                        item.reps?.let { append(" \u00b7 $it reps") }
-                                    }
-                                    item.distanceM?.let { append(" \u00b7 $it m") }
-                                    item.calories?.let { append(" \u00b7 $it cal") }
-                                    item.durationSec?.let { append(" \u00b7 ${ScoreRules.clock(it.toLong())}") }
-                                    item.rxLoadKg?.let {
-                                        val kg = if (state.profile?.rxSex == RxSex.FEMALE) it.female else it.male
-                                        append(
-                                            " \u00b7 ${ScoreRules.summary(
-                                                dev.trainingplus.core.model.PerformedScore.Load(kg),
-                                                draft.pounds,
-                                            )}",
-                                        )
-                                    }
-                                    item.relativeLoad?.let {
-                                        val weight = state.profile?.bodyweightKg
-                                        append(" \u00b7 ")
-                                        if (weight == null) {
-                                            append("${it.factor} x ${label("bodyweight", "peso corporal")}")
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    buildString {
+                                        append("${itemIndex + 1}. ")
+                                        append(state.movements.getValue(item.movement).name(spanish))
+                                        if (block.recordActualSets) {
+                                            // Repetitions are confirmed below, never inferred from this prescription.
+                                        } else if (block.repScheme != null && item.usesRepScheme) {
+                                            append(" \u00b7 ${block.repScheme?.joinToString("-")} reps")
                                         } else {
+                                            item.reps?.let { append(" \u00b7 $it reps") }
+                                        }
+                                        item.distanceM?.let { append(" \u00b7 $it m") }
+                                        item.calories?.let { append(" \u00b7 $it cal") }
+                                        item.durationSec?.let { append(" \u00b7 ${ScoreRules.clock(it.toLong())}") }
+                                        item.rxLoadKg?.let {
+                                            val kg = if (state.profile?.rxSex == RxSex.FEMALE) it.female else it.male
                                             append(
-                                                ScoreRules.summary(
-                                                    dev.trainingplus.core.model.PerformedScore.Load(weight * it.factor),
+                                                " \u00b7 ${ScoreRules.summary(
+                                                    dev.trainingplus.core.model.PerformedScore.Load(kg),
                                                     draft.pounds,
-                                                ),
+                                                )}",
                                             )
                                         }
-                                    }
-                                },
-                            )
+                                        item.relativeLoad?.let {
+                                            val weight = state.profile?.bodyweightKg
+                                            append(" \u00b7 ")
+                                            if (weight == null) {
+                                                append("${it.factor} x ${label("bodyweight", "peso corporal")}")
+                                            } else {
+                                                append(
+                                                    ScoreRules.summary(
+                                                        dev.trainingplus.core.model.PerformedScore.Load(weight * it.factor),
+                                                        draft.pounds,
+                                                    ),
+                                                )
+                                            }
+                                        }
+                                    },
+                                    Modifier.weight(1f),
+                                )
+                                MovementDetailButton(state.movements.getValue(item.movement))
+                            }
                         }
                         val compatible =
                             state.results.filter {
@@ -218,11 +225,19 @@ internal fun LoggingScreen(
                             )
                         }
                         if (block.recordActualSets) {
+                            val movement = block.items.single().movement
+                            val history =
+                                dev.trainingplus.core.domain.StrengthSets.movementSessions(
+                                    state.results,
+                                    movement,
+                                    draft.date,
+                                )
                             ActualSetsInput(
                                 "${draft.workout.id}-$index",
                                 raw,
                                 draft.pounds,
-                                dev.trainingplus.core.domain.StrengthSets.last(state.results, block.items.single().movement, draft.date),
+                                history.lastOrNull(),
+                                history,
                             ) { updated ->
                                 change(
                                     draft.copy(
@@ -478,14 +493,37 @@ internal fun ResultHistory(
                             "${result.workout.blocks[index].label ?: "${index + 1}"}" +
                                 if (usesRx) " \u00b7 ${block.division.name.replace('_', ' ')}" else "",
                         )
-                        if (block.performedSets.isNotEmpty()) PerformedSetsText(block.performedSets, pounds)
+                        if (onlyId != null && !result.workout.blocks[index].freeform) {
+                            result.workout.blocks[index].items.forEach { item ->
+                                state.movements[item.movement]?.let { movement ->
+                                    MovementDetailLink(
+                                        movement,
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                }
+                            }
+                        }
+                        if (block.performedSets.isNotEmpty()) {
+                            PerformedSetsText(block.performedSets, pounds)
+                            val movement = result.workout.blocks[index].items.singleOrNull()?.movement
+                            if (movement != null) {
+                                StrengthBlockProgress(
+                                    result,
+                                    index,
+                                    state.results,
+                                    pounds,
+                                    state.movements[movement]?.name(state.preferences.language) ?: movement.replace('_', ' '),
+                                )
+                            }
+                        }
                         if (result.trackId == null || block.score !is dev.trainingplus.core.model.PerformedScore.DistanceTime) {
                             SummaryMetricsGrid(
                                 ResultMetrics.forBlock(result.workout.blocks[index], block.score, pounds, spanish),
                                 extra = listOfNotNull(energy.takeIf { index == result.blocks.lastIndex }),
                             )
                         }
-                        if (ScoreRules.isPr(
+                        if (
+                            ScoreRules.isPr(
                                 result,
                                 index,
                                 state.results,
@@ -499,7 +537,10 @@ internal fun ResultHistory(
                         if (block.modifications.isNotBlank()) Text(block.modifications)
                         if (result.workout.blocks[index].freeform) {
                             FreeformBadge(spanish, dev.trainingplus.core.domain.PersonalBests.isHybridEvent(result.workout))
-                        } else if (!ScoreRules.isRanked(result.workout.blocks[index])) {
+                        } else if (
+                            !result.workout.blocks[index].recordActualSets &&
+                            !ScoreRules.isRanked(result.workout.blocks[index])
+                        ) {
                             Text(
                                 wording(
                                     spanish,

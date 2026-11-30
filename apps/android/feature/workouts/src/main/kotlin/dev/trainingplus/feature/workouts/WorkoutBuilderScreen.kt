@@ -202,7 +202,9 @@ internal fun WorkoutBuilderScreen(
             Text("${index + 1} \u00b7 ${block.format} \u00b7 ${block.effectiveScoreType}")
             block.repScheme?.let { Text(it.joinToString("-")) }
             block.items.forEach { item ->
-                Text(state.movements[item.movement]?.name(spanish) ?: item.movement, style = MaterialTheme.typography.titleSmall)
+                state.movements[item.movement]?.let {
+                    MovementDetailLink(it, style = MaterialTheme.typography.titleSmall)
+                } ?: Text(item.movement, style = MaterialTheme.typography.titleSmall)
             }
             OpenTrainingOutlinedButton(onClick = {
                 blocksJson = LibraryJson.encodeToString(blocks.filterIndexed { other, _ -> other != index })
@@ -279,7 +281,10 @@ internal fun WorkoutBuilderScreen(
             val key = input("$row-movement")
             val movement = state.movements.getValue(key)
             Column(Modifier.testTag("builder-row-$index"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${index + 1}. ${movement.name(spanish)}", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("${index + 1}. ", style = MaterialTheme.typography.titleMedium)
+                    MovementDetailLink(movement, style = MaterialTheme.typography.titleMedium)
+                }
                 if (schemeEnabled && repScheme.isNotBlank() && movement.measure == Measure.REPS) {
                     Text(text("Reps follow the scheme above.", "Las repeticiones siguen el esquema anterior."))
                 } else {

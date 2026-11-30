@@ -3,6 +3,7 @@ package dev.trainingplus.feature.workouts
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingTextButton
 import dev.trainingplus.core.domain.LibraryRules
+import dev.trainingplus.core.domain.MovementKnowledge
 import dev.trainingplus.core.model.CatalogMovement
 
 /** A bounded results list above the IME, rather than rows buried in the builder's scroll content. */
@@ -75,7 +77,10 @@ internal fun MovementSearchPicker(
                 val name = LibraryRules.searchable(movement.name(language))
                 val searchable =
                     LibraryRules.searchable(
-                        dev.trainingplus.core.model.AppLanguage.entries.joinToString(" ") { movement.name(it) } + " " + movement.key,
+                        dev.trainingplus.core.model.AppLanguage.entries.joinToString(" ") { appLanguage ->
+                            val detail = MovementKnowledge.forMovement(movement).localized.forLanguage(appLanguage)
+                            (listOf(movement.name(appLanguage)) + detail.aliases).joinToString(" ")
+                        } + " " + movement.key,
                     )
                 val rank =
                     when {
@@ -121,10 +126,19 @@ internal fun MovementSearchPicker(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     items(results, key = { it.key }) { movement ->
-                        OpenTrainingTextButton(onClick = {
-                            select(movement)
-                            close()
-                        }, modifier = Modifier.fillMaxWidth()) { Text(movement.name(language)) }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            OpenTrainingTextButton(
+                                onClick = {
+                                    select(movement)
+                                    close()
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text(movement.name(language)) }
+                            MovementDetailButton(movement)
+                        }
                     }
                     if (results.isEmpty()) {
                         item { Text(wording(spanish, "No movements found", "No se encontraron movimientos")) }

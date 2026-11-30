@@ -35,3 +35,27 @@ internal val MIGRATION_10_11_SQL =
         "CREATE TABLE IF NOT EXISTS `inbox_proposals` (`id` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `kind` TEXT NOT NULL, " +
             "`title` TEXT NOT NULL, `source` TEXT NOT NULL, `payload` TEXT NOT NULL, PRIMARY KEY(`id`))",
     )
+
+/** v14 adds program-wide and session targets plus reversible enrollment-local scheduling. */
+val MIGRATION_13_14 =
+    object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_13_14_SQL.forEach(db::execSQL)
+        }
+    }
+
+internal val MIGRATION_13_14_SQL =
+    listOf(
+        "ALTER TABLE `programs` ADD COLUMN `scheduleMode` TEXT NOT NULL DEFAULT 'CALENDAR'",
+        "ALTER TABLE `programs` ADD COLUMN `restDaysBetweenSessions` INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE `programs` ADD COLUMN `targetsJson` TEXT NOT NULL DEFAULT '[]'",
+        "ALTER TABLE `program_sessions` ADD COLUMN `targetsJson` TEXT NOT NULL DEFAULT '[]'",
+        "ALTER TABLE `enrollments` ADD COLUMN `pausedAt` INTEGER",
+        "ALTER TABLE `enrollments` ADD COLUMN `scheduleShiftDays` INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE `enrollments` ADD COLUMN `adjustmentsJson` TEXT NOT NULL DEFAULT '[]'",
+        "ALTER TABLE `enrollments` ADD COLUMN `updatedAt` INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE `session_completions` ADD COLUMN `status` TEXT NOT NULL DEFAULT 'COMPLETED'",
+        "UPDATE `session_completions` SET `status` = 'SKIPPED' WHERE `skipped` = 1",
+        "ALTER TABLE `session_completions` ADD COLUMN `performedWorkoutId` TEXT",
+        "ALTER TABLE `session_completions` ADD COLUMN `notes` TEXT",
+    )

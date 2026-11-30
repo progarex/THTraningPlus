@@ -9,12 +9,15 @@ import dev.trainingplus.core.model.Prescription
 import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramDiscipline
 import dev.trainingplus.core.model.ProgramLevel
+import dev.trainingplus.core.model.ProgramScheduleMode
 import dev.trainingplus.core.model.ProgramSession
 import dev.trainingplus.core.model.ProgramSource
+import dev.trainingplus.core.model.ProgramTarget
 import dev.trainingplus.core.model.RelativeLoad
 import dev.trainingplus.core.model.RxLoad
 import dev.trainingplus.core.model.ScoreType
 import dev.trainingplus.core.model.SessionCompletion
+import dev.trainingplus.core.model.SessionCompletionStatus
 import dev.trainingplus.core.model.TrainingResult
 import dev.trainingplus.core.model.WorkoutBlock
 import dev.trainingplus.core.model.WorkoutFormat
@@ -30,13 +33,14 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.time.DayOfWeek
 
 /*
- * OpenTraining+ exchange format, schema 1 or 2 (confirmed strength sets). The JSON Schema in
+ * OpenTraining+ exchange format, schema 1 or 2 (confirmed strength sets), 3 (structured program scheduling),
+ * or 4 (per-set notes). The JSON Schema in
  * app/src/main/assets/schema/opentraining.schema.json documents the same contract for backups, sharing and AI agents.
  */
 
 const val EXCHANGE_FORMAT = "opentraining"
 const val EXCHANGE_SCHEMA_VERSION = 1
-private const val EXCHANGE_MAX_SCHEMA_VERSION = 2
+private const val EXCHANGE_MAX_SCHEMA_VERSION = 4
 
 /** A user-facing import/export failure; [message] is safe to show as plain text. */
 class ExchangeException(message: String) : IllegalArgumentException(message)
@@ -121,6 +125,7 @@ data class ExchangeSession(
     val notes: String? = null,
     /** MONDAY … SUNDAY. */
     val suggestedDayOfWeek: String? = null,
+    val targets: List<ProgramTarget>? = null,
 )
 
 @Serializable
@@ -134,6 +139,10 @@ data class ExchangeProgram(
     val sessionsPerWeek: Int,
     val sessions: List<ExchangeSession> = emptyList(),
     val reviewed: Boolean? = null,
+    val scheduleMode: ProgramScheduleMode? = null,
+    val restDaysBetweenSessions: Int? = null,
+    val targets: List<ProgramTarget>? = null,
+    val draft: Boolean? = null,
 )
 
 @Serializable
@@ -541,9 +550,14 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
                         title = it.title,
                         notes = it.notes,
                         suggestedDayOfWeek = it.suggestedDay?.let { day -> DayOfWeek.of(day).name },
+                        targets = it.targets.takeIf { targets -> targets.isNotEmpty() },
                     )
                 },
             reviewed = program.reviewed.takeIf { !it },
+            scheduleMode = program.scheduleMode.takeIf { it != ProgramScheduleMode.CALENDAR },
+            restDaysBetweenSessions = program.restDaysBetweenSessions.takeIf { it != 0 },
+            targets = program.targets.takeIf { it.isNotEmpty() },
+            draft = program.draft.takeIf { it },
         )
 
     /** Builds a validated program; [workoutRef] maps a file/library workout id to its final id or null when dangling. */
@@ -579,6 +593,10 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
                                 throw ExchangeException("\"$name\": unknown day \"${ExchangeText.clean(day, 20)}\".")
                             }
                         },
+                    targets =
+                        session.targets.orEmpty().map { target ->
+                            target.copy(label = ExchangeText.clean(target.label, 80))
+                        },
                 )
             }
         val program =
@@ -593,8 +611,15 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
                 source = programSource,
                 sessions = sessions,
                 reviewed = reviewed,
+                draft = source.draft ?: false,
                 createdAt = now,
                 updatedAt = now,
+                scheduleMode = source.scheduleMode ?: ProgramScheduleMode.CALENDAR,
+                restDaysBetweenSessions = source.restDaysBetweenSessions ?: 0,
+                targets =
+                    source.targets.orEmpty().map { target ->
+                        target.copy(label = ExchangeText.clean(target.label, 80))
+                    },
             )
         try {
             ProgramSchedule.validate(program)
@@ -620,6 +645,10 @@ class ExchangeConverter(catalog: Collection<CatalogMovement>) {
 }
 
 fun ExchangeEnvelope.encode(): String {
+    val hasSetNotes =
+        contents.results.any { result ->
+            result.blocks.any { block -> block.performedSets.any { it.notes.isNotBlank() } }
+        }
     val hasActualSets =
         contents.workouts.any { it.blocks.any { block -> block.recordActualSets } } ||
             contents.results.any {
@@ -628,6 +657,30 @@ fun ExchangeEnvelope.encode(): String {
                     block.recordActualSets
                 } || it.blocks.any { block -> block.performedSets.isNotEmpty() }
             }
-    val output = if (hasActualSets) copy(schemaVersion = maxOf(schemaVersion, 2)) else this
+    val hasStructuredPrograms =
+        contents.programs.any {
+            it.scheduleMode != null || it.restDaysBetweenSessions != null || !it.targets.isNullOrEmpty() ||
+                it.draft == true ||
+                it.sessions.any { session -> !session.targets.isNullOrEmpty() }
+        } ||
+            contents.enrollments.any {
+                it.pausedAt != null ||
+                    it.scheduleShiftDays != 0 ||
+                    it.adjustments.isNotEmpty()
+            } ||
+            contents.sessionCompletions.any {
+                it.status != SessionCompletionStatus.COMPLETED ||
+                    it.performedWorkoutId != null ||
+                    it.notes != null
+            }
+    val featureVersion =
+        when {
+            hasSetNotes -> 4
+            hasStructuredPrograms -> 3
+            hasActualSets -> 2
+            else -> EXCHANGE_SCHEMA_VERSION
+        }
+    val requiredVersion = maxOf(schemaVersion, featureVersion)
+    val output = if (requiredVersion != schemaVersion) copy(schemaVersion = requiredVersion) else this
     return ExchangeJson.encodeToString(ExchangeEnvelope.serializer(), output)
 }

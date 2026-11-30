@@ -13,10 +13,13 @@ import dev.trainingplus.core.domain.ProgramProgress
 import dev.trainingplus.core.domain.ProgramSchedule
 import dev.trainingplus.core.domain.TodayPlan
 import dev.trainingplus.core.model.Enrollment
+import dev.trainingplus.core.model.EnrollmentAdjustment
+import dev.trainingplus.core.model.EnrollmentAdjustmentType
 import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramSource
 import dev.trainingplus.core.model.SessionCompletion
+import dev.trainingplus.core.model.SessionCompletionStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,7 +91,7 @@ class ProgramsViewModel(application: Application) : AndroidViewModel(application
                                 program,
                                 enrollment,
                                 done,
-                                ProgramSchedule.progress(program, done),
+                                ProgramSchedule.progress(program, enrollment, done),
                                 ProgramSchedule.today(program, enrollment, done, day),
                             )
                         }
@@ -147,32 +150,63 @@ class ProgramsViewModel(application: Application) : AndroidViewModel(application
         require(existing.isEmpty()) { "You already follow this program." }
         val id = UUID.randomUUID().toString()
         val makePrimary = primary || dao.enrollments().none { it.isPrimary && it.status == EnrollmentStatus.ACTIVE.name }
+        val now = System.currentTimeMillis()
         dao.upsertEnrollment(
-            Enrollment(id, programId, startDate.toString(), EnrollmentStatus.ACTIVE, makePrimary, System.currentTimeMillis()).toRow(),
+            Enrollment(
+                id,
+                programId,
+                startDate.toString(),
+                EnrollmentStatus.ACTIVE,
+                makePrimary,
+                createdAt = now,
+                updatedAt = now,
+            ).toRow(),
         )
         if (makePrimary) dao.clearPrimaryExcept(id)
     }
 
-    fun pause(enrollmentId: String) = setStatus(enrollmentId, EnrollmentStatus.PAUSED)
+    fun pause(enrollmentId: String) =
+        write {
+            val dao = database.programs()
+            val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
+            require(row.status == EnrollmentStatus.ACTIVE.name) { "Only an active program can be paused." }
+            val now = System.currentTimeMillis()
+            dao.upsertEnrollment(row.copy(status = EnrollmentStatus.PAUSED.name, pausedAt = now, updatedAt = now))
+        }
 
-    fun resume(enrollmentId: String) = setStatus(enrollmentId, EnrollmentStatus.ACTIVE)
+    /** Resuming advances every remaining date by the number of local calendar days spent paused. */
+    fun resume(enrollmentId: String) =
+        write {
+            val dao = database.programs()
+            val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
+            require(row.status == EnrollmentStatus.PAUSED.name) { "Only a paused program can be resumed." }
+            val now = System.currentTimeMillis()
+            val pausedAt = row.pausedAt
+            val shift = pausedAt?.let { ProgramSchedule.pauseShiftDays(it, now) } ?: 0
+            dao.upsertEnrollment(
+                row.copy(
+                    status = EnrollmentStatus.ACTIVE.name,
+                    pausedAt = null,
+                    scheduleShiftDays = row.scheduleShiftDays + shift,
+                    updatedAt = now,
+                ),
+            )
+        }
 
     /** Leaving keeps the history (completions stay linked to results) but hides the program from Following. */
     fun leave(enrollmentId: String) =
         write {
             val dao = database.programs()
             val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
-            dao.upsertEnrollment(row.copy(status = EnrollmentStatus.ABANDONED.name, isPrimary = false))
+            dao.upsertEnrollment(
+                row.copy(
+                    status = EnrollmentStatus.ABANDONED.name,
+                    isPrimary = false,
+                    pausedAt = null,
+                    updatedAt = System.currentTimeMillis(),
+                ),
+            )
         }
-
-    private fun setStatus(
-        enrollmentId: String,
-        status: EnrollmentStatus,
-    ) = write {
-        val dao = database.programs()
-        val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
-        dao.upsertEnrollment(row.copy(status = status.name))
-    }
 
     /** Clears progress and starts again from [startDate]. Logged results are kept. */
     fun restart(
@@ -182,14 +216,23 @@ class ProgramsViewModel(application: Application) : AndroidViewModel(application
         val dao = database.programs()
         val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
         dao.deleteCompletionsFor(enrollmentId)
-        dao.upsertEnrollment(row.copy(status = EnrollmentStatus.ACTIVE.name, startDate = startDate.toString()))
+        dao.upsertEnrollment(
+            row.copy(
+                status = EnrollmentStatus.ACTIVE.name,
+                startDate = startDate.toString(),
+                pausedAt = null,
+                scheduleShiftDays = 0,
+                adjustmentsJson = "[]",
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
     }
 
     fun makePrimary(enrollmentId: String) =
         write {
             val dao = database.programs()
             val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
-            dao.upsertEnrollment(row.copy(isPrimary = true))
+            dao.upsertEnrollment(row.copy(isPrimary = true, updatedAt = System.currentTimeMillis()))
             dao.clearPrimaryExcept(enrollmentId)
         }
 
@@ -198,8 +241,18 @@ class ProgramsViewModel(application: Application) : AndroidViewModel(application
         enrollmentId: String,
         sessionId: String,
         skipped: Boolean,
+    ) = mark(
+        enrollmentId,
+        sessionId,
+        if (skipped) SessionCompletionStatus.SKIPPED else SessionCompletionStatus.COMPLETED,
+    )
+
+    fun mark(
+        enrollmentId: String,
+        sessionId: String,
+        status: SessionCompletionStatus,
     ) = write {
-        check(database.completeProgramSession(enrollmentId, sessionId, null, skipped, System.currentTimeMillis())) {
+        check(database.completeProgramSession(enrollmentId, sessionId, null, status, System.currentTimeMillis())) {
             "This session is no longer part of the program."
         }
     }
@@ -213,8 +266,100 @@ class ProgramsViewModel(application: Application) : AndroidViewModel(application
         dao.completions(enrollmentId).filter { it.programSessionId == sessionId }.forEach { dao.deleteCompletion(it.id) }
         val row = dao.enrollment(enrollmentId)
         if (row != null && row.status == EnrollmentStatus.COMPLETED.name) {
-            dao.upsertEnrollment(row.copy(status = EnrollmentStatus.ACTIVE.name))
+            dao.upsertEnrollment(row.copy(status = EnrollmentStatus.ACTIVE.name, updatedAt = System.currentTimeMillis()))
         }
+    }
+
+    fun reschedule(
+        enrollmentId: String,
+        sessionId: String,
+        date: LocalDate,
+    ) = addAdjustment(
+        enrollmentId,
+        EnrollmentAdjustment(
+            id = UUID.randomUUID().toString(),
+            type = EnrollmentAdjustmentType.RESCHEDULE,
+            createdAt = System.currentTimeMillis(),
+            programSessionId = sessionId,
+            scheduledDate = date.toString(),
+        ),
+    )
+
+    fun move(
+        enrollmentId: String,
+        sessionId: String,
+        targetWeek: Int,
+        targetIndex: Int,
+    ) = addAdjustment(
+        enrollmentId,
+        EnrollmentAdjustment(
+            id = UUID.randomUUID().toString(),
+            type = EnrollmentAdjustmentType.MOVE,
+            createdAt = System.currentTimeMillis(),
+            programSessionId = sessionId,
+            targetWeek = targetWeek,
+            targetIndex = targetIndex,
+        ),
+    )
+
+    fun swapWorkout(
+        enrollmentId: String,
+        sessionId: String,
+        workoutId: String,
+    ) = addAdjustment(
+        enrollmentId,
+        EnrollmentAdjustment(
+            id = UUID.randomUUID().toString(),
+            type = EnrollmentAdjustmentType.SWAP_WORKOUT,
+            createdAt = System.currentTimeMillis(),
+            programSessionId = sessionId,
+            workoutId = workoutId,
+        ),
+    )
+
+    fun repeatWeek(
+        enrollmentId: String,
+        sourceWeek: Int,
+        recovery: Boolean = false,
+        insertAfterWeek: Int = sourceWeek,
+    ) = addAdjustment(
+        enrollmentId,
+        EnrollmentAdjustment(
+            id = UUID.randomUUID().toString(),
+            type = if (recovery) EnrollmentAdjustmentType.RECOVERY_WEEK else EnrollmentAdjustmentType.REPEAT_WEEK,
+            createdAt = System.currentTimeMillis(),
+            sourceWeek = sourceWeek,
+            insertAfterWeek = insertAfterWeek,
+        ),
+    )
+
+    fun undoScheduleChange(enrollmentId: String) =
+        write {
+            val dao = database.programs()
+            val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
+            val enrollment = row.toModel()
+            val updated =
+                ProgramSchedule.undoLastAdjustment(
+                    enrollment,
+                    dao.completions(enrollmentId).map { it.toModel() },
+                ).copy(updatedAt = System.currentTimeMillis())
+            dao.upsertEnrollment(updated.toRow())
+        }
+
+    private fun addAdjustment(
+        enrollmentId: String,
+        adjustment: EnrollmentAdjustment,
+    ) = write {
+        val dao = database.programs()
+        val row = requireNotNull(dao.enrollment(enrollmentId)) { "Enrollment not found." }
+        require(row.status == EnrollmentStatus.ACTIVE.name) { "Resume the program before changing its schedule." }
+        val enrollment = row.toModel()
+        val programRow = requireNotNull(dao.program(enrollment.programId)) { "Program not found." }
+        val program = programRow.toModel(dao.sessions(enrollment.programId))
+        ProgramSchedule
+            .addAdjustment(enrollment, program, adjustment)
+            .copy(updatedAt = System.currentTimeMillis())
+            .let { dao.upsertEnrollment(it.toRow()) }
     }
 
     /** Validates and saves a user program from the builder. */
@@ -241,13 +386,15 @@ class ProgramsViewModel(application: Application) : AndroidViewModel(application
                             require(
                                 existing == null || existing.source != ProgramSource.BUILT_IN.name,
                             ) { "Built-in programs cannot be edited." }
-                            database.writeProgram(final)
-                            // Sessions removed by the edit leave dangling completions; drop them.
-                            val ids = final.sessions.map { it.id }.toSet()
                             database.programs().enrollments().filter { it.programId == final.id }.forEach { enrollment ->
-                                database.programs().completions(enrollment.id).filter { it.programSessionId !in ids }
-                                    .forEach { database.programs().deleteCompletion(it.id) }
+                                val model = enrollment.toModel()
+                                val completed =
+                                    database.programs().completions(enrollment.id).map { it.programSessionId }
+                                require(ProgramSchedule.replacementPreservesProgress(final, model, completed)) {
+                                    "This edit removes sessions from existing program progress. Copy the program before restructuring it."
+                                }
                             }
+                            database.writeProgram(final)
                         }
                     }
                     mutableState.value = mutableState.value.copy(error = null)

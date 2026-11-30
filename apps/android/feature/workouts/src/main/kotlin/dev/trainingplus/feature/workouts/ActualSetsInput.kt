@@ -22,21 +22,24 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.trainingplus.core.domain.ScoreRules
+import dev.trainingplus.core.domain.StrengthMovementSession
+import dev.trainingplus.core.domain.StrengthRecordKind
 import dev.trainingplus.core.domain.StrengthSets
 import dev.trainingplus.core.domain.WorkoutClock
 import dev.trainingplus.core.domain.WorkoutClockConfig
 import dev.trainingplus.core.domain.WorkoutClockMode
-import dev.trainingplus.core.model.PerformedStrengthSet
 import dev.trainingplus.core.model.ScoreDraft
 import dev.trainingplus.core.model.StrengthSetDraft
 import dev.trainingplus.core.model.StrengthSetStatus
+import kotlin.math.abs
 
 @Composable
 internal fun ActualSetsInput(
     key: String,
     raw: ScoreDraft,
     pounds: Boolean,
-    previous: List<PerformedStrengthSet>,
+    previous: StrengthMovementSession?,
+    history: List<StrengthMovementSession>,
     change: (ScoreDraft) -> Unit,
 ) {
     val language = currentAppLanguage()
@@ -70,13 +73,14 @@ internal fun ActualSetsInput(
                 "RIR = reps residue stimate; opzionale, non misurato.",
         ),
     )
-    if (previous.isNotEmpty()) {
+    val previousSets = previous?.sets.orEmpty()
+    if (previous != null && previousSets.isNotEmpty()) {
         TextButton(onClick = {
             change(
                 raw.copy(
                     sets =
                         raw.sets.mapIndexed { index, row ->
-                            val old = previous.getOrNull(index)
+                            val old = previousSets.getOrNull(index)
                             if (old?.status != StrengthSetStatus.COMPLETED) {
                                 row
                             } else {
@@ -87,9 +91,10 @@ internal fun ActualSetsInput(
                                             requireNotNull(old.loadKg) / if (pounds) ScoreRules.POUNDS_TO_KG else 1.0,
                                         ),
                                     reps = old.reps.toString(),
-                                    rir = "",
+                                    rir = old.rir?.toString().orEmpty(),
                                     warmUp = old.warmUp,
                                     status = StrengthSetStatus.PENDING,
+                                    notes = old.notes,
                                 )
                             }
                         },
@@ -105,7 +110,17 @@ internal fun ActualSetsInput(
                 ),
             )
         }
-        PerformedSetsText(previous, pounds)
+        Text(
+            appText(
+                language,
+                "Last time · ${previous.date}",
+                "Última vez · ${previous.date}",
+                "L'últim cop · ${previous.date}",
+                "Ultima volta · ${previous.date}",
+            ),
+            modifier = Modifier.testTag("last-time-label"),
+        )
+        PerformedSetsText(previousSets, pounds)
     }
     raw.sets.forEachIndexed { index, set ->
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -135,13 +150,13 @@ internal fun ActualSetsInput(
                 )
             }
             var extra by rememberSaveable(key, index) { mutableStateOf(false) }
-            TextButton(onClick = { extra = !extra }) {
+            TextButton(onClick = { extra = !extra }, modifier = Modifier.testTag("set-$index-optional")) {
                 Text(
                     text(
-                        "RIR / warm-up (optional)",
-                        "RIR / calentamiento (opcional)",
-                        "RIR / escalfament (opcional)",
-                        "RIR / riscaldamento (opzionale)",
+                        "RIR / warm-up / notes (optional)",
+                        "RIR / calentamiento / notas (opcional)",
+                        "RIR / escalfament / notes (opcional)",
+                        "RIR / riscaldamento / note (opzionale)",
                     ),
                 )
             }
@@ -151,7 +166,7 @@ internal fun ActualSetsInput(
                     { update(index, set.copy(rir = it, status = StrengthSetStatus.PENDING)) },
                     label = { Text("RIR 0–10") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("set-$index-rir"),
                     keyboardOptions =
                         androidx.compose.foundation.text.KeyboardOptions(
                             keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
@@ -160,6 +175,69 @@ internal fun ActualSetsInput(
                 Row {
                     Checkbox(set.warmUp, { update(index, set.copy(warmUp = it, status = StrengthSetStatus.PENDING)) })
                     Text(text("Warm-up", "Calentamiento", "Escalfament", "Riscaldamento"))
+                }
+                OutlinedTextField(
+                    set.notes,
+                    { update(index, set.copy(notes = it.take(StrengthSets.SET_NOTES_LIMIT), status = StrengthSetStatus.PENDING)) },
+                    label = { Text(text("Set notes", "Notas de la serie", "Notes de la sèrie", "Note della serie")) },
+                    singleLine = false,
+                    maxLines = 3,
+                    modifier = Modifier.fillMaxWidth().testTag("set-$index-notes"),
+                )
+            }
+            val preview = StrengthSets.preview(set, pounds)
+            val comparison = previousSets.getOrNull(index)?.let { old -> preview?.let { StrengthSets.compare(it, old) } }
+            if (comparison != null) {
+                val load =
+                    comparison.loadDeltaKg.let { delta ->
+                        val value = abs(delta) / if (pounds) ScoreRules.POUNDS_TO_KG else 1.0
+                        val arrow =
+                            when {
+                                abs(delta) < 0.000_001 -> "→"
+                                delta > 0 -> "↑"
+                                else -> "↓"
+                            }
+                        "$arrow ${"%.1f".format(value)} ${if (pounds) "lb" else "kg"}"
+                    }
+                val reps =
+                    comparison.repsDelta.let { delta ->
+                        val arrow =
+                            when {
+                                delta == 0 -> "→"
+                                delta > 0 -> "↑"
+                                else -> "↓"
+                            }
+                        "$arrow ${abs(delta)} ${text("reps", "reps", "reps", "reps")}"
+                    }
+                Text(
+                    "$load · $reps · ${text("vs last set", "vs última serie", "vs última sèrie", "vs ultima serie")}",
+                    modifier = Modifier.testTag("set-$index-delta"),
+                )
+            }
+            if (preview != null && set.status == StrengthSetStatus.COMPLETED && !preview.warmUp) {
+                val sameSessionSets =
+                    raw.sets.mapIndexedNotNull { otherIndex, row ->
+                        if (otherIndex != index && row.status == StrengthSetStatus.COMPLETED) {
+                            StrengthSets.preview(row, pounds)
+                        } else {
+                            null
+                        }
+                    }
+                val records =
+                    StrengthSets.personalRecords(listOf(preview), null, history, sameSessionSets)
+                        .filter { it.kind != StrengthRecordKind.MOVEMENT_VOLUME }
+                if (records.isNotEmpty()) {
+                    Text(
+                        "PR · " +
+                            text(
+                                "confirmed set is a local best",
+                                "serie confirmada, mejor marca local",
+                                "sèrie confirmada, millor marca local",
+                                "serie confermata, record locale",
+                            ),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.testTag("set-$index-pr"),
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -9,6 +9,8 @@ import dev.trainingplus.core.model.Enrollment
 import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
+import dev.trainingplus.core.model.ProgramScheduleMode
+import dev.trainingplus.core.model.SessionCompletionStatus
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,6 +52,50 @@ class ProgramPersistenceTest {
             }
             db.execSQL("INSERT INTO programs VALUES ('p','P','','RUNNING','BEGINNER',1,1,'USER',1,0,0,0)")
             db.execSQL("INSERT INTO session_completions VALUES ('c','e','s',NULL,0,0)")
+        }
+    }
+
+    @Test
+    fun migratingThirteenToFourteenPreservesProgressAndDefaultsScheduleData() {
+        helper.createDatabase(name, 13).use { db ->
+            db.execSQL(
+                "INSERT INTO programs VALUES ('p','P','','RUNNING','BEGINNER',1,1,'USER',1,0,0,0)",
+            )
+            db.execSQL(
+                "INSERT INTO program_sessions VALUES " +
+                    "('s','p',1,1,'custom-w1','Session',NULL,1)",
+            )
+            db.execSQL(
+                "INSERT INTO enrollments VALUES ('e','p','2025-01-06','PAUSED',1,1)",
+            )
+            db.execSQL(
+                "INSERT INTO session_completions VALUES ('c','e','s',NULL,1,1)",
+            )
+        }
+        helper.runMigrationsAndValidate(name, 14, true, MIGRATION_13_14).use { db ->
+            db.query("SELECT scheduleMode, restDaysBetweenSessions, targetsJson FROM programs").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("CALENDAR", it.getString(0))
+                assertEquals(0, it.getInt(1))
+                assertEquals("[]", it.getString(2))
+            }
+            db.query("SELECT status FROM session_completions").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("SKIPPED", it.getString(0))
+            }
+        }
+        val db = JournalDatabase.open(context, name)
+        try {
+            val program = db.readPrograms().single()
+            assertEquals(ProgramScheduleMode.CALENDAR, program.scheduleMode)
+            assertTrue(program.sessions.single().targets.isEmpty())
+            assertTrue(db.programs().enrollments().single().toModel().adjustments.isEmpty())
+            assertEquals(
+                SessionCompletionStatus.SKIPPED,
+                db.programs().completions().single().toModel().status,
+            )
+        } finally {
+            db.close()
         }
     }
 

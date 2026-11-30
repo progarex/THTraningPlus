@@ -13,11 +13,13 @@ import dev.trainingplus.core.domain.ExistingData
 import dev.trainingplus.core.domain.ImportPlan
 import dev.trainingplus.core.domain.TrackingRules
 import dev.trainingplus.core.model.CatalogMovement
+import dev.trainingplus.core.model.Enrollment
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramSource
+import dev.trainingplus.core.model.SessionCompletion
 import dev.trainingplus.core.model.TrainingResult
 import dev.trainingplus.core.model.isHealthConnect
 import kotlinx.serialization.Serializable
@@ -30,12 +32,16 @@ import java.util.UUID
 @Serializable
 data class ImportUndo(
     val insertedWorkoutIds: List<String> = emptyList(),
+    val insertedWorkouts: List<LibraryWorkout> = emptyList(),
     val replacedWorkouts: List<LibraryWorkout> = emptyList(),
     val insertedProgramIds: List<String> = emptyList(),
+    val insertedPrograms: List<Program> = emptyList(),
     val replacedPrograms: List<Program> = emptyList(),
     val resultIds: List<String> = emptyList(),
     val enrollmentIds: List<String> = emptyList(),
     val completionIds: List<String> = emptyList(),
+    val insertedEnrollments: List<Enrollment> = emptyList(),
+    val insertedCompletions: List<SessionCompletion> = emptyList(),
     val profileChanged: Boolean = false,
     val previousProfile: String? = null,
     val settingsChanged: Boolean = false,
@@ -58,6 +64,7 @@ object ExchangeStore {
         val library = database.library().allWorkouts().map { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
         val custom = database.tracking().customWorkouts().map { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
         val sessions = database.programs().sessions()
+        val completions = database.programs().completions()
         return ExistingData(
             workouts = (library + custom).associateBy { it.id },
             customWorkoutIds = custom.map { it.id }.toSet(),
@@ -65,7 +72,9 @@ object ExchangeStore {
             sessionOwners = sessions.associate { it.id to it.programId },
             resultIds = database.training().results().map { it.id }.toSet(),
             enrollmentIds = database.programs().enrollments().map { it.id }.toSet(),
-            completionIds = database.programs().completions().map { it.id }.toSet(),
+            enrollments = database.programs().enrollments().map { it.toModel() }.associateBy { it.id },
+            completionIds = completions.map { it.id }.toSet(),
+            completionKeys = completions.map { it.enrollmentId to it.programSessionId }.toSet(),
         )
     }
 
@@ -82,6 +91,9 @@ object ExchangeStore {
         database.runInTransaction {
             val tracking = database.tracking()
             val programs = database.programs()
+            plan.replacedPrograms.forEach { replacement ->
+                requireProgramReplacementIsSafe(database, replacement)
+            }
             val replacedWorkouts =
                 plan.replacedWorkouts.mapNotNull { workout ->
                     tracking.customWorkout(workout.id)?.let { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
@@ -100,9 +112,12 @@ object ExchangeStore {
                 database.training().insertResult(TrainingResultRow(stored.id, stored.savedAt, LibraryJson.encodeToString(stored)))
             }
             val hadPrimary = programs.enrollments().any { it.isPrimary }
+            val insertedEnrollments = mutableListOf<Enrollment>()
             plan.enrollments.forEachIndexed { index, enrollment ->
                 val primary = !hadPrimary && enrollment.isPrimary && plan.enrollments.indexOfFirst { it.isPrimary } == index
-                programs.upsertEnrollment(enrollment.copy(isPrimary = primary).toRow())
+                val inserted = enrollment.copy(isPrimary = primary)
+                programs.upsertEnrollment(inserted.toRow())
+                insertedEnrollments += inserted
             }
             if (programs.enrollments().none { it.isPrimary }) {
                 programs.enrollments().firstOrNull { it.status == "ACTIVE" }?.let { programs.upsertEnrollment(it.copy(isPrimary = true)) }
@@ -116,12 +131,16 @@ object ExchangeStore {
             val undo =
                 ImportUndo(
                     insertedWorkoutIds = plan.newWorkouts.map { it.id },
+                    insertedWorkouts = plan.newWorkouts,
                     replacedWorkouts = replacedWorkouts,
                     insertedProgramIds = plan.newPrograms.map { it.id },
+                    insertedPrograms = plan.newPrograms,
                     replacedPrograms = replacedPrograms,
                     resultIds = plan.results.map { it.id },
                     enrollmentIds = plan.enrollments.map { it.id },
                     completionIds = plan.completions.map { it.id },
+                    insertedEnrollments = insertedEnrollments,
+                    insertedCompletions = plan.completions,
                     profileChanged = plan.profile != null,
                     previousProfile = previousProfile,
                     settingsChanged = settingsPayload != null,
@@ -152,6 +171,7 @@ object ExchangeStore {
                 val programs = database.programs()
                 val batch = programs.latestBatch()?.takeIf { it.id == batchId && it.undoUntil >= now } ?: return@Callable false
                 val undo = LibraryJson.decodeFromString<ImportUndo>(batch.payload)
+                if (!canUndoProgramChanges(database, undo)) return@Callable false
                 undo.completionIds.forEach(programs::deleteCompletion)
                 undo.enrollmentIds.forEach(programs::deleteEnrollment)
                 undo.insertedProgramIds.forEach { database.deleteProgram(it) }
@@ -222,15 +242,104 @@ object ExchangeStore {
                             sessionId = { it.id ?: "${source.id}-w${it.week}-s${it.index}" },
                             workoutRef = { ref -> ref.takeIf { it in known } },
                         )
+                    if (existing != null) requireProgramReplacementIsSafe(database, program)
                     database.writeProgram(program.copy(createdAt = existing?.createdAt ?: now))
                 }
             }
             additionalPrograms.forEach { program ->
                 check(program.sessions.all { it.workoutId in known }) { "Routine program has an unavailable workout." }
                 val existing = database.programs().program(program.id)
+                if (existing != null) requireProgramReplacementIsSafe(database, program)
                 database.writeProgram(program.copy(createdAt = existing?.createdAt ?: now, updatedAt = now))
             }
             library.markVersion(LibraryMetadataRow(PROGRAMS_MARKER, version))
+        }
+        return true
+    }
+
+    private fun requireProgramReplacementIsSafe(
+        database: JournalDatabase,
+        replacement: dev.trainingplus.core.model.Program,
+    ) {
+        val programs = database.programs()
+        programs.enrollments().filter { it.programId == replacement.id }.forEach { row ->
+            val enrollment = row.toModel()
+            val completionIds = programs.completions(enrollment.id).map { it.programSessionId }
+            require(
+                dev.trainingplus.core.domain.ProgramSchedule.replacementPreservesProgress(
+                    replacement,
+                    enrollment,
+                    completionIds,
+                ),
+            ) {
+                "Program \"${replacement.name}\" cannot be replaced while its followed progress uses sessions that would be removed."
+            }
+        }
+    }
+
+    private fun canUndoProgramChanges(
+        database: JournalDatabase,
+        undo: ImportUndo,
+    ): Boolean {
+        val programs = database.programs()
+        val insertedWorkoutSnapshots = undo.insertedWorkouts.associateBy { it.id }
+        undo.insertedWorkoutIds.forEach { id ->
+            val current =
+                database.tracking().customWorkout(id)?.let {
+                    LibraryJson.decodeFromString<LibraryWorkout>(it.payload)
+                }
+            if (current != null && current != insertedWorkoutSnapshots[id]) return false
+        }
+        val insertedProgramSnapshots = undo.insertedPrograms.associateBy { it.id }
+        undo.insertedProgramIds.forEach { id ->
+            val current =
+                programs.program(id)?.let { row ->
+                    row.toModel(programs.sessions(id))
+                }
+            if (current != null && current != insertedProgramSnapshots[id]) return false
+        }
+        val insertedEnrollmentSnapshots = undo.insertedEnrollments.associateBy { it.id }
+        val insertedCompletionSnapshots = undo.insertedCompletions.associateBy { it.id }
+
+        undo.enrollmentIds.forEach { id ->
+            val snapshot = insertedEnrollmentSnapshots[id] ?: return false
+            if (programs.enrollment(id)?.toModel() != snapshot) return false
+            val expectedCompletions =
+                insertedCompletionSnapshots.values.filter { it.enrollmentId == id }.associateBy { it.id }
+            if (programs.completions(id).map { it.toModel() }.associateBy { it.id } != expectedCompletions) return false
+        }
+        undo.completionIds.forEach { id ->
+            val snapshot = insertedCompletionSnapshots[id] ?: return false
+            programs.completions().firstOrNull { it.id == id }?.toModel()?.takeIf { it != snapshot }?.let { return false }
+        }
+
+        val importedEnrollmentIds = undo.insertedEnrollments.map { it.id }.toSet()
+        val importedCompletionIds = undo.insertedCompletions.map { it.id }.toSet()
+        undo.insertedProgramIds.forEach { programId ->
+            val currentEnrollmentRows = programs.enrollments().filter { it.programId == programId }
+            if (currentEnrollmentRows.any { it.id !in importedEnrollmentIds }) return false
+            currentEnrollmentRows.forEach { row ->
+                val current = row.toModel()
+                if (insertedEnrollmentSnapshots[row.id] != current) return false
+                val completions = programs.completions(row.id).map { it.toModel() }
+                val expectedCompletionIds =
+                    importedCompletionIds.filter { id ->
+                        insertedCompletionSnapshots[id]?.enrollmentId == row.id
+                    }.toSet()
+                if (completions.map { it.id }.toSet() != expectedCompletionIds) {
+                    return false
+                }
+            }
+        }
+
+        undo.replacedPrograms.forEach { previous ->
+            programs.enrollments().filter { it.programId == previous.id }.forEach { row ->
+                val enrollment = row.toModel()
+                val completionIds = programs.completions(row.id).map { it.programSessionId }
+                if (!dev.trainingplus.core.domain.ProgramSchedule.replacementPreservesProgress(previous, enrollment, completionIds)) {
+                    return false
+                }
+            }
         }
         return true
     }

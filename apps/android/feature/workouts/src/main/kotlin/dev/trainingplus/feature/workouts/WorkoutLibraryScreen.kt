@@ -444,10 +444,9 @@ private fun LibraryPrescription(
                     block.intervalSec?.let { Text(stringResource(R.string.library_interval, ScoreRules.clock(it.toLong()))) }
                     block.restBetweenRoundsSec?.let { Text(stringResource(R.string.library_rest, ScoreRules.clock(it.toLong()))) }
                     block.items.forEach { item ->
-                        Text(
-                            state.movements[item.movement]?.name(state.preferences.language) ?: item.movement,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
+                        state.movements[item.movement]?.let { movement ->
+                            MovementDetailLink(movement, style = MaterialTheme.typography.titleMedium)
+                        } ?: Text(item.movement, style = MaterialTheme.typography.titleMedium)
                         PrescriptionQuantities(item, female, pounds, spanish)
                     }
                     block.note?.let { Text(LocalizedText.pick(it, state.preferences.language)) }

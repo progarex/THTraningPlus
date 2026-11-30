@@ -130,6 +130,16 @@ class ContentLocalizationTest {
         val search = ContentLocalization.searchText(original, movements)
         assertTrue(LibraryRules.searchable("Circuit d'ambre") in search)
         assertTrue(LibraryRules.searchable("Circuito d'ambra") in search)
+        val withHandstand =
+            workouts.first {
+                it.blocks.any { block ->
+                    block.items.any { item -> item.movement == "hspu" }
+                }
+            }
+        assertTrue(
+            LibraryRules.searchable("handstand push up") in
+                ContentLocalization.searchText(withHandstand, movements),
+        )
         assertEquals("Amber Circuit", original.name)
     }
 

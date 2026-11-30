@@ -50,6 +50,9 @@ data class CatalogMovement(
     val category: String,
     val nameCa: String? = null,
     val nameIt: String? = null,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val detail: MovementDetail? = null,
 ) {
     fun name(spanish: Boolean): String = if (spanish) nameEs else nameEn
 
@@ -62,6 +65,104 @@ data class CatalogMovement(
         }
 
     val supportsLoad: Boolean get() = category in setOf("WEIGHTLIFTING", "STRONGMAN")
+}
+
+@Serializable
+enum class MovementReviewStatus {
+    DRAFT,
+    NEEDS_REVIEW,
+    REVIEWED,
+}
+
+@Serializable
+data class MovementContentProvenance(
+    val source: String,
+    val method: String,
+    val original: Boolean,
+    val copiedText: Boolean,
+    val copiedMedia: Boolean,
+    val notes: String,
+)
+
+@Serializable
+data class MovementMusclesDetail(
+    val primary: List<String>,
+    val secondary: List<String>,
+)
+
+@Serializable
+data class LocalizedMovementDetail(
+    val description: String,
+    val setup: String,
+    val steps: List<String>,
+    val cues: List<String>,
+    val mistakes: List<String>,
+    val breathing: String,
+    val prerequisites: List<String>,
+    val aliases: List<String>,
+) {
+    fun problems(language: AppLanguage): List<String> =
+        buildList {
+            if (description.isBlank()) add("${language.tag}: description")
+            if (setup.isBlank()) add("${language.tag}: setup")
+            if (steps.size < 3 || steps.any(String::isBlank)) add("${language.tag}: steps")
+            if (cues.size < 2 || cues.any(String::isBlank)) add("${language.tag}: cues")
+            if (mistakes.size < 2 || mistakes.any(String::isBlank)) add("${language.tag}: mistakes")
+            if (breathing.isBlank()) add("${language.tag}: breathing")
+            if (prerequisites.isEmpty() || prerequisites.any(String::isBlank)) add("${language.tag}: prerequisites")
+            if (aliases.isEmpty() || aliases.any(String::isBlank)) add("${language.tag}: aliases")
+        }
+}
+
+@Serializable
+data class MovementDetailLocalizations(
+    val en: LocalizedMovementDetail,
+    val es: LocalizedMovementDetail,
+    val ca: LocalizedMovementDetail,
+    val it: LocalizedMovementDetail,
+) {
+    fun forLanguage(language: AppLanguage): LocalizedMovementDetail =
+        when (language) {
+            AppLanguage.ENGLISH -> en
+            AppLanguage.SPANISH -> es
+            AppLanguage.CATALAN -> ca
+            AppLanguage.ITALIAN -> it
+        }
+
+    fun problems(): List<String> =
+        listOf(
+            AppLanguage.ENGLISH to en,
+            AppLanguage.SPANISH to es,
+            AppLanguage.CATALAN to ca,
+            AppLanguage.ITALIAN to it,
+        ).flatMap { (language, detail) -> detail.problems(language) }
+}
+
+/**
+ * Optional, offline movement education. The null default keeps version-1 catalogues and persisted workout snapshots readable.
+ */
+@Serializable
+data class MovementDetail(
+    val schemaVersion: Int = 1,
+    val contentVersion: Int,
+    val reviewStatus: MovementReviewStatus,
+    val provenance: MovementContentProvenance,
+    val muscles: MovementMusclesDetail,
+    val equipment: List<String>,
+    val localized: MovementDetailLocalizations,
+) {
+    fun problems(): List<String> =
+        buildList {
+            if (schemaVersion != 1) add("schemaVersion")
+            if (contentVersion < 1) add("contentVersion")
+            if (provenance.source.isBlank() || provenance.method.isBlank() || provenance.notes.isBlank()) add("provenance")
+            if (!provenance.original || provenance.copiedText || provenance.copiedMedia) add("provenanceOriginality")
+            if (muscles.primary.isEmpty() || muscles.primary.any(String::isBlank)) add("primaryMuscles")
+            if (muscles.secondary.any(String::isBlank)) add("secondaryMuscles")
+            if (muscles.primary.intersect(muscles.secondary.toSet()).isNotEmpty()) add("muscleRoles")
+            if (equipment.isEmpty() || equipment.any(String::isBlank)) add("equipment")
+            addAll(localized.problems())
+        }
 }
 
 @Serializable

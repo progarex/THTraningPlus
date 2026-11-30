@@ -18,6 +18,7 @@ import dev.trainingplus.core.database.TrainingResultRow
 import dev.trainingplus.core.database.completeProgramSession
 import dev.trainingplus.core.domain.LibraryRules
 import dev.trainingplus.core.domain.ScoreRules
+import dev.trainingplus.core.domain.StrengthSets
 import dev.trainingplus.core.domain.TrackingRules
 import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.LibraryJson
@@ -47,7 +48,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /** Bump when the bundled programs in assets/programs change so they are re-seeded. */
-internal const val PROGRAMS_VERSION = 4
+internal const val PROGRAMS_VERSION = 5
 
 data class LibraryState(
     val loading: Boolean = true,
@@ -188,7 +189,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                                 database.tracking().customWorkouts().map {
                                     LibraryJson.decodeFromString<LibraryWorkout>(it.payload)
                                 }
-                            val movements = (library.movements + TrackingRules.movements).associateBy { it.key }
+                            val movements =
+                                (library.movements + TrackingRules.movements)
+                                    .map(dev.trainingplus.core.domain.MovementKnowledge::withLocalDetail)
+                                    .associateBy { it.key }
                             custom.forEach { TrackingRules.validateCustom(it, movements.keys) }
                             val workouts = library.workouts + custom
                             val profile = database.training().profile()?.let { LibraryJson.decodeFromString<LocalProfile>(it) }
@@ -266,14 +270,19 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         programContext: ProgramContext? = null,
     ) {
         val current = mutableState.value
+        val loggingWorkout = StrengthSets.withActualSets(workout)
         check(current.profile != null) { "Create your local profile first." }
-        check(workout.blocks.flatMap { it.items }.all { it.movement in current.movements }) {
+        check(loggingWorkout.blocks.flatMap { it.items }.all { it.movement in current.movements }) {
             "This WOD uses movements not available in this app. Update the app before logging."
         }
         val draft =
-            current.drafts[workout.id]?.let { if (programContext != null) it.copy(programContext = programContext) else it }
+            current.drafts[workout.id]?.let {
+                StrengthSets.migrateDraft(it, loggingWorkout).let { migrated ->
+                    if (programContext != null) migrated.copy(programContext = programContext) else migrated
+                }
+            }
                 ?: LogDraft(
-                    workout = workout,
+                    workout = loggingWorkout,
                     date = LocalDate.now().toString(),
                     pounds = current.preferences.unit == "lb",
                     zoneId = java.time.ZoneId.systemDefault().id,
@@ -287,18 +296,19 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         attempt: CompetitionAttempt,
     ) {
         val current = mutableState.value
+        val loggingWorkout = StrengthSets.withActualSets(workout)
         val existing = current.drafts[workout.id]
         if (existing != null && existing.competitionAttemptId != attempt.id) {
             mutableState.value = current.copy(error = "Finish or discard the existing workout draft before linking this attempt.")
             return
         }
         if (existing != null) {
-            updateDraft(existing)
+            updateDraft(StrengthSets.migrateDraft(existing, loggingWorkout))
             return
         }
         updateDraft(
             LogDraft(
-                workout = workout,
+                workout = loggingWorkout,
                 date =
                     java.time.Instant.ofEpochMilli(attempt.createdAtMillis)
                         .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString(),
@@ -343,22 +353,23 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         onSaved: () -> Unit = {},
     ) {
         val current = mutableState.value
+        val storedWorkout = StrengthSets.withActualSets(workout)
         if (current.saving) return
         mutableState.value = current.copy(saving = true, error = null)
         write(
             {
-                TrackingRules.validateCustom(workout, current.movements.keys)
-                database.tracking().insertWorkout(CustomWorkoutRow(workout.id, LibraryJson.encodeToString(workout)))
+                TrackingRules.validateCustom(storedWorkout, current.movements.keys)
+                database.tracking().insertWorkout(CustomWorkoutRow(storedWorkout.id, LibraryJson.encodeToString(storedWorkout)))
             },
             {
                 mutableState.value =
                     mutableState.value.copy(
-                        workouts = mutableState.value.workouts + workout,
-                        search = mutableState.value.search + (workout.id to searchText(workout, current.movements)),
+                        workouts = mutableState.value.workouts + storedWorkout,
+                        search = mutableState.value.search + (storedWorkout.id to searchText(storedWorkout, current.movements)),
                         saving = false,
                     )
                 onSaved()
-                if (log) beginLog(workout)
+                if (log) beginLog(storedWorkout)
             },
         )
     }

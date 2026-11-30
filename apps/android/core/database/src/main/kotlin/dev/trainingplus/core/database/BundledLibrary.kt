@@ -3,6 +3,7 @@ package dev.trainingplus.core.database
 import dev.trainingplus.core.domain.ContentLocalization
 import dev.trainingplus.core.domain.ExpansionLibrary
 import dev.trainingplus.core.domain.LibraryRules
+import dev.trainingplus.core.domain.MovementKnowledge
 import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
@@ -60,7 +61,7 @@ object BundledLibrary {
     /** Upgrade only the derived index on existing installs, never payloads, visibility or snapshots. */
     fun refreshSearch(database: JournalDatabase): Boolean {
         val dao = database.library()
-        if (dao.seedVersion() == null || (dao.markerVersion("content-search") ?: 0) >= ContentLocalization.VERSION) return false
+        if (dao.seedVersion() == null || (dao.markerVersion("content-search") ?: 0) >= ContentLocalization.SEARCH_VERSION) return false
         val movements =
             dao.movements().associate { row ->
                 val movement = LibraryJson.decodeFromString<CatalogMovement>(row.payload)
@@ -77,7 +78,7 @@ object BundledLibrary {
             indexed.forEach { (row, searchText) ->
                 if (dao.updateSearchText(row.id, row.payload, searchText) == 0) complete = false
             }
-            if (complete) dao.markVersion(LibraryMetadataRow("content-search", ContentLocalization.VERSION))
+            if (complete) dao.markVersion(LibraryMetadataRow("content-search", ContentLocalization.SEARCH_VERSION))
         }
         return complete
     }
@@ -88,7 +89,10 @@ object BundledLibrary {
             units = mapOf("load" to "kg", "distance" to "m", "duration" to "s", "box" to "cm"),
             notes = "",
             scoreTypes = dev.trainingplus.core.model.ScoreType.entries,
-            movements = database.library().movements().map { LibraryJson.decodeFromString(it.payload) },
+            movements =
+                database.library().movements().map {
+                    MovementKnowledge.withLocalDetail(LibraryJson.decodeFromString(it.payload))
+                },
             workouts = database.library().workouts().map { LibraryJson.decodeFromString(it.payload) },
         )
 }

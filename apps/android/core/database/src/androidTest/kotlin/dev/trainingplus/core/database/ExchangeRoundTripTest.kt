@@ -5,15 +5,23 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.trainingplus.core.domain.ExchangeException
 import dev.trainingplus.core.domain.ExchangeJson
 import dev.trainingplus.core.domain.ExchangeText
+import dev.trainingplus.core.domain.ImportPlan
 import dev.trainingplus.core.domain.ImportPlanner
 import dev.trainingplus.core.domain.encode
 import dev.trainingplus.core.model.BlockResult
 import dev.trainingplus.core.model.Division
+import dev.trainingplus.core.model.Enrollment
+import dev.trainingplus.core.model.EnrollmentAdjustment
+import dev.trainingplus.core.model.EnrollmentAdjustmentType
 import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
 import dev.trainingplus.core.model.PerformedScore
+import dev.trainingplus.core.model.ProgramScheduleMode
+import dev.trainingplus.core.model.ProgramTarget
+import dev.trainingplus.core.model.ProgramTargetMetric
+import dev.trainingplus.core.model.SessionCompletionStatus
 import dev.trainingplus.core.model.TrainingResult
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -117,9 +125,47 @@ class ExchangeRoundTripTest {
                 performedDurationSec = 345,
             )
         source.training().insertResult(TrainingResultRow(result.id, result.savedAt, LibraryJson.encodeToString(result)))
-        val session = source.readPrograms().single().sessions.first { it.week == 1 }
+        val originalProgram = source.readPrograms().single()
+        val structured =
+            originalProgram.copy(
+                scheduleMode = ProgramScheduleMode.FLEXIBLE_WEEK,
+                targets = listOf(ProgramTarget(ProgramTargetMetric.SESSIONS, 1.0)),
+                sessions =
+                    originalProgram.sessions.map {
+                        if (it.week == 1) {
+                            it.copy(targets = listOf(ProgramTarget(ProgramTargetMetric.DURATION_SEC, 600.0)))
+                        } else {
+                            it
+                        }
+                    },
+            )
+        source.writeProgram(structured)
+        val session = structured.sessions.first { it.week == 1 }
+        source.programs().upsertEnrollment(
+            source.programs().enrollments().single().toModel().copy(
+                scheduleShiftDays = 1,
+                adjustments =
+                    listOf(
+                        EnrollmentAdjustment(
+                            id = "move-first",
+                            type = EnrollmentAdjustmentType.RESCHEDULE,
+                            createdAt = 1,
+                            programSessionId = session.id,
+                            scheduledDate = "2025-01-08",
+                        ),
+                    ),
+            ).toRow(),
+        )
         source.programs().upsertCompletion(
-            dev.trainingplus.core.model.SessionCompletion("c1", "e1", session.id, "r1", result.savedAt).toRow(),
+            dev.trainingplus.core.model.SessionCompletion(
+                "c1",
+                "e1",
+                session.id,
+                "r1",
+                result.savedAt,
+                status = SessionCompletionStatus.MODIFIED,
+                performedWorkoutId = workout.id,
+            ).toRow(),
         )
         val before = backupJson(source)
         val file = ExchangeStore.envelope(ExchangeStore.backup(source), "test").encode()
@@ -130,6 +176,9 @@ class ExchangeRoundTripTest {
         assertEquals(before, backupJson(target))
         assertEquals(journalCounts(source), journalCounts(target))
         assertEquals("r1", target.programs().completions().single().resultId)
+        assertEquals(ProgramScheduleMode.FLEXIBLE_WEEK, target.readPrograms().single().scheduleMode)
+        assertEquals("move-first", target.programs().enrollments().single().toModel().adjustments.single().id)
+        assertEquals(SessionCompletionStatus.MODIFIED, target.programs().completions().single().toModel().status)
     }
 
     @Test
@@ -176,6 +225,73 @@ class ExchangeRoundTripTest {
         }
         assertEquals("A failed import must not leave partial data", empty, journalCounts(db))
         assertNull(db.programs().latestBatch())
+    }
+
+    @Test
+    fun unsafeProgramReplacementCannotInvalidateFollowedProgress() {
+        val db = database()
+        importText(db, seedText)
+        val program = db.readPrograms().single()
+        val enrollment = db.programs().enrollments().single().toModel()
+        val session = program.sessions.first { !it.rest }
+        db.programs().upsertEnrollment(
+            enrollment.copy(
+                adjustments =
+                    listOf(
+                        EnrollmentAdjustment(
+                            id = "reschedule",
+                            type = EnrollmentAdjustmentType.RESCHEDULE,
+                            createdAt = 1,
+                            programSessionId = session.id,
+                            scheduledDate = "2025-01-08",
+                        ),
+                    ),
+            ).toRow(),
+        )
+        db.programs().upsertCompletion(
+            dev.trainingplus.core.model.SessionCompletion(
+                "completion",
+                enrollment.id,
+                session.id,
+                completedAt = 2,
+            ).toRow(),
+        )
+        val replacement = program.copy(sessions = program.sessions.filterNot { it.id == session.id })
+
+        assertThrows(IllegalArgumentException::class.java) {
+            ExchangeStore.apply(db, ImportPlan(replacedPrograms = listOf(replacement)))
+        }
+        assertEquals(listOf(session.id), db.readPrograms().single().sessions.map { it.id }.filter { it == session.id })
+        assertEquals("completion", db.programs().completions().single().id)
+        assertNull(db.programs().latestBatch())
+    }
+
+    @Test
+    fun undoCannotDeleteProgressCreatedAfterAnImport() {
+        val db = database()
+        val plan =
+            ImportPlanner.plan(
+                ExchangeText.parse(seedText),
+                ExchangeStore.existing(db),
+                ExchangeStore.converter(db),
+                includeResults = true,
+            )
+        assertTrue(plan.errors.toString(), plan.canImport)
+        val imported = ExchangeStore.apply(db, plan)
+        val program = db.readPrograms().single()
+        db.programs().upsertEnrollment(
+            Enrollment(
+                id = "late-enrollment",
+                programId = program.id,
+                startDate = "2025-02-03",
+                status = EnrollmentStatus.ACTIVE,
+                isPrimary = false,
+            ).toRow(),
+        )
+
+        assertFalse(ExchangeStore.undo(db, imported.batchId))
+        assertEquals(setOf("e1", "late-enrollment"), db.programs().enrollments().map { it.id }.toSet())
+        assertEquals(program.id, db.readPrograms().single().id)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dev.trainingplus.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
@@ -12,10 +13,15 @@ import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.Program
 import dev.trainingplus.core.model.ProgramDiscipline
 import dev.trainingplus.core.model.ProgramLevel
+import dev.trainingplus.core.model.ProgramScheduleMode
 import dev.trainingplus.core.model.ProgramSession
 import dev.trainingplus.core.model.ProgramSource
 import dev.trainingplus.core.model.SessionCompletion
+import dev.trainingplus.core.model.SessionCompletionStatus
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 @Entity(tableName = "programs")
 data class ProgramRow(
@@ -31,6 +37,9 @@ data class ProgramRow(
     val draft: Boolean,
     val createdAt: Long,
     val updatedAt: Long,
+    @ColumnInfo(defaultValue = "CALENDAR") val scheduleMode: String = ProgramScheduleMode.CALENDAR.name,
+    @ColumnInfo(defaultValue = "0") val restDaysBetweenSessions: Int = 0,
+    @ColumnInfo(defaultValue = "[]") val targetsJson: String = "[]",
 )
 
 /** `slot` is the 1-based session index within the week ("index" is an SQL keyword). */
@@ -44,6 +53,7 @@ data class ProgramSessionRow(
     val title: String?,
     val notes: String?,
     val suggestedDay: Int?,
+    @ColumnInfo(defaultValue = "[]") val targetsJson: String = "[]",
 )
 
 @Entity(tableName = "enrollments", indices = [Index("programId")])
@@ -54,6 +64,10 @@ data class EnrollmentRow(
     val status: String,
     val isPrimary: Boolean,
     val createdAt: Long,
+    val pausedAt: Long? = null,
+    @ColumnInfo(defaultValue = "0") val scheduleShiftDays: Int = 0,
+    @ColumnInfo(defaultValue = "[]") val adjustmentsJson: String = "[]",
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = 0,
 )
 
 @Entity(
@@ -67,6 +81,9 @@ data class SessionCompletionRow(
     val resultId: String?,
     val completedAt: Long,
     val skipped: Boolean,
+    @ColumnInfo(defaultValue = "COMPLETED") val status: String = SessionCompletionStatus.COMPLETED.name,
+    val performedWorkoutId: String? = null,
+    val notes: String? = null,
 )
 
 /** One applied import, kept for a 24-hour undo. [payload] is an encoded [ImportUndo]. */
@@ -236,19 +253,51 @@ fun JournalDatabase.completeProgramSession(
     resultId: String?,
     skipped: Boolean,
     now: Long,
+): Boolean =
+    completeProgramSession(
+        enrollmentId,
+        programSessionId,
+        resultId,
+        if (skipped) SessionCompletionStatus.SKIPPED else SessionCompletionStatus.COMPLETED,
+        now,
+    )
+
+fun JournalDatabase.completeProgramSession(
+    enrollmentId: String,
+    programSessionId: String,
+    resultId: String?,
+    status: SessionCompletionStatus,
+    now: Long,
+    performedWorkoutId: String? = null,
+    notes: String? = null,
 ): Boolean {
     val dao = programs()
-    val enrollment = dao.enrollment(enrollmentId) ?: return false
-    val session = dao.session(programSessionId)?.takeIf { it.programId == enrollment.programId } ?: return false
-    if (enrollment.status == EnrollmentStatus.ABANDONED.name) return false
+    val enrollmentRow = dao.enrollment(enrollmentId) ?: return false
+    val enrollment = enrollmentRow.toModel()
+    val program = dao.program(enrollment.programId)?.toModel(dao.sessions(enrollment.programId)) ?: return false
+    val session =
+        dev.trainingplus.core.domain.ProgramSchedule.scheduled(program, enrollment).firstOrNull {
+            it.id == programSessionId
+        } ?: return false
+    if (enrollment.status == EnrollmentStatus.ABANDONED) return false
     val existing = dao.completions(enrollmentId).firstOrNull { it.programSessionId == session.id }
+    val normalized = if (status == SessionCompletionStatus.SKIPPED) true else false
     dao.upsertCompletion(
-        SessionCompletionRow(existing?.id ?: java.util.UUID.randomUUID().toString(), enrollmentId, session.id, resultId, now, skipped),
+        SessionCompletionRow(
+            id = existing?.id ?: java.util.UUID.randomUUID().toString(),
+            enrollmentId = enrollmentId,
+            programSessionId = session.id,
+            resultId = resultId,
+            completedAt = now,
+            skipped = normalized,
+            status = status.name,
+            performedWorkoutId = performedWorkoutId ?: session.session.workoutId?.takeIf { status == SessionCompletionStatus.MODIFIED },
+            notes = notes,
+        ),
     )
-    val program = dao.program(enrollment.programId)?.toModel(dao.sessions(enrollment.programId)) ?: return true
     val completions = dao.completions(enrollmentId).map { it.toModel() }
-    if (dev.trainingplus.core.domain.ProgramSchedule.isFinished(program, completions)) {
-        dao.upsertEnrollment(enrollment.copy(status = EnrollmentStatus.COMPLETED.name))
+    if (dev.trainingplus.core.domain.ProgramSchedule.isFinished(program, enrollment, completions)) {
+        dao.upsertEnrollment(enrollmentRow.copy(status = EnrollmentStatus.COMPLETED.name, updatedAt = now))
     }
     return true
 }
@@ -267,9 +316,23 @@ fun Program.toRow() =
         draft = draft,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        scheduleMode = scheduleMode.name,
+        restDaysBetweenSessions = restDaysBetweenSessions,
+        targetsJson = ProgramPersistenceJson.encodeToString(targets),
     )
 
-fun ProgramSession.toRow(programId: String) = ProgramSessionRow(id, programId, week, index, workoutId, title, notes, suggestedDay)
+fun ProgramSession.toRow(programId: String) =
+    ProgramSessionRow(
+        id,
+        programId,
+        week,
+        index,
+        workoutId,
+        title,
+        notes,
+        suggestedDay,
+        ProgramPersistenceJson.encodeToString(targets),
+    )
 
 fun ProgramRow.toModel(sessions: List<ProgramSessionRow>) =
     Program(
@@ -286,11 +349,36 @@ fun ProgramRow.toModel(sessions: List<ProgramSessionRow>) =
         draft = draft,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        scheduleMode = enumValueOrDefault(scheduleMode, ProgramScheduleMode.CALENDAR),
+        restDaysBetweenSessions = restDaysBetweenSessions,
+        targets = ProgramPersistenceJson.decodeList(targetsJson),
     )
 
-fun ProgramSessionRow.toModel() = ProgramSession(id, week, slot, workoutId, title, notes, suggestedDay)
+fun ProgramSessionRow.toModel() =
+    ProgramSession(
+        id,
+        week,
+        slot,
+        workoutId,
+        title,
+        notes,
+        suggestedDay,
+        ProgramPersistenceJson.decodeList(targetsJson),
+    )
 
-fun Enrollment.toRow() = EnrollmentRow(id, programId, startDate, status.name, isPrimary, createdAt)
+fun Enrollment.toRow() =
+    EnrollmentRow(
+        id,
+        programId,
+        startDate,
+        status.name,
+        isPrimary,
+        createdAt,
+        pausedAt,
+        scheduleShiftDays,
+        ProgramPersistenceJson.encodeToString(adjustments),
+        updatedAt,
+    )
 
 fun EnrollmentRow.toModel() =
     Enrollment(
@@ -300,11 +388,47 @@ fun EnrollmentRow.toModel() =
         enumValueOrDefault(status, EnrollmentStatus.ACTIVE),
         isPrimary,
         createdAt,
+        pausedAt,
+        scheduleShiftDays,
+        ProgramPersistenceJson.decodeList(adjustmentsJson),
+        updatedAt,
     )
 
-fun SessionCompletion.toRow() = SessionCompletionRow(id, enrollmentId, programSessionId, resultId, completedAt, skipped)
+fun SessionCompletion.toRow() =
+    SessionCompletionRow(
+        id,
+        enrollmentId,
+        programSessionId,
+        resultId,
+        completedAt,
+        skipped || status == SessionCompletionStatus.SKIPPED,
+        status.name,
+        performedWorkoutId,
+        notes,
+    )
 
-fun SessionCompletionRow.toModel() = SessionCompletion(id, enrollmentId, programSessionId, resultId, completedAt, skipped)
+fun SessionCompletionRow.toModel() =
+    SessionCompletion(
+        id,
+        enrollmentId,
+        programSessionId,
+        resultId,
+        completedAt,
+        skipped,
+        if (skipped) SessionCompletionStatus.SKIPPED else enumValueOrDefault(status, SessionCompletionStatus.COMPLETED),
+        performedWorkoutId,
+        notes,
+    )
+
+private val ProgramPersistenceJson =
+    Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        explicitNulls = false
+    }
+
+private inline fun <reified T> Json.decodeList(value: String): List<T> =
+    runCatching { decodeFromString<List<T>>(value) }.getOrDefault(emptyList())
 
 private inline fun <reified T : Enum<T>> enumValueOrDefault(
     value: String,

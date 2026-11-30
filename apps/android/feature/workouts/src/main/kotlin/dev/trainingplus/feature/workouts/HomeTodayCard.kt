@@ -41,7 +41,7 @@ internal fun HomeTodayCard(
     val plan = followed.today
     val session =
         (plan as? TodayPlan.Workout)?.session?.let { original ->
-            program.sessions.firstOrNull { it.id == original.id } ?: original
+            localizedScheduledSession(program, original)
         }
     val workout = session?.workoutId?.let(workouts::get)
     OpenTrainingCard(onClick = open, modifier = Modifier.fillMaxWidth().testTag("home-today")) {
@@ -52,7 +52,15 @@ internal fun HomeTodayCard(
                     Text(
                         when (plan) {
                             is TodayPlan.Workout ->
-                                if (plan.timing == SessionTiming.TOMORROW) {
+                                if (plan.recovery) {
+                                    appText(
+                                        language,
+                                        "Recovery week",
+                                        "Semana de descarga",
+                                        "Setmana de descàrrega",
+                                        "Settimana di recupero",
+                                    )
+                                } else if (plan.timing == SessionTiming.TOMORROW) {
                                     appText(language, "Tomorrow", "Mañana", "Demà", "Domani")
                                 } else if (plan.timing == SessionTiming.NEXT_SESSION) {
                                     appText(language, "Next session", "Próxima sesión", "Pròxima sessió", "Prossima sessione")
@@ -122,6 +130,14 @@ internal fun HomeTodayCard(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.testTag("home-today-session"),
             )
+            session?.targets?.firstOrNull()?.let { target ->
+                Text(
+                    targetLabel(target, language),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.emberInk,
+                    modifier = Modifier.testTag("home-today-target"),
+                )
+            }
             LinearProgressIndicator(
                 progress = { followed.progress.percent / 100f },
                 modifier = Modifier.fillMaxWidth(),

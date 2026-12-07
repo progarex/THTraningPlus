@@ -103,8 +103,8 @@ abstract class HealthDao {
     @Query(
         "UPDATE health_activities SET averageHeartRate = CASE WHEN :heartRate THEN averageHeartRate ELSE NULL END, " +
             "maximumHeartRate = CASE WHEN :heartRate THEN maximumHeartRate ELSE NULL END, " +
-            "activeKilocalories = CASE WHEN :energy THEN activeKilocalories ELSE NULL END, " +
             "steps = CASE WHEN :steps THEN steps ELSE NULL END, " +
+            "activeKilocalories = CASE WHEN :energy THEN activeKilocalories ELSE NULL END, " +
             "distanceMeters = CASE WHEN :distance THEN distanceMeters ELSE NULL END, " +
             "runningEffortsPayload = CASE WHEN :distance THEN runningEffortsPayload ELSE NULL END",
     )
@@ -164,7 +164,11 @@ abstract class HealthDao {
         deleted.forEach(::deleteActivity)
         rows.forEach { row ->
             if (!suppressed(row.id)) {
-                insertActivity(row.copy(manualResultId = links[row.id]?.takeIf(::manualResultExists)))
+                insertActivity(
+                    row.copy(
+                        manualResultId = links[row.id]?.takeIf(::manualResultExists),
+                    ),
+                )
             }
         }
         saveSync(state)

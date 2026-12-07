@@ -91,11 +91,60 @@ class HealthPersistenceTest {
             val row = db.health().activities().single()
             assertEquals("Yoga", row.title)
             assertEquals(120L, row.averageHeartRate)
+            assertEquals(160L, row.maximumHeartRate)
             assertEquals(100L, row.steps)
+            assertEquals(30.0, row.activeKilocalories)
+            assertEquals(12.5, row.distanceMeters)
             assertNull(row.runningEffortsPayload)
-            assertEquals("checkpoint", db.health().sync()!!.token)
+            assertNull(db.health().sync()!!.token)
         } finally {
             db.close()
+        }
+    }
+
+    @Test
+    fun migrationFromFourteenPreservesAllMeasurementsAndRestartsThePermissionScopedStream() {
+        val imported =
+            """{"healthConnect":{"recordId":"health","origin":"source","averageHeartRate":142,"maximumHeartRate":170,"steps":4200,""" +
+                """"activeKilocalories":360.0,"runningEfforts":[]},"notes":"keep","blocks":[{"score":"unchanged"}]}"""
+        val manual = """{ "healthConnect": null, "notes": "manual unchanged" }"""
+        helper.createDatabase(name, 14).apply {
+            execSQL(
+                "INSERT INTO health_activities VALUES " +
+                    "('health','source',NULL,'Run',56,1000,2000,5000,142,170,360,4200,'manual','[]')",
+            )
+            execSQL("INSERT INTO health_sync VALUES (1,1,'legacy-token','legacy-permissions',2000,1000)")
+            execSQL("INSERT INTO training_results(id,savedAt,payload) VALUES('imported',2000,?)", arrayOf(imported))
+            execSQL("INSERT INTO training_results(id,savedAt,payload) VALUES('manual',2000,?)", arrayOf(manual))
+            close()
+        }
+        helper.runMigrationsAndValidate(name, 15, true, MIGRATION_14_15).use { db ->
+            db.query(
+                "SELECT averageHeartRate,maximumHeartRate,steps,distanceMeters,activeKilocalories,manualResultId FROM health_activities",
+            ).use {
+                assertTrue(it.moveToFirst())
+                assertEquals(142L, it.getLong(0))
+                assertEquals(170L, it.getLong(1))
+                assertEquals(4200L, it.getLong(2))
+                assertEquals(5000.0, it.getDouble(3), 0.0)
+                assertEquals(360.0, it.getDouble(4), 0.0)
+                assertEquals("manual", it.getString(5))
+            }
+            db.query("SELECT payload FROM training_results WHERE id = 'imported'").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(imported, it.getString(0))
+            }
+            db.query("SELECT payload FROM training_results WHERE id = 'manual'").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(manual, it.getString(0))
+            }
+            db.query("SELECT enabled,token,permissions,readFromMillis FROM health_sync").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(1, it.getInt(0))
+                assertTrue(it.isNull(1))
+                assertEquals("", it.getString(2))
+                assertEquals(1000L, it.getLong(3))
+            }
         }
     }
 

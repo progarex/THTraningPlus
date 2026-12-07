@@ -1,0 +1,35 @@
+<resources>
+    <string name="vo2_assessment_title">VO₂ màx. predit</string>
+    <string name="vo2_assessment_back">Torna</string>
+    <string name="vo2_assessment_optional">Avaluació opcional de Cooper de 12 minuts</string>
+    <string name="vo2_assessment_safety">Aquesta prova de cursa exigent no és adequada per a tothom. Si tens símptomes, una lesió, una malaltia o dubtes sobre si et convé, no la comencis; consulta un professional qualificat. Atura’t si et trobes malament. No cal fer cap prova per utilitzar aquesta aplicació.</string>
+    <string name="vo2_assessment_instructions">Només si la prova és adequada per a tu: escalfa i fes una prova de Cooper deliberada en una pista plana i mesurada, recorrent la màxima distància que puguis mantenir durant exactament 12 minuts. Registra només aquesta prova com a cursa a l’aire lliure a la teva aplicació d’origen de Health Connect. Exclou escalfament, recuperació i pauses. Mesura les voltes completes i el darrer tram parcial. Després, torna a la calma.</string>
+    <string name="vo2_assessment_limitations">És una predicció de condició física, no una avaluació mèdica ni una mesura de laboratori. L’error depèn de la població, el ritme, les condicions i la precisió de la distància. Un estudi va constatar que l’equació original no era vàlida en el grup estudiat d’estudiants indis sedentaris homes. Un canvi en la predicció no demostra un canvi en el VO₂ màx. mesurat.</string>
+    <string name="vo2_assessment_formula">Equació de Cooper: 22,351 × distància (km) − 11,288, en mL/kg/min.</string>
+    <string name="vo2_assessment_research">Mètode i limitacions poblacionals (estudi)</string>
+    <string name="vo2_assessment_timer">Temporitzador auxiliar opcional de 12 minuts</string>
+    <string name="vo2_assessment_timer_note">Només temporitzador monotònic: sense registre de distància, so ni alarma en segon pla. Mantén aquesta pantalla oberta; sortir-ne o recrear-la reinicia el temporitzador. Fes servir un altre temporitzador fiable si cal. Acabar aquest temporitzador no desa ni valida cap prova.</string>
+    <string name="vo2_assessment_timer_start">Inicia el temporitzador</string>
+    <string name="vo2_assessment_timer_reset">Reinicia</string>
+    <string name="vo2_assessment_timer_done">Han passat 12 minuts. Desa només una prova completada i registrada per separat.</string>
+    <string name="vo2_assessment_select">Selecciona la prova completada</string>
+    <string name="vo2_assessment_source_rules">Només pots seleccionar sessions importades de cursa a l’aire lliure de 12 minuts (±5 segons per latència de gravació) amb una distància d’origen vàlida. Confirma que la distància correspon exactament a la prova, no a un entrenament més llarg. Mai no inferim la distància a partir del ritme.</string>
+    <string name="vo2_assessment_requires_health">Activa Health Connect amb accés de lectura d’exercici i distància i completa una actualització correcta. Les prediccions s’oculten durant l’actualització, després d’un error, en retirar l’accés o si l’origen deixa d’estar disponible.</string>
+    <string name="vo2_assessment_open_health">Obre la configuració de Health Connect i actualitza</string>
+    <string name="vo2_assessment_no_sources">No hi ha proves vàlides sense desar. Registra una cursa a l’aire lliure independent de 12 minuts a la teva aplicació d’origen i actualitza Health Connect.</string>
+    <string name="vo2_assessment_source">%1$s · %2$s m · %3$s</string>
+    <string name="vo2_assessment_confirmation">He completat deliberadament el protocol de Cooper, sense pauses, i confirmo que aquesta distància d’origen correspon a exactament 12 minuts, excloent escalfament i recuperació. No és una cursa habitual ni una distància extrapolada.</string>
+    <string name="vo2_assessment_save">Desa el VO₂ màx. predit</string>
+    <string name="vo2_assessment_storage_error">No s’ha pogut llegir o actualitzar l’historial local. No es mostra cap predicció. Torna-ho a provar o elimina l’historial d’avaluacions per restablir-lo. Els registres d’origen de Health Connect no han canviat.</string>
+    <string name="vo2_assessment_retry">Torna-ho a provar</string>
+    <string name="vo2_assessment_history">Historial d’avaluacions</string>
+    <string name="vo2_assessment_local">Es desa només en aquest dispositiu, fora de còpies de seguretat, exportacions, IA i diari d’entrenament. No s’escriu res a Health Connect. Les entrades amb un origen inaccessible o modificat s’oculten; elimina tot l’historial per esborrar-les també.</string>
+    <string name="vo2_assessment_history_empty">No hi ha proves desades actualment accessibles.</string>
+    <string name="vo2_assessment_change">Canvi: %1$s mL/kg/min, del %2$s al %3$s (les dues darreres proves accessibles).</string>
+    <string name="vo2_assessment_value">VO₂ màx. predit: %1$s mL/kg/min</string>
+    <string name="vo2_assessment_method">Mètode: predicció per distància de Cooper de 12 minuts, v1</string>
+    <string name="vo2_assessment_delete">Elimina</string>
+    <string name="vo2_assessment_clear">Elimina tot l’historial local d’avaluacions</string>
+    <string name="vo2_assessment_clear_message">Vols eliminar totes les prediccions de VO₂ desades, incloses les ocultes? No es modificarà cap registre d’origen de Health Connect.</string>
+    <string name="vo2_assessment_cancel">Cancel·la</string>
+</resources>

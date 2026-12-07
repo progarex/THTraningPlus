@@ -95,6 +95,8 @@ fun OpenTrainingApp(
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { health.onBackground() }
     val search: SearchViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
+    val healthPeriodDays by dashboardViewModel.periodDays.collectAsStateWithLifecycle()
+    LaunchedEffect(healthPeriodDays) { health.setSummaryPeriod(healthPeriodDays) }
     // Online feature — disabled unless FeatureFlags.ONLINE_ENABLED. When off, the club/account ViewModels are never created.
     val clubsViewModel: ClubsViewModel? = if (FeatureFlags.ONLINE_ENABLED) viewModel() else null
     val clubStatus by (clubsViewModel?.status ?: remember { MutableStateFlow(ClubStatusState(configured = false)) })
@@ -114,9 +116,15 @@ fun OpenTrainingApp(
         clubsViewModel?.refreshStatus()
     }
     LaunchedEffect(dashboardViewModel) {
+        var healthDate = java.time.LocalDate.now()
         while (true) {
             kotlinx.coroutines.delay(60_000)
             dashboardViewModel.refreshClock()
+            val date = java.time.LocalDate.now()
+            if (date != healthDate) {
+                healthDate = date
+                health.refresh()
+            }
         }
     }
     val dark =
@@ -226,6 +234,7 @@ fun OpenTrainingApp(
         route = "home"
     }
     BackHandler(route == "health") { route = healthReturnRoute }
+    BackHandler(route == "vo2-assessment") { route = "home" }
     BackHandler(route == "help" && !editProfile && state.activeDraft == null) { route = "settings" }
     BackHandler(route == "support" && state.activeDraft == null) { route = "settings" }
     BackHandler(route == "privacy" && state.activeDraft == null) { route = "settings" }
@@ -311,6 +320,28 @@ fun OpenTrainingApp(
                             ) { Text(localized.resources.getString(R.string.history_cancel)) }
                         },
                     )
+                }
+                if (route == "vo2-assessment") {
+                    Scaffold(
+                        containerColor = Color.Transparent,
+                        topBar = {
+                            OpenTrainingHeader(
+                                androidx.compose.ui.res.stringResource(R.string.app_on_device),
+                                BrandR.drawable.ic_on_device,
+                            )
+                        },
+                    ) { padding ->
+                        Box(Modifier.fillMaxSize().padding(padding)) {
+                            dev.trainingplus.feature.health.Vo2AssessmentScreen(
+                                healthState = healthState,
+                                localeTag = preferences.locale,
+                                onBack = { route = "home" },
+                                onOpenHealth = openHealth,
+                                onChanged = { health.refresh() },
+                            )
+                        }
+                    }
+                    return@CompositionLocalProvider
                 }
                 if (route == "health") {
                     Scaffold(
@@ -848,6 +879,9 @@ fun OpenTrainingApp(
                                     route = "programs"
                                 },
                                 goalSnapshot = goalSnapshot,
+                                healthMetrics = {
+                                    TrainingHealthSummary(healthState, preferences.locale) { route = "vo2-assessment" }
+                                },
                             )
                         } else if (route == "programs") {
                             ProgramsScreen(

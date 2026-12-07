@@ -104,6 +104,7 @@ internal fun HomeScreen(
     startProgramSession: (LibraryWorkout, ProgramContext) -> Unit = { _, _ -> },
     openProgram: (String) -> Unit = {},
     goalSnapshot: WeeklyGoalSnapshot? = null,
+    healthMetrics: (@Composable () -> Unit)? = null,
 ) {
     val spanish = state.preferences.locale == "es"
     val language = state.preferences.language
@@ -393,7 +394,7 @@ internal fun HomeScreen(
         }
         item {
             Column(Modifier.padding(top = 16.dp)) {
-                WeeklyStatsCard(dashboard, dashboardViewModel, calendar, state)
+                WeeklyStatsCard(dashboard, dashboardViewModel, calendar, state, healthMetrics)
             }
         }
         state.drafts.values.forEach { draft ->

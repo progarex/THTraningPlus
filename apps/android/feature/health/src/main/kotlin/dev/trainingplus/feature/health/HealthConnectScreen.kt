@@ -118,16 +118,20 @@ fun HealthConnectScreen(
             }
             // Setup copy remains accessible when there are no imported activities.
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { HealthRationale(localeTag) }
+                item { Text(stringResource(R.string.health_rationale)) }
                 item {
                     Button(
                         enabled = state.available && !state.refreshing,
                         onClick = { launcher.launch(viewModel.requestPermissions()) },
                     ) { Text(stringResource(R.string.health_connect)) }
                 }
+                item { HealthRationale(localeTag, includeRationale = false) }
                 if (!state.available) item { Text(stringResource(R.string.health_error_unavailable)) }
                 if (state.connected) {
                     item { Text(stringResource(R.string.health_permission_summary, state.grantedPermissions.size)) }
+                    if (state.exerciseImportPermissionRequired) {
+                        item { Text(stringResource(R.string.health_error_permissions)) }
+                    }
                     item {
                         Button(onClick = viewModel::refresh, enabled = !state.refreshing) {
                             Text(stringResource(if (state.refreshing) R.string.health_refreshing else R.string.health_refresh))
@@ -332,11 +336,14 @@ private fun HealthActivityDetails(
 }
 
 @Composable
-internal fun HealthRationale(localeTag: String) {
+internal fun HealthRationale(
+    localeTag: String,
+    includeRationale: Boolean = true,
+) {
     val uriHandler = LocalUriHandler.current
     val language = Locale.forLanguageTag(localeTag).language.takeIf { it in setOf("en", "es", "ca", "it") } ?: "en"
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.health_rationale))
+        if (includeRationale) Text(stringResource(R.string.health_rationale))
         Text(stringResource(R.string.health_local))
         Text(stringResource(R.string.health_window))
         TextButton(onClick = { uriHandler.openUri("https://opentrainingplus.opentrainingplus.workers.dev/$language/privacy") }) {

@@ -1,0 +1,16 @@
+<resources>
+    <string name="dashboard_steps_today">Steps today</string>
+    <string name="dashboard_steps_period">%1$s steps in %2$d days</string>
+    <string name="dashboard_workout_hr">Workout avg HR</string>
+    <string name="dashboard_workout_hr_period">Recorded during workouts · %1$d days</string>
+    <string name="dashboard_heart_rate_value">%1$s bpm</string>
+    <string name="dashboard_health_no_data">No measurements available</string>
+    <string name="dashboard_health_refreshing">Refreshing Health Connect measurements…</string>
+    <string name="dashboard_health_partial">Partial period: only accessible Health Connect history is included. Missing days are not counted as zero.</string>
+    <string name="dashboard_health_error">Health measurements could not be refreshed. Previously loaded values may be out of date.</string>
+    <string name="dashboard_vo2_prediction">Predicted VO₂ max</string>
+    <string name="dashboard_vo2_value">%1$s mL/kg/min</string>
+    <string name="dashboard_vo2_date">Latest confirmed test · %1$s</string>
+    <string name="dashboard_vo2_open">VO₂ max test &amp; progress</string>
+    <string name="dashboard_vo2_error">Saved VO₂ max tests could not be loaded. Open the assessment to retry or manage local history.</string>
+</resources>

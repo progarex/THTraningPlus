@@ -1,0 +1,16 @@
+<resources>
+    <string name="dashboard_steps_today">Passos d’avui</string>
+    <string name="dashboard_steps_period">%1$s passos en %2$d dies</string>
+    <string name="dashboard_workout_hr">FC mitjana entrenant</string>
+    <string name="dashboard_workout_hr_period">Registrada entrenant · %1$d dies</string>
+    <string name="dashboard_heart_rate_value">%1$s ppm</string>
+    <string name="dashboard_health_no_data">No hi ha mesures disponibles</string>
+    <string name="dashboard_health_refreshing">S’estan actualitzant les mesures de Health Connect…</string>
+    <string name="dashboard_health_partial">Període parcial: només s’inclou l’historial accessible de Health Connect. Els dies sense dades no compten com a zero.</string>
+    <string name="dashboard_health_error">No s’han pogut actualitzar les mesures. Els valors anteriors poden estar desactualitzats.</string>
+    <string name="dashboard_vo2_prediction">VO₂ màx. estimat</string>
+    <string name="dashboard_vo2_value">%1$s mL/kg/min</string>
+    <string name="dashboard_vo2_date">Última prova confirmada · %1$s</string>
+    <string name="dashboard_vo2_open">Prova de VO₂ màx. i progrés</string>
+    <string name="dashboard_vo2_error">No s’han pogut carregar les proves de VO₂ màx. Obre la prova per tornar-ho a provar o gestionar l’historial local.</string>
+</resources>

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.coroutineContext
 
 data class HealthConnectState(
@@ -34,7 +35,14 @@ data class HealthConnectState(
     val lastRefreshEpochMillis: Long? = null,
     val grantedPermissions: Set<String> = emptySet(),
     val activities: List<HealthActivityRow> = emptyList(),
-)
+    val summary: HealthDashboardSummary? = null,
+    val summaryRefreshing: Boolean = false,
+) {
+    val exerciseImportPermissionRequired: Boolean
+        get() =
+            connected && grantedPermissions.isNotEmpty() &&
+                HealthConnectReader.permission(ExerciseSessionRecord::class) !in grantedPermissions
+}
 
 class HealthConnectViewModel(application: Application) : AndroidViewModel(application) {
     private val database = JournalDatabase.open(application)
@@ -45,6 +53,11 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
     val permissions: Set<String> get() = HealthConnectReader.permissions
     private val mutex = HealthConnectManager.gate
     private var importJob: Job? = null
+    private var summaryJob: Job? = null
+    private val summaryGeneration = AtomicLong()
+    private val summaryLock = Any()
+
+    @Volatile private var summaryPeriodDays = 7
 
     @Volatile private var foreground = false
 
@@ -63,7 +76,23 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
                     it.copy(
                         connected = saved?.enabled == true && !HealthConnectManager.stopped,
                         lastRefreshEpochMillis = saved?.lastRefreshMillis,
+                        summary = it.summary.takeIf { saved?.enabled == true && !HealthConnectManager.stopped },
                     )
+                }
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            HealthConnectManager.resets.collect {
+                if (HealthConnectManager.stopped) {
+                    cancelSummary()
+                    mutableState.update {
+                        it.copy(
+                            connected = false,
+                            refreshing = false,
+                            grantedPermissions = emptySet(),
+                            lastRefreshEpochMillis = null,
+                        )
+                    }
                 }
             }
         }
@@ -78,7 +107,15 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
     fun onBackground() {
         foreground = false
         importJob?.cancel()
+        cancelSummary()
         mutableState.update { it.copy(refreshing = false) }
+    }
+
+    fun setSummaryPeriod(days: Int) {
+        require(days in setOf(7, 30, 90))
+        if (summaryPeriodDays == days) return
+        summaryPeriodDays = days
+        refreshSummary()
     }
 
     fun requestPermissions(): Set<String> {
@@ -89,12 +126,15 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
     fun onPermissionsResult(granted: Set<String>) {
         val requestedAt = permissionGeneration
         val readPermissions = granted.intersect(permissions)
+        if (requestedAt != HealthConnectManager.generation.get()) return
+        cancelSummary()
+        mutableState.update { it.copy(grantedPermissions = readPermissions) }
         viewModelScope.launch(Dispatchers.IO) {
             mutex.withLock {
                 if (requestedAt != HealthConnectManager.generation.get()) return@withLock
                 stopped = false
                 HealthConnectManager.stopped = false
-                val connected = HealthConnectReader.permission(ExerciseSessionRecord::class) in readPermissions
+                val connected = readPermissions.isNotEmpty()
                 val previous = dao.sync() ?: HealthSyncRow()
                 if (connected) {
                     clearRevokedMetrics(readPermissions)
@@ -105,7 +145,7 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
                         ),
                     )
                 } else {
-                    clearImportedResults()
+                    clearImportedResults(previous.copy(enabled = false, token = null, permissions = "", lastRefreshMillis = null))
                 }
                 mutableState.update {
                     it.copy(
@@ -120,7 +160,9 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun refresh() {
+        refreshSummary()
         if (!foreground || stopped || HealthConnectManager.stopped || importJob?.isActive == true) return
+        val resetGeneration = HealthConnectManager.generation.get()
         importJob =
             viewModelScope.launch(Dispatchers.IO) {
                 val job = coroutineContext[Job]!!
@@ -128,7 +170,11 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
                 job.invokeOnCompletion { HealthConnectManager.imports -= job }
                 mutex.withLock {
                     val previous = dao.sync() ?: return@withLock
-                    if (!previous.enabled || stopped || HealthConnectManager.stopped || !foreground) return@withLock
+                    if (!previous.enabled || stopped || HealthConnectManager.stopped || !foreground ||
+                        resetGeneration != HealthConnectManager.generation.get()
+                    ) {
+                        return@withLock
+                    }
                     val available = reader.available()
                     mutableState.update {
                         it.copy(available = available, refreshing = available, error = if (available) null else "unavailable")
@@ -137,11 +183,20 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
                     try {
                         val client = reader.client()
                         val granted = client.permissionController.getGrantedPermissions().intersect(permissions)
-                        mutableState.update { it.copy(grantedPermissions = granted) }
+                        mutableState.update { it.copy(grantedPermissions = granted, summary = it.summary?.permittedBy(granted)) }
                         if (HealthConnectReader.permission(ExerciseSessionRecord::class) !in granted) {
                             // Revoked exercise access: erase cached health data but keep deletion suppressions.
-                            clearImportedResults()
-                            mutableState.update { it.copy(connected = false, error = "permissions") }
+                            clearImportedResults(
+                                previous.copy(
+                                    enabled = granted.isNotEmpty(),
+                                    token = null,
+                                    permissions = granted.sorted().joinToString(","),
+                                    lastRefreshMillis = null,
+                                ),
+                            )
+                            mutableState.update {
+                                it.copy(connected = granted.isNotEmpty(), error = if (granted.isEmpty()) "permissions" else null)
+                            }
                             return@withLock
                         }
                         // Clear metrics immediately when their permission is revoked, even if a subsequent provider read fails.
@@ -150,7 +205,9 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
                         }
                         val batch = reader.read(client, granted, previous, dao.activities())
                         coroutineContext.ensureActive()
-                        if (!stopped && !HealthConnectManager.stopped && foreground) {
+                        if (!stopped && !HealthConnectManager.stopped && foreground &&
+                            resetGeneration == HealthConnectManager.generation.get()
+                        ) {
                             val cached = dao.activities()
                             val links = cached.associate { it.id to it.manualResultId }
                             val current = if (batch.replace) emptyList() else cached
@@ -174,8 +231,22 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
                     } catch (_: HealthProfileRequiredException) {
                         mutableState.update { it.copy(error = "profile") }
                     } catch (_: SecurityException) {
-                        clearImportedResults()
-                        mutableState.update { it.copy(connected = false, grantedPermissions = emptySet(), error = "permissions") }
+                        cancelSummary()
+                        val granted = grantedPermissionsOrEmpty()
+                        coroutineContext.ensureActive()
+                        if (resetGeneration == HealthConnectManager.generation.get()) {
+                            clearImportedResults(
+                                previous.copy(
+                                    enabled = granted.isNotEmpty(),
+                                    token = null,
+                                    permissions = granted.sorted().joinToString(","),
+                                    lastRefreshMillis = null,
+                                ),
+                            )
+                            mutableState.update {
+                                it.copy(connected = granted.isNotEmpty(), grantedPermissions = granted, error = "permissions")
+                            }
+                        }
                     } catch (_: Exception) {
                         mutableState.update { it.copy(error = "refresh") }
                     } finally {
@@ -185,18 +256,112 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
             }
     }
 
+    private fun cancelSummary() {
+        synchronized(summaryLock) {
+            summaryGeneration.incrementAndGet()
+            summaryJob?.cancel()
+            mutableState.update { it.copy(summary = null, summaryRefreshing = false) }
+        }
+    }
+
+    private fun refreshSummary() {
+        synchronized(summaryLock) {
+            cancelSummary()
+            if (!foreground || stopped || HealthConnectManager.stopped) return
+            val request = summaryGeneration.get()
+            val resetGeneration = HealthConnectManager.generation.get()
+            val period = summaryPeriodDays
+
+            fun current(): Boolean =
+                request == summaryGeneration.get() && resetGeneration == HealthConnectManager.generation.get() &&
+                    period == summaryPeriodDays && foreground && !stopped && !HealthConnectManager.stopped
+
+            fun publish(
+                summary: HealthDashboardSummary?,
+                granted: Set<String>? = null,
+            ) {
+                mutableState.update {
+                    if (current()) it.copy(summary = summary, grantedPermissions = granted ?: it.grantedPermissions) else it
+                }
+            }
+            mutableState.update { it.copy(summaryRefreshing = true) }
+            summaryJob =
+                viewModelScope.launch(Dispatchers.IO) {
+                    val job = coroutineContext[Job]!!
+                    HealthConnectManager.imports += job
+                    job.invokeOnCompletion { HealthConnectManager.imports -= job }
+                    try {
+                        mutex.withLock {
+                            if (!current()) return@withLock
+                            val saved = dao.sync()
+                            if (saved?.enabled != true) return@withLock
+                            val previous =
+                                if (saved.readFromMillis == null) {
+                                    saved.copy(readFromMillis = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000)
+                                        .also(dao::saveSync)
+                                } else {
+                                    saved
+                                }
+                            if (!reader.available()) {
+                                publish(HealthDashboardSummary(period, null, null, null, error = "unavailable"))
+                                return@withLock
+                            }
+                            val client = reader.client()
+                            val granted = client.permissionController.getGrantedPermissions().intersect(permissions)
+                            publish(null, granted)
+                            val summary = reader.readSummary(client, granted, previous, period, dao.activities())
+                            coroutineContext.ensureActive()
+                            val latest = client.permissionController.getGrantedPermissions().intersect(permissions)
+                            publish(summary.permittedBy(latest), latest)
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: SecurityException) {
+                        publish(HealthDashboardSummary(period, null, null, null, error = "permissions"), emptySet())
+                    } catch (_: Exception) {
+                        publish(HealthDashboardSummary(period, null, null, null, error = "refresh"))
+                    } finally {
+                        mutableState.update { if (current()) it.copy(summaryRefreshing = false) else it }
+                    }
+                }
+        }
+    }
+
+    private fun HealthDashboardSummary.permittedBy(granted: Set<String>): HealthDashboardSummary =
+        copy(
+            todaySteps = todaySteps.takeIf { HealthConnectReader.permission(StepsRecord::class) in granted },
+            periodSteps = periodSteps.takeIf { HealthConnectReader.permission(StepsRecord::class) in granted },
+            workoutAverageHeartRate =
+                workoutAverageHeartRate.takeIf {
+                    HealthConnectReader.permission(HeartRateRecord::class) in granted &&
+                        HealthConnectReader.permission(ExerciseSessionRecord::class) in granted
+                },
+        )
+
+    private suspend fun grantedPermissionsOrEmpty(): Set<String> =
+        try {
+            reader.client().permissionController.getGrantedPermissions().intersect(permissions)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptySet()
+        }
+
     /** Stops import synchronously; returned job completes local deletion. No Health Connect data is written. */
     fun disconnect(deleteData: Boolean): Job {
         stopped = true
-        HealthConnectManager.stopped = true
-        HealthConnectManager.generation.incrementAndGet()
+        HealthConnectManager.stop()
         importJob?.cancel()
-        mutableState.update { it.copy(connected = false, refreshing = false, lastRefreshEpochMillis = null, error = null) }
+        cancelSummary()
+        mutableState.update {
+            it.copy(connected = false, refreshing = false, grantedPermissions = emptySet(), lastRefreshEpochMillis = null, error = null)
+        }
         return viewModelScope.launch(Dispatchers.IO) {
             mutex.withLock {
                 database.runInTransaction {
                     if (deleteData) HealthJournal.clear(database)
                     dao.disconnect(deleteData)
+                    if (deleteData) Vo2AssessmentStore(getApplication()).clear()
                 }
             }
         }
@@ -230,10 +395,10 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
             }
         }
 
-    private fun clearImportedResults() {
+    private fun clearImportedResults(state: HealthSyncRow) {
         database.runInTransaction {
             HealthJournal.clear(database)
-            dao.applySync(emptyList(), emptySet(), true, HealthSyncRow())
+            dao.applySync(emptyList(), emptySet(), true, state)
         }
     }
 
@@ -262,6 +427,7 @@ class HealthConnectViewModel(application: Application) : AndroidViewModel(applic
 
     override fun onCleared() {
         importJob?.cancel()
+        cancelSummary()
         database.close()
         super.onCleared()
     }

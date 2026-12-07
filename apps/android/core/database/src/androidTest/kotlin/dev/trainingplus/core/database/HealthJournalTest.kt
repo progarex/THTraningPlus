@@ -179,7 +179,7 @@ class HealthJournalTest {
     }
 
     @Test
-    fun nonRunningImportsKeepProviderMetricsWithoutInventingRunningRecords() {
+    fun importsKeepHeartRateStepsAndEnergyWithoutInventingRunningRecords() {
         profile()
         val yoga = activity("yoga", HealthWorkoutKind.OTHER).copy(name = "Yoga")
         save(listOf(yoga))
@@ -188,6 +188,9 @@ class HealthJournalTest {
         assertEquals(170L, source.maximumHeartRate)
         assertEquals(300.0, source.activeKilocalories)
         assertEquals(6000L, source.steps)
+        assertEquals(140L, database.health().activities().single().averageHeartRate)
+        assertEquals(170L, database.health().activities().single().maximumHeartRate)
+        assertEquals(6000L, database.health().activities().single().steps)
         assertTrue(dev.trainingplus.core.domain.PersonalBests.compute(results()).isEmpty())
         database.health().clearRevokedMetrics(heartRate = false, energy = false, steps = false, distance = true)
         HealthJournal.reconcile(database, listOf(yoga.copy(row = database.health().activities().single())))

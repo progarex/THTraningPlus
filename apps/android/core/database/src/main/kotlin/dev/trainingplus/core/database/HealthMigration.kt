@@ -3,6 +3,14 @@ package dev.trainingplus.core.database
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
+val MIGRATION_14_15 =
+    object : Migration(14, 15) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Preserve measurements on direct upgrades from 1.4.0; restart the permission-scoped change stream.
+            db.execSQL("UPDATE health_sync SET token = NULL, permissions = ''")
+        }
+    }
+
 val MIGRATION_12_13 =
     object : Migration(12, 13) {
         override fun migrate(db: SupportSQLiteDatabase) {

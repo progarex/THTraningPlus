@@ -27,6 +27,7 @@ import dev.trainingplus.core.model.HealthRunningEffort
 import dev.trainingplus.core.model.LibraryJson
 import kotlinx.serialization.encodeToString
 import java.time.Instant
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.reflect.KClass
 
@@ -40,6 +41,95 @@ internal class HealthConnectReader(context: Context) {
     fun client(): HealthConnectClient {
         check(available()) { "Health Connect is unavailable" }
         return HealthConnectClient.getOrCreate(context)
+    }
+
+    suspend fun readSummary(
+        client: HealthConnectClient,
+        permissions: Set<String>,
+        previous: HealthSyncRow,
+        periodDays: Int,
+        cached: List<HealthActivityRow>,
+    ): HealthDashboardSummary {
+        val window = HealthSummaryWindow.create(periodDays, Instant.now(), ZoneId.systemDefault(), previous.readFromMillis)
+        return healthDashboardSummary(
+            periodDays,
+            window,
+            stepsGranted = permission(StepsRecord::class) in permissions,
+            workoutHeartRateGranted =
+                permission(HeartRateRecord::class) in permissions && permission(ExerciseSessionRecord::class) in permissions,
+            readSteps = { start, end ->
+                // Health Connect applies source priorities; these are all-day steps, not workout totals.
+                client.aggregate(
+                    AggregateRequest(
+                        metrics = setOf(StepsRecord.COUNT_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                    ),
+                )[StepsRecord.COUNT_TOTAL]
+            },
+            readWorkoutHeartRate = { workoutHeartRate(client, window, cached) },
+        )
+    }
+
+    private suspend fun workoutHeartRate(
+        client: HealthConnectClient,
+        window: HealthSummaryWindow,
+        cached: List<HealthActivityRow>,
+    ): Double? {
+        val sessions = mutableListOf<HealthActivityRow>()
+        val saved = cached.associateBy { it.id }
+        var page: String? = null
+        do {
+            val response =
+                client.readRecords(
+                    ReadRecordsRequest(
+                        recordType = ExerciseSessionRecord::class,
+                        timeRangeFilter = TimeRangeFilter.between(window.readStart, window.end),
+                        pageToken = page,
+                    ),
+                )
+            sessions +=
+                response.records.map { session ->
+                    HealthActivityRow(
+                        id = session.metadata.id,
+                        origin = session.metadata.dataOrigin.packageName,
+                        device = null,
+                        title = null,
+                        exerciseType = session.exerciseType,
+                        startMillis = session.startTime.toEpochMilli(),
+                        endMillis = session.endTime.toEpochMilli(),
+                        distanceMeters = saved[session.metadata.id]?.distanceMeters,
+                        averageHeartRate = null,
+                        maximumHeartRate = null,
+                        activeKilocalories = null,
+                        steps = null,
+                        manualResultId = saved[session.metadata.id]?.manualResultId,
+                    )
+                }
+            page = response.pageToken
+        } while (page != null)
+        val intervals = healthWorkoutIntervals(sessions, window)
+        val samples = HealthWorkoutHeartRate(intervals)
+        intervals.forEach { interval ->
+            page = null
+            do {
+                val response =
+                    client.readRecords(
+                        ReadRecordsRequest(
+                            recordType = HeartRateRecord::class,
+                            timeRangeFilter = TimeRangeFilter.between(interval.start, interval.end),
+                            dataOriginFilter = setOf(DataOrigin(interval.origin)),
+                            pageToken = page,
+                        ),
+                    )
+                response.records.forEach { record ->
+                    record.samples.forEach { sample ->
+                        samples.add(record.metadata.dataOrigin.packageName, sample.time, sample.beatsPerMinute)
+                    }
+                }
+                page = response.pageToken
+            } while (page != null)
+        }
+        return samples.average()
     }
 
     suspend fun read(
@@ -108,10 +198,7 @@ internal class HealthConnectReader(context: Context) {
         }
         val completed = sessions.values.filter { it.endTime <= now && it.endTime > it.startTime }
         deleted += sessions.values.filter { it.endTime > now || it.endTime <= it.startTime }.map { it.metadata.id }
-        val rows =
-            completed.map { session ->
-                aggregate(client, session, permissions)
-            }
+        val rows = completed.map { session -> aggregate(client, session, permissions) }
         return HealthReadBatch(
             rows,
             deleted,
@@ -138,8 +225,8 @@ internal class HealthConnectReader(context: Context) {
                     add(HeartRateRecord.BPM_AVG)
                     add(HeartRateRecord.BPM_MAX)
                 }
-                if (permission(ActiveCaloriesBurnedRecord::class) in granted) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
                 if (permission(StepsRecord::class) in granted) add(StepsRecord.COUNT_TOTAL)
+                if (permission(ActiveCaloriesBurnedRecord::class) in granted) add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL)
                 if (distanceGranted) add(DistanceRecord.DISTANCE_TOTAL)
             }
         val result =
@@ -201,8 +288,8 @@ internal class HealthConnectReader(context: Context) {
             setOf(
                 ExerciseSessionRecord::class,
                 HeartRateRecord::class,
-                ActiveCaloriesBurnedRecord::class,
                 StepsRecord::class,
+                ActiveCaloriesBurnedRecord::class,
                 DistanceRecord::class,
             )
 

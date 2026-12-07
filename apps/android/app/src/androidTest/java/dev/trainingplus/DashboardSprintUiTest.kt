@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -94,6 +95,18 @@ class DashboardSprintUiTest {
 
     private fun waitFor(text: String) {
         compose.waitUntil(20_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun homeTrainingSummaryOpensDedicatedVo2AssessmentAndReturns() {
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("home-feed").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("training-vo2-open"))
+        compose.onNodeWithTag("training-vo2-open").performClick()
+        compose.onNodeWithTag("vo2-screen").assertIsDisplayed()
+        compose.onNodeWithTag("vo2-back").performClick()
+        compose.onNodeWithTag("nav-home").assertIsSelected()
     }
 
     private fun shareAndClose(id: String) {

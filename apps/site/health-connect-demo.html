@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Connect permissions demo - OpenTraining+</title>
+<meta name="description" content="See how to enable Health Connect read permissions and view daily steps, workout heart rate and imported activity measurements in OpenTraining+.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="/assets/icon-512.png">
+<link rel="stylesheet" href="/assets/style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/en/"><img src="/assets/icon-512.png" alt=""><span>OpenTraining<b>+</b></span></a>
+    <nav class="lang" aria-label="Language">
+      <a href="/en/">EN</a><a href="/es/">ES</a><a href="/ca/">CA</a><a href="/it/">IT</a><a href="/fr/">FR</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap narrow">
+  <article class="policy">
+    <a class="back" href="/en/#health-connect">Back to Health Connect features</a>
+    <h1>Enable Health Connect and review your data</h1>
+    <p>A 51-second walkthrough of the real Android permission flow and the signed OpenTraining+ 1.4.0 app. The restored features are also available in version 1.4.2.</p>
+    <p><strong>Android emulator. Synthetic test data only.</strong> The app reads these labeled records through the real Health Connect API. This is not a recording of a person's health data or evidence of wearable accuracy.</p>
+    <video controls playsinline preload="metadata" aria-label="Health Connect permissions and imported data demonstration"
+      aria-describedby="demo-description" style="display:block;width:100%;max-height:85vh;background:#000;border-radius:12px">
+      <source src="/assets/videos/health-connect-permissions-demo.mp4?v=1" type="video/mp4">
+      <source src="/assets/videos/health-connect-permissions-demo.webm?v=1" type="video/webm">
+      Your browser cannot play this video. <a href="/assets/videos/health-connect-permissions-demo.mp4">Download the MP4</a>.
+    </video>
+    <p id="demo-description">The video shows granting exercise, heart rate, steps, distance and active-calorie read access; refreshing; viewing today's steps and 7/30/90-day totals; and opening a workout's distance, heart rate, calories, steps and source.</p>
+    <p><a href="/assets/videos/health-connect-permissions-demo.webm" download>Download the annotated WebM</a> &middot;
+      <a href="/assets/videos/health-connect-permissions-demo.mp4" download>Download the native MP4</a></p>
+    <h2>Follow along in the app</h2>
+    <ol>
+      <li>Create your local profile, then open Settings &rarr; Health Connect.</li>
+      <li>Select Connect / manage read permissions. Choose which measurements to allow and confirm in Android.</li>
+      <li>Return to OpenTraining+ and tap Refresh.</li>
+      <li>Open Home &rarr; Your training. Steps today stays on today's local date; the period total and workout heart rate follow the 7/30/90-day selector.</li>
+      <li>Open an item under Imported activities to review its available measurements and source.</li>
+    </ol>
+    <h2>When measurements are missing</h2>
+    <p>Permissions do not create measurements. A compatible source must write records to Health Connect. Workout heart rate and other workout measurements must match the session's time and source app. Daily steps are aggregated separately using Health Connect's source priorities.</p>
+    <p>The initial standard history window can provide only partial coverage of a 90-day period. Missing measurements are not treated as zero. Each read permission is optional; exercise access is required for importing workouts, but not for daily steps.</p>
+    <p>Imported data stays on your device unless you explicitly save or share a summary. Read the <a href="/en/privacy.html">privacy policy</a> for storage, deletion and sharing details.</p>
+  </article>
+</main>
+<footer><div class="wrap"><p>OpenTraining+ &middot; <a href="/en/">Home</a> &middot; <a href="/en/privacy.html">Privacy policy</a></p></div></footer>
+</body>
+</html>

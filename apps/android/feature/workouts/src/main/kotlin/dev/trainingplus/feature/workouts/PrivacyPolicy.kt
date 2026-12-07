@@ -7,10 +7,10 @@ package dev.trainingplus.feature.workouts
 internal object PrivacyPolicy {
     const val CONTACT_NAME = "OpenTraining+ Support"
     const val CONTACT_EMAIL = "opentrainingplus@gmail.com"
-    const val LAST_UPDATED_EN = "28 October 2026"
-    const val LAST_UPDATED_ES = "28 de octubre de 2026"
-    const val LAST_UPDATED_CA = "28 d'octubre de 2026"
-    const val LAST_UPDATED_IT = "28 ottobre 2026"
+    const val LAST_UPDATED_EN = "4 December 2026"
+    const val LAST_UPDATED_ES = "4 de diciembre de 2026"
+    const val LAST_UPDATED_CA = "4 de desembre de 2026"
+    const val LAST_UPDATED_IT = "4 dicembre 2026"
 }
 
 internal data class PolicySection(

@@ -1,0 +1,16 @@
+<resources>
+    <string name="dashboard_steps_today">Pasos de hoy</string>
+    <string name="dashboard_steps_period">%1$s pasos en %2$d días</string>
+    <string name="dashboard_workout_hr">FC media al entrenar</string>
+    <string name="dashboard_workout_hr_period">Registrada al entrenar · %1$d días</string>
+    <string name="dashboard_heart_rate_value">%1$s lpm</string>
+    <string name="dashboard_health_no_data">No hay mediciones disponibles</string>
+    <string name="dashboard_health_refreshing">Actualizando las mediciones de Health Connect…</string>
+    <string name="dashboard_health_partial">Periodo parcial: solo se incluye el historial accesible de Health Connect. Los días sin datos no cuentan como cero.</string>
+    <string name="dashboard_health_error">No se pudieron actualizar las mediciones. Los valores anteriores pueden estar desactualizados.</string>
+    <string name="dashboard_vo2_prediction">VO₂ máx. estimado</string>
+    <string name="dashboard_vo2_value">%1$s mL/kg/min</string>
+    <string name="dashboard_vo2_date">Última prueba confirmada · %1$s</string>
+    <string name="dashboard_vo2_open">Prueba de VO₂ máx. y progreso</string>
+    <string name="dashboard_vo2_error">No se pudieron cargar las pruebas de VO₂ máx. Abre la prueba para reintentar o gestionar el historial local.</string>
+</resources>

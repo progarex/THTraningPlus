@@ -54,10 +54,20 @@ From `apps\android` on Windows:
 .\gradlew.bat :app:assembleDebug
 ```
 
-This is a future development command, not something run by the repository
-cleanup. The last prepared signed app is **1.3.0 / version code 5**
-([release notes](docs/releases/release-notes-1.3.0.md)). This cleanup
-does not increment, build or publish it.
+The current release target is **1.4.2 / version code 8**
+([release notes and verification status](docs/releases/release-notes-1.4.2.md)).
+Health Connect reads completed exercise sessions, distance, active calories,
+heart rate and steps with user permission. Your training shows today's steps,
+selected-period step totals and average recorded workout heart rate.
+The optional Cooper assessment keeps local predicted VO2 max results and progress.
+Predictions are fitness estimates, not laboratory or medical measurements.
+
+The static website includes a public [Health Connect demo](apps/site/health-connect-demo.html)
+with labeled synthetic test records. Deploy using `npm run deploy:site`;
+`npm run check:site` checks the deployable static asset bundle without uploading it.
+Only video paths invoke a small streaming Worker to support browser byte ranges;
+other pages remain static assets. Video sizes in `apps/site-video-metadata.json`
+are checked against the actual files before deployment.
 
 Optional repository/content checks use Node 24:
 
@@ -67,7 +77,8 @@ npm run check:repo
 npm run check:seed
 ```
 
-The website has no build step. Its Cloudflare assets configuration is
+The website needs no framework build. Wrangler bundles its small video
+range handler and publishes the static assets using
 [wrangler.jsonc](wrangler.jsonc); no web deployment GitHub workflow is required.
 
 Support: **opentrainingplus@gmail.com**.

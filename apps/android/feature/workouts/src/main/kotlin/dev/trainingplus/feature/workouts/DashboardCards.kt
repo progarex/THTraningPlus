@@ -181,6 +181,7 @@ internal fun WeeklyStatsCard(
     viewModel: DashboardViewModel,
     calendar: () -> Unit,
     library: LibraryState,
+    healthMetrics: (@Composable () -> Unit)? = null,
 ) {
     val periodDays by viewModel.periodDays.collectAsStateWithLifecycle()
     val spanish = library.preferences.locale == "es"
@@ -335,6 +336,10 @@ internal fun WeeklyStatsCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.ink2,
                 )
+            }
+            if (healthMetrics != null) {
+                HorizontalDivider(color = colors.line)
+                healthMetrics()
             }
         }
     }

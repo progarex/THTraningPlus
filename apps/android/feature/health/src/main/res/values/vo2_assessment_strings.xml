@@ -1,0 +1,35 @@
+<resources>
+    <string name="vo2_assessment_title">Predicted VO₂ max</string>
+    <string name="vo2_assessment_back">Back</string>
+    <string name="vo2_assessment_optional">Optional Cooper 12-minute assessment</string>
+    <string name="vo2_assessment_safety">This strenuous running test is not suitable for everyone. If you have symptoms, an injury, a health condition or are unsure whether it is appropriate, do not start; seek qualified advice. Stop if you feel unwell. No test is required to use this app.</string>
+    <string name="vo2_assessment_instructions">Only if this test is appropriate for you: warm up, then complete a deliberate Cooper test on a flat measured track, covering as much distance as you can sustain for exactly 12 minutes. Record that test separately as an outdoor run in your Health Connect source app. Exclude warm-up, recovery and pauses. Measure the complete laps plus the final partial lap. Cool down afterwards.</string>
+    <string name="vo2_assessment_limitations">This is a fitness prediction, not a medical assessment or laboratory measurement. Error depends on the population, pacing, conditions and distance accuracy. Research found that the original equation was not valid in the studied group of sedentary male Indian students. A change in the prediction does not prove a change in measured VO₂ max.</string>
+    <string name="vo2_assessment_formula">Cooper equation: 22.351 × distance (km) − 11.288, in mL/kg/min.</string>
+    <string name="vo2_assessment_research">Method and population limitations (research)</string>
+    <string name="vo2_assessment_timer">Optional 12-minute helper timer</string>
+    <string name="vo2_assessment_timer_note">Monotonic timer only: no distance recording, sound or background alarm. Keep this screen open; leaving or recreating it resets the timer. Use a separate reliable timer if needed. Finishing this timer does not save or validate a test.</string>
+    <string name="vo2_assessment_timer_start">Start timer</string>
+    <string name="vo2_assessment_timer_reset">Reset</string>
+    <string name="vo2_assessment_timer_done">12 minutes reached. Save only a separately recorded, completed test.</string>
+    <string name="vo2_assessment_select">Select your completed test</string>
+    <string name="vo2_assessment_source_rules">Only imported outdoor running sessions recorded as 12 minutes (±5 seconds for recording latency) with a valid source distance can be selected. Confirm the distance covers exactly the test, not a longer workout. We never infer test distance from pace.</string>
+    <string name="vo2_assessment_requires_health">Enable Health Connect with exercise and distance read access and complete a successful refresh. Predictions are hidden during refresh, after an error, when access is removed or when their source is no longer available.</string>
+    <string name="vo2_assessment_open_health">Open Health Connect settings and refresh</string>
+    <string name="vo2_assessment_no_sources">No unsaved eligible test. Record a separate 12-minute outdoor run in your source app, then refresh Health Connect.</string>
+    <string name="vo2_assessment_source">%1$s · %2$s m · %3$s</string>
+    <string name="vo2_assessment_confirmation">I completed the deliberate Cooper protocol, without pauses, and confirm this source distance is the distance covered in exactly 12 minutes, excluding warm-up and recovery. This is not an ordinary run or an extrapolated distance.</string>
+    <string name="vo2_assessment_save">Save predicted VO₂ max</string>
+    <string name="vo2_assessment_storage_error">Could not read or update local assessment history. No prediction is shown. Retry, or delete assessment history to reset it. Your Health Connect source records are unchanged.</string>
+    <string name="vo2_assessment_retry">Retry</string>
+    <string name="vo2_assessment_history">Assessment history</string>
+    <string name="vo2_assessment_local">Stored only on this device, outside backups, exports, AI and the training journal. Nothing is written to Health Connect. Entries whose source is inaccessible or changed stay hidden; delete all history to remove them too.</string>
+    <string name="vo2_assessment_history_empty">No currently accessible saved tests.</string>
+    <string name="vo2_assessment_change">Change: %1$s mL/kg/min, from %2$s to %3$s (two latest accessible tests).</string>
+    <string name="vo2_assessment_value">Predicted VO₂ max: %1$s mL/kg/min</string>
+    <string name="vo2_assessment_method">Method: Cooper 12-minute distance prediction, v1</string>
+    <string name="vo2_assessment_delete">Delete</string>
+    <string name="vo2_assessment_clear">Delete all local assessment history</string>
+    <string name="vo2_assessment_clear_message">Delete all saved VO₂ predictions, including hidden entries? No Health Connect source records will be changed.</string>
+    <string name="vo2_assessment_cancel">Cancel</string>
+</resources>

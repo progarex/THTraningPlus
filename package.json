@@ -6,12 +6,15 @@
     "node": ">=24"
   },
   "scripts": {
+    "check:site": "node --test tools/site-video.test.mjs && wrangler deploy --dry-run",
+    "deploy:site": "wrangler deploy --keep-vars",
     "check:repo": "node tools/check-repository.mjs",
     "check:seed": "node tools/seed/generate-library.mjs --check",
     "generate:seed": "node tools/seed/generate-library.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",
+    "wrangler": "4.171.0",
     "yaml": "2.8.1"
   }
 }

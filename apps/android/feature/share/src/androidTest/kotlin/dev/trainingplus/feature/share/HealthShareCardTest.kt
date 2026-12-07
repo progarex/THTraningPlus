@@ -104,7 +104,7 @@ class HealthShareCardTest {
         val card = healthShareCard(context, result, false, false)
         assertEquals("Yoga", card.title)
         assertEquals("30:00", card.score)
-        assertEquals(5, card.stats.size)
+        assertEquals(listOf("30:00", "145 bpm", "175 bpm", "600 kcal", "12,000"), card.stats.map { it.value })
         val missing =
             healthShareCard(
                 context,

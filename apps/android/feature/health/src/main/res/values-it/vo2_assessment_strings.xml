@@ -1,0 +1,35 @@
+<resources>
+    <string name="vo2_assessment_title">VO₂ max previsto</string>
+    <string name="vo2_assessment_back">Indietro</string>
+    <string name="vo2_assessment_optional">Valutazione Cooper facoltativa di 12 minuti</string>
+    <string name="vo2_assessment_safety">Questo test di corsa intenso non è adatto a tutti. In presenza di sintomi, infortuni, patologie o dubbi sulla sua idoneità, non iniziare; chiedi consiglio a un professionista qualificato. Fermati se non ti senti bene. Nessun test è necessario per usare questa app.</string>
+    <string name="vo2_assessment_instructions">Solo se il test è adatto a te: riscaldati, poi svolgi appositamente un test di Cooper su una pista piana e misurata, percorrendo la maggiore distanza che riesci a sostenere per esattamente 12 minuti. Registra solo questo test come corsa all’aperto nella tua app di origine Health Connect. Escludi riscaldamento, recupero e pause. Misura i giri completi e l’ultimo tratto parziale. Poi esegui il defaticamento.</string>
+    <string name="vo2_assessment_limitations">È una previsione della forma fisica, non una valutazione medica o una misurazione di laboratorio. L’errore dipende da popolazione, ritmo, condizioni e precisione della distanza. Uno studio ha rilevato che l’equazione originale non era valida nel gruppo studiato di studenti indiani sedentari di sesso maschile. Una variazione della previsione non dimostra una variazione del VO₂ max misurato.</string>
+    <string name="vo2_assessment_formula">Equazione di Cooper: 22,351 × distanza (km) − 11,288, in mL/kg/min.</string>
+    <string name="vo2_assessment_research">Metodo e limiti per popolazione (studio)</string>
+    <string name="vo2_assessment_timer">Timer ausiliario facoltativo di 12 minuti</string>
+    <string name="vo2_assessment_timer_note">Solo timer monotono: nessuna registrazione della distanza, suono o sveglia in background. Mantieni aperta questa schermata; uscire o ricrearla azzera il timer. Usa un altro timer affidabile se necessario. La fine del timer non salva né convalida un test.</string>
+    <string name="vo2_assessment_timer_start">Avvia timer</string>
+    <string name="vo2_assessment_timer_reset">Azzera</string>
+    <string name="vo2_assessment_timer_done">Sono trascorsi 12 minuti. Salva solo un test completato e registrato separatamente.</string>
+    <string name="vo2_assessment_select">Seleziona il test completato</string>
+    <string name="vo2_assessment_source_rules">Sono selezionabili solo sessioni importate di corsa all’aperto di 12 minuti (±5 secondi per la latenza di registrazione) con una distanza di origine valida. Conferma che la distanza riguarda esattamente il test, non un allenamento più lungo. Non ricaviamo mai la distanza dal passo.</string>
+    <string name="vo2_assessment_requires_health">Abilita Health Connect con accesso in lettura a esercizio e distanza e completa un aggiornamento riuscito. Le previsioni sono nascoste durante gli aggiornamenti, dopo un errore, alla revoca dell’accesso o quando la fonte non è più disponibile.</string>
+    <string name="vo2_assessment_open_health">Apri impostazioni Health Connect e aggiorna</string>
+    <string name="vo2_assessment_no_sources">Nessun test idoneo da salvare. Registra una corsa all’aperto separata di 12 minuti nella tua app di origine, poi aggiorna Health Connect.</string>
+    <string name="vo2_assessment_source">%1$s · %2$s m · %3$s</string>
+    <string name="vo2_assessment_confirmation">Ho svolto appositamente il protocollo di Cooper, senza pause, e confermo che questa distanza di origine è quella percorsa in esattamente 12 minuti, esclusi riscaldamento e recupero. Non è una corsa abituale né una distanza estrapolata.</string>
+    <string name="vo2_assessment_save">Salva VO₂ max previsto</string>
+    <string name="vo2_assessment_storage_error">Impossibile leggere o aggiornare la cronologia locale. Nessuna previsione viene mostrata. Riprova o elimina la cronologia delle valutazioni per reimpostarla. I record di origine Health Connect non sono cambiati.</string>
+    <string name="vo2_assessment_retry">Riprova</string>
+    <string name="vo2_assessment_history">Cronologia valutazioni</string>
+    <string name="vo2_assessment_local">Salvata solo su questo dispositivo, fuori da backup, esportazioni, IA e diario di allenamento. Non viene scritto nulla su Health Connect. Le voci con fonte inaccessibile o modificata restano nascoste; elimina tutta la cronologia per rimuovere anche quelle.</string>
+    <string name="vo2_assessment_history_empty">Nessun test salvato attualmente accessibile.</string>
+    <string name="vo2_assessment_change">Variazione: %1$s mL/kg/min, dal %2$s al %3$s (i due ultimi test accessibili).</string>
+    <string name="vo2_assessment_value">VO₂ max previsto: %1$s mL/kg/min</string>
+    <string name="vo2_assessment_method">Metodo: previsione dalla distanza Cooper di 12 minuti, v1</string>
+    <string name="vo2_assessment_delete">Elimina</string>
+    <string name="vo2_assessment_clear">Elimina tutta la cronologia locale delle valutazioni</string>
+    <string name="vo2_assessment_clear_message">Eliminare tutte le previsioni VO₂ salvate, incluse quelle nascoste? Nessun record di origine Health Connect verrà modificato.</string>
+    <string name="vo2_assessment_cancel">Annulla</string>
+</resources>

@@ -109,7 +109,10 @@ object HealthJournal {
                         performedDurationSec = seconds,
                         healthConnect =
                             HealthConnectSource(
-                                row.id, row.origin, activity.sourceName, row.exerciseType,
+                                row.id,
+                                row.origin,
+                                activity.sourceName,
+                                row.exerciseType,
                                 averageHeartRate = row.averageHeartRate,
                                 maximumHeartRate = row.maximumHeartRate,
                                 activeKilocalories = row.activeKilocalories,

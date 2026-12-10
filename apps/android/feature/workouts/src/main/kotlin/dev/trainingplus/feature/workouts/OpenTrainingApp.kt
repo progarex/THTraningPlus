@@ -6,11 +6,19 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Favorite
@@ -223,6 +231,8 @@ fun OpenTrainingApp(
     }
     var editProfile by rememberSaveable { mutableStateOf(false) }
     var qaConfirm by rememberSaveable { mutableStateOf(false) }
+    var replayAppGuide by rememberSaveable { mutableStateOf(false) }
+    var replayWorkoutGuide by rememberSaveable { mutableStateOf(false) }
     BackHandler(route in listOf("library", "create", "live", "scan", "programs") && state.activeDraft == null && !state.saving) {
         route = "home"
     }
@@ -303,6 +313,17 @@ fun OpenTrainingApp(
                     }
                 },
             ) {
+                if (!state.loading &&
+                    (replayAppGuide || (route == "home" && state.profile == null && !preferences.appGuideSeen))
+                ) {
+                    AppGuideDialog(
+                        onFinish = {
+                            replayAppGuide = false
+                            if (!preferences.appGuideSeen) viewModel.updatePreference(AppPreferences.APP_GUIDE, "seen")
+                        },
+                        error = state.error,
+                    )
+                }
                 if (qaConfirm && BuildConfig.DEBUG) {
                     androidx.compose.material3.AlertDialog(
                         onDismissRequest = { qaConfirm = false },
@@ -324,6 +345,7 @@ fun OpenTrainingApp(
                 if (route == "vo2-assessment") {
                     Scaffold(
                         containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         topBar = {
                             OpenTrainingHeader(
                                 androidx.compose.ui.res.stringResource(R.string.app_on_device),
@@ -331,7 +353,7 @@ fun OpenTrainingApp(
                             )
                         },
                     ) { padding ->
-                        Box(Modifier.fillMaxSize().padding(padding)) {
+                        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                             dev.trainingplus.feature.health.Vo2AssessmentScreen(
                                 healthState = healthState,
                                 localeTag = preferences.locale,
@@ -346,6 +368,7 @@ fun OpenTrainingApp(
                 if (route == "health") {
                     Scaffold(
                         containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         topBar = {
                             OpenTrainingHeader(
                                 androidx.compose.ui.res.stringResource(R.string.app_on_device),
@@ -353,7 +376,7 @@ fun OpenTrainingApp(
                             )
                         },
                     ) { padding ->
-                        Box(Modifier.fillMaxSize().padding(padding)) {
+                        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                             if (healthScreen != null) {
                                 healthScreen { route = healthReturnRoute }
                             } else {
@@ -399,6 +422,7 @@ fun OpenTrainingApp(
                 if (draft != null) {
                     Scaffold(
                         containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         topBar = {
                             OpenTrainingHeader(
                                 androidx.compose.ui.res.stringResource(R.string.app_on_device),
@@ -406,7 +430,7 @@ fun OpenTrainingApp(
                             )
                         },
                     ) { padding ->
-                        Column(Modifier.fillMaxSize().padding(padding)) {
+                        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                             LoggingScreen(
                                 state,
                                 draft,
@@ -425,6 +449,7 @@ fun OpenTrainingApp(
                 if (route == "clock") {
                     Scaffold(
                         containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         topBar = {
                             OpenTrainingHeader(
                                 androidx.compose.ui.res.stringResource(R.string.app_on_device),
@@ -432,7 +457,7 @@ fun OpenTrainingApp(
                             )
                         },
                     ) { padding ->
-                        Box(Modifier.fillMaxSize().padding(padding)) {
+                        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                             WorkoutClockScreen(spanish, preferences.paletteChoice) { route = "home" }
                         }
                     }
@@ -448,6 +473,7 @@ fun OpenTrainingApp(
                     LaunchedEffect(route) { tools.reload() }
                     Scaffold(
                         containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         topBar = {
                             OpenTrainingHeader(
                                 androidx.compose.ui.res.stringResource(R.string.app_on_device),
@@ -455,7 +481,7 @@ fun OpenTrainingApp(
                             )
                         },
                     ) { padding ->
-                        Box(Modifier.fillMaxSize().padding(padding)) {
+                        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                             when (route) {
                                 "rm-calculator" -> RmCalculatorScreen(onBack = { route = "home" })
                                 "routine-suggestion" ->
@@ -531,10 +557,6 @@ fun OpenTrainingApp(
                             }
                         OnboardingSurface {
                             Column(Modifier.fillMaxSize()) {
-                                OpenTrainingHeader(
-                                    androidx.compose.ui.res.stringResource(R.string.app_on_device),
-                                    BrandR.drawable.ic_on_device,
-                                )
                                 (competitionError ?: state.error)?.let {
                                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
                                 }
@@ -567,6 +589,7 @@ fun OpenTrainingApp(
                 }
                 Scaffold(
                     containerColor = Color.Transparent,
+                    contentWindowInsets = WindowInsets.safeDrawing,
                     topBar = {
                         val online = FeatureFlags.ONLINE_ENABLED && route in setOf("clubs", "online-account")
                         OpenTrainingHeader(
@@ -583,7 +606,13 @@ fun OpenTrainingApp(
                         val colors = dev.trainingplus.core.designsystem.homeDesignColors
                         Column {
                             androidx.compose.material3.HorizontalDivider(color = colors.line)
-                            NavigationBar(containerColor = colors.navigation, tonalElevation = 0.dp) {
+                            NavigationBar(
+                                containerColor = colors.navigation,
+                                tonalElevation = 0.dp,
+                                windowInsets =
+                                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                            ) {
                                 clubNavigationTargets(clubStatus).forEach { target ->
                                     val label =
                                         when (target) {
@@ -641,7 +670,7 @@ fun OpenTrainingApp(
                         }
                     },
                 ) { padding ->
-                    Column(Modifier.fillMaxSize().padding(padding)) {
+                    Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                         state.competitionLinkError?.let {
                             Text(
                                 wording(
@@ -694,6 +723,7 @@ fun OpenTrainingApp(
                                     onClick = { route = "help" },
                                     modifier = Modifier.fillMaxWidth().testTag("settings-help"),
                                 ) { Text(androidx.compose.ui.res.stringResource(R.string.settings_help)) }
+                                RateAppButton()
                                 OpenTrainingOutlinedButton(
                                     onClick = { route = "privacy" },
                                     modifier = Modifier.fillMaxWidth().testTag("settings-privacy"),
@@ -766,7 +796,14 @@ fun OpenTrainingApp(
                         } else if (route == "support") {
                             dev.trainingplus.feature.support.TipJarScreen(spanish, back = { route = "settings" })
                         } else if (route == "help") {
-                            HelpScreen(language) { route = "settings" }
+                            HelpScreen(
+                                language,
+                                onAppGuide = { replayAppGuide = true },
+                                onWorkoutGuide = {
+                                    replayWorkoutGuide = true
+                                    route = "create"
+                                },
+                            ) { route = "settings" }
                         } else if (route == "privacy") {
                             PrivacyPolicyScreen(language) { route = "settings" }
                         } else if (route == "data") {
@@ -909,7 +946,22 @@ fun OpenTrainingApp(
                                 back = { route = "home" },
                             )
                         } else if (route == "create") {
-                            WorkoutBuilderScreen(state, { viewModel.saveCustom(it) }) { route = "home" }
+                            WorkoutBuilderScreen(
+                                state,
+                                { workout ->
+                                    viewModel.saveCustom(workout) {
+                                        replayWorkoutGuide = false
+                                        if (!preferences.workoutGuideSeen) {
+                                            viewModel.updatePreference(AppPreferences.WORKOUT_GUIDE, "seen")
+                                        }
+                                    }
+                                },
+                                showGuide = !preferences.workoutGuideSeen || replayWorkoutGuide,
+                                onGuideFinished = {
+                                    replayWorkoutGuide = false
+                                    if (!preferences.workoutGuideSeen) viewModel.updatePreference(AppPreferences.WORKOUT_GUIDE, "seen")
+                                },
+                            ) { route = "home" }
                         } else if (route == "live") {
                             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                             LiveTrackingScreen(

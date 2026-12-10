@@ -81,6 +81,19 @@ class CompetitionPersistenceTest {
     }
 
     @Test
+    fun journalRejectsChangingOrientationOrOverlayAfterAttemptCreation() {
+        val attempt = sample().copy(category = "", videoOrientation = CompetitionVideoOrientation.LANDSCAPE)
+        store.save(attempt)
+        assertTrue(runCatching { store.save(attempt.copy(videoOrientation = CompetitionVideoOrientation.PORTRAIT)) }.isFailure)
+        assertTrue(
+            runCatching { store.save(attempt.copy(overlayOptions = CompetitionOverlayOptions(timerBackground = false))) }.isFailure,
+        )
+        store.close()
+        store = CompetitionAttemptStore(context)
+        assertEquals(attempt, store.get(attempt.id))
+    }
+
+    @Test
     fun pendingVideoRemainsPrivateAndRecoveryDeletesIt() {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val attempt = sample()
@@ -99,6 +112,52 @@ class CompetitionPersistenceTest {
             assertFalse(it.moveToFirst())
         }
         assertEquals(listOf(recovered), store.recoverInterrupted())
+    }
+
+    @Test
+    fun discardRecoveryRemovesOnlyTheRequestedPendingTakeAndItsMetadata() {
+        val retained = sample().copy(state = AttemptState.SAVED, published = true, videoUri = "content://media/external/video/media/42")
+        store.save(retained)
+        val item = sample()
+        val uri = store.createPending(item.id).also(media::add)
+        store.save(item.copy(state = AttemptState.FINALIZING, videoUri = uri.toString(), discardRequested = true))
+        RecorderLease.acquire(item.id)
+        try {
+            assertEquals(2, store.recoverInterrupted().size)
+            assertTrue(store.get(item.id) != null)
+        } finally {
+            RecorderLease.release(item.id)
+        }
+        store.close()
+        store = CompetitionAttemptStore(context)
+        assertEquals(listOf(retained), store.recoverInterrupted())
+        assertNull(store.get(item.id))
+        context.contentResolver.query(uri, arrayOf(MediaStore.Video.Media._ID), null, null, null)?.use {
+            assertFalse(it.moveToFirst())
+        }
+    }
+
+    @Test
+    fun discardRecoveryCanFinishAfterVideoWasDeletedButJournalDeletionWasInterrupted() {
+        val item = sample()
+        val uri = store.createPending(item.id).also(media::add)
+        store.save(item.copy(state = AttemptState.ERROR, videoUri = uri.toString(), discardRequested = true))
+        store.deleteVideo(uri)
+        store.close()
+        store = CompetitionAttemptStore(context)
+        assertTrue(store.recoverInterrupted().isEmpty())
+        assertTrue(store.recoverInterrupted().isEmpty())
+    }
+
+    @Test
+    fun discardIntentCannotBeRevokedOrAppliedToPreviouslyPublishedMetadata() {
+        val item = sample().copy(state = AttemptState.FINALIZING, discardRequested = true)
+        store.save(item)
+        assertTrue(runCatching { store.save(item.copy(discardRequested = false)) }.isFailure)
+        val published = sample().copy(state = AttemptState.SAVED, published = true)
+        store.save(published)
+        assertTrue(runCatching { store.save(published.copy(published = false, discardRequested = true)) }.isFailure)
+        assertEquals(published, store.get(published.id))
     }
 
     @Test

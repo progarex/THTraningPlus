@@ -1,8 +1,28 @@
 import java.net.URI
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     id("training.android.compose")
+}
+
+abstract class BundleWorkoutLibrary : DefaultTask() {
+    @get:InputFile
+    abstract val libraryFile: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assetsDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    @TaskAction
+    fun bundle() {
+        fileSystemOperations.sync {
+            from(libraryFile)
+            into(assetsDirectory)
+        }
+    }
 }
 
 android.buildFeatures.buildConfig = true
@@ -32,13 +52,14 @@ dependencies {
 }
 
 val bundledLibraryAssets =
-    tasks.register<Sync>("bundleWorkoutLibrary") {
-        from(rootProject.file("../../assets")) { include("opentraining_workout_library.json") }
-        into(layout.buildDirectory.dir("generated/libraryAssets"))
+    tasks.register<BundleWorkoutLibrary>("bundleWorkoutLibrary") {
+        libraryFile.set(rootProject.file("../../assets/opentraining_workout_library.json"))
+        assetsDirectory.set(layout.buildDirectory.dir("generated/libraryAssets"))
     }
 
-android.sourceSets["main"].assets.srcDir(bundledLibraryAssets)
-tasks.named("preBuild").configure { dependsOn(bundledLibraryAssets) }
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(bundledLibraryAssets) { it.assetsDirectory }
+}
 
 val onlineProperties =
     Properties().apply {

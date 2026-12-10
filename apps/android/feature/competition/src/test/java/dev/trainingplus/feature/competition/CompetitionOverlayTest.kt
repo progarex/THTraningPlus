@@ -5,32 +5,79 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.JUnit4
 
+@RunWith(JUnit4::class)
 class CompetitionOverlayTest {
     @Test
     fun placementsRespectSafeAreasAndNeverCollideWithIdentityOrLogoInEitherOrientation() {
-        for (height in listOf(405f, 1280f)) {
+        for (height in listOf(404f, 405f, 1280f)) {
             for (position in CompetitionTimerPosition.entries) {
-                val layout = CompetitionOverlayLayout(height, position)
-                for (box in listOf(layout.identity, layout.timer, layout.footer)) {
-                    assertTrue(box.left >= 28f)
-                    assertTrue(box.right <= 692f)
-                    assertTrue(box.top >= 28f)
-                    assertTrue(box.bottom <= height - 28f)
+                for (identity in CompetitionTimerPosition.entries) {
+                    for (timerSize in CompetitionOverlaySize.entries) {
+                        for (identitySize in CompetitionOverlaySize.entries) {
+                            for (hasCategory in listOf(false, true)) {
+                                val options =
+                                    CompetitionOverlayOptions(
+                                        timerSize = timerSize,
+                                        identityPosition = identity,
+                                        identitySize = identitySize,
+                                    )
+                                val layout = CompetitionOverlayLayout(height, position, options, hasCategory)
+                                for (box in listOf(layout.identity, layout.timer, layout.logo)) {
+                                    assertTrue(box.left >= 28f)
+                                    assertTrue(box.right <= 692f)
+                                    assertTrue(box.top >= 28f)
+                                    assertTrue(box.bottom <= height - 28f)
+                                }
+                                assertFalse(layout.timer.overlaps(layout.identity))
+                                assertFalse(layout.timer.overlaps(layout.logo))
+                                assertFalse(layout.identity.overlaps(layout.logo))
+                                assertEquals(676f, layout.logo.right)
+                                assertEquals(height - 28f, layout.logo.bottom)
+                            }
+                        }
+                    }
                 }
-                assertTrue(layout.timer.top >= layout.identity.bottom + 16f)
-                assertTrue(layout.timer.bottom <= layout.footer.top - 16f)
-                assertEquals(
-                    position in listOf(CompetitionTimerPosition.TOP_LEFT, CompetitionTimerPosition.BOTTOM_LEFT),
-                    layout.timer.left == 28f,
-                )
-                assertEquals(
-                    position in listOf(CompetitionTimerPosition.TOP_LEFT, CompetitionTimerPosition.TOP_RIGHT),
-                    layout.timer.top == 148f,
-                )
             }
-            assertEquals(4, CompetitionTimerPosition.entries.map { CompetitionOverlayLayout(height, it).timer }.distinct().size)
         }
+    }
+
+    @Test
+    fun sameCornerBlocksUseCompactGapsAndBottomRightLogoSharesTheTextEdge() {
+        for (height in listOf(404f, 1280f)) {
+            for (size in CompetitionOverlaySize.entries) {
+                for (background in listOf(false, true)) {
+                    for (position in CompetitionTimerPosition.entries) {
+                        val options = CompetitionOverlayOptions(size, background, position, size, background)
+                        val layout = CompetitionOverlayLayout(height, position, options)
+                        assertEquals(layout.identity.bottom + 4f, layout.timer.top, .001f)
+                        if (position == CompetitionTimerPosition.BOTTOM_RIGHT) {
+                            assertEquals(layout.timer.bottom + 4f, layout.logo.top, .001f)
+                            assertEquals(layout.timer.right - 16f, layout.logo.right, .001f)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun transparentBottomStacksRemoveUnusedPanelPaddingWithoutOverlap() {
+        val opaque =
+            CompetitionOverlayLayout(
+                405f, CompetitionTimerPosition.BOTTOM_RIGHT,
+                CompetitionOverlayOptions(identityPosition = CompetitionTimerPosition.BOTTOM_RIGHT),
+            )
+        val transparent =
+            CompetitionOverlayLayout(
+                405f, CompetitionTimerPosition.BOTTOM_RIGHT,
+                CompetitionOverlayOptions(timerBackground = false, identityPosition = CompetitionTimerPosition.BOTTOM_RIGHT, identityBackground = false),
+            )
+        assertTrue(transparent.identity.top > opaque.identity.top + 20f)
+        assertFalse(transparent.identity.overlaps(transparent.timer))
+        assertFalse(transparent.timer.overlaps(transparent.logo))
     }
 
     @Test

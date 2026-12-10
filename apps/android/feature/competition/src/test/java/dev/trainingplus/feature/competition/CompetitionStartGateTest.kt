@@ -29,7 +29,12 @@ class CompetitionStartGateTest {
         assertFalse(gate(timerValid = false))
         assertFalse(gate(workoutTitle = " "))
         assertFalse(gate(athlete = " "))
-        assertFalse(gate(category = " "))
+        assertTrue(gate(category = " "))
+        assertTrue(gate(category = ""))
+        assertFalse(gate(category = "x".repeat(81)))
+        assertFalse(gate(athlete = "x".repeat(81)))
+        assertFalse(gate(workoutTitle = "x".repeat(161)))
+        assertTrue(gate(workoutTitle = "x".repeat(160), athlete = "x".repeat(80), category = "x".repeat(80)))
     }
 
     private fun gate(

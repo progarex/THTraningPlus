@@ -18,6 +18,8 @@ data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
     val palette: String get() = value(PALETTE, OpenTrainingPalette.Default.key)
     val textSize: String get() = value(TEXT_SIZE, OpenTrainingTextScale.Default.key)
     val background: String get() = value(BACKGROUND, BackdropPreset.NONE_KEY)
+    val appGuideSeen: Boolean get() = value(APP_GUIDE, "pending") == "seen"
+    val workoutGuideSeen: Boolean get() = value(WORKOUT_GUIDE, "pending") == "seen"
 
     val paletteChoice: OpenTrainingPalette get() = OpenTrainingPalette.fromKey(palette)
     val textScale: OpenTrainingTextScale get() = OpenTrainingTextScale.fromKey(textSize)
@@ -58,6 +60,8 @@ data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
         const val PALETTE = "palette"
         const val TEXT_SIZE = "textSize"
         const val BACKGROUND = "background"
+        const val APP_GUIDE = "appGuide"
+        const val WORKOUT_GUIDE = "workoutGuide"
 
         val APPEARANCE_KEYS: Set<String> = setOf(THEME, PALETTE, TEXT_SIZE, BACKGROUND)
 
@@ -70,6 +74,8 @@ data class AppPreferences(val values: JsonObject = JsonObject(emptyMap())) {
                 PALETTE to OpenTrainingPalette.entries.map { it.key },
                 TEXT_SIZE to listOf(OpenTrainingTextScale.Default.key) + OpenTrainingTextScale.entries.map { it.key },
                 BACKGROUND to listOf(BackdropPreset.NONE_KEY) + BackdropPreset.entries.map { it.key },
+                APP_GUIDE to listOf("pending", "seen"),
+                WORKOUT_GUIDE to listOf("pending", "seen"),
             )
 
         fun decode(payload: String): AppPreferences = AppPreferences(LibraryJson.parseToJsonElement(payload).jsonObject)

@@ -87,7 +87,11 @@ class WorkoutSchemesUiTest {
 
     private fun addMovement(name: String) {
         compose.onNodeWithText("Search movements").performScrollTo().performTextInput(name)
-        compose.onNode(hasText(name, substring = false) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        compose.onNode(
+            hasText(name, substring = false) and
+                SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button) and
+                hasAnyAncestor(hasTestTag("movement-picker-results")),
+        )
             .performScrollTo().performClick()
     }
 
@@ -115,6 +119,7 @@ class WorkoutSchemesUiTest {
         waitFor("Time (mm:ss)")
         val db = JournalDatabase.open(context)
         return try {
+            assertTrue(db.settings().read().orEmpty().contains("\"workoutGuide\":\"seen\""))
             LibraryJson.decodeFromString<LibraryWorkout>(db.tracking().customWorkouts().single().payload)
         } finally {
             db.close()

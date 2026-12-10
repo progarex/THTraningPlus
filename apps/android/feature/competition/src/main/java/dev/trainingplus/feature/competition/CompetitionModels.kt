@@ -19,6 +19,18 @@ enum class AttemptState { PREPARING, RECORDING, FINALIZING, SAVED, INTERRUPTED, 
 
 enum class CompetitionTimerPosition { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
+enum class CompetitionVideoOrientation { PORTRAIT, LANDSCAPE }
+
+enum class CompetitionOverlaySize(val scale: Float) { SMALL(.75f), MEDIUM(1f), LARGE(1.25f) }
+
+data class CompetitionOverlayOptions(
+    val timerSize: CompetitionOverlaySize = CompetitionOverlaySize.MEDIUM,
+    val timerBackground: Boolean = true,
+    val identityPosition: CompetitionTimerPosition = CompetitionTimerPosition.TOP_LEFT,
+    val identitySize: CompetitionOverlaySize = CompetitionOverlaySize.MEDIUM,
+    val identityBackground: Boolean = true,
+)
+
 data class CompetitionAttempt(
     val id: String,
     val athlete: String,
@@ -45,6 +57,9 @@ data class CompetitionAttempt(
     val pauseCount: Int = 0,
     /** Main-timer setup used for this take ("MODE|work|rest|rounds|prepare" seconds); null for legacy simple timers. */
     val clockSetup: String? = null,
+    val videoOrientation: CompetitionVideoOrientation = CompetitionVideoOrientation.PORTRAIT,
+    val overlayOptions: CompetitionOverlayOptions = CompetitionOverlayOptions(),
+    val discardRequested: Boolean = false,
 )
 
 internal const val MAX_RECORDING_MILLIS = 60L * 60 * 1000

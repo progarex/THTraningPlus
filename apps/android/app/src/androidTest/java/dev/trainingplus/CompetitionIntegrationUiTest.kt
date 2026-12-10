@@ -1,8 +1,12 @@
 package dev.trainingplus
 
 import android.Manifest
+import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -16,6 +20,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import dev.trainingplus.core.database.BundledLibrary
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LocalProfileRow
@@ -23,9 +28,15 @@ import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.TrainingResult
 import dev.trainingplus.feature.competition.AttemptState
 import dev.trainingplus.feature.competition.CompetitionAttemptStore
+import dev.trainingplus.feature.competition.CompetitionVideoOrientation
+import dev.trainingplus.feature.competition.CompetitionOverlayOptions
+import dev.trainingplus.feature.competition.CompetitionOverlaySize
+import dev.trainingplus.feature.competition.CompetitionTimerPosition
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,6 +57,13 @@ class CompetitionIntegrationUiTest {
     @get:Rule(order = 0)
     val fresh =
         object : ExternalResource() {
+            override fun after() {
+                UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).apply {
+                    setOrientationNatural()
+                    unfreezeRotation()
+                }
+            }
+
             override fun before() {
                 context.deleteDatabase("journal.db")
                 database { it.training().saveProfile(LocalProfileRow(payload = """{"name":"Host integration"}""")) }
@@ -108,32 +126,33 @@ class CompetitionIntegrationUiTest {
         Thread.sleep(1200)
         compose.onNodeWithTag("competition-pause-recording").performClick()
         Thread.sleep(1800)
+        val original = CompetitionAttemptStore(context).use { store -> store.list().single { it.state == AttemptState.RECORDING } }
+        compose.onNodeWithTag("competition-restart-recording").performClick()
+        compose.onNodeWithTag("competition-keep-recording").performClick()
+        CompetitionAttemptStore(context).use { assertNotNull(it.get(original.id)) }
         compose.onNodeWithTag("competition-restart-recording").performClick()
         compose.onNodeWithTag("competition-confirm-restart").performClick()
-        var partialId = ""
         compose.waitUntil(30_000) {
-            CompetitionAttemptStore(context).use { store ->
-                store.list().firstOrNull { it.detail == "RESTART" && it.published }?.also { partialId = it.id } != null
-            }
+            CompetitionAttemptStore(context).use { it.get(original.id) == null }
         }
         waitForTag("competition-start-workout", true)
+        assertFalse(videoExists(requireNotNull(original.videoUri)))
         Thread.sleep(1800)
         compose.onNodeWithTag("competition-stop-recording").performClick()
         compose.waitUntil(30_000) {
             CompetitionAttemptStore(context).use { store ->
-                store.list().any { it.state == AttemptState.SAVED && it.id != partialId }
+                store.list().any { it.state == AttemptState.SAVED && it.id != original.id }
             }
         }
         CompetitionAttemptStore(context).use { store ->
-            val partial = requireNotNull(store.get(partialId))
-            assertEquals("Open 26.1 custom", partial.workout.title)
-            assertEquals(1, partial.pauseCount)
-            assertEquals(AttemptState.INTERRUPTED, partial.state)
-            assertEquals(null, partial.workout.payload)
-            val restarted = store.list().first { it.state == AttemptState.SAVED }
-            assertEquals(partial.workout, restarted.workout)
+            assertNull(store.get(original.id))
+            val restarted = store.list().single { it.state == AttemptState.SAVED }
+            assertEquals(original.workout, restarted.workout)
+            assertEquals(original.overlayOptions, restarted.overlayOptions)
             assertEquals(0, restarted.pauseCount)
             assertTrue(!restarted.workoutStarted)
+            assertEquals(0L, restarted.elapsedMillis)
+            assertTrue(restarted.id != original.id)
         }
         compose.onNodeWithTag("competition-fullscreen-camera").assertDoesNotExist()
         compose.onNodeWithTag("competition-workout-name").assertExists()
@@ -141,6 +160,49 @@ class CompetitionIntegrationUiTest {
             ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
                 ?.isVisible(WindowInsetsCompat.Type.statusBars()) == true
         }
+    }
+
+    private fun videoExists(uri: String): Boolean =
+        context.contentResolver.query(Uri.parse(uri), arrayOf(android.provider.MediaStore.Video.Media._ID), null, null, null)?.use {
+            it.moveToFirst()
+        } ?: false
+
+    @Test
+    fun cancelCanKeepAPausedTakeOrDiscardItWithoutDeletingPreviouslySavedVideo() {
+        waitForTag("home-more")
+        compose.onNodeWithTag("home-more").performClick()
+        compose.onNodeWithTag("home-competition").performScrollTo().performClick()
+        waitForTag("competition-workout-picker")
+        compose.onNodeWithTag("competition-picker-query").performTextInput("Discard regression")
+        compose.onNodeWithTag("competition-name-continue").performClick()
+        waitForTag("competition-count-up")
+        compose.onNodeWithTag("competition-count-up").performScrollTo().performClick()
+        waitForTag("competition-start-recording", true)
+        compose.onNodeWithTag("competition-start-recording").performScrollTo().performClick()
+        waitForTag("competition-start-workout", true)
+        Thread.sleep(2200)
+        compose.onNodeWithTag("competition-stop-recording").performClick()
+        compose.waitUntil(30_000) {
+            CompetitionAttemptStore(context).use { it.list().any { row -> row.state == AttemptState.SAVED } }
+        }
+        val saved = CompetitionAttemptStore(context).use { it.list().single { row -> row.state == AttemptState.SAVED } }
+        waitForTag("competition-start-recording", true)
+        compose.onNodeWithTag("competition-start-recording").performScrollTo().performClick()
+        waitForTag("competition-start-workout", true)
+        compose.onNodeWithTag("competition-start-workout").performClick()
+        compose.onNodeWithTag("competition-pause-recording").performClick()
+        val pending = CompetitionAttemptStore(context).use { it.list().single { row -> row.state == AttemptState.RECORDING } }
+        compose.onNodeWithTag("competition-discard-recording").performClick()
+        compose.onNodeWithTag("competition-keep-recording").performClick()
+        assertTrue(videoExists(requireNotNull(pending.videoUri)))
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithTag("competition-confirm-discard").performClick()
+        waitForTag("competition-setup-panel")
+        compose.waitUntil(30_000) { CompetitionAttemptStore(context).use { it.get(pending.id) == null } }
+        assertFalse(videoExists(requireNotNull(pending.videoUri)))
+        assertTrue(videoExists(requireNotNull(saved.videoUri)))
+        CompetitionAttemptStore(context).use { assertEquals(saved, it.get(saved.id)) }
+        waitForTag("competition-start-recording", true)
     }
 
     @Test
@@ -241,5 +303,151 @@ class CompetitionIntegrationUiTest {
             assertTrue(attempt.clockSetup.orEmpty().startsWith("TABATA|"))
             assertEquals(dev.trainingplus.feature.competition.CompetitionTimerKind.COUNT_DOWN, attempt.timerKind)
         }
+    }
+
+    @Test
+    fun repeatedAutomaticRotationsKeepPreviewLargeAndCameraUsable() {
+        waitForTag("home-more")
+        compose.onNodeWithTag("home-more").performClick()
+        compose.onNodeWithTag("home-competition").performScrollTo().performClick()
+        waitForTag("competition-workout-picker")
+        compose.onNodeWithTag("competition-picker-query").performTextInput("Rotation regression")
+        compose.onNodeWithTag("competition-name-continue").performClick()
+        waitForTag("competition-workout-name")
+        compose.onNodeWithTag("competition-count-up").performScrollTo().performClick()
+        waitForTag("competition-start-recording", true)
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        try {
+            repeat(4) {
+                device.setOrientationLeft()
+                compose.waitUntil(10_000) {
+                    compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                }
+                waitForTag("competition-start-recording", true)
+                assertLandscapeCamera("competition-preview", "competition-setup-panel")
+                device.setOrientationNatural()
+                compose.waitUntil(10_000) {
+                    compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+                }
+                waitForTag("competition-start-recording", true)
+            }
+            compose.onNodeWithTag("competition-workout-name").performScrollTo().assertTextContains("Rotation regression")
+            device.setOrientationLeft()
+            compose.waitUntil(10_000) {
+                compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            }
+            waitForTag("competition-start-recording", true)
+            assertLandscapeCamera("competition-preview", "competition-setup-panel")
+            captureRecordingClockEvidence("competition-auto-landscape-preview")
+            device.setOrientationRight()
+            compose.waitUntil(10_000) {
+                compose.activity.windowManager.defaultDisplay.rotation == android.view.Surface.ROTATION_270
+            }
+            waitForTag("competition-start-recording", true)
+            assertLandscapeCamera("competition-preview", "competition-setup-panel")
+        } finally {
+            device.setOrientationNatural()
+            device.unfreezeRotation()
+        }
+    }
+
+    private fun assertLandscapeCamera(previewTag: String, controlsTag: String) {
+        val root = compose.onNodeWithTag("competition-layout").fetchSemanticsNode().boundsInRoot
+        val preview = compose.onNodeWithTag(previewTag).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val controls = compose.onNodeWithTag(controlsTag).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("Controls must be beside, not over the video", preview.right <= controls.left + 1f)
+        val videoHeight = minOf(preview.height, preview.width * 9f / 16f)
+        val videoWidth = videoHeight * 16f / 9f
+        assertTrue("Landscape video must occupy at least half the usable screen", videoHeight * videoWidth >= root.height * root.width * .50f)
+    }
+
+    @Test
+    fun horizontalTakeAllowsBlankCategoryAndPersistsIndependentOverlayOptions() {
+        waitForTag("home-more")
+        val originalOrientation = compose.activity.requestedOrientation
+        compose.onNodeWithTag("home-more").performClick()
+        compose.onNodeWithTag("home-competition").performScrollTo().performClick()
+        waitForTag("competition-workout-picker")
+        compose.onNodeWithTag("competition-picker-query").performTextInput("Horizontal take")
+        compose.onNodeWithTag("competition-name-continue").performClick()
+        waitForTag("competition-workout-name")
+        compose.onNodeWithTag("competition-athlete").performScrollTo().performTextReplacement("")
+        compose.onNodeWithTag("competition-start-recording").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("competition-athlete").performScrollTo().performTextReplacement("Landscape athlete")
+        compose.onNodeWithTag("competition-workout-name").performScrollTo().performTextReplacement(" ")
+        compose.onNodeWithTag("competition-start-recording").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("competition-workout-name").performScrollTo().performTextReplacement("Horizontal take")
+        compose.onNodeWithTag("competition-count-up").performScrollTo().performClick()
+        waitForTag("competition-start-recording", true)
+        compose.onNodeWithTag("competition-orientation-auto").performScrollTo()
+        captureRecordingClockEvidence("competition-portrait-setup")
+        compose.onNodeWithTag("competition-options").performScrollTo().performClick()
+        waitForTag("competition-options-sheet")
+        compose.onNodeWithTag("competition-position-top_right").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-size-SMALL").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-background").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-identity-position-bottom_left").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-identity-size-LARGE").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-identity-background").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-position-top_right").performScrollTo()
+        captureRecordingClockEvidence("competition-overlay-options")
+        compose.onNodeWithTag("competition-options-sheet-close").performClick()
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        device.setOrientationLeft()
+        compose.waitUntil(10_000) {
+            compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        }
+        waitForTag("competition-workout-name")
+        waitForTag("competition-start-recording", true)
+        assertLandscapeCamera("competition-preview", "competition-setup-panel")
+        captureRecordingClockEvidence("competition-landscape-setup")
+        compose.onNodeWithTag("competition-workout-name").performScrollTo().assertTextContains("Horizontal take")
+        compose.onNodeWithTag("competition-count-up").performScrollTo().performClick()
+        waitForTag("competition-start-recording", true)
+        compose.onNodeWithTag("competition-start-recording").performScrollTo().performClick()
+        waitForTag("competition-start-workout", true)
+        assertLandscapeCamera("competition-fullscreen-camera", "competition-recording-controls")
+        Thread.sleep(2500)
+        captureRecordingClockEvidence("competition-landscape-recording")
+        compose.onNodeWithTag("competition-stop-recording").performClick()
+        compose.waitUntil(30_000) {
+            CompetitionAttemptStore(context).use { store -> store.list().any { it.state == AttemptState.SAVED } }
+        }
+        CompetitionAttemptStore(context).use { store ->
+            val saved = store.list().first { it.state == AttemptState.SAVED }
+            assertEquals("", saved.category)
+            assertEquals("Landscape athlete", saved.athlete)
+            assertEquals(CompetitionVideoOrientation.LANDSCAPE, saved.videoOrientation)
+            assertEquals(CompetitionTimerPosition.TOP_RIGHT, saved.timerPosition)
+            val media = MediaMetadataRetriever()
+            try {
+                media.setDataSource(context, Uri.parse(requireNotNull(saved.videoUri)))
+                val frame = requireNotNull(media.getFrameAtTime(1_000_000))
+                try {
+                    assertTrue("Saved video must display in landscape", frame.width > frame.height)
+                } finally {
+                    frame.recycle()
+                }
+                assertEquals("yes", media.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
+            } finally {
+                media.release()
+            }
+            assertEquals(
+                CompetitionOverlayOptions(
+                    timerSize = CompetitionOverlaySize.SMALL,
+                    timerBackground = false,
+                    identityPosition = CompetitionTimerPosition.BOTTOM_LEFT,
+                    identitySize = CompetitionOverlaySize.LARGE,
+                    identityBackground = false,
+                ),
+                saved.overlayOptions,
+            )
+        }
+        compose.onNodeWithText(context.getString(dev.trainingplus.feature.competition.R.string.competition_close), substring = false)
+            .performScrollTo().performClick()
+        waitForTag("home-feed")
+        compose.waitUntil(10_000) { compose.activity.requestedOrientation == originalOrientation }
+        device.setOrientationNatural()
+        device.unfreezeRotation()
     }
 }

@@ -44,6 +44,8 @@ import dev.trainingplus.core.designsystem.OpenTrainingCard as Card
 @Composable
 internal fun HelpScreen(
     language: AppLanguage,
+    onAppGuide: (() -> Unit)? = null,
+    onWorkoutGuide: (() -> Unit)? = null,
     back: () -> Unit,
 ) {
     val content = remember(language) { helpContent(language) }
@@ -74,6 +76,22 @@ internal fun HelpScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (onAppGuide != null || onWorkoutGuide != null) {
+            item {
+                Column {
+                    onAppGuide?.let { action ->
+                        TextButton(onClick = action, modifier = Modifier.testTag("help-app-guide")) {
+                            Text(stringResource(R.string.guide_replay_app))
+                        }
+                    }
+                    onWorkoutGuide?.let { action ->
+                        TextButton(onClick = action, modifier = Modifier.testTag("help-workout-guide")) {
+                            Text(stringResource(R.string.guide_replay_workout))
+                        }
+                    }
+                }
+            }
         }
         item {
             OutlinedTextField(

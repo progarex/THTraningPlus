@@ -153,7 +153,7 @@ internal fun ProfileScreen(
                 label = { Text(wording(spanish, "Your name", "Tu nombre")) },
                 singleLine = true,
                 enabled = !saving,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("profile-name"),
             )
             Text(wording(spanish, "Default Rx prescription", "Prescripci\u00f3n Rx predeterminada"))
             FilterChip(selected = !female, onClick = {
@@ -303,7 +303,7 @@ internal fun ProfileScreen(
                     }
                 },
                 enabled = !saving,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("profile-save"),
             ) {
                 Text(
                     wording(

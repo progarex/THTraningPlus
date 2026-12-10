@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.PorterDuff
+import android.hardware.display.DisplayManager
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Environment
@@ -46,6 +47,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import dev.trainingplus.core.domain.WorkoutClockConfig
 import java.util.UUID
 import java.util.concurrent.Executor
@@ -63,8 +65,16 @@ internal class CompetitionRecorder(
     private val activity: Activity,
     private val owner: LifecycleOwner,
     private val store: CompetitionAttemptStore,
+    private val onDiscarded: () -> Unit = {},
     private val onSaved: (CompetitionAttempt) -> Unit,
 ) {
+    private companion object {
+        // CameraX returns input surfaces asynchronously, after an activity/effect has closed.
+        val overlayHandler by lazy {
+            Handler(HandlerThread("competition-overlay").apply { start() }.looper)
+        }
+    }
+
     private val lifecycleObserver =
         LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) stop("APP_BACKGROUNDED")
@@ -92,11 +102,22 @@ internal class CompetitionRecorder(
         private set
     var saved by mutableStateOf<CompetitionAttempt?>(null)
         private set
+    var discarded by mutableStateOf(false)
+        private set
+    val canDiscard: Boolean get() = busy && stopReason == null
     var reading by mutableStateOf(ClockReading(ClockPhase.READY, 0, 0))
         private set
     var videoMillis by mutableStateOf(0L)
         private set
     var timerPosition by mutableStateOf(CompetitionTimerPosition.TOP_LEFT)
+        private set
+    var videoOrientation by mutableStateOf(
+        if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            CompetitionVideoOrientation.LANDSCAPE
+        } else {
+            CompetitionVideoOrientation.PORTRAIT
+        },
+    )
         private set
     var audioCueUnavailable by mutableStateOf(false)
         private set
@@ -104,11 +125,13 @@ internal class CompetitionRecorder(
     @Volatile var labels = OverlayLabels()
 
     @Volatile private var overlayPosition = CompetitionTimerPosition.TOP_LEFT
+
+    @Volatile private var overlayOptions = CompetitionOverlayOptions()
     private val overlayRenderer = CompetitionOverlayRenderer(context)
     private val countdownAudio = WorkoutCountdownAudio { audioCueUnavailable = true }
     private val main = Handler(Looper.getMainLooper())
     private val executor: Executor = ContextCompat.getMainExecutor(context)
-    private val overlayThread = HandlerThread("competition-overlay").apply { start() }
+    private val displayManager = context.getSystemService(DisplayManager::class.java)
 
     @Volatile private var clock = FrameClock()
 
@@ -122,8 +145,11 @@ internal class CompetitionRecorder(
     private var descriptor: ParcelFileDescriptor? = null
     private var attempt: CompetitionAttempt? = null
     private var leaseId: String? = null
-    private var stopReason: String? = null
-    private var disposed = false
+    private var stopReason by mutableStateOf<String?>(null)
+    @Volatile private var disposed = false
+    @Volatile private var bindingGeneration = 0L
+    private var released = false
+    private var watchingDisplay = false
     private var priorOrientation: Int? = null
     private var wasKeepAwake = false
     private var foregroundLocked = false
@@ -133,6 +159,29 @@ internal class CompetitionRecorder(
     private var recordingStartHostNanos = 0L
     private var lastJournalNanos = 0L
     private var view: PreviewView? = null
+    private var frameReady = false
+    private var previewStreaming = false
+    private val previewStreamObserver =
+        Observer<PreviewView.StreamState> { state ->
+            previewStreaming = state == PreviewView.StreamState.STREAMING
+            ready = !disposed && frameReady && previewStreaming && error == null
+        }
+    private val displayListener =
+        object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) = Unit
+
+            override fun onDisplayRemoved(displayId: Int) = Unit
+
+            override fun onDisplayChanged(displayId: Int) {
+                val display = view?.display ?: return
+                if (disposed || display.displayId != displayId || capture?.targetRotation == display.rotation) return
+                if (busy) {
+                    stop("ORIENTATION_CHANGED")
+                } else if (selectedQuality.isNotEmpty()) {
+                    selectQuality(selectedQuality)
+                }
+            }
+        }
     private val previewAttachmentObserver =
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) {
@@ -154,11 +203,32 @@ internal class CompetitionRecorder(
         overlayPosition = position
     }
 
+    fun selectOverlayOptions(options: CompetitionOverlayOptions) {
+        check(!busy) { "Overlay options are locked for the entire recording" }
+        overlayOptions = options
+    }
+
+    fun selectVideoOrientation(orientation: CompetitionVideoOrientation) {
+        check(!busy) { "Video orientation is locked for the entire recording" }
+        if (videoOrientation == orientation) return
+        videoOrientation = orientation
+        ready = false
+        if (selectedQuality.isNotEmpty()) selectQuality(selectedQuality)
+    }
+
     fun attach(previewView: PreviewView) {
         if (disposed || view === previewView) return
         view?.removeOnAttachStateChangeListener(previewAttachmentObserver)
+        view?.previewStreamState?.removeObserver(previewStreamObserver)
         view = previewView
+        frameReady = false
+        previewStreaming = false
         ready = false
+        previewView.previewStreamState.observe(owner, previewStreamObserver)
+        if (!watchingDisplay) {
+            displayManager.registerDisplayListener(displayListener, main)
+            watchingDisplay = true
+        }
         previewView.addOnAttachStateChangeListener(previewAttachmentObserver)
         // AndroidView's factory runs before the view has a display.
         if (previewView.isAttachedToWindow) prepareCamera(previewView)
@@ -190,14 +260,18 @@ internal class CompetitionRecorder(
     }
 
     fun selectQuality(quality: String) {
+        if (disposed) return
         check(!busy)
         require(quality in qualities)
         ready = false
+        frameReady = false
         error = null
         selectedQuality = quality
         try {
             unbind()
-            clock = FrameClock()
+            val generation = bindingGeneration
+            val frameClock = FrameClock()
+            clock = frameClock
             val previewView = checkNotNull(view)
             // A pending provider callback must not bind a detached preview.
             if (!previewView.isAttachedToWindow) return
@@ -213,30 +287,32 @@ internal class CompetitionRecorder(
                 OverlayEffect(
                     CameraEffect.PREVIEW or CameraEffect.VIDEO_CAPTURE,
                     0,
-                    Handler(overlayThread.looper),
-                ) { failure -> main.post { fail(failure) } }
+                    overlayHandler,
+                ) { failure -> main.post { if (ownsBinding(generation)) fail(failure) } }
             var firstFrame = true
             overlay.setOnDrawListener { frame ->
+                if (!ownsBinding(generation)) return@setOnDrawListener false
                 try {
-                    draw(frame)
+                    draw(frame, frameClock)
                     if (firstFrame) {
                         firstFrame = false
                         main.post {
-                            if (!disposed && effect === overlay && view?.isAttachedToWindow == true && error == null) {
-                                ready = true
+                            if (ownsBinding(generation) && effect === overlay && view?.isAttachedToWindow == true && error == null) {
+                                frameReady = true
+                                ready = previewStreaming
                             }
                         }
                     }
                     true
                 } catch (failure: Exception) {
-                    main.post { fail(failure) }
+                    main.post { if (ownsBinding(generation)) fail(failure) }
                     false
                 }
             }
             preview = p
             capture = video
             effect = overlay
-            val portrait = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+            val portrait = videoOrientation == CompetitionVideoOrientation.PORTRAIT
             val viewport = ViewPort.Builder(if (portrait) Rational(9, 16) else Rational(16, 9), targetRotation).build()
             val group = UseCaseGroup.Builder().setViewPort(viewport).addUseCase(p).addUseCase(video).addEffect(overlay).build()
             provider!!.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group)
@@ -255,10 +331,12 @@ internal class CompetitionRecorder(
         timerPosition: CompetitionTimerPosition = this.timerPosition,
         clockSetup: WorkoutClockConfig? = null,
         cues: Boolean = true,
+        overlayOptions: CompetitionOverlayOptions = this.overlayOptions,
     ) {
         if (busy) return
         error = null
         saved = null
+        discarded = false
         discontinuous = false
         try {
             check(ready && clock.hasFrame()) { "Wait for camera preview" }
@@ -270,13 +348,12 @@ internal class CompetitionRecorder(
             ) {
                 "Microphone permission required; enable it or explicitly choose silent recording"
             }
-            require(athlete.isNotBlank() && athlete.length <= 80)
-            require(category.isNotBlank() && category.length <= 80)
-            require(workout.title.isNotBlank() && workout.title.length <= 160) {
-                "Workout title must contain 1–160 characters so it fits the saved overlay"
+            require(validCompetitionLabels(workout.title, athlete, category)) {
+                "Athlete (1–80) and workout (1–160) are required; category is optional (max 80)"
             }
             check(freeBytes() >= MIN_FREE_BYTES) { "LOW_STORAGE" }
             selectTimerPosition(timerPosition)
+            selectOverlayOptions(overlayOptions)
             countdownAudio.cancel()
             audioCueUnavailable = false
             intervalTimeline = IntervalTimeline.from(workout).takeIf { clockSetup == null }
@@ -307,6 +384,8 @@ internal class CompetitionRecorder(
                     state = AttemptState.PREPARING,
                     timerPosition = timerPosition,
                     clockSetup = clockSetup?.let(CompetitionClock::encode),
+                    videoOrientation = videoOrientation,
+                    overlayOptions = overlayOptions,
                 )
             RecorderLease.acquire(initial.id)
             leaseId = initial.id
@@ -320,8 +399,8 @@ internal class CompetitionRecorder(
                 FileDescriptorOutputOptions.Builder(descriptor!!)
                     .setDurationLimitMillis(MAX_RECORDING_MILLIS)
                     .build()
-            val pending = capture!!.output.prepareRecording(context, output)
-            if (audio) pending.withAudioEnabled()
+            var pending = capture!!.output.prepareRecording(context, output)
+            if (audio) pending = pending.withAudioEnabled()
             lockForeground()
             busy = true
             active = pending.start(executor, ::onEvent)
@@ -397,7 +476,9 @@ internal class CompetitionRecorder(
         }
     }
 
-    fun stop(reason: String = "USER_STOP") {
+    fun discard() = stop("DISCARDED", discard = true)
+
+    fun stop(reason: String = "USER_STOP", discard: Boolean = false) {
         countdownAudio.cancel()
         if (!busy || stopReason != null) return
         stopReason = reason
@@ -415,6 +496,7 @@ internal class CompetitionRecorder(
                     workoutFinished = finishedWorkout,
                     recordingDurationMillis = videoMillis,
                     detail = reason,
+                    discardRequested = discard,
                 )
             attempt?.let(store::save)
         } catch (failure: Exception) {
@@ -447,7 +529,9 @@ internal class CompetitionRecorder(
             is VideoRecordEvent.Status -> {
                 latestStatusNanos = event.recordingStats.recordedDurationNanos
                 videoMillis = latestStatusNanos / 1_000_000
-                if (!paused && attempt?.audio == true && event.recordingStats.audioStats.audioState != AudioStats.AUDIO_STATE_ACTIVE) {
+                if (stopReason == null && !paused && attempt?.audio == true &&
+                    event.recordingStats.audioStats.audioState != AudioStats.AUDIO_STATE_ACTIVE
+                ) {
                     error = "Original audio interrupted: state ${event.recordingStats.audioStats.audioState}"
                     stop("AUDIO_INTERRUPTED")
                 }
@@ -511,6 +595,18 @@ internal class CompetitionRecorder(
             descriptor = null
             val original = checkNotNull(attempt)
             val uri = Uri.parse(checkNotNull(original.videoUri))
+            if (original.discardRequested) {
+                store.discardPending(original.id)
+                attempt = null
+                saved = null
+                clock.reset(original.timerKind, original.timerDurationMillis)
+                reading = clock.current(SystemClock.elapsedRealtimeNanos())
+                videoMillis = 0
+                startedWorkout = false
+                finishedWorkout = false
+                discontinuous = false
+                discarded = true
+            } else {
             val recoverable =
                 event.error in
                     setOf(
@@ -545,6 +641,7 @@ internal class CompetitionRecorder(
             store.save(result)
             saved = result
             attempt = null
+            }
         } catch (failure: Exception) {
             error = failure.message ?: failure.javaClass.simpleName
             cleanupFailedAttempt(error!!)
@@ -557,6 +654,13 @@ internal class CompetitionRecorder(
             RecorderLease.release(leaseId)
             leaseId = null
             if (disposed) release()
+        }
+        if (discarded) {
+            try {
+                onDiscarded()
+            } catch (failure: Exception) {
+                error = "Take discarded; local list refresh failed: ${failure.message}"
+            }
         }
         saved?.let { result ->
             try {
@@ -591,8 +695,12 @@ internal class CompetitionRecorder(
             descriptor?.close()
             descriptor = null
             attempt?.let { item ->
-                item.videoUri?.let { store.deleteVideo(Uri.parse(it)) }
-                store.save(item.copy(state = AttemptState.ERROR, videoUri = null, published = false, detail = detail))
+                if (item.discardRequested) {
+                    store.save(item.copy(state = AttemptState.ERROR, detail = detail))
+                } else {
+                    item.videoUri?.let { store.deleteVideo(Uri.parse(it)) }
+                    store.save(item.copy(state = AttemptState.ERROR, videoUri = null, published = false, detail = detail))
+                }
             }
             attempt = null
         } catch (failure: Exception) {
@@ -640,27 +748,37 @@ internal class CompetitionRecorder(
     }
 
     private fun unbind() {
+        bindingGeneration++
         val cases = listOfNotNull(preview, capture).toTypedArray()
-        if (cases.isNotEmpty()) provider?.unbind(*cases)
-        effect?.close()
+        val previousEffect = effect
         effect = null
         preview = null
         capture = null
+        if (cases.isNotEmpty()) provider?.unbind(*cases)
+        previousEffect?.clearOnDrawListener()
+        previousEffect?.close()
     }
 
     private fun release() {
+        if (released) return
+        released = true
         view?.removeOnAttachStateChangeListener(previewAttachmentObserver)
+        view?.previewStreamState?.removeObserver(previewStreamObserver)
+        view = null
+        if (watchingDisplay) displayManager.unregisterDisplayListener(displayListener)
+        watchingDisplay = false
         ready = false
         countdownAudio.cancel()
         owner.lifecycle.removeObserver(lifecycleObserver)
         main.removeCallbacks(monitor)
         unbind()
-        overlayThread.quitSafely()
     }
 
-    private fun draw(frame: Frame) {
+    private fun ownsBinding(generation: Long): Boolean = !disposed && generation == bindingGeneration
+
+    private fun draw(frame: Frame, frameClock: FrameClock) {
         check(!frame.isMirroring) { "Mirrored recording is not supported" }
-        val sample = clock.onFrame(frame.timestampNanos, SystemClock.elapsedRealtimeNanos())
+        val sample = frameClock.onFrame(frame.timestampNanos, SystemClock.elapsedRealtimeNanos())
         val canvas = frame.overlayCanvas
         canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
         val crop = frame.cropRect
@@ -700,7 +818,7 @@ internal class CompetitionRecorder(
                         "${current.intervalLabels[0]} ${step.round}/${step.rounds} · $phase"
                     }
             }
-        overlayRenderer.draw(canvas, logicalHeight / scale, overlayPosition, current, reading, interval)
+        overlayRenderer.draw(canvas, logicalHeight / scale, overlayPosition, current, reading, interval, overlayOptions)
         canvas.restore()
     }
 }

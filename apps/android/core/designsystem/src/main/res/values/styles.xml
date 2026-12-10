@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.OpenTraining" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.OpenTraining.Window" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.OpenTraining" parent="Theme.OpenTraining.Window">
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:colorAccent">@color/ot_signal</item>
         <item name="android:windowLightStatusBar">false</item>

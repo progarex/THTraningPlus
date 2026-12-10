@@ -1,0 +1,10 @@
+<resources>
+    <string name="clock_display_style">Clock style</string>
+    <string name="clock_style_ring">Ring</string>
+    <string name="clock_style_led">Gym LED</string>
+    <string name="clock_style_minimal">Minimal</string>
+    <string name="clock_display_orientation">Fullscreen orientation</string>
+    <string name="clock_orientation_auto">Automatic</string>
+    <string name="clock_orientation_portrait">Portrait</string>
+    <string name="clock_orientation_landscape">Landscape</string>
+</resources>

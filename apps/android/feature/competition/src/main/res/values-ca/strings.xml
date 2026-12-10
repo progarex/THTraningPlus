@@ -5,7 +5,7 @@
     <string name="competition_permissions">Permet la càmera i el micròfon</string>
     <string name="competition_permission_help">Cal el permís de càmera. Per defecte es grava l’àudio original del micròfon. Si no té permís, activa’l als ajustos o tria explícitament un vídeo sense so.</string>
     <string name="competition_athlete">Nom de l’atleta (obligatori, màxim 80)</string>
-    <string name="competition_category">Categoria (obligatòria, màxim 80)</string>
+    <string name="competition_category">Categoria (opcional, màxim 80)</string>
     <string name="competition_quality">Càmera posterior · qualitat seleccionada: %1$s</string>
     <string name="competition_720_warning">S’ha seleccionat 720p. Aquest dispositiu o sessió no gravarà a 1080p. Comprova les normes de la competició abans de continuar.</string>
     <string name="competition_no_quality">S’espera la previsualització posterior compatible amb 1080p/720p…</string>
@@ -22,7 +22,7 @@
     <string name="competition_position_top_right">A dalt a la dreta</string>
     <string name="competition_position_bottom_left">A baix a l’esquerra</string>
     <string name="competition_position_bottom_right">A baix a la dreta</string>
-    <string name="competition_position_note">Tria la posició a la previsualització abans de gravar. Queda fixada al vídeo desat i als detalls de l’intent. La identitat queda a dalt i el logotip a baix.</string>
+    <string name="competition_position_note">El text s’alinea a la vora esquerra o dreta triada. Els panells queden junts sense solapar-se; el logotip continua a baix a la dreta, alineat amb el text dret. Sense fons tampoc hi ha adorns taronges. Revisa la previsualització; els ajustos queden fixos durant la presa.</string>
     <string name="competition_countdown_audio_note">Amb el compte enrere activat, el rellotge emet un senyal cada segon durant 10 segons i després un to d’inici diferent. Revisa el volum multimèdia i la sortida d’àudio; el silenci o els ajustos poden anul·lar els senyals. El vídeo sense so també reprodueix senyals però NO desa àudio. El micròfon pot captar-los; no es barregen digitalment al vídeo.</string>
     <string name="competition_cue_unavailable">Els senyals d’àudio no estan disponibles. El rellotge incrustat continua; comprova el compte enrere visual i el volum.</string>
     <string name="competition_start_recording">Comença a gravar</string>
@@ -31,7 +31,7 @@
     <string name="competition_stop_recording">Atura i desa el vídeo</string>
     <string name="competition_finalizing">S’està finalitzant el vídeo — no tanquis l’app…</string>
     <string name="competition_limits">Màxim 60 minuts de vídeo. La pausa també atura el cronòmetre i marca la presa com a no contínua. Sense retalls ni unions. Sortir, bloquejar o posar l’app en segon pla atura la gravació. Calen 512 MiB lliures. La càmera i l’orientació queden bloquejades durant la gravació.</string>
-    <string name="competition_workout_name">Nom de l’entrenament</string>
+    <string name="competition_workout_name">Nom de l’entrenament (obligatori, màxim 160)</string>
     <string name="competition_options">Opcions de càmera, àudio i superposició</string>
     <string name="competition_recording_info">Informació de gravació</string>
     <string name="competition_pause_video">Pausa</string>
@@ -40,7 +40,10 @@
     <string name="competition_video_paused">Vídeo i rellotge en pausa</string>
     <string name="competition_paused_take">Presa amb pauses — no és una prova contínua de competició. Revisa les normes de l’organitzador.</string>
     <string name="competition_restart">Reinicia</string>
-    <string name="competition_restart_note">Vols desar aquesta presa com a parcial i començar un vídeo nou amb els mateixos ajustos? El cronòmetre es reinicia.</string>
+    <string name="competition_restart_note">Vols descartar tota aquesta presa i començar un vídeo nou amb els mateixos ajustos? El temps del vídeo i el rellotge es reinicien. Inicia el rellotge quan estiguis preparat. Aquesta presa no es pot recuperar.</string>
+    <string name="competition_discard">Descarta la gravació</string>
+    <string name="competition_discard_note">Vols descartar tota aquesta presa i reiniciar el vídeo i el rellotge? No es desarà ni es podrà recuperar. Els vídeos desats anteriorment no es modifiquen.</string>
+    <string name="competition_keep_recording">Continua gravant</string>
     <string name="competition_clock_note">El cronòmetre s’incrusta a la previsualització i als fotogrames desats. Els controls d’inici i final són independents de la gravació. El temps utilitza diferències monòtones entre fotogrames; l’alineació inicial té latència de càmera. No és un rellotge de competició certificat.</string>
     <string name="competition_video_time">Vídeo: %1$s</string>
     <string name="competition_ready">A punt</string>
@@ -74,4 +77,15 @@
     <string name="competition_timer_custom">Cronòmetre: %1$s</string>
     <string name="competition_timer_setup_note">Les mateixes opcions que el cronòmetre d’entrenament. El compte enrere previ i els sons funcionen durant la gravació.</string>
     <string name="competition_options_title">Opcions de gravació</string>
+    <string name="competition_orientation">Orientació del vídeo</string>
+    <string name="competition_portrait">Vertical</string>
+    <string name="competition_landscape">Horitzontal</string>
+    <string name="competition_orientation_note">Activa la rotació automàtica; cada presa conserva l’orientació inicial.</string>
+    <string name="competition_orientation_auto">Automàtica: %1$s</string>
+    <string name="competition_identity_overlay">Panell de nom i entrenament</string>
+    <string name="competition_size_small">Petit</string>
+    <string name="competition_size_medium">Mitjà</string>
+    <string name="competition_size_large">Gran</string>
+    <string name="competition_overlay_background">Mostra el fons</string>
+    <string name="competition_required_name">Introdueix un nom dins del límit de caràcters.</string>
 </resources>

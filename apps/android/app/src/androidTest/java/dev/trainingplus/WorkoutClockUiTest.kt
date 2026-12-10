@@ -1,6 +1,8 @@
 package dev.trainingplus
 
 import android.os.SystemClock
+import android.os.Build
+import android.view.View
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -21,6 +23,7 @@ import androidx.test.uiautomator.UiDevice
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LocalProfileRow
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -72,6 +75,14 @@ class WorkoutClockUiTest {
         waitFor("clock-fullscreen")
     }
 
+    private fun statusBarVisible(): Boolean =
+        if (Build.VERSION.SDK_INT >= 30) {
+            ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
+                ?.isVisible(WindowInsetsCompat.Type.statusBars()) != false
+        } else {
+            compose.activity.window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_FULLSCREEN == 0
+        }
+
     @Test fun presetsAndInvalidSettingsAreVisibleAndDoNotStart() {
         openClock()
         compose.onNodeWithTag("clock-mode-TABATA").performScrollTo().performClick()
@@ -97,8 +108,7 @@ class WorkoutClockUiTest {
         compose.onNodeWithTag("clock-phase").assertTextEquals("GET READY")
         compose.onNodeWithText("Home").assertDoesNotExist()
         compose.waitUntil(5000) {
-            ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
-                ?.isVisible(WindowInsetsCompat.Type.statusBars()) == false
+            !statusBarVisible()
         }
         compose.onNodeWithTag("clock-close").performClick()
         compose.onNodeWithText("Keep timer").performClick()
@@ -107,8 +117,7 @@ class WorkoutClockUiTest {
         compose.onNodeWithTag("clock-confirm-stop").performClick()
         waitFor("home-more")
         compose.waitUntil(5000) {
-            ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
-                ?.isVisible(WindowInsetsCompat.Type.statusBars()) == true
+            statusBarVisible()
         }
         compose.waitUntil(5000) {
             compose.activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON == 0
@@ -197,6 +206,72 @@ class WorkoutClockUiTest {
             val digits = compose.onNodeWithTag("clock-digits").fetchSemanticsNode().boundsInRoot
             val stop = compose.onNodeWithTag("clock-stop").fetchSemanticsNode().boundsInRoot
             assertTrue("Clock must not overlap its controls", digits.bottom < stop.top)
+        } finally {
+            device.setOrientationNatural()
+        }
+    }
+
+    @Test fun ringSupportsExplicitLandscape() = checkLandscapeStyle("RING")
+
+    @Test fun ledStyleAndLandscapeSurviveRecreationWithoutResettingPausedTime() = checkLandscapeStyle("GYM_LED")
+
+    @Test fun minimalStyleSupportsExplicitLandscape() = checkLandscapeStyle("MINIMAL")
+
+    private fun checkLandscapeStyle(style: String) {
+        openClock()
+        val original = compose.activity.requestedOrientation
+        number("clock-work", "120")
+        number("clock-prepare", "0")
+        compose.onNodeWithTag("clock-style-choice-$style").performScrollTo().performClick()
+        compose.onNodeWithTag("clock-orientation-LANDSCAPE").performScrollTo().performClick()
+        start()
+        compose.waitUntil(10_000) {
+            compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        }
+        waitFor("clock-face-$style")
+        captureRecordingClockEvidence("timer-${style.lowercase(java.util.Locale.ROOT)}-landscape")
+        compose.onNodeWithTag("clock-pause").performClick()
+        val paused =
+            compose.onNodeWithTag("clock-digits").fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text
+        compose.activityRule.scenario.recreate()
+        waitFor("clock-face-$style")
+        compose.onNodeWithTag("clock-phase").assertTextEquals("PAUSED")
+        compose.onNodeWithTag("clock-digits").assertTextEquals(paused)
+        val digits = compose.onNodeWithTag("clock-digits").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val stop = compose.onNodeWithTag("clock-stop").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val close = compose.onNodeWithTag("clock-close").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("Digits must stay between header and controls", digits.top >= close.bottom && digits.bottom < stop.top)
+        compose.onNodeWithTag("clock-stop").performClick()
+        compose.onNodeWithTag("clock-confirm-stop").performClick()
+        waitFor("clock-setup")
+        compose.waitUntil(10_000) { compose.activity.requestedOrientation == original }
+        assertEquals(original, compose.activity.requestedOrientation)
+        compose.onNodeWithTag("clock-style-choice-$style").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun portraitChoiceOverridesPhysicalLandscapeAndRestoresOrientationOnClose() {
+        openClock()
+        val original = compose.activity.requestedOrientation
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        try {
+            device.setOrientationLeft()
+            compose.waitUntil(10_000) {
+                compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            }
+            number("clock-prepare", "0")
+            compose.onNodeWithTag("clock-orientation-PORTRAIT").performScrollTo().performClick()
+            start()
+            compose.waitUntil(10_000) {
+                compose.activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+            }
+            compose.onNodeWithTag("clock-digits").assertIsDisplayed()
+            captureRecordingClockEvidence("timer-ring-portrait")
+            compose.onNodeWithTag("clock-close").performClick()
+            compose.onNodeWithTag("clock-confirm-stop").performClick()
+            waitFor("home-more")
+            compose.waitUntil(10_000) { compose.activity.requestedOrientation == original }
         } finally {
             device.setOrientationNatural()
         }

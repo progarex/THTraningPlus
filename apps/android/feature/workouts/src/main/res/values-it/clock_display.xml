@@ -1,0 +1,10 @@
+<resources>
+    <string name="clock_display_style">Stile del timer</string>
+    <string name="clock_style_ring">Anello</string>
+    <string name="clock_style_led">LED da palestra</string>
+    <string name="clock_style_minimal">Minimalista</string>
+    <string name="clock_display_orientation">Orientamento a schermo intero</string>
+    <string name="clock_orientation_auto">Automatico</string>
+    <string name="clock_orientation_portrait">Verticale</string>
+    <string name="clock_orientation_landscape">Orizzontale</string>
+</resources>

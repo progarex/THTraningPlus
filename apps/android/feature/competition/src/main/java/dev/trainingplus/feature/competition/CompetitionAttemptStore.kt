@@ -51,6 +51,16 @@ class CompetitionAttemptStore(context: Context) : SQLiteOpenHelper(context.appli
         require(previous == null || previous.timerPosition == attempt.timerPosition) {
             "Timer position is immutable after an attempt is created"
         }
+        require(
+            previous == null || previous.overlayOptions == attempt.overlayOptions && previous.videoOrientation == attempt.videoOrientation,
+        ) {
+            "Video orientation and overlay options are immutable after an attempt is created"
+        }
+        require(previous?.discardRequested != true || attempt.discardRequested) { "Discard intent cannot be undone" }
+        require(
+            !attempt.discardRequested ||
+                previous?.published != true && previous?.resultId == null && !attempt.published && attempt.resultId == null,
+        ) { "Published or linked takes cannot be discarded" }
         val values =
             ContentValues().apply {
                 put("id", attempt.id)
@@ -119,14 +129,36 @@ class CompetitionAttemptStore(context: Context) : SQLiteOpenHelper(context.appli
             }
         }
 
+    internal fun discardPending(attemptId: String) =
+        RecorderLease.withLock {
+            synchronized(this) {
+                val item = requireNotNull(get(attemptId)) { "Unknown discard attempt" }
+                check(item.discardRequested && !item.published && item.resultId == null) { "Only an explicitly discarded pending take may be deleted" }
+                check(!RecorderLease.isActive(attemptId) || item.state == AttemptState.FINALIZING) { "Wait for recording finalization" }
+                val uri = item.videoUri?.let(Uri::parse) ?: findPending(attemptId)
+                if (uri != null) {
+                    val pending = pendingStatus(uri)
+                    check(pending != 0) { "Refusing to discard published video" }
+                    if (pending != null) check(resolver.delete(uri, null, null) == 1) { "Pending video deletion failed" }
+                }
+                check(writableDatabase.delete("attempts", "id = ?", arrayOf(attemptId)) == 1) { "Discarded attempt deletion failed" }
+            }
+        }
+
     fun recoverInterrupted(): List<CompetitionAttempt> =
         RecorderLease.withLock {
             synchronized(this) {
                 check(Build.VERSION.SDK_INT >= 29) { "Competition recording requires Android 10" }
                 list().filter {
-                    !RecorderLease.isActive(it.id) &&
-                        it.state in setOf(AttemptState.PREPARING, AttemptState.RECORDING, AttemptState.FINALIZING)
+                    !RecorderLease.isActive(it.id) && (
+                        it.discardRequested ||
+                            it.state in setOf(AttemptState.PREPARING, AttemptState.RECORDING, AttemptState.FINALIZING)
+                    )
                 }.forEach { attempt ->
+                    if (attempt.discardRequested) {
+                        discardPending(attempt.id)
+                        return@forEach
+                    }
                     val uri = attempt.videoUri?.let(Uri::parse) ?: findPending(attempt.id)
                     val pending = uri?.let(::pendingStatus)
                     val published = pending == 0
@@ -224,6 +256,13 @@ internal fun encode(attempt: CompetitionAttempt): String =
         put("timerPosition", attempt.timerPosition.name)
         put("pauseCount", attempt.pauseCount)
         put("clockSetup", attempt.clockSetup)
+        put("videoOrientation", attempt.videoOrientation.name)
+        put("discardRequested", attempt.discardRequested)
+        put("overlayTimerSize", attempt.overlayOptions.timerSize.name)
+        put("overlayTimerBackground", attempt.overlayOptions.timerBackground)
+        put("overlayIdentityPosition", attempt.overlayOptions.identityPosition.name)
+        put("overlayIdentitySize", attempt.overlayOptions.identitySize.name)
+        put("overlayIdentityBackground", attempt.overlayOptions.identityBackground)
     }.toString()
 
 internal fun decode(payload: String): CompetitionAttempt {
@@ -270,5 +309,16 @@ internal fun decode(payload: String): CompetitionAttempt {
             CompetitionTimerPosition.entries.firstOrNull { it.name == text("timerPosition") }
                 ?: CompetitionTimerPosition.TOP_LEFT,
         clockSetup = text("clockSetup"),
+        videoOrientation = text("videoOrientation")?.let(CompetitionVideoOrientation::valueOf) ?: CompetitionVideoOrientation.PORTRAIT,
+        discardRequested = if (j.has("discardRequested")) j.getBoolean("discardRequested") else false,
+        overlayOptions =
+            CompetitionOverlayOptions(
+                timerSize = text("overlayTimerSize")?.let(CompetitionOverlaySize::valueOf) ?: CompetitionOverlaySize.MEDIUM,
+                timerBackground = if (j.has("overlayTimerBackground")) j.getBoolean("overlayTimerBackground") else true,
+                identityPosition =
+                    text("overlayIdentityPosition")?.let(CompetitionTimerPosition::valueOf) ?: CompetitionTimerPosition.TOP_LEFT,
+                identitySize = text("overlayIdentitySize")?.let(CompetitionOverlaySize::valueOf) ?: CompetitionOverlaySize.MEDIUM,
+                identityBackground = if (j.has("overlayIdentityBackground")) j.getBoolean("overlayIdentityBackground") else true,
+            ),
     )
 }

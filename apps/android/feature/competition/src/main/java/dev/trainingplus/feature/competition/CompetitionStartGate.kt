@@ -11,4 +11,10 @@ internal fun canStartCompetitionRecording(
     category: String,
 ): Boolean =
     cameraReady && cameraGranted && (microphoneGranted || silent) && timerValid &&
-        workoutTitle.isNotBlank() && athlete.isNotBlank() && category.isNotBlank()
+        validCompetitionLabels(workoutTitle, athlete, category)
+
+internal fun validCompetitionLabels(
+    workoutTitle: String,
+    athlete: String,
+    category: String,
+): Boolean = workoutTitle.trim().length in 1..160 && athlete.trim().length in 1..80 && category.trim().length <= 80

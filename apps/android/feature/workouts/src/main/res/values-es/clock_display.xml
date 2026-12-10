@@ -1,0 +1,10 @@
+<resources>
+    <string name="clock_display_style">Estilo del reloj</string>
+    <string name="clock_style_ring">Anillo</string>
+    <string name="clock_style_led">LED de gimnasio</string>
+    <string name="clock_style_minimal">Minimalista</string>
+    <string name="clock_display_orientation">Orientación a pantalla completa</string>
+    <string name="clock_orientation_auto">Automática</string>
+    <string name="clock_orientation_portrait">Vertical</string>
+    <string name="clock_orientation_landscape">Horizontal</string>
+</resources>

@@ -1,12 +1,12 @@
 [versions]
-agp = "8.9.2"
-kotlin = "2.1.20"
-ksp = "2.1.20-1.0.32"
+agp = "9.0.1"
+kotlin = "2.2.10"
+ksp = "2.3.4"
 compose-bom = "2025.04.01"
 activity = "1.10.1"
 lifecycle = "2.9.0"
 coroutines = "1.10.2"
-hilt = "2.56.2"
+hilt = "2.59.2"
 room = "2.7.1"
 junit4 = "4.13.2"
 junit5 = "5.12.2"
@@ -17,7 +17,8 @@ json = "20250107"
 ktlint-plugin = "12.2.0"
 detekt = "1.23.8"
 turbine = "1.2.0"
-splashscreen = "1.0.1"
+splashscreen = "1.2.0"
+core = "1.17.0"
 serialization = "1.8.1"
 work = "2.10.1"
 media3 = "1.6.1"
@@ -41,6 +42,7 @@ compose-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-icons = { module = "androidx.compose.material:material-icons-core" }
 core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
+core-ktx = { module = "androidx.core:core-ktx", version.ref = "core" }
 compose-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 compose-test = { module = "androidx.compose.ui:ui-test-junit4" }
@@ -85,7 +87,6 @@ health-connect = { module = "androidx.health.connect:connect-client", version.re
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

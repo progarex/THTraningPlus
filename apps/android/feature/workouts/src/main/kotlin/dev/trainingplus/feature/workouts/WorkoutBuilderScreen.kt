@@ -15,13 +15,16 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.trainingplus.core.designsystem.OpenTrainingOutlinedButton
@@ -52,6 +55,8 @@ import java.util.UUID
 internal fun WorkoutBuilderScreen(
     state: LibraryState,
     save: (LibraryWorkout) -> Unit,
+    showGuide: Boolean = false,
+    onGuideFinished: () -> Unit = {},
     back: () -> Unit,
 ) {
     val spanish = state.preferences.locale == "es"
@@ -75,6 +80,23 @@ internal fun WorkoutBuilderScreen(
     var blocksJson by rememberSaveable { mutableStateOf("[]") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var guideStep by rememberSaveable { mutableIntStateOf(0) }
+    var replayGuide by rememberSaveable { mutableStateOf(false) }
+    val currentGuideStep = guideStep.takeIf { showGuide || replayGuide }
+
+    @Composable
+    fun guideAt(index: Int) {
+        WorkoutGuideAnchor(
+            index,
+            currentGuideStep,
+            onStep = { guideStep = it },
+            onFinish = {
+                replayGuide = false
+                onGuideFinished()
+            },
+            error = state.error,
+        )
+    }
     val fields = LibraryJson.parseToJsonElement(inputs).jsonObject
     val blocks = LibraryJson.decodeFromString<List<WorkoutBlock>>(blocksJson)
     val workoutFormat = WorkoutFormat.valueOf(format)
@@ -182,9 +204,25 @@ internal fun WorkoutBuilderScreen(
     ) {
         OpenTrainingOutlinedButton(onClick = back, enabled = !state.saving) { Text(text("Back", "Volver")) }
         Text(text("Create a new workout", "Crear un entrenamiento"), style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(name, {
-            name = it.take(100)
-        }, label = { Text(text("Workout name", "Nombre del entrenamiento")) }, colors = trainingFieldColors())
+        if (currentGuideStep == null) {
+            TextButton(
+                onClick = {
+                    guideStep = 0
+                    replayGuide = true
+                },
+                modifier = Modifier.testTag("builder-guide-replay"),
+            ) { Text(stringResource(R.string.guide_builder_help)) }
+        }
+        guideAt(0)
+        OutlinedTextField(
+            name,
+            {
+                name = it.take(100)
+            },
+            label = { Text(text("Workout name", "Nombre del entrenamiento")) },
+            colors = trainingFieldColors(),
+            modifier = Modifier.testTag("builder-name"),
+        )
         Row(Modifier.toggleable(gps, role = Role.Checkbox, onValueChange = { gps = it }).testTag("custom-gps")) {
             Checkbox(gps, null)
             Text(text("GPS tracking", "Seguimiento GPS"))
@@ -210,6 +248,7 @@ internal fun WorkoutBuilderScreen(
                 blocksJson = LibraryJson.encodeToString(blocks.filterIndexed { other, _ -> other != index })
             }) { Text(text("Remove block", "Quitar bloque")) }
         }
+        guideAt(1)
         BuilderChoice(text("Format", "Formato"), format, WorkoutFormat.entries.map { it.name }) {
             format = it
             cap = ""
@@ -226,6 +265,7 @@ internal fun WorkoutBuilderScreen(
             score = it
             if (it != ScoreType.ROUNDS_REPS.name && workoutFormat != WorkoutFormat.FOR_TIME) repScheme = ""
         }
+        guideAt(2)
         if (schemeEnabled) {
             OutlinedTextField(
                 repScheme,
@@ -268,6 +308,7 @@ internal fun WorkoutBuilderScreen(
         }
         NumericEntry(text("Duration (optional)", "Duraci\u00f3n (opcional)"), duration, { duration = it }, time = true)
         NumericEntry(text("Interval (optional)", "Intervalo (opcional)"), interval, { interval = it }, time = true)
+        guideAt(3)
         MovementSearchPicker(
             state.movements.values.toList(),
             spanish,
@@ -317,6 +358,7 @@ internal fun WorkoutBuilderScreen(
                 }
             }
         }
+        guideAt(4)
         (error ?: state.error)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         OpenTrainingOutlinedButton(onClick = {
             try {
@@ -377,7 +419,7 @@ internal fun WorkoutBuilderScreen(
             } catch (invalid: IllegalArgumentException) {
                 error = invalid.message ?: "Invalid workout."
             }
-        }, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
+        }, enabled = !state.saving, modifier = Modifier.fillMaxWidth().testTag("builder-save")) {
             Text(text(if (state.saving) "Saving..." else "Save workout", if (state.saving) "Guardando..." else "Guardar entrenamiento"))
         }
     }

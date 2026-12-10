@@ -5,7 +5,7 @@
     <string name="competition_permissions">Consenti fotocamera e microfono</string>
     <string name="competition_permission_help">È necessaria l’autorizzazione della fotocamera. Per impostazione predefinita viene registrato l’audio originale del microfono. Se negato, abilitalo nelle impostazioni o scegli esplicitamente un video senza audio.</string>
     <string name="competition_athlete">Nome atleta (obbligatorio, massimo 80)</string>
-    <string name="competition_category">Categoria (obbligatoria, massimo 80)</string>
+    <string name="competition_category">Categoria (facoltativa, massimo 80)</string>
     <string name="competition_quality">Fotocamera posteriore · qualità selezionata: %1$s</string>
     <string name="competition_720_warning">720p selezionato. Questo dispositivo o questa sessione non registrerà a 1080p. Controlla il regolamento di gara prima di continuare.</string>
     <string name="competition_no_quality">In attesa dell’anteprima posteriore compatibile con 1080p/720p…</string>
@@ -22,7 +22,7 @@
     <string name="competition_position_top_right">In alto a destra</string>
     <string name="competition_position_bottom_left">In basso a sinistra</string>
     <string name="competition_position_bottom_right">In basso a destra</string>
-    <string name="competition_position_note">Scegli la posizione nell’anteprima prima di registrare. Resta bloccata nel video salvato e nei dettagli del tentativo. L’identità resta in alto e il logo in basso.</string>
+    <string name="competition_position_note">Il testo segue il bordo sinistro o destro scelto. I pannelli restano vicini senza sovrapporsi; il logo resta in basso a destra, allineato al testo destro. Senza sfondo scompaiono anche gli accenti arancioni. Controlla l’anteprima; le impostazioni restano fisse durante la ripresa.</string>
     <string name="competition_countdown_audio_note">Con il conto alla rovescia attivo, il timer emette un segnale ogni secondo per 10 secondi, poi un tono di partenza distinto. Controlla volume multimediale e uscita audio; volume disattivato o impostazioni possono silenziare i segnali. Il video senza audio riproduce comunque i segnali ma NON salva audio. Il microfono può registrarli; non vengono mixati digitalmente nel video.</string>
     <string name="competition_cue_unavailable">Segnali audio non disponibili. Il timer impresso continua regolarmente; controlla il conto alla rovescia visivo e il volume.</string>
     <string name="competition_start_recording">Avvia registrazione</string>
@@ -31,7 +31,7 @@
     <string name="competition_stop_recording">Ferma e salva video</string>
     <string name="competition_finalizing">Finalizzazione video — non chiudere l’app…</string>
     <string name="competition_limits">Massimo 60 minuti di video. La pausa ferma anche il timer e contrassegna la ripresa come non continua. Nessun taglio o montaggio. Uscire, bloccare o mettere l’app in background ferma la registrazione. Richiesti 512 MiB liberi. Fotocamera e orientamento sono bloccati durante la registrazione.</string>
-    <string name="competition_workout_name">Nome allenamento</string>
+    <string name="competition_workout_name">Nome allenamento (obbligatorio, massimo 160)</string>
     <string name="competition_options">Opzioni fotocamera, audio e sovrapposizione</string>
     <string name="competition_recording_info">Informazioni registrazione</string>
     <string name="competition_pause_video">Pausa</string>
@@ -40,7 +40,10 @@
     <string name="competition_video_paused">Video e timer in pausa</string>
     <string name="competition_paused_take">Ripresa con pause — non è una prova continua di gara. Verifica il regolamento dell’organizzatore.</string>
     <string name="competition_restart">Ricomincia</string>
-    <string name="competition_restart_note">Salvare questa ripresa come parziale e iniziare un nuovo video con le stesse impostazioni? Il timer si azzera.</string>
+    <string name="competition_restart_note">Scartare tutta questa ripresa e iniziare un nuovo video con le stesse impostazioni? Tempo video e timer si azzerano. Avvia il timer quando sei pronto. Questa ripresa non può essere recuperata.</string>
+    <string name="competition_discard">Scarta registrazione</string>
+    <string name="competition_discard_note">Scartare tutta questa ripresa e azzerare video e timer? Non verrà salvata né potrà essere recuperata. I video salvati in precedenza non vengono modificati.</string>
+    <string name="competition_keep_recording">Continua a registrare</string>
     <string name="competition_clock_note">Il timer è impresso nell’anteprima e nei fotogrammi salvati. Avvio e fine sono indipendenti dalla registrazione. Usa intervalli monotoni tra fotogrammi; l’allineamento iniziale ha latenza della fotocamera. Non è un cronometro di gara certificato.</string>
     <string name="competition_video_time">Video: %1$s</string>
     <string name="competition_ready">Pronto</string>
@@ -74,4 +77,15 @@
     <string name="competition_timer_custom">Timer: %1$s</string>
     <string name="competition_timer_setup_note">Stesse opzioni del timer di allenamento. Conto alla rovescia iniziale e suoni funzionano durante la registrazione.</string>
     <string name="competition_options_title">Opzioni registrazione</string>
+    <string name="competition_orientation">Orientamento del video</string>
+    <string name="competition_portrait">Verticale</string>
+    <string name="competition_landscape">Orizzontale</string>
+    <string name="competition_orientation_note">Attiva la rotazione automatica; ogni ripresa mantiene l’orientamento iniziale.</string>
+    <string name="competition_orientation_auto">Automatico: %1$s</string>
+    <string name="competition_identity_overlay">Pannello nome e allenamento</string>
+    <string name="competition_size_small">Piccolo</string>
+    <string name="competition_size_medium">Medio</string>
+    <string name="competition_size_large">Grande</string>
+    <string name="competition_overlay_background">Mostra sfondo</string>
+    <string name="competition_required_name">Inserisci un nome entro il limite di caratteri.</string>
 </resources>

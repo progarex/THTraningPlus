@@ -1,6 +1,8 @@
 package dev.trainingplus.feature.competition
 
 import android.Manifest
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -16,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import org.junit.Assert.assertEquals
@@ -25,11 +28,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 import java.io.File
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import dev.trainingplus.core.designsystem.R as BrandR
 
+@RunWith(AndroidJUnit4::class)
 class CompetitionEncodedVideoTest {
     @get:Rule
     val permissions: GrantPermissionRule =
@@ -50,9 +55,21 @@ class CompetitionEncodedVideoTest {
         exercise(background = false, pause = true)
     }
 
+    @Test
+    fun landscapeMp4ContainsRightAlignedCompactBottomStackWithoutCategory() {
+        exercise(background = false, landscape = true)
+    }
+
+    @Test
+    fun preparingTakeCanBeDiscardedWithoutPublicationAndRecorderStartsFreshAfterwards() {
+        exercise(background = false, discardFirst = true)
+    }
+
     private fun exercise(
         background: Boolean,
         pause: Boolean = false,
+        landscape: Boolean = false,
+        discardFirst: Boolean = false,
     ) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
@@ -65,6 +82,15 @@ class CompetitionEncodedVideoTest {
         var result: CompetitionAttempt? = null
         lateinit var preview: PreviewView
         try {
+            scenario.onActivity {
+                it.requestedOrientation =
+                    if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+            await("requested orientation", 10_000) {
+                context.resources.configuration.orientation ==
+                    if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+            }
+            instrumentation.waitForIdleSync()
             scenario.onActivity { activity ->
                 preview =
                     PreviewView(activity).apply {
@@ -83,15 +109,55 @@ class CompetitionEncodedVideoTest {
                 activity.setContentView(preview)
             }
             await("camera ready", 30_000) { recorder.ready }
+            if (discardFirst) {
+                var discardedId = ""
+                var discardedUri = ""
+                scenario.onActivity {
+                    recorder.start(
+                        "DISCARD", "", CompetitionWorkoutSnapshot("discard-first", "DISCARD", ""),
+                        CompetitionTimerKind.COUNT_UP, null, audio = true,
+                    )
+                    val pending = store.list().single { it.state == AttemptState.PREPARING }
+                    discardedId = pending.id
+                    discardedUri = requireNotNull(pending.videoUri)
+                    recorder.discard()
+                }
+                await("discard finalization", 30_000) { !recorder.busy }
+                assertTrue(recorder.discarded)
+                assertNull(recorder.error)
+                assertNull(callback.get())
+                assertNull(store.get(discardedId))
+                context.contentResolver.query(
+                    Uri.parse(discardedUri), arrayOf(android.provider.MediaStore.Video.Media._ID), null, null, null,
+                )?.use { assertFalse(it.moveToFirst()) }
+                assertEquals(ClockPhase.READY, recorder.reading.phase)
+                assertEquals(0L, recorder.reading.elapsedMillis)
+                assertEquals(0L, recorder.videoMillis)
+            }
             scenario.onActivity {
                 recorder.start(
                     athlete = "TEST ATHLETE",
-                    category = "RX TEST",
+                    category = if (landscape) "" else "RX TEST",
                     workout = CompetitionWorkoutSnapshot("encoded-test", "TEST WORKOUT", "Camera pipeline verification"),
                     timerKind = CompetitionTimerKind.COUNT_UP,
                     timerDurationMillis = null,
                     audio = true,
-                    timerPosition = if (background) CompetitionTimerPosition.TOP_LEFT else CompetitionTimerPosition.BOTTOM_RIGHT,
+                    timerPosition =
+                        when {
+                            landscape -> CompetitionTimerPosition.BOTTOM_RIGHT
+                            background -> CompetitionTimerPosition.TOP_LEFT
+                            else -> CompetitionTimerPosition.BOTTOM_RIGHT
+                        },
+                    overlayOptions =
+                        if (landscape) {
+                            CompetitionOverlayOptions(
+                                timerSize = CompetitionOverlaySize.SMALL,
+                                identityPosition = CompetitionTimerPosition.BOTTOM_RIGHT,
+                                identitySize = CompetitionOverlaySize.LARGE,
+                            )
+                        } else {
+                            CompetitionOverlayOptions()
+                        },
                 )
             }
             await("CameraX recording start", 20_000) { recorder.recording }
@@ -100,6 +166,8 @@ class CompetitionEncodedVideoTest {
                     "Placement must be locked throughout continuous recording",
                     runCatching { recorder.selectTimerPosition(CompetitionTimerPosition.TOP_RIGHT) }.isFailure,
                 )
+                assertTrue(runCatching { recorder.selectVideoOrientation(CompetitionVideoOrientation.PORTRAIT) }.isFailure)
+                assertTrue(runCatching { recorder.selectOverlayOptions(CompetitionOverlayOptions()) }.isFailure)
                 if (background) recorder.startWorkout(0) else recorder.startWorkout()
             }
             SystemClock.sleep(if (background) 5000 else 15500)
@@ -137,10 +205,18 @@ class CompetitionEncodedVideoTest {
             assertEquals(!background, saved.workoutFinished)
             assertEquals(if (background) 0L else 10_000L, saved.countdownMillis)
             assertEquals(
-                if (background) CompetitionTimerPosition.TOP_LEFT else CompetitionTimerPosition.BOTTOM_RIGHT,
+                when {
+                    landscape -> CompetitionTimerPosition.BOTTOM_RIGHT
+                    background -> CompetitionTimerPosition.TOP_LEFT
+                    else -> CompetitionTimerPosition.BOTTOM_RIGHT
+                },
                 saved.timerPosition,
             )
-            verifyEncodedFile(Uri.parse(saved.videoUri), background, saved.quality, saved.timerPosition)
+            assertEquals(
+                if (landscape) CompetitionVideoOrientation.LANDSCAPE else CompetitionVideoOrientation.PORTRAIT,
+                saved.videoOrientation,
+            )
+            verifyEncodedFile(Uri.parse(saved.videoUri), background, saved.quality, saved.timerPosition, landscape)
         } finally {
             instrumentation.runOnMainSync { if (recorderCreated) recorder.dispose() }
             scenario.close()
@@ -155,6 +231,7 @@ class CompetitionEncodedVideoTest {
         background: Boolean,
         quality: String,
         position: CompetitionTimerPosition,
+        landscape: Boolean,
     ) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val extractor = MediaExtractor()
@@ -174,36 +251,67 @@ class CompetitionEncodedVideoTest {
             assertEquals(if (quality == "1080p") 1920 else 1280, maxOf(width, height))
             assertEquals(if (quality == "1080p") 1080 else 720, minOf(width, height))
             val directory = File(context.getExternalFilesDir(null), "competition-test-evidence").apply { mkdirs() }
-            val prefix = if (background) "background" else "normal"
+            val prefix =
+                when {
+                    landscape -> "landscape"
+                    background -> "background"
+                    else -> "normal"
+                }
             val early =
                 checkNotNull(retriever.getFrameAtTime(if (background) 1_500_000 else 11_500_000, MediaMetadataRetriever.OPTION_CLOSEST))
             val later =
                 checkNotNull(retriever.getFrameAtTime(if (background) 3_500_000 else 13_500_000, MediaMetadataRetriever.OPTION_CLOSEST))
             export(early, File(directory, "$prefix-early-encoded.png"))
             export(later, File(directory, "$prefix-later-encoded.png"))
+            assertEquals("Decoded display orientation", landscape, early.width > early.height)
             val first = normalize(early)
             val second = normalize(later)
             for (bitmap in listOf(first, second)) {
-                assertMask(bitmap, expected(bitmap.height, "TEST ATHLETE", 48f, 62f, 25f, true), 46, 37, 676, 65)
-                assertMask(bitmap, expected(bitmap.height, "RX TEST", 48f, 88f, 18f), 46, 67, 676, 91)
-                assertMask(bitmap, expected(bitmap.height, "TEST WORKOUT", 48f, 114f, 19f), 46, 93, 676, 117)
-                assertLogo(bitmap)
+                if (landscape) {
+                    val top = bitmap.height - 254f
+                    assertMask(
+                        bitmap,
+                        expected(bitmap.height, "TEST ATHLETE", 676f, top + 42.5f, 31.25f, true, glyphScale = 1.25f, alignRight = true),
+                        150,
+                        top.toInt() + 10,
+                        678,
+                        top.toInt() + 46,
+                    )
+                    assertMask(
+                        bitmap,
+                        expected(bitmap.height, "TEST WORKOUT", 676f, top + 75f, 23.75f, glyphScale = 1.25f, alignRight = true),
+                        150,
+                        top.toInt() + 49,
+                        678,
+                        top.toInt() + 78,
+                    )
+                } else {
+                    assertMask(bitmap, expected(bitmap.height, "TEST ATHLETE", 44f, 62f, 25f, true), 42, 37, 440, 65)
+                    assertMask(bitmap, expected(bitmap.height, "RX TEST", 44f, 88f, 18f), 42, 67, 440, 91)
+                    assertMask(bitmap, expected(bitmap.height, "TEST WORKOUT", 44f, 114f, 19f), 42, 93, 440, 117)
+                }
+                // This landscape camera fixture is white behind the transparent white wordmark.
+                // Both aspect ratios' logo pixels/alpha are checked independently by the renderer test.
+                if (!landscape) assertLogo(bitmap)
             }
-            val firstTick = matchTimer(first, position)
-            val lastTick = matchTimer(second, position)
+            val firstTick = matchTimer(first, position, landscape = landscape)
+            val lastTick = matchTimer(second, position, landscape = landscape)
             assertTrue("Encoded timer did not advance: $firstTick -> $lastTick", lastTick > firstTick + 5)
             if (!background) {
                 val countdown = normalize(checkNotNull(retriever.getFrameAtTime(1_500_000, MediaMetadataRetriever.OPTION_CLOSEST)))
                 export(countdown, File(directory, "$prefix-countdown-encoded.png"))
-                matchTimer(countdown, position, countdown = true)
+                matchTimer(countdown, position, countdown = true, landscape = landscape)
                 countdown.recycle()
             }
-            export(expected(first.height, "TEST ATHLETE", 48f, 62f, 25f, true), File(directory, "$prefix-expected-athlete-mask.png"))
+            export(expected(first.height, "TEST ATHLETE", 44f, 62f, 25f, true), File(directory, "$prefix-expected-athlete-mask.png"))
+            val logoVerification =
+                if (landscape) "both-aspect renderer pixel/alpha check (white camera background)" else "encoded glyph-mask match"
             File(directory, "$prefix-verification.txt").writeText(
                 "Encoded dimensions: ${width}x$height ($quality)\n" +
                     "Independent glyph-mask matched timer: ${firstTick * 100L}ms -> ${lastTick * 100L}ms\n" +
-                    "Identity/category/workout/footer logo masks matched decoded frames; position=$position; " +
-                    "countdown=${!background}; original audio track present.\n",
+                    "Identity/workout glyph masks matched decoded frames; position=$position; " +
+                    "countdown=${!background}; original audio track present.\n" +
+                    "Logo: $logoVerification.\n",
             )
         } finally {
             retriever.release()
@@ -221,6 +329,8 @@ class CompetitionEncodedVideoTest {
         size: Float,
         hero: Boolean = false,
         target: Bitmap? = null,
+        glyphScale: Float = 1f,
+        alignRight: Boolean = false,
     ): Bitmap {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val bitmap = target ?: Bitmap.createBitmap(720, height, Bitmap.Config.ARGB_8888)
@@ -228,11 +338,17 @@ class CompetitionEncodedVideoTest {
         val paint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
-                textSize = size
+                textSize = size / glyphScale
+                textAlign = if (alignRight) Paint.Align.RIGHT else Paint.Align.LEFT
                 typeface = ResourcesCompat.getFont(context, if (hero) BrandR.font.archivo_extrabold else BrandR.font.inter_regular)
                 fontFeatureSettings = "tnum"
             }
-        Canvas(bitmap).drawText(text, x, baseline, paint)
+        // Preserve the base font's glyph advances when validating scaled camera text.
+        Canvas(bitmap).apply {
+            translate(x, baseline)
+            scale(glyphScale, glyphScale)
+            drawText(text, 0f, 0f, paint)
+        }
         return bitmap
     }
 
@@ -271,6 +387,12 @@ class CompetitionEncodedVideoTest {
         bottom: Int,
     ) {
         val score = maskScore(actual, mask, left, top, right, bottom)
+        if (score <= .70) {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val directory = File(context.getExternalFilesDir(null), "competition-test-evidence").apply { mkdirs() }
+            export(actual, File(directory, "mismatch-$left-$top-actual.png"))
+            export(mask, File(directory, "mismatch-$left-$top-expected.png"))
+        }
         mask.recycle()
         assertTrue("Encoded overlay region ($left,$top) missing expected glyphs; match=$score", score > 0.70)
     }
@@ -279,20 +401,39 @@ class CompetitionEncodedVideoTest {
         bitmap: Bitmap,
         position: CompetitionTimerPosition,
         countdown: Boolean = false,
+        landscape: Boolean = false,
     ): Int {
-        val left = if (position in listOf(CompetitionTimerPosition.TOP_RIGHT, CompetitionTimerPosition.BOTTOM_RIGHT)) 366 else 28
+        val scale = if (landscape) .75f else 1f
+        val left =
+            if (position in listOf(CompetitionTimerPosition.TOP_RIGHT, CompetitionTimerPosition.BOTTOM_RIGHT)) {
+                692f - 326f * scale
+            } else {
+                28f
+            }
         val top =
             if (position in listOf(CompetitionTimerPosition.BOTTOM_LEFT, CompetitionTimerPosition.BOTTOM_RIGHT)) {
-                bitmap.height - 212
+                bitmap.height - 54f - 128f * scale
             } else {
-                148
+                if (landscape) 28f else 136f
             }
         val mask = Bitmap.createBitmap(720, bitmap.height, Bitmap.Config.ARGB_8888)
         val candidates =
             (if (countdown) 1..10 else 0..80).map { tick ->
                 val text = if (countdown) tick.toString() else timerText(tick * 100L)
-                expected(bitmap.height, text, left + 16f, top + 79f, 42f, true, target = mask)
-                val score = maskScore(bitmap, mask, left + 14, top + 37, left + 312, top + 82)
+                val rightAligned = position in listOf(CompetitionTimerPosition.TOP_RIGHT, CompetitionTimerPosition.BOTTOM_RIGHT)
+                expected(
+                    bitmap.height, text, if (rightAligned) 676f else 44f, top + 79f * scale, 42f * scale,
+                    true, target = mask, glyphScale = scale, alignRight = rightAligned,
+                )
+                val score =
+                    maskScore(
+                        bitmap,
+                        mask,
+                        (left + 14 * scale).toInt(),
+                        (top + 37 * scale).toInt(),
+                        (left + 312 * scale).toInt(),
+                        (top + 82 * scale).toInt(),
+                    )
                 tick to score
             }
         mask.recycle()
@@ -304,14 +445,14 @@ class CompetitionEncodedVideoTest {
     private fun assertLogo(bitmap: Bitmap) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val logo = checkNotNull(ContextCompat.getDrawable(context, BrandR.drawable.logo_horizontal_white))
-        val width = minOf(192f, 28f * logo.intrinsicWidth / logo.intrinsicHeight.coerceAtLeast(1))
+        val width = minOf(132f, 22f * logo.intrinsicWidth / logo.intrinsicHeight.coerceAtLeast(1))
         val height = width * logo.intrinsicHeight / logo.intrinsicWidth.coerceAtLeast(1)
         val mask = Bitmap.createBitmap(720, bitmap.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(mask)
-        canvas.translate((720f - width) / 2, bitmap.height - 68f + (40f - height) / 2)
+        canvas.translate(676f - width, bitmap.height - 28f - height)
         logo.setBounds(0, 0, width.toInt(), height.toInt())
         logo.draw(canvas)
-        assertMask(bitmap, mask, 260, bitmap.height - 66, 460, bitmap.height - 29)
+        assertMask(bitmap, mask, 544, bitmap.height - 50, 675, bitmap.height - 29)
     }
 
     private fun export(

@@ -6,6 +6,7 @@ import dev.trainingplus.core.designsystem.OpenTrainingTextScale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppPreferencesTest {
@@ -15,6 +16,27 @@ class AppPreferencesTest {
         assertEquals("kg", preferences.unit)
         assertEquals("dark", preferences.theme)
         assertEquals("en", preferences.locale)
+        assertFalse(preferences.appGuideSeen)
+        assertFalse(preferences.workoutGuideSeen)
+    }
+
+    @Test
+    fun guidesAreIndependentDurableSettingsAndAppearanceResetDoesNotReplayThem() {
+        val original = AppPreferences.decode("""{"locale":"it","future":42}""")
+        val appSeen = original.update(AppPreferences.APP_GUIDE, "seen")
+        assertTrue(appSeen.appGuideSeen)
+        assertFalse(appSeen.workoutGuideSeen)
+        val bothSeen = appSeen.update(AppPreferences.WORKOUT_GUIDE, "seen").update("theme", "light")
+        val restored = AppPreferences.decode(bothSeen.resetAppearance().values.toString())
+        assertTrue(restored.appGuideSeen)
+        assertTrue(restored.workoutGuideSeen)
+        assertEquals("it", restored.locale)
+        assertEquals("42", restored.values.getValue("future").toString())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun invalidGuideCompletionDoesNotSilentlySuppressHelp() {
+        AppPreferences.decode("""{"appGuide":"maybe"}""")
     }
 
     @Test

@@ -4,7 +4,7 @@
     <string name="competition_permissions">Allow camera and microphone</string>
     <string name="competition_permission_help">Camera permission is required. Original microphone audio is recorded by default. If microphone access is denied, enable it in Settings or explicitly choose silent video.</string>
     <string name="competition_athlete">Athlete name (required, max 80)</string>
-    <string name="competition_category">Category (required, max 80)</string>
+    <string name="competition_category">Category (optional, max 80)</string>
     <string name="competition_quality">Rear camera · selected quality: %1$s</string>
     <string name="competition_720_warning">720p selected. This device/session will not record in 1080p. Check competition submission rules before continuing.</string>
     <string name="competition_no_quality">Waiting for supported 1080p/720p rear camera preview…</string>
@@ -21,7 +21,7 @@
     <string name="competition_position_top_right">Upper right</string>
     <string name="competition_position_bottom_left">Lower left</string>
     <string name="competition_position_bottom_right">Lower right</string>
-    <string name="competition_position_note">Choose placement in the preview before recording. It stays locked in the saved video and attempt details. Identity stays at the top; the app logo stays at the bottom.</string>
+    <string name="competition_position_note">Text aligns to the chosen left or right edge. Panels stack closely without overlapping; the logo stays bottom-right, aligned with right-side text. Turning off a background also hides its orange accents. Check the preview before recording; settings stay fixed for the take.</string>
     <string name="competition_countdown_audio_note">With countdown enabled, starting the workout clock beeps every second for 10 seconds, then plays a distinct start tone. Check media volume and speaker routing first; muted volume or device settings may silence cues. Silent video still plays speaker cues but saves NO audio. With microphone audio, speaker beeps may be captured; they are not digitally mixed into the video.</string>
     <string name="competition_cue_unavailable">Audio cues are unavailable. The burned-in clock continues on schedule; check the visual countdown and media volume.</string>
     <string name="competition_start_recording">Start recording</string>
@@ -30,7 +30,7 @@
     <string name="competition_stop_recording">Stop and save video</string>
     <string name="competition_finalizing">Finalizing video — do not close the app…</string>
     <string name="competition_limits">Maximum 60 minutes of video. Pausing also pauses the workout clock and marks the take as non-continuous. No trimming or stitching. Leaving, locking or backgrounding stops recording. At least 512 MiB free storage required. Camera and orientation are locked while recording.</string>
-    <string name="competition_workout_name">Workout name</string>
+    <string name="competition_workout_name">Workout name (required, max 160)</string>
     <string name="competition_options">Camera, audio and overlay options</string>
     <string name="competition_recording_info">Recording information</string>
     <string name="competition_pause_video">Pause</string>
@@ -39,7 +39,10 @@
     <string name="competition_video_paused">Video and clock paused</string>
     <string name="competition_paused_take">Paused take — not continuous competition evidence. Check organizer rules.</string>
     <string name="competition_restart">Restart</string>
-    <string name="competition_restart_note">Save this take as partial and begin a new video with the same settings? The workout clock resets.</string>
+    <string name="competition_restart_note">Discard this entire take and start a fresh video with the same settings? Video time and the workout timer reset. Start the workout timer when ready. This take cannot be recovered.</string>
+    <string name="competition_discard">Discard recording</string>
+    <string name="competition_discard_note">Discard this entire take and reset the video and workout timer? This take will not be saved or recoverable. Previously saved videos are not affected.</string>
+    <string name="competition_keep_recording">Keep recording</string>
     <string name="competition_clock_note">Timer is burned into preview and saved frames. Start/finish controls are independent of recording. Timing uses monotonic camera-frame deltas; initial alignment has camera delivery latency. Not a certified competition clock.</string>
     <string name="competition_video_time">Video: %1$s</string>
     <string name="competition_ready">Ready</string>
@@ -73,4 +76,15 @@
     <string name="competition_timer_custom">Timer: %1$s</string>
     <string name="competition_timer_setup_note">Same options as the workout timer. The pre-start countdown and sounds run while recording.</string>
     <string name="competition_options_title">Recording options</string>
+    <string name="competition_orientation">Video orientation</string>
+    <string name="competition_portrait">Portrait</string>
+    <string name="competition_landscape">Landscape</string>
+    <string name="competition_orientation_note">Enable auto-rotate; each take keeps its starting orientation.</string>
+    <string name="competition_orientation_auto">Automatic: %1$s</string>
+    <string name="competition_identity_overlay">Name and workout overlay</string>
+    <string name="competition_size_small">Small</string>
+    <string name="competition_size_medium">Medium</string>
+    <string name="competition_size_large">Large</string>
+    <string name="competition_overlay_background">Show background</string>
+    <string name="competition_required_name">Enter a name within the character limit.</string>
 </resources>

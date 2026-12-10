@@ -1,0 +1,10 @@
+<resources>
+    <string name="clock_display_style">Estil del rellotge</string>
+    <string name="clock_style_ring">Anell</string>
+    <string name="clock_style_led">LED de gimnàs</string>
+    <string name="clock_style_minimal">Minimalista</string>
+    <string name="clock_display_orientation">Orientació a pantalla completa</string>
+    <string name="clock_orientation_auto">Automàtica</string>
+    <string name="clock_orientation_portrait">Vertical</string>
+    <string name="clock_orientation_landscape">Horitzontal</string>
+</resources>

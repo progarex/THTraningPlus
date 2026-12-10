@@ -25,28 +25,51 @@ internal class CompetitionOverlayRenderer(context: Context) {
         labels: OverlayLabels,
         reading: ClockReading,
         interval: String?,
+        options: CompetitionOverlayOptions = CompetitionOverlayOptions(),
     ) {
-        val layout = CompetitionOverlayLayout(height, position)
-        panel(canvas, layout.identity)
-        paint.color = signal
-        canvas.drawRoundRect(RectF(28f, 44f, 32f, 116f), 2f, 2f, paint)
-        text(canvas, labels.athlete, 48f, 62f, 25f, 624f, hero = true)
-        text(canvas, labels.category, 48f, 88f, 18f, 624f)
-        text(canvas, labels.workout, 48f, 114f, 19f, 624f)
+        val layout = CompetitionOverlayLayout(height, position, options, labels.category.isNotBlank())
+        val identity = layout.identity
+        if (options.identityBackground) panel(canvas, identity)
+        canvas.save()
+        canvas.translate(identity.left, identity.top)
+        canvas.scale(options.identitySize.scale, options.identitySize.scale)
+        val identityRight = options.identityPosition.isRightAligned
+        val identityPadding = OVERLAY_TEXT_PADDING / options.identitySize.scale
+        val identityX = if (identityRight) 440f - identityPadding else identityPadding
+        val identityWidth = 440f - 2 * identityPadding
+        if (options.identityBackground) {
+            paint.color = signal
+            val lineLeft = if (identityRight) 436f else 0f
+            canvas.drawRoundRect(RectF(lineLeft, 16f, lineLeft + 4f, identity.height / options.identitySize.scale - 16f), 2f, 2f, paint)
+        }
+        text(canvas, labels.athlete, identityX, 34f, 25f, identityWidth, hero = true, alignRight = identityRight)
+        if (labels.category.isNotBlank()) text(canvas, labels.category, identityX, 60f, 18f, identityWidth, alignRight = identityRight)
+        text(canvas, labels.workout, identityX, if (labels.category.isNotBlank()) 86f else 60f, 19f, identityWidth, alignRight = identityRight)
+        canvas.restore()
 
         val timer = layout.timer
-        panel(canvas, timer)
-        paint.color = signal
-        canvas.drawRoundRect(RectF(timer.left + 16f, timer.top + 16f, timer.left + 22f, timer.top + 28f), 3f, 3f, paint)
-        text(canvas, labels.phases[reading.phase.ordinal], timer.left + 30f, timer.top + 28f, 17f, 280f)
-        text(canvas, overlayTimerText(reading), timer.left + 16f, timer.top + 79f, 42f, 294f, hero = true)
-        text(canvas, interval ?: labels.workout, timer.left + 16f, timer.top + 108f, 16f, 294f)
+        if (options.timerBackground) panel(canvas, timer)
+        canvas.save()
+        canvas.translate(timer.left, timer.top)
+        canvas.scale(options.timerSize.scale, options.timerSize.scale)
+        val timerRight = position.isRightAligned
+        val timerPadding = OVERLAY_TEXT_PADDING / options.timerSize.scale
+        val timerX = if (timerRight) 326f - timerPadding else timerPadding
+        val timerWidth = 326f - 2 * timerPadding
+        if (options.timerBackground) {
+            paint.color = signal
+            val dotLeft = if (timerRight) 326f - timerPadding * .65f else timerPadding * .35f
+            canvas.drawRoundRect(RectF(dotLeft, 16f, dotLeft + timerPadding * .30f, 28f), 2f, 2f, paint)
+        }
+        text(canvas, labels.phases[reading.phase.ordinal], timerX, 28f, 17f, timerWidth, alignRight = timerRight)
+        text(canvas, overlayTimerText(reading), timerX, 79f, 42f, timerWidth, hero = true, alignRight = timerRight)
+        text(canvas, interval ?: labels.workout, timerX, 108f, 16f, timerWidth, alignRight = timerRight)
+        canvas.restore()
 
-        panel(canvas, layout.footer)
-        val logoWidth = minOf(192f, 28f * logo.intrinsicWidth / logo.intrinsicHeight.coerceAtLeast(1))
+        val logoWidth = minOf(layout.logo.width, layout.logo.height * logo.intrinsicWidth / logo.intrinsicHeight.coerceAtLeast(1))
         val logoHeight = logoWidth * logo.intrinsicHeight / logo.intrinsicWidth.coerceAtLeast(1)
         canvas.save()
-        canvas.translate((720f - logoWidth) / 2, layout.footer.top + (40f - logoHeight) / 2)
+        canvas.translate(layout.logo.right - logoWidth, layout.logo.bottom - logoHeight)
         logo.setBounds(0, 0, logoWidth.toInt(), logoHeight.toInt())
         logo.draw(canvas)
         canvas.restore()
@@ -68,11 +91,13 @@ internal class CompetitionOverlayRenderer(context: Context) {
         size: Float,
         width: Float,
         hero: Boolean = false,
+        alignRight: Boolean = false,
     ) {
         paint.color = Color.WHITE
         paint.typeface = if (hero) headline else body
         paint.fontFeatureSettings = "tnum"
         paint.textSize = size
+        paint.textAlign = if (alignRight) Paint.Align.RIGHT else Paint.Align.LEFT
         val safe = value.replace('\n', ' ').replace('\r', ' ')
         if (hero) {
             while (paint.measureText(safe) > width && paint.textSize > size * .8f) paint.textSize -= 1f

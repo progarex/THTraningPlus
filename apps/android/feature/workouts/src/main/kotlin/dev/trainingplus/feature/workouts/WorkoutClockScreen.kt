@@ -3,27 +3,24 @@ package dev.trainingplus.feature.workouts
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.media.ToneGenerator
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,12 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -59,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.trainingplus.core.designsystem.OpenTrainingLogo
 import dev.trainingplus.core.designsystem.OpenTrainingPalette
+import dev.trainingplus.core.designsystem.RequestScreenOrientation
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.WorkoutClock
 import dev.trainingplus.core.domain.WorkoutClockConfig
@@ -90,6 +85,21 @@ internal fun WorkoutClockScreen(
     val setup = rememberWorkoutClockSetupState()
     var confirm by rememberSaveable { mutableStateOf<String?>(null) }
     val configuration = model.config
+    var styleName by rememberSaveable { mutableStateOf(WorkoutClockStyle.RING.name) }
+    var orientationName by rememberSaveable { mutableStateOf(WorkoutClockOrientation.AUTOMATIC.name) }
+    val style = WorkoutClockStyle.valueOf(styleName)
+    val orientation = WorkoutClockOrientation.valueOf(orientationName)
+    RequestScreenOrientation(
+        if (configuration == null) {
+            null
+        } else {
+            when (orientation) {
+                WorkoutClockOrientation.AUTOMATIC -> null
+                WorkoutClockOrientation.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                WorkoutClockOrientation.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+        },
+    )
 
     fun requestClose() {
         if (configuration != null) confirm = "close" else close()
@@ -118,7 +128,7 @@ internal fun WorkoutClockScreen(
     }
     if (configuration != null) {
         MaterialTheme(colorScheme = palette.colorScheme(true)) {
-            RunningWorkoutClock(configuration, model, spanish, setup.sound, { requestClose() }, { confirm = "stop" })
+            RunningWorkoutClock(configuration, model, spanish, setup.sound, style, { requestClose() }, { confirm = "stop" })
         }
         return
     }
@@ -136,6 +146,7 @@ internal fun WorkoutClockScreen(
                 IconButton(onClick = close) { Icon(Icons.Default.Close, wording(spanish, "Close timer", "Cerrar temporizador")) }
             }
             WorkoutClockSetupForm(setup, spanish)
+            WorkoutClockPresentationOptions(style, orientation, { styleName = it.name }, { orientationName = it.name })
             val config = setup.config()
             Button(
                 enabled = config != null,
@@ -160,6 +171,7 @@ private fun RunningWorkoutClock(
     model: WorkoutClockViewModel,
     spanish: Boolean,
     sound: Boolean,
+    style: WorkoutClockStyle,
     close: () -> Unit,
     stop: () -> Unit,
 ) {
@@ -222,7 +234,7 @@ private fun RunningWorkoutClock(
             release()
         }
     }
-    var previousCue by remember { mutableStateOf("") }
+    var previousCue by rememberSaveable { mutableStateOf("") }
     val cue = if (frame.phase == WorkoutClockPhase.PREPARE) "prepare-${frame.displaySeconds}" else "${frame.phase}-${frame.round}"
     LaunchedEffect(cue, model.running) {
         if (cue != previousCue && (model.running || frame.phase == WorkoutClockPhase.FINISHED)) {
@@ -241,7 +253,7 @@ private fun RunningWorkoutClock(
         when (frame.phase) {
             WorkoutClockPhase.PREPARE -> Color(0xFFF6CF65)
             WorkoutClockPhase.REST -> Color(0xFF75E6BC)
-            else -> MaterialTheme.colorScheme.primary
+            else -> if (style == WorkoutClockStyle.GYM_LED) Color(0xFFFF5426) else MaterialTheme.colorScheme.primary
         }
     val phase =
         when {
@@ -251,14 +263,12 @@ private fun RunningWorkoutClock(
             frame.phase == WorkoutClockPhase.FINISHED -> wording(spanish, "COMPLETE", "COMPLETADO")
             else -> wording(spanish, "WORK", "TRABAJO")
         }
-    BoxWithConstraints(
+    Column(
         Modifier.fillMaxSize().background(Brush.radialGradient(listOf(accent.copy(alpha = .16f), Color(0xFF080E17))))
             .safeDrawingPadding().testTag("clock-fullscreen"),
     ) {
-        val ringSize = minOf(maxWidth * .88f, maxHeight * .68f)
-        val clockSize = minOf(maxWidth.value / 4.0f, maxHeight.value / 4.5f) / LocalDensity.current.fontScale
         Row(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(config.mode.label(spanish), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = accent)
@@ -266,40 +276,21 @@ private fun RunningWorkoutClock(
                 Icon(Icons.Default.Close, wording(spanish, "Close timer", "Cerrar temporizador"))
             }
         }
-        Box(Modifier.align(Alignment.Center), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                progress = { frame.progress },
-                modifier = Modifier.size(ringSize),
-                color = accent,
-                trackColor = accent.copy(alpha = .1f),
-                strokeWidth = 4.dp,
-            )
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(phase, color = accent, style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("clock-phase"))
-                Text(
-                    ScoreRules.clock(frame.displaySeconds),
-                    color = Color.White,
-                    fontSize = clockSize.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = MaterialTheme.typography.displayLarge.fontFamily,
-                    modifier = Modifier.testTag("clock-digits"),
-                )
-                if (config.intervalMode) {
-                    Text(
-                        wording(
-                            spanish,
-                            "ROUND ${frame.round} / ${config.effectiveRounds}",
-                            "RONDA ${frame.round} / ${config.effectiveRounds}",
-                        ),
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.testTag("clock-round"),
-                    )
-                }
-            }
-        }
+        WorkoutClockFace(
+            style,
+            phase,
+            ScoreRules.clock(frame.displaySeconds),
+            if (config.intervalMode) {
+                wording(spanish, "ROUND ${frame.round} / ${config.effectiveRounds}", "RONDA ${frame.round} / ${config.effectiveRounds}")
+            } else {
+                null
+            },
+            frame.progress,
+            accent,
+            Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp),
+        )
         Column(
-            Modifier.align(Alignment.BottomCenter).padding(8.dp),
+            Modifier.fillMaxWidth().padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             audioError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }

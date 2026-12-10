@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.widget.MediaController
@@ -18,20 +19,24 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -133,9 +138,9 @@ fun CompetitionScreen(
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     val recorder =
-        remember(cameraGranted, recovered) {
+        remember(cameraGranted, recovered, context, activity, owner) {
             if (cameraGranted && recovered) {
-                CompetitionRecorder(context, activity, owner, store) { attempt ->
+                CompetitionRecorder(context, activity, owner, store, onDiscarded = { attempts = store.list() }) { attempt ->
                     attempts = store.list()
                     savedCallback(attempt)
                 }
@@ -143,24 +148,30 @@ fun CompetitionScreen(
                 null
             }
         }
-    DisposableEffect(recorder, owner) {
-        val observer =
-            LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_STOP) recorder?.stop("APP_BACKGROUNDED")
-            }
-        owner.lifecycle.addObserver(observer)
-        onDispose {
-            owner.lifecycle.removeObserver(observer)
-            recorder?.dispose()
-        }
+    DisposableEffect(recorder) {
+        onDispose { recorder?.dispose() }
     }
-    BackHandler(enabled = recorder?.busy == true) { recorder?.stop("NAVIGATION_INTERRUPTED") }
     var athlete by rememberSaveable(workout.id) { mutableStateOf(athleteName) }
     var workoutTitle by rememberSaveable(workout.id) { mutableStateOf(workout.title) }
     var athleteCategory by rememberSaveable(workout.id) { mutableStateOf(category) }
     var silent by rememberSaveable { mutableStateOf(false) }
     var countdown by rememberSaveable { mutableStateOf(true) }
     var timerPlacement by rememberSaveable { mutableStateOf(CompetitionTimerPosition.TOP_LEFT.name) }
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val videoOrientation = if (landscape) CompetitionVideoOrientation.LANDSCAPE else CompetitionVideoOrientation.PORTRAIT
+    var timerSize by rememberSaveable { mutableStateOf(CompetitionOverlaySize.MEDIUM.name) }
+    var timerBackground by rememberSaveable { mutableStateOf(true) }
+    var identityPlacement by rememberSaveable { mutableStateOf(CompetitionTimerPosition.TOP_LEFT.name) }
+    var identitySize by rememberSaveable { mutableStateOf(CompetitionOverlaySize.MEDIUM.name) }
+    var identityBackground by rememberSaveable { mutableStateOf(true) }
+    val overlayOptions =
+        CompetitionOverlayOptions(
+            CompetitionOverlaySize.valueOf(timerSize),
+            timerBackground,
+            CompetitionTimerPosition.valueOf(identityPlacement),
+            CompetitionOverlaySize.valueOf(identitySize),
+            identityBackground,
+        )
     var timing by rememberSaveable(workout.id) { mutableStateOf(workout.timerKind.name) }
     var durationMinutes by rememberSaveable(workout.id) {
         mutableStateOf(workout.durationMillis?.takeIf { it % 60_000 == 0L }?.div(60_000)?.toString().orEmpty())
@@ -168,7 +179,13 @@ fun CompetitionScreen(
     var review by remember { mutableStateOf<CompetitionAttempt?>(null) }
     var showInfo by remember { mutableStateOf(false) }
     var restartConfirm by remember { mutableStateOf(false) }
+    var discardConfirm by remember { mutableStateOf(false) }
     var restartPending by remember { mutableStateOf(false) }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) restartPending = false }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
     var advanced by rememberSaveable { mutableStateOf(false) }
     var timerSheet by rememberSaveable { mutableStateOf(false) }
     var clockSetup by rememberSaveable(workout.id) { mutableStateOf<String?>(null) }
@@ -193,10 +210,16 @@ fun CompetitionScreen(
     if (recorder?.busy == false) {
         recorder.labels = OverlayLabels(athlete.trim(), athleteCategory.trim(), workoutTitle.trim(), phaseLabels, intervalLabels)
     }
-    val busy = recorder?.busy == true
+    val engineBusy = recorder?.busy == true
+    val busy = engineBusy || restartPending
+    BackHandler(enabled = busy) { if (recorder?.canDiscard == true) discardConfirm = true }
     val position = CompetitionTimerPosition.valueOf(timerPlacement)
-    LaunchedEffect(recorder, position) {
-        if (recorder?.busy == false) recorder.selectTimerPosition(position)
+    LaunchedEffect(recorder, position, overlayOptions, videoOrientation) {
+        if (recorder?.busy == false) {
+            recorder.selectTimerPosition(position)
+            recorder.selectOverlayOptions(overlayOptions)
+            recorder.selectVideoOrientation(videoOrientation)
+        }
     }
     val simpleKind = CompetitionTimerKind.valueOf(timing)
     val kind = customClock?.let(CompetitionClock::timerKind) ?: simpleKind
@@ -226,6 +249,7 @@ fun CompetitionScreen(
             position,
             customClock,
             customClock == null || clockSound,
+            overlayOptions,
         )
     }
     if (timerSheet) {
@@ -290,30 +314,41 @@ fun CompetitionScreen(
                 Text(stringResource(R.string.competition_silent))
             }
             if (silent) Text(stringResource(R.string.competition_audio_warning), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.competition_timer_position), style = MaterialTheme.typography.titleMedium)
-            val positionLabels =
-                listOf(
-                    stringResource(R.string.competition_position_top_left),
-                    stringResource(R.string.competition_position_top_right),
-                    stringResource(R.string.competition_position_bottom_left),
-                    stringResource(R.string.competition_position_bottom_right),
-                )
-            CompetitionTimerPosition.entries.chunked(2).forEach { positions ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    positions.forEach { choice ->
-                        TextButton(
-                            onClick = { timerPlacement = choice.name },
-                            modifier = Modifier.testTag("competition-position-${choice.name.lowercase(java.util.Locale.ROOT)}"),
-                        ) { Text("${if (position == choice) "✓ " else ""}${positionLabels[choice.ordinal]}") }
-                    }
-                }
-            }
+            CompetitionOverlayControls(
+                stringResource(R.string.competition_timer_position),
+                "competition",
+                position,
+                overlayOptions.timerSize,
+                timerBackground,
+                { timerPlacement = it.name },
+                { timerSize = it.name },
+                { timerBackground = it },
+            )
+            CompetitionOverlayControls(
+                stringResource(R.string.competition_identity_overlay),
+                "competition-identity",
+                overlayOptions.identityPosition,
+                overlayOptions.identitySize,
+                identityBackground,
+                { identityPlacement = it.name },
+                { identitySize = it.name },
+                { identityBackground = it },
+            )
+            Text(stringResource(R.string.competition_position_note), style = MaterialTheme.typography.bodySmall)
         }
     }
-    LaunchedEffect(busy, restartPending) {
-        if (!busy && restartPending) {
-            restartPending = false
-            if (recorder?.saved?.detail == "RESTART") startTake()
+    LaunchedEffect(engineBusy, restartPending, recorder?.discarded, recorder?.ready, recorder?.error) {
+        if (!engineBusy) {
+            discardConfirm = false
+            restartConfirm = false
+            if (restartPending) {
+                if (recorder?.discarded != true || recorder.error != null) {
+                    restartPending = false
+                } else if (recorder.ready && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    restartPending = false
+                    startTake()
+                }
+            }
         }
     }
     val view = LocalView.current
@@ -353,33 +388,53 @@ fun CompetitionScreen(
             },
         )
     }
-    if (restartConfirm) {
+    if ((restartConfirm || discardConfirm) && engineBusy) {
+        val restart = restartConfirm
         AlertDialog(
-            onDismissRequest = { restartConfirm = false },
-            title = { Text(stringResource(R.string.competition_restart)) },
-            text = { Text(stringResource(R.string.competition_restart_note)) },
+            onDismissRequest = {
+                restartConfirm = false
+                discardConfirm = false
+            },
+            title = { Text(stringResource(if (restart) R.string.competition_restart else R.string.competition_discard)) },
+            text = { Text(stringResource(if (restart) R.string.competition_restart_note else R.string.competition_discard_note)) },
             confirmButton = {
                 TextButton(onClick = {
                     restartConfirm = false
-                    restartPending = true
-                    recorder?.stop("RESTART")
-                }, modifier = Modifier.testTag("competition-confirm-restart")) { Text(stringResource(R.string.competition_restart)) }
+                    discardConfirm = false
+                    restartPending = restart
+                    recorder?.discard()
+                }, modifier = Modifier.testTag(if (restart) "competition-confirm-restart" else "competition-confirm-discard")) {
+                    Text(stringResource(if (restart) R.string.competition_restart else R.string.competition_discard))
+                }
             },
             dismissButton = {
-                TextButton(onClick = { restartConfirm = false }) { Text(stringResource(R.string.competition_close)) }
+                TextButton(
+                    onClick = {
+                        restartConfirm = false
+                        discardConfirm = false
+                    },
+                    modifier = Modifier.testTag("competition-keep-recording"),
+                ) { Text(stringResource(R.string.competition_keep_recording)) }
             },
         )
     }
-    Box(modifier.fillMaxSize()) {
+    val setupControls: @Composable () -> Unit = {
         Column(
-            if (busy) Modifier.fillMaxSize() else Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp).testTag("competition-setup-panel"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (!busy) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.competition_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        stringResource(R.string.competition_title),
+                        Modifier.weight(1f),
+                        style = if (landscape) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                    )
                     IconButton(onClick = { showInfo = true }, modifier = Modifier.testTag("competition-info")) {
                         Icon(Icons.Default.Info, stringResource(R.string.competition_recording_info))
+                    }
+                    IconButton(onClick = onClose, modifier = Modifier.testTag("competition-close")) {
+                        Icon(Icons.Default.Close, stringResource(R.string.competition_close))
                     }
                 }
                 if (!recovered) Text(stringResource(R.string.competition_recovering))
@@ -398,31 +453,27 @@ fun CompetitionScreen(
                         Text(stringResource(R.string.competition_permissions))
                     }
                 }
-            }
-            if (recorder != null) {
-                AndroidView(
-                    factory = { ctx ->
-                        PreviewView(ctx).apply {
-                            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-                            scaleType = PreviewView.ScaleType.FIT_CENTER
-                        }
-                    },
-                    update = { recorder.attach(it) },
-                    modifier =
-                        if (busy) {
-                            Modifier.fillMaxSize().testTag("competition-fullscreen-camera")
-                        } else {
-                            Modifier.fillMaxWidth().height(220.dp)
-                        },
+                Text(
+                    stringResource(
+                        R.string.competition_orientation_auto,
+                        stringResource(if (landscape) R.string.competition_landscape else R.string.competition_portrait),
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.testTag("competition-orientation-auto"),
                 )
+                Text(stringResource(R.string.competition_orientation_note), style = MaterialTheme.typography.bodySmall)
             }
             if (!busy) {
                 OutlinedTextField(
                     workoutTitle,
-                    { workoutTitle = it.take(80) },
+                    { workoutTitle = it.take(160) },
                     label = { Text(stringResource(R.string.competition_workout_name)) },
                     modifier = Modifier.fillMaxWidth().testTag("competition-workout-name"),
                     singleLine = true,
+                    isError = workoutTitle.trim().length !in 1..160,
+                    supportingText = {
+                        if (workoutTitle.trim().length !in 1..160) Text(stringResource(R.string.competition_required_name))
+                    },
                 )
                 OutlinedTextField(
                     athlete,
@@ -430,6 +481,11 @@ fun CompetitionScreen(
                     label = { Text(stringResource(R.string.competition_athlete)) },
                     modifier = Modifier.fillMaxWidth().testTag("competition-athlete"),
                     enabled = !busy,
+                    singleLine = true,
+                    isError = athlete.trim().length !in 1..80,
+                    supportingText = {
+                        if (athlete.trim().length !in 1..80) Text(stringResource(R.string.competition_required_name))
+                    },
                 )
                 OutlinedTextField(athleteCategory, {
                     athleteCategory = it.take(80)
@@ -437,8 +493,8 @@ fun CompetitionScreen(
                     Text(
                         stringResource(R.string.competition_category),
                     )
-                }, modifier = Modifier.fillMaxWidth().testTag("competition-category"), enabled = !busy)
-                Row {
+                }, modifier = Modifier.fillMaxWidth().testTag("competition-category"), enabled = !busy, singleLine = true)
+                FlowRow {
                     TextButton(onClick = {
                         timing = CompetitionTimerKind.COUNT_UP.name
                         clockSetup = null
@@ -520,7 +576,7 @@ fun CompetitionScreen(
                         modifier = Modifier.testTag("competition-start-recording"),
                         enabled =
                             canStartCompetitionRecording(
-                                engine.ready,
+                                engine.ready && engine.videoOrientation == videoOrientation,
                                 cameraGranted,
                                 microphoneGranted,
                                 silent,
@@ -535,7 +591,14 @@ fun CompetitionScreen(
             if (!busy) {
                 Text(stringResource(R.string.competition_attempts), style = MaterialTheme.typography.titleMedium)
                 attempts.forEach { attempt ->
-                    Text("${attempt.athlete} · ${attempt.category} · ${attempt.workout.title} · ${attempt.quality}")
+                    Text(
+                        listOf(
+                            attempt.athlete,
+                            attempt.category,
+                            attempt.workout.title,
+                            attempt.quality,
+                        ).filter(String::isNotBlank).joinToString(" · "),
+                    )
                     if (attempt.pauseCount > 0) {
                         Text(
                             stringResource(R.string.competition_paused_take),
@@ -558,11 +621,13 @@ fun CompetitionScreen(
                 TextButton(onClick = onClose) { Text(stringResource(R.string.competition_close)) }
             }
         }
-        if (busy) {
+    }
+    val recordingControls: @Composable () -> Unit = {
+        if (busy && recorder != null) {
             val engine = recorder
             Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = .8f))
-                    .safeDrawingPadding().padding(8.dp),
+                Modifier.fillMaxWidth().background(Color.Black).verticalScroll(rememberScrollState())
+                    .padding(12.dp).testTag("competition-recording-controls"),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 engine.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -584,10 +649,17 @@ fun CompetitionScreen(
                     }
                     TextButton(
                         onClick = { restartConfirm = true },
-                        enabled = engine.recording,
+                        enabled = engine.recording && engine.canDiscard,
                         modifier = Modifier.testTag("competition-restart-recording"),
                     ) {
                         Text(stringResource(R.string.competition_restart))
+                    }
+                    TextButton(
+                        onClick = { discardConfirm = true },
+                        enabled = engine.canDiscard,
+                        modifier = Modifier.testTag("competition-discard-recording"),
+                    ) {
+                        Text(stringResource(R.string.competition_discard))
                     }
                     TextButton(
                         onClick = { engine.stop() },
@@ -615,6 +687,28 @@ fun CompetitionScreen(
             }
         }
     }
+    BoxWithConstraints(modifier.fillMaxSize().testTag("competition-layout")) {
+        val controlsWidth = (maxWidth * .30f).coerceIn(240.dp, 320.dp)
+        if (landscape && maxWidth >= 600.dp) {
+            Row(Modifier.fillMaxSize()) {
+                CompetitionCameraPreview(recorder, busy, Modifier.weight(1f).fillMaxHeight())
+                Box(Modifier.width(controlsWidth).fillMaxHeight()) {
+                    if (busy) recordingControls() else setupControls()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                CompetitionCameraPreview(
+                    recorder,
+                    busy,
+                    if (busy) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(220.dp),
+                )
+                Box(if (busy) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().weight(1f)) {
+                    if (busy) recordingControls() else setupControls()
+                }
+            }
+        }
+    }
     review?.let { attempt ->
         ReviewVideo(
             attempt,
@@ -623,6 +717,29 @@ fun CompetitionScreen(
                 review = null
                 onLinkResult(attempt)
             },
+        )
+    }
+}
+
+@Composable
+private fun CompetitionCameraPreview(
+    recorder: CompetitionRecorder?,
+    busy: Boolean,
+    modifier: Modifier,
+) {
+    val frame = modifier.background(Color.Black).testTag(if (busy) "competition-fullscreen-camera" else "competition-preview")
+    if (recorder == null) {
+        Box(frame)
+    } else {
+        AndroidView(
+            factory = { context ->
+                PreviewView(context).apply {
+                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                    scaleType = PreviewView.ScaleType.FIT_CENTER
+                }
+            },
+            update = { recorder.attach(it) },
+            modifier = frame,
         )
     }
 }

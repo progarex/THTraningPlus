@@ -3,6 +3,7 @@ package dev.trainingplus.feature.competition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class AttemptCodecTest {
@@ -23,6 +24,16 @@ class AttemptCodecTest {
                 countdownMillis = 10000,
                 workoutStartOffsetMillis = 15000,
                 timerPosition = CompetitionTimerPosition.BOTTOM_RIGHT,
+                videoOrientation = CompetitionVideoOrientation.LANDSCAPE,
+                category = "",
+                overlayOptions =
+                    CompetitionOverlayOptions(
+                        timerSize = CompetitionOverlaySize.SMALL,
+                        timerBackground = false,
+                        identityPosition = CompetitionTimerPosition.BOTTOM_LEFT,
+                        identitySize = CompetitionOverlaySize.LARGE,
+                        identityBackground = false,
+                    ),
             )
         assertEquals(attempt, decode(encode(attempt)))
     }
@@ -36,6 +47,14 @@ class AttemptCodecTest {
         assertNull(restored.timerDurationMillis)
         assertEquals(CompetitionTimerKind.UNKNOWN, restored.workout.timerKind)
         assertEquals(CompetitionTimerKind.COUNT_UP, restored.timerKind)
+    }
+
+    @Test
+    fun discardIntentSurvivesProcessRestartWhileLegacyAttemptsAreNotDiscarded() {
+        val discarded = sample().copy(state = AttemptState.FINALIZING, discardRequested = true)
+        assertEquals(discarded, decode(encode(discarded)))
+        val legacy = org.json.JSONObject(encode(sample())).apply { remove("discardRequested") }
+        assertFalse(decode(legacy.toString()).discardRequested)
     }
 
     @Test
@@ -63,6 +82,18 @@ class AttemptCodecTest {
     fun legacyJournalWithoutHostPayloadDecodesAsNull() {
         val legacy = org.json.JSONObject(encode(sample())).apply { remove("workoutPayload") }.toString()
         assertNull(decode(legacy).workout.payload)
+    }
+
+    @Test
+    fun legacyJournalWithoutOverlayCustomizationUsesOriginalDefaults() {
+        val legacy =
+            org.json.JSONObject(encode(sample())).apply {
+                keys().asSequence().filter { it.startsWith("overlay") || it == "videoOrientation" }.toList().forEach(::remove)
+            }
+        val restored = decode(legacy.toString())
+        assertEquals(CompetitionVideoOrientation.PORTRAIT, restored.videoOrientation)
+        assertEquals(CompetitionOverlayOptions(), restored.overlayOptions)
+        assertEquals(sample().workout, restored.workout)
     }
 
     @Test

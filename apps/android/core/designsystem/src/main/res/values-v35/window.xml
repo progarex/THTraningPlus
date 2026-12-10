@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.OpenTraining.Window" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+</resources>

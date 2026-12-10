@@ -4,7 +4,7 @@
     <string name="competition_permissions">Permitir cámara y micrófono</string>
     <string name="competition_permission_help">El permiso de cámara es obligatorio. Se graba el audio original del micrófono por defecto. Si se deniega, actívalo en Ajustes o elige explícitamente vídeo sin audio.</string>
     <string name="competition_athlete">Nombre del atleta (obligatorio, máx. 80)</string>
-    <string name="competition_category">Categoría (obligatoria, máx. 80)</string>
+    <string name="competition_category">Categoría (opcional, máx. 80)</string>
     <string name="competition_quality">Cámara trasera · calidad elegida: %1$s</string>
     <string name="competition_720_warning">720p seleccionado. Este dispositivo/sesión no grabará en 1080p. Comprueba las normas de la competición antes de continuar.</string>
     <string name="competition_no_quality">Esperando vista previa trasera compatible con 1080p/720p…</string>
@@ -21,7 +21,7 @@
     <string name="competition_position_top_right">Arriba a la derecha</string>
     <string name="competition_position_bottom_left">Abajo a la izquierda</string>
     <string name="competition_position_bottom_right">Abajo a la derecha</string>
-    <string name="competition_position_note">Elige la posición en la vista previa antes de grabar. Queda bloqueada en el vídeo y en los datos del intento. La identidad permanece arriba y el logo de la app abajo.</string>
+    <string name="competition_position_note">El texto se alinea al borde izquierdo o derecho elegido. Los paneles quedan juntos sin solaparse; el logo sigue abajo a la derecha, alineado con el texto derecho. Sin fondo tampoco aparecen los adornos naranjas. Revisa la vista previa; los ajustes quedan fijos durante la toma.</string>
     <string name="competition_countdown_audio_note">Con la cuenta atrás activada, al iniciar el cronómetro suena un pitido cada segundo durante 10 segundos y un tono distinto al comenzar. Comprueba el volumen multimedia y la salida de audio; el volumen silenciado o los ajustes del dispositivo pueden impedir oír los avisos. El vídeo silencioso reproduce los avisos, pero NO guarda audio. Con micrófono, los pitidos del altavoz pueden grabarse; no se mezclan digitalmente en el vídeo.</string>
     <string name="competition_cue_unavailable">Avisos sonoros no disponibles. El reloj incrustado sigue a tiempo; comprueba la cuenta atrás visual y el volumen multimedia.</string>
     <string name="competition_start_recording">Iniciar grabación</string>
@@ -56,7 +56,7 @@
     <string name="competition_playback_error">No se puede reproducir/compartir este archivo: %1$s</string>
     <string name="competition_recovering">Recuperando el registro local de intentos…</string>
     <string name="competition_recovery_error">Error de recuperación. Grabación bloqueada para proteger el vídeo pendiente: %1$s</string>
-    <string name="competition_workout_name">Nombre del entrenamiento</string>
+    <string name="competition_workout_name">Nombre del entrenamiento (obligatorio, máx. 160)</string>
     <string name="competition_options">Opciones de cámara, audio y superposición</string>
     <string name="competition_recording_info">Información de grabación</string>
     <string name="competition_pause_video">Pausar</string>
@@ -65,7 +65,10 @@
     <string name="competition_video_paused">Vídeo y reloj en pausa</string>
     <string name="competition_paused_take">Toma pausada: no es una grabación continua. Consulta las normas del organizador.</string>
     <string name="competition_restart">Reiniciar</string>
-    <string name="competition_restart_note">¿Guardar esta toma como parcial e iniciar un vídeo nuevo con los mismos ajustes? El reloj se reinicia.</string>
+    <string name="competition_restart_note">¿Descartar toda esta toma e iniciar un vídeo nuevo con los mismos ajustes? El tiempo de vídeo y el reloj se reinician. Inicia el reloj cuando estés listo. Esta toma no se puede recuperar.</string>
+    <string name="competition_discard">Descartar grabación</string>
+    <string name="competition_discard_note">¿Descartar toda esta toma y reiniciar el vídeo y el reloj? No se guardará ni se podrá recuperar. Los vídeos guardados anteriormente no se modifican.</string>
+    <string name="competition_keep_recording">Seguir grabando</string>
     <string name="competition_timer_config">Configurar temporizador</string>
     <string name="competition_timer_setup">Configuración del temporizador</string>
     <string name="competition_timer_apply">Usar este temporizador</string>
@@ -73,4 +76,15 @@
     <string name="competition_timer_custom">Temporizador: %1$s</string>
     <string name="competition_timer_setup_note">Las mismas opciones que el temporizador de entrenamiento. La cuenta previa y los sonidos funcionan durante la grabación.</string>
     <string name="competition_options_title">Opciones de grabación</string>
+    <string name="competition_orientation">Orientación del vídeo</string>
+    <string name="competition_portrait">Vertical</string>
+    <string name="competition_landscape">Horizontal</string>
+    <string name="competition_orientation_note">Activa la rotación automática; cada toma conserva su orientación inicial.</string>
+    <string name="competition_orientation_auto">Automática: %1$s</string>
+    <string name="competition_identity_overlay">Panel de nombre y entrenamiento</string>
+    <string name="competition_size_small">Pequeño</string>
+    <string name="competition_size_medium">Mediano</string>
+    <string name="competition_size_large">Grande</string>
+    <string name="competition_overlay_background">Mostrar fondo</string>
+    <string name="competition_required_name">Introduce un nombre dentro del límite de caracteres.</string>
 </resources>

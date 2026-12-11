@@ -116,18 +116,22 @@ class WorkoutClockSetupState(
     }
 }
 
+val DefaultClockSetup = WorkoutClockConfig(WorkoutClockMode.COUNT_DOWN, 600)
+
 @Composable
-fun rememberWorkoutClockSetupState(initial: WorkoutClockConfig = WorkoutClockConfig(WorkoutClockMode.COUNT_DOWN, 600)) =
-    rememberSaveable(saver = WorkoutClockSetupState.Saver) {
-        WorkoutClockSetupState(
-            initial.mode,
-            clockDigits(initial.workSeconds),
-            clockDigits(initial.restSeconds),
-            initial.rounds.toString(),
-            initial.prepareSeconds.toString(),
-            true,
-        )
-    }
+fun rememberWorkoutClockSetupState(
+    initial: WorkoutClockConfig = DefaultClockSetup,
+    initialSound: Boolean = true,
+) = rememberSaveable(saver = WorkoutClockSetupState.Saver) {
+    WorkoutClockSetupState(
+        initial.mode,
+        clockDigits(initial.workSeconds),
+        clockDigits(initial.restSeconds),
+        initial.rounds.toString(),
+        initial.prepareSeconds.toString(),
+        initialSound,
+    )
+}
 
 /**
  * All main-timer options: mode presets, work/duration, rest, rounds, pre-start countdown and sounds. Test tags use

@@ -110,6 +110,9 @@ fun CompetitionScreen(
     val activity = remember(context) { context.activity() }
     val owner = LocalLifecycleOwner.current
     val store = remember(context) { CompetitionAttemptStore(context) }
+    val settingsStore = remember(context) { CompetitionSettingsStore(context) }
+    // Read once per opening: the athlete's last setup is the starting point for every option below.
+    val saved = remember(settingsStore) { settingsStore.load() }
     val savedCallback by rememberUpdatedState(onAttemptSaved)
     var attempts by remember { mutableStateOf<List<CompetitionAttempt>>(emptyList()) }
     var recovered by remember { mutableStateOf(false) }
@@ -143,7 +146,7 @@ fun CompetitionScreen(
                 CompetitionRecorder(context, activity, owner, store, onDiscarded = { attempts = store.list() }) { attempt ->
                     attempts = store.list()
                     savedCallback(attempt)
-                }
+                }.also { it.preferredQuality = settingsStore.load().quality }
             } else {
                 null
             }
@@ -151,19 +154,19 @@ fun CompetitionScreen(
     DisposableEffect(recorder) {
         onDispose { recorder?.dispose() }
     }
-    var athlete by rememberSaveable(workout.id) { mutableStateOf(athleteName) }
+    var athlete by rememberSaveable(workout.id) { mutableStateOf(saved.athlete?.takeIf(String::isNotBlank) ?: athleteName) }
     var workoutTitle by rememberSaveable(workout.id) { mutableStateOf(workout.title) }
-    var athleteCategory by rememberSaveable(workout.id) { mutableStateOf(category) }
-    var silent by rememberSaveable { mutableStateOf(false) }
-    var countdown by rememberSaveable { mutableStateOf(true) }
-    var timerPlacement by rememberSaveable { mutableStateOf(CompetitionTimerPosition.TOP_LEFT.name) }
+    var athleteCategory by rememberSaveable(workout.id) { mutableStateOf(category.ifBlank { saved.category }) }
+    var silent by rememberSaveable { mutableStateOf(saved.silent) }
+    var countdown by rememberSaveable { mutableStateOf(saved.countdown) }
+    var timerPlacement by rememberSaveable { mutableStateOf(saved.timerPosition.name) }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val videoOrientation = if (landscape) CompetitionVideoOrientation.LANDSCAPE else CompetitionVideoOrientation.PORTRAIT
-    var timerSize by rememberSaveable { mutableStateOf(CompetitionOverlaySize.MEDIUM.name) }
-    var timerBackground by rememberSaveable { mutableStateOf(true) }
-    var identityPlacement by rememberSaveable { mutableStateOf(CompetitionTimerPosition.TOP_LEFT.name) }
-    var identitySize by rememberSaveable { mutableStateOf(CompetitionOverlaySize.MEDIUM.name) }
-    var identityBackground by rememberSaveable { mutableStateOf(true) }
+    var timerSize by rememberSaveable { mutableStateOf(saved.overlay.timerSize.name) }
+    var timerBackground by rememberSaveable { mutableStateOf(saved.overlay.timerBackground) }
+    var identityPlacement by rememberSaveable { mutableStateOf(saved.overlay.identityPosition.name) }
+    var identitySize by rememberSaveable { mutableStateOf(saved.overlay.identitySize.name) }
+    var identityBackground by rememberSaveable { mutableStateOf(saved.overlay.identityBackground) }
     val overlayOptions =
         CompetitionOverlayOptions(
             CompetitionOverlaySize.valueOf(timerSize),
@@ -172,9 +175,14 @@ fun CompetitionScreen(
             CompetitionOverlaySize.valueOf(identitySize),
             identityBackground,
         )
-    var timing by rememberSaveable(workout.id) { mutableStateOf(workout.timerKind.name) }
+    // A workout that defines its own timer (For Time, AMRAP…) keeps it; otherwise the saved timer is restored.
+    val workoutTimer = workout.timerKind.takeIf { it != CompetitionTimerKind.UNKNOWN }
+    var timerTouched by rememberSaveable(workout.id) { mutableStateOf(false) }
+    var timing by rememberSaveable(workout.id) { mutableStateOf((workoutTimer ?: saved.timing ?: workout.timerKind).name) }
     var durationMinutes by rememberSaveable(workout.id) {
-        mutableStateOf(workout.durationMillis?.takeIf { it % 60_000 == 0L }?.div(60_000)?.toString().orEmpty())
+        mutableStateOf(
+            workout.durationMillis?.takeIf { it % 60_000 == 0L }?.div(60_000)?.toString() ?: saved.durationMinutes,
+        )
     }
     var review by remember { mutableStateOf<CompetitionAttempt?>(null) }
     var showInfo by remember { mutableStateOf(false) }
@@ -188,10 +196,49 @@ fun CompetitionScreen(
     }
     var advanced by rememberSaveable { mutableStateOf(false) }
     var timerSheet by rememberSaveable { mutableStateOf(false) }
-    var clockSetup by rememberSaveable(workout.id) { mutableStateOf<String?>(null) }
-    var clockSound by rememberSaveable(workout.id) { mutableStateOf(true) }
-    val clockForm = rememberWorkoutClockSetupState()
+    var clockSetup by rememberSaveable(workout.id) { mutableStateOf(if (workoutTimer == null) saved.clockSetup else null) }
+    var clockSound by rememberSaveable(workout.id) { mutableStateOf(saved.clockSound) }
+    val clockForm = rememberWorkoutClockSetupState(CompetitionClock.decode(saved.clockForm) ?: DefaultClockSetup, saved.clockSound)
     val customClock = CompetitionClock.decode(clockSetup)
+    val currentSettings =
+        CompetitionSettings(
+            // Stored only when it differs from the profile name, so a later profile rename still shows up.
+            athlete = athlete.trim().takeIf { it.isNotEmpty() && it != athleteName.trim() },
+            category = athleteCategory.trim(),
+            timing = CompetitionTimerKind.valueOf(timing).takeIf { it != CompetitionTimerKind.UNKNOWN },
+            durationMinutes = durationMinutes,
+            clockSetup = clockSetup,
+            clockSound = clockSound,
+            clockForm = clockForm.config()?.let(CompetitionClock::encode),
+            countdown = countdown,
+            silent = silent,
+            quality = recorder?.selectedQuality?.takeIf(String::isNotEmpty) ?: saved.quality,
+            timerPosition = CompetitionTimerPosition.valueOf(timerPlacement),
+            overlay =
+                CompetitionOverlayOptions(
+                    CompetitionOverlaySize.valueOf(timerSize),
+                    timerBackground,
+                    CompetitionTimerPosition.valueOf(identityPlacement),
+                    CompetitionOverlaySize.valueOf(identitySize),
+                    identityBackground,
+                ),
+        )
+    LaunchedEffect(currentSettings, timerTouched) {
+        // The workout's own timer is not a choice the athlete made: keep the stored timer until they change it here.
+        val keepStoredTimer = workoutTimer != null && !timerTouched
+        val stored = settingsStore.load()
+        settingsStore.save(
+            if (keepStoredTimer) {
+                currentSettings.copy(
+                    timing = stored.timing,
+                    durationMinutes = stored.durationMinutes,
+                    clockSetup = stored.clockSetup,
+                )
+            } else {
+                currentSettings
+            },
+        )
+    }
     val spanish = LocalConfiguration.current.locales[0].language == "es"
     val phaseLabels =
         listOf(
@@ -271,6 +318,7 @@ fun CompetitionScreen(
                 onClick = {
                     clockSetup = candidate?.let(CompetitionClock::encode)
                     clockSound = clockForm.sound
+                    timerTouched = true
                     timerSheet = false
                 },
                 enabled = candidate != null,
@@ -280,6 +328,7 @@ fun CompetitionScreen(
                 TextButton(
                     onClick = {
                         clockSetup = null
+                        timerTouched = true
                         timerSheet = false
                     },
                     modifier = Modifier.fillMaxWidth().testTag("competition-clock-remove"),
@@ -498,6 +547,7 @@ fun CompetitionScreen(
                     TextButton(onClick = {
                         timing = CompetitionTimerKind.COUNT_UP.name
                         clockSetup = null
+                        timerTouched = true
                     }, modifier = Modifier.testTag("competition-count-up"), enabled = !busy) {
                         Text(
                             "${if (customClock == null && kind == CompetitionTimerKind.COUNT_UP) "✓ " else ""}${stringResource(
@@ -508,6 +558,7 @@ fun CompetitionScreen(
                     TextButton(onClick = {
                         timing = CompetitionTimerKind.COUNT_DOWN.name
                         clockSetup = null
+                        timerTouched = true
                     }, modifier = Modifier.testTag("competition-count-down"), enabled = !busy) {
                         Text(
                             "${if (customClock == null && kind == CompetitionTimerKind.COUNT_DOWN) "✓ " else ""}${stringResource(
@@ -541,7 +592,10 @@ fun CompetitionScreen(
                 ) {
                     OutlinedTextField(
                         durationMinutes,
-                        { durationMinutes = it.filter(Char::isDigit).take(2) },
+                        {
+                            durationMinutes = it.filter(Char::isDigit).take(2)
+                            timerTouched = true
+                        },
                         label = { Text(stringResource(R.string.competition_duration)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         enabled = !busy,

@@ -114,6 +114,20 @@ Local JVM tests additionally use the existing `libs.json` and `libs.junit4`.
 
 ## Camera, timer and persistence guarantees
 
+### Remembered setup
+
+`CompetitionSettingsStore` (SharedPreferences `competition-settings`, one JSON
+value) keeps the athlete's last setup and restores it as the default on the next
+opening: athlete name (only when it differs from the profile name), category,
+timer type/duration/custom main timer and its sounds, the last "Configure timer"
+values, 10-second countdown, silent mode, video quality (used when the camera
+supports it), and the timer and identity overlay position, size and background.
+Every change is saved immediately. The workout name is never stored. A workout
+that defines its own timer (For Time, AMRAP) opens with that timer, and the saved
+timer is only overwritten when the athlete changes the timer on that screen.
+Corrupt or unknown stored values fall back to defaults one by one. "Delete local
+data" clears the store.
+
 ### Sharing-style recording overlay and audible countdown
 
 The overlay reuses `:core:designsystem` bundled Archivo ExtraBold / Inter Regular,

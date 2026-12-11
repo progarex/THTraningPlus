@@ -137,6 +137,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 check(!isCompetitionRecordingActive()) { "Finish competition recording before deleting local data." }
                 dev.trainingplus.feature.health.HealthConnectManager.resetLocalData(getApplication())
                 CompetitionAttemptStore(getApplication()).use { it.clearLocalMetadata() }
+                dev.trainingplus.feature.competition.CompetitionSettingsStore(getApplication()).clear()
                 WorkoutScanViewModel.deleteTemporaryData(getApplication())
                 cancelRetiredVideoJobs()
                 val retiredVideos = java.io.File(getApplication<Application>().noBackupFilesDir, "video-analysis")

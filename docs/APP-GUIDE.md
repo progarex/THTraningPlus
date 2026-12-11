@@ -135,6 +135,11 @@ linking an athlete-entered result; recording time never manufactures a score.
 Published gallery MP4s are not removed when local attempt metadata is deleted.
 Camera/microphone permissions are contextual; denied audio is not silently
 substituted with success-shaped silent recording.
+The last setup (athlete name and category, timer type and custom timer, countdown,
+silent mode, quality, and the position, size and background of the timer and name
+overlays) is saved on the device and restored on the next opening, so only what
+changes needs adjusting. A workout with its own timer (For Time, AMRAP) still opens
+with that timer. Deleting local data also deletes this saved setup.
 
 ### More tools: local training tools
 

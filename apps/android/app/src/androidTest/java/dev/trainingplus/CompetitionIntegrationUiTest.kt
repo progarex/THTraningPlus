@@ -6,6 +6,9 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -68,6 +71,7 @@ class CompetitionIntegrationUiTest {
                 context.deleteDatabase("journal.db")
                 database { it.training().saveProfile(LocalProfileRow(payload = """{"name":"Host integration"}""")) }
                 CompetitionAttemptStore(context).use { runBlocking { it.clearLocalMetadata() } }
+                dev.trainingplus.feature.competition.CompetitionSettingsStore(context).clear()
                 listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO).forEach { permission ->
                     val command = "pm grant ${context.packageName} $permission"
                     ParcelFileDescriptor.AutoCloseInputStream(
@@ -302,6 +306,95 @@ class CompetitionIntegrationUiTest {
             val attempt = store.list().first { it.state == AttemptState.SAVED }
             assertTrue(attempt.clockSetup.orEmpty().startsWith("TABATA|"))
             assertEquals(dev.trainingplus.feature.competition.CompetitionTimerKind.COUNT_DOWN, attempt.timerKind)
+        }
+    }
+
+    private fun openFreeNamedCompetition(name: String) {
+        waitForTag("home-more")
+        compose.onNodeWithTag("home-more").performClick()
+        compose.onNodeWithTag("home-competition").performScrollTo().performClick()
+        waitForTag("competition-workout-picker")
+        compose.onNodeWithTag("competition-picker-query").performTextInput(name)
+        compose.onNodeWithTag("competition-name-continue").performClick()
+        waitForTag("competition-workout-name")
+    }
+
+    @Test
+    fun setupChoicesAreRestoredWhenCompetitionRecordingOpensAgain() {
+        openFreeNamedCompetition("First session")
+        compose.onNodeWithTag("competition-athlete").performScrollTo().performTextReplacement("Saved athlete")
+        compose.onNodeWithTag("competition-category").performScrollTo().performTextInput("Masters")
+        compose.onNodeWithTag("competition-timer-config").performScrollTo().performClick()
+        waitForTag("competition-timer-sheet")
+        compose.onNodeWithTag("competition-clock-mode-TABATA").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-clock-rounds").performScrollTo().performTextReplacement("3")
+        compose.onNodeWithTag("competition-clock-sound").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-clock-apply").performScrollTo().performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasTestTag("competition-timer-sheet"))
+                .fetchSemanticsNodes(atLeastOneRootRequired = false).isEmpty()
+        }
+        compose.onNodeWithTag("competition-options").performScrollTo().performClick()
+        waitForTag("competition-options-sheet")
+        compose.onNodeWithTag("competition-silent").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-position-bottom_right").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-size-LARGE").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-background").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-identity-position-top_right").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-identity-size-SMALL").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-identity-background").performScrollTo().performClick()
+        compose.onNodeWithTag("competition-options-sheet-close").performClick()
+        compose.onNodeWithTag("competition-close").performScrollTo().performClick()
+        waitForTag("home-feed")
+
+        openFreeNamedCompetition("Second session")
+        compose.onNodeWithTag("competition-workout-name").performScrollTo().assertTextContains("Second session")
+        compose.onNodeWithTag("competition-athlete").performScrollTo().assertTextContains("Saved athlete")
+        compose.onNodeWithTag("competition-category").performScrollTo().assertTextContains("Masters")
+        compose.onNodeWithTag("competition-timer-summary").performScrollTo().assertTextContains("Tabata", substring = true)
+        compose.onNodeWithTag("competition-options").performScrollTo().performClick()
+        waitForTag("competition-options-sheet")
+        compose.onNodeWithTag("competition-silent").performScrollTo().assertIsOn()
+        compose.onNodeWithTag("competition-position-bottom_right").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("competition-size-LARGE").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("competition-background").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("competition-identity-position-top_right").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("competition-identity-size-SMALL").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("competition-identity-background").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("competition-options-sheet-close").performClick()
+        compose.onNodeWithTag("competition-timer-config").performScrollTo().performClick()
+        waitForTag("competition-timer-sheet")
+        compose.onNodeWithTag("competition-clock-rounds").performScrollTo().assertTextContains("3")
+        compose.onNodeWithTag("competition-clock-sound").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("competition-timer-sheet-close").performClick()
+
+        waitForTag("competition-start-recording", true)
+        compose.onNodeWithTag("competition-start-recording").performScrollTo().performClick()
+        waitForTag("competition-start-workout", true)
+        compose.onNodeWithTag("competition-start-workout").performClick()
+        Thread.sleep(1500)
+        compose.onNodeWithTag("competition-stop-recording").performClick()
+        compose.waitUntil(30_000) {
+            CompetitionAttemptStore(context).use { store -> store.list().any { it.state == AttemptState.SAVED } }
+        }
+        CompetitionAttemptStore(context).use { store ->
+            val saved = store.list().first { it.state == AttemptState.SAVED }
+            assertEquals("Saved athlete", saved.athlete)
+            assertEquals("Masters", saved.category)
+            assertEquals("Second session", saved.workout.title)
+            assertFalse(saved.audio)
+            assertTrue(saved.clockSetup.orEmpty().startsWith("TABATA|"))
+            assertEquals(CompetitionTimerPosition.BOTTOM_RIGHT, saved.timerPosition)
+            assertEquals(
+                CompetitionOverlayOptions(
+                    timerSize = CompetitionOverlaySize.LARGE,
+                    timerBackground = false,
+                    identityPosition = CompetitionTimerPosition.TOP_RIGHT,
+                    identitySize = CompetitionOverlaySize.SMALL,
+                    identityBackground = false,
+                ),
+                saved.overlayOptions,
+            )
         }
     }
 

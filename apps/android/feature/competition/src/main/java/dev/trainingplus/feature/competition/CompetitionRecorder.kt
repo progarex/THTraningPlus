@@ -124,6 +124,9 @@ internal class CompetitionRecorder(
 
     @Volatile var labels = OverlayLabels()
 
+    /** Saved quality chosen on the first camera bind when this camera supports it; otherwise the best available. */
+    var preferredQuality: String? = null
+
     @Volatile private var overlayPosition = CompetitionTimerPosition.TOP_LEFT
 
     @Volatile private var overlayOptions = CompetitionOverlayOptions()
@@ -251,7 +254,7 @@ internal class CompetitionRecorder(
                             if (Quality.HD in supported) add("720p")
                         }
                     check(qualities.isNotEmpty()) { "Rear camera does not support 1080p or 720p recording" }
-                    selectQuality(qualities.first())
+                    selectQuality(preferredQuality?.takeIf { it in qualities } ?: qualities.first())
                 } catch (failure: Exception) {
                     fail(failure)
                 }

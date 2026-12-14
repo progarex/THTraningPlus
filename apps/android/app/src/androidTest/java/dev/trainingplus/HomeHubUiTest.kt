@@ -46,7 +46,7 @@ class HomeHubUiTest {
     @Test fun heroPrecedesThreeHorizontalTilesAndMoreHidesSecondaryFeatures() {
         waitForHome()
         val tiles =
-            listOf("home-create", "home-find", "home-more").map {
+            listOf("home-journal", "home-find", "home-more").map {
                 compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot
             }
         tiles.forEach {
@@ -54,6 +54,7 @@ class HomeHubUiTest {
             assertEquals(tiles.first().width, it.width, 1f)
         }
         org.junit.Assert.assertTrue(compose.onNodeWithTag("home-track-live").fetchSemanticsNode().boundsInRoot.bottom <= tiles.first().top)
+        compose.onNodeWithTag("home-create").assertDoesNotExist()
         compose.onNodeWithTag("home-scan").assertDoesNotExist()
         compose.onNodeWithTag("home-competition").assertDoesNotExist()
         compose.onNodeWithTag("home-clock").assertDoesNotExist()
@@ -64,11 +65,13 @@ class HomeHubUiTest {
         compose.onNodeWithTag("live-activity-search").assertDoesNotExist()
         compose.onNodeWithTag("home-more").performClick()
         compose.onNodeWithTag("home-feed").performScrollToNode(hasTestTag("home-scan"))
+        compose.onNodeWithTag("home-create").assertExists()
         compose.onNodeWithTag("home-scan").assertExists()
         compose.onNodeWithTag("home-competition").assertExists()
         compose.onNodeWithTag("home-clock").assertExists()
+        // New workout is the first tool, followed by the timer and the scanner on the same row.
         val tools =
-            listOf("home-clock", "home-scan", "home-competition").map {
+            listOf("home-create", "home-clock", "home-scan").map {
                 compose.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot
             }
         tools.forEach {

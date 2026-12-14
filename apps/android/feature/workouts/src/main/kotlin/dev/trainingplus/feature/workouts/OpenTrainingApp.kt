@@ -229,6 +229,17 @@ fun OpenTrainingApp(
         livePayload = it?.let { workout -> LibraryJson.encodeToString(workout) }
         route = "live"
     }
+    var journalDate by rememberSaveable { mutableStateOf<String?>(null) }
+    var journalReturnRoute by rememberSaveable { mutableStateOf("home") }
+    val openJournal: (String?, String) -> Unit = { date, returnRoute ->
+        journalDate = date
+        journalReturnRoute = returnRoute
+        route = "quick-journal"
+    }
+    val closeJournal: () -> Unit = {
+        journalDate = null
+        route = journalReturnRoute
+    }
     var editProfile by rememberSaveable { mutableStateOf(false) }
     var qaConfirm by rememberSaveable { mutableStateOf(false) }
     var replayAppGuide by rememberSaveable { mutableStateOf(false) }
@@ -243,6 +254,7 @@ fun OpenTrainingApp(
     ) {
         route = "home"
     }
+    BackHandler(route == "quick-journal" && state.activeDraft == null) { closeJournal() }
     BackHandler(route == "health") { route = healthReturnRoute }
     BackHandler(route == "vo2-assessment") { route = "home" }
     BackHandler(route == "help" && !editProfile && state.activeDraft == null) { route = "settings" }
@@ -466,6 +478,7 @@ fun OpenTrainingApp(
                 if (route in
                     setOf(
                         "rm-calculator", "routine-suggestion", "strength-sets", "weekly-goals", "body-measurements", "material-profiles",
+                        "quick-journal",
                     )
                 ) {
                     val tools = toolsModel
@@ -484,6 +497,13 @@ fun OpenTrainingApp(
                         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                             when (route) {
                                 "rm-calculator" -> RmCalculatorScreen(onBack = { route = "home" })
+                                "quick-journal" ->
+                                    QuickJournalScreen(
+                                        library = state,
+                                        createMovement = viewModel::createMovement,
+                                        onClose = closeJournal,
+                                        initialDate = journalDate,
+                                    )
                                 "routine-suggestion" ->
                                     RoutineSuggestionScreen(
                                         state,
@@ -864,6 +884,7 @@ fun OpenTrainingApp(
                                 viewModel::beginLog,
                                 completeProfile = { editProfile = true },
                                 saveEvent = { workout, log -> viewModel.saveCustom(workout, log) },
+                                openJournal = { date -> openJournal(date, "history") },
                             )
                         } else if (route == "home") {
                             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -919,6 +940,8 @@ fun OpenTrainingApp(
                                 healthMetrics = {
                                     TrainingHealthSummary(healthState, preferences.locale) { route = "vo2-assessment" }
                                 },
+                                journal = { openJournal(null, "home") },
+                                journalDay = { date -> openJournal(date, "home") },
                             )
                         } else if (route == "programs") {
                             ProgramsScreen(

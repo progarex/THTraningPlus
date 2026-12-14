@@ -7,7 +7,7 @@
   "required": ["format", "contents"],
   "properties": {
     "format": { "const": "opentraining" },
-    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 4, "default": 1, "description": "Use 2 for confirmed strength sets, 3 for structured programs and 4 for per-set notes. Older apps reject newer schemas instead of losing data." },
+    "schemaVersion": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1, "description": "Use 2 for confirmed strength sets, 3 for structured programs, 4 for per-set notes and 5 when the file contains or references user-created movements (\"user-\" keys). Older apps reject newer schemas instead of losing data." },
     "exportedAt": { "type": "string", "format": "date-time" },
     "app": {
       "type": "object",
@@ -50,7 +50,26 @@
         "enrollments": { "type": "array", "items": { "$ref": "#/$defs/enrollment" } },
         "sessionCompletions": { "type": "array", "items": { "$ref": "#/$defs/sessionCompletion" } },
         "profile": { "$ref": "#/$defs/profile" },
-        "settings": { "type": "object", "description": "App preferences as key/value pairs; unknown keys are ignored." }
+        "settings": { "type": "object", "description": "App preferences as key/value pairs; unknown keys are ignored." },
+        "movements": {
+          "type": "array",
+          "maxItems": 500,
+          "description": "User-created movements referenced by the workouts and results (keys start with \"user-\"). Optional; missing ones are added to the catalogue on import, existing keys are kept as they are.",
+          "items": { "$ref": "#/$defs/userMovement" }
+        }
+      }
+    },
+    "userMovement": {
+      "type": "object",
+      "required": ["key", "nameEn", "nameEs", "measure", "category"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^user-[A-Za-z0-9_-]{1,75}$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameEs": { "type": "string", "maxLength": 80 },
+        "nameCa": { "type": "string", "maxLength": 80 },
+        "nameIt": { "type": "string", "maxLength": 80 },
+        "measure": { "enum": ["REPS", "DISTANCE", "CALORIES", "TIME"] },
+        "category": { "type": "string", "pattern": "^[A-Z_]{2,40}$" }
       }
     },
     "movement": {

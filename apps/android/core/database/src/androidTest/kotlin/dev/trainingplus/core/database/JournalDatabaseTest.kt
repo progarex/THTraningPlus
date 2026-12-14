@@ -39,7 +39,7 @@ class JournalDatabaseTest {
             db.library().markImported(LibraryMetadataRow("bundled", 1))
         }
         JournalDatabase.open(context, name).use { db ->
-            assertEquals(12, db.openHelper.readableDatabase.version)
+            assertEquals(16, db.openHelper.readableDatabase.version)
             assertEquals("""{"locale":"es"}""", db.settings().read())
             assertEquals("movement", db.library().movements().single().payload)
             assertEquals("workout", db.library().workouts().single().payload)

@@ -64,6 +64,7 @@ internal fun HistoryScreen(
     repeat: (dev.trainingplus.core.model.LibraryWorkout) -> Unit,
     completeProfile: (() -> Unit)? = null,
     saveEvent: (dev.trainingplus.core.model.LibraryWorkout, Boolean) -> Unit = { _, _ -> },
+    openJournal: (String) -> Unit = {},
 ) {
     val calendar by dashboard.calendar.collectAsStateWithLifecycle()
     val records by dashboard.records.collectAsStateWithLifecycle()
@@ -71,7 +72,7 @@ internal fun HistoryScreen(
     val dayRows by dashboard.day.collectAsStateWithLifecycle()
     val detail by dashboard.detail.collectAsStateWithLifecycle()
     if (detail != null) {
-        SessionDetail(state, requireNotNull(detail), dashboard, delete, repeat, completeProfile)
+        SessionDetail(state, requireNotNull(detail), dashboard, delete, repeat, completeProfile, openJournal)
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -98,7 +99,7 @@ internal fun HistoryScreen(
         if (records) {
             PersonalBestsView(state, dashboard, repeat, saveEvent)
         } else if (!calendar) {
-            ResultHistory(state, delete, repeat, dashboard::detail, completeProfile = completeProfile)
+            ResultHistory(state, delete, repeat, dashboard::detail, completeProfile = completeProfile, openJournal = openJournal)
         } else {
             MonthCalendar(dashboard)
         }
@@ -323,6 +324,7 @@ private fun SessionDetail(
     delete: (String) -> Unit,
     repeat: (dev.trainingplus.core.model.LibraryWorkout) -> Unit,
     completeProfile: (() -> Unit)? = null,
+    openJournal: (String) -> Unit = {},
 ) {
     val result = state.results.firstOrNull { it.id == id }
     androidx.activity.compose.BackHandler { dashboard.detail(null) }
@@ -343,6 +345,6 @@ private fun SessionDetail(
             Text(stringResource(R.string.history_detail), Modifier.weight(1f))
             ShareResultAction(result.id, result.workout.name, state.preferences.locale == "es", state.preferences.unit == "lb")
         }
-        ResultHistory(state, delete, repeat, {}, onlyId = id, completeProfile = completeProfile)
+        ResultHistory(state, delete, repeat, {}, onlyId = id, completeProfile = completeProfile, openJournal = openJournal)
     }
 }

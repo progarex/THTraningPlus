@@ -33,17 +33,20 @@ internal fun helpContent(spanish: Boolean): HelpContent {
                 "home",
                 t("Home", "Inicio"),
                 t(
-                    "Your starting point: create, find or track a workout and see your recent training.",
-                    "Tu punto de partida: crea, busca o sigue un entrenamiento y revisa tu actividad reciente.",
+                    "Your starting point: log, find or track a workout and see your recent training.",
+                    "Tu punto de partida: registra, busca o sigue un entrenamiento y revisa tu actividad reciente.",
                 ),
                 listOf(
                     t(
-                        "Create workout, Find workout and Track live open the three main sections.",
-                        "Crear entrenamiento, Buscar entrenamiento y Seguir en vivo abren las tres secciones principales.",
+                        "Track live, Quick Journal and Find workout open the main sections. Quick Journal logs today's " +
+                            "sets, supersets and workouts as one result.",
+                        "Seguir en vivo, Diario rápido y Buscar entrenamiento abren las secciones principales. Diario rápido " +
+                            "registra las series, superseries y WODs de hoy como un solo resultado.",
                     ),
                     t(
-                        "More opens extra tools: Scan workout, Record competition video and Workout timer.",
-                        "Más abre herramientas extra: Escanear entrenamiento, Grabar vídeo de competición y Temporizador.",
+                        "More opens extra tools: New workout, Scan workout, Record competition video and Workout timer.",
+                        "Más abre herramientas extra: Nuevo entrenamiento, Escanear entrenamiento, Grabar vídeo de competición y " +
+                            "Temporizador.",
                     ),
                     t(
                         "Your week shows sessions, time, distance and calories in a grid. Switch between the last 7, 30 or 90 days.",

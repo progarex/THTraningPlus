@@ -105,6 +105,8 @@ internal fun HomeScreen(
     openProgram: (String) -> Unit = {},
     goalSnapshot: WeeklyGoalSnapshot? = null,
     healthMetrics: (@Composable () -> Unit)? = null,
+    journal: () -> Unit = {},
+    journalDay: (String) -> Unit = { journal() },
 ) {
     val spanish = state.preferences.locale == "es"
     val language = state.preferences.language
@@ -235,9 +237,9 @@ internal fun HomeScreen(
             val actions =
                 listOf(
                     Triple(
-                        appText(language, "New workout", "Nuevo entrenamiento", "Nou entrenament", "Nuovo allenamento"),
-                        BrandR.drawable.ic_new_workout,
-                        create,
+                        appText(language, "Quick Journal", "Diario rápido", "Diari ràpid", "Diario rapido"),
+                        BrandR.drawable.ic_quick_journal,
+                        journal,
                     ),
                     Triple(
                         appText(language, "Find workout", "Buscar entrenamiento", "Cerca un entrenament", "Cerca allenamento"),
@@ -266,7 +268,7 @@ internal fun HomeScreen(
                     if (index == 2) colors.muted else colors.emberSoft,
                     if (index == 2) colors.ink else colors.emberInk,
                     action.third,
-                    modifier.testTag(listOf("home-create", "home-find", "home-more")[index]),
+                    modifier.testTag(listOf("home-journal", "home-find", "home-more")[index]),
                 )
             }
             if (largeText) {
@@ -283,6 +285,11 @@ internal fun HomeScreen(
             item {
                 val tools =
                     listOf(
+                        Triple(
+                            appText(language, "New workout", "Nuevo entrenamiento", "Nou entrenament", "Nuovo allenamento"),
+                            BrandR.drawable.ic_new_workout,
+                            create,
+                        ),
                         Triple(
                             appText(language, "Workout timer", "Temporizador", "Cronòmetre", "Timer allenamento"),
                             BrandR.drawable.ic_stat_training_time,
@@ -351,6 +358,7 @@ internal fun HomeScreen(
                         tool.third,
                         modifier.testTag(
                             listOf(
+                                "home-create",
                                 "home-clock",
                                 "home-scan",
                                 "home-competition",
@@ -389,7 +397,7 @@ internal fun HomeScreen(
         }
         item {
             Column(Modifier.padding(top = 16.dp)) {
-                LastWorkoutCard(state, dashboard, detail, create, history, resume)
+                LastWorkoutCard(state, dashboard, detail, create, history, resume, journalDay)
             }
         }
         item {

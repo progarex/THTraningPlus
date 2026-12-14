@@ -184,11 +184,11 @@ class HomeDesignUiTest {
             }
             compose.waitForIdle()
             waitForHome()
-            scroll("home-create")
-            val create = compose.onNodeWithTag("home-create").fetchSemanticsNode().boundsInRoot
+            scroll("home-journal")
+            val journal = compose.onNodeWithTag("home-journal").fetchSemanticsNode().boundsInRoot
             scroll("home-find")
             val find = compose.onNodeWithTag("home-find").fetchSemanticsNode().boundsInRoot
-            assertEquals(create.width, find.width, 1f)
+            assertEquals(journal.width, find.width, 1f)
             screenshot("home-large-text")
             scroll("home-metrics-grid")
             val sessions = compose.onNodeWithText("Sessions", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot

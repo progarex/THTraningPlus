@@ -105,8 +105,8 @@ From `apps\android` on Windows:
 
 ## Prepared release
 
-The current release target is **1.5.3 / version code 14**
-([release notes and verification status](docs/releases/release-notes-1.5.3.md)).
+The current release target is **1.5.4 / version code 15**
+([release notes and verification status](docs/releases/release-notes-1.5.4.md)).
 Health Connect reads completed exercise sessions, distance, active calories,
 heart rate and steps with user permission. Your training shows today's steps,
 selected-period step totals and average recorded workout heart rate.

@@ -8,6 +8,7 @@ import dev.trainingplus.core.domain.ExchangeConverter
 import dev.trainingplus.core.domain.ExchangeEnvelope
 import dev.trainingplus.core.domain.ExchangeJson
 import dev.trainingplus.core.domain.ExchangeMetadata
+import dev.trainingplus.core.domain.ExchangeMovements
 import dev.trainingplus.core.domain.ExchangeText
 import dev.trainingplus.core.domain.ExistingData
 import dev.trainingplus.core.domain.ImportPlan
@@ -28,7 +29,10 @@ import kotlinx.serialization.json.JsonObject
 import java.time.Instant
 import java.util.UUID
 
-/** What an applied import changed, so it can be reverted within 24 hours. */
+/**
+ * What an applied import changed, so it can be reverted within 24 hours. Imported user movements are deliberately not
+ * tracked: undo leaves them in the catalogue because later results or workouts may already use them.
+ */
 @Serializable
 data class ImportUndo(
     val insertedWorkoutIds: List<String> = emptyList(),
@@ -94,6 +98,10 @@ object ExchangeStore {
             plan.replacedPrograms.forEach { replacement ->
                 requireProgramReplacementIsSafe(database, replacement)
             }
+            // Before workouts and results so everything imported resolves its movements; existing keys are never overwritten.
+            database.library().insertMissingMovements(
+                plan.movements.mapNotNull(ExchangeMovements::sanitize).map { LibraryMovementRow(it.key, LibraryJson.encodeToString(it)) },
+            )
             val replacedWorkouts =
                 plan.replacedWorkouts.mapNotNull { workout ->
                     tracking.customWorkout(workout.id)?.let { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
@@ -158,6 +166,7 @@ object ExchangeStore {
             (plan.newPrograms.size + plan.replacedPrograms.size).takeIf { it > 0 }?.let { "$it program(s)" },
             plan.results.size.takeIf { it > 0 }?.let { "$it result(s)" },
             plan.enrollments.size.takeIf { it > 0 }?.let { "$it enrollment(s)" },
+            plan.movements.size.takeIf { it > 0 }?.let { "$it movement(s)" },
         ).joinToString(", ").ifEmpty { "settings" }
 
     /** Reverts the latest import if it is still inside the undo window. Returns false when there is nothing to undo. */
@@ -358,6 +367,23 @@ object ExchangeStore {
         contents = contents,
     )
 
+    /** Every user-created movement (`user-…` keys) in the local catalogue, ready to export. */
+    fun userMovements(database: JournalDatabase): List<CatalogMovement> =
+        database.library().movements()
+            .filter { ExchangeMovements.isUser(it.id) }
+            .mapNotNull { row -> runCatching { LibraryJson.decodeFromString<CatalogMovement>(row.payload) }.getOrNull() }
+            .mapNotNull(ExchangeMovements::sanitize)
+
+    /** Adds the user movements that [contents]' workouts and results reference, so shared files stay importable elsewhere. */
+    fun withUserMovements(
+        database: JournalDatabase,
+        contents: ExchangeContents,
+    ): ExchangeContents {
+        val referenced = ExchangeMovements.referenced(contents) - contents.movements.map { it.key }.toSet()
+        if (referenced.isEmpty()) return contents
+        return contents.copy(movements = contents.movements + userMovements(database).filter { it.key in referenced })
+    }
+
     /** Local journal backup, excluding health-derived results, templates and their dependent program metadata. */
     fun backup(database: JournalDatabase): ExchangeContents =
         database.runInTransaction(
@@ -392,6 +418,8 @@ object ExchangeStore {
                                 ) as? JsonObject
                             }.getOrNull()
                         },
+                    // All of them, so movements created but not used yet also survive a restore.
+                    movements = userMovements(database),
                 )
             },
         )
@@ -406,6 +434,9 @@ object ExchangeStore {
         val ids = program.sessions.mapNotNull { it.workoutId }.toSet()
         val custom =
             database.tracking().customWorkouts().filter { it.id in ids }.map { LibraryJson.decodeFromString<LibraryWorkout>(it.payload) }
-        return ExchangeContents(workouts = custom.map(converter::export), programs = listOf(converter.export(program)))
+        return withUserMovements(
+            database,
+            ExchangeContents(workouts = custom.map(converter::export), programs = listOf(converter.export(program))),
+        )
     }
 }

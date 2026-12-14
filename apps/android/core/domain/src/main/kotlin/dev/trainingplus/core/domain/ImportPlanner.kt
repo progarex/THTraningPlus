@@ -1,5 +1,6 @@
 package dev.trainingplus.core.domain
 
+import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.Enrollment
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
@@ -46,6 +47,8 @@ data class ImportPlan(
     val completions: List<SessionCompletion> = emptyList(),
     val profile: LocalProfile? = null,
     val settings: JsonObject? = null,
+    /** User movements from the file that this device doesn't have yet; inserted before workouts and results. */
+    val movements: List<CatalogMovement> = emptyList(),
     val conflicts: List<ImportConflict> = emptyList(),
     val errors: List<String> = emptyList(),
     val warnings: List<String> = emptyList(),
@@ -56,7 +59,8 @@ data class ImportPlan(
     val writes: Int
         get() =
             newWorkouts.size + replacedWorkouts.size + newPrograms.size + replacedPrograms.size + results.size +
-                enrollments.size + completions.size + (if (profile != null) 1 else 0) + (if (settings != null) 1 else 0)
+                enrollments.size + completions.size + (if (profile != null) 1 else 0) + (if (settings != null) 1 else 0) +
+                movements.size
 
     val canImport: Boolean get() = errors.isEmpty() && writes > 0
 }
@@ -82,6 +86,8 @@ object ImportPlanner {
                     .takeIf { contents.programs.size > ExchangeLimits.MAX_PROGRAMS },
                 "This file has ${contents.results.size} results; the limit is ${ExchangeLimits.MAX_RESULTS}."
                     .takeIf { contents.results.size > ExchangeLimits.MAX_RESULTS },
+                "This file has ${contents.movements.size} custom movements; the limit is ${ExchangeLimits.MAX_MOVEMENTS}."
+                    .takeIf { contents.movements.size > ExchangeLimits.MAX_MOVEMENTS },
                 "Workout ids must be unique within the file."
                     .takeIf { contents.workouts.map { it.id }.distinct().size != contents.workouts.size },
                 "Program ids must be unique within the file."
@@ -92,6 +98,13 @@ object ImportPlanner {
         val errors = mutableListOf<String>()
         val warnings = mutableListOf<String>()
         val conflicts = mutableListOf<ImportConflict>()
+        // Movements already on the device win; only new, valid user movements are added (and kept by undo).
+        val fileMovements = contents.movements.mapNotNull(ExchangeMovements::sanitize).distinctBy { it.key }
+        if (fileMovements.size < contents.movements.size) {
+            warnings += "${contents.movements.size - fileMovements.size} custom movement(s) were skipped because they are invalid."
+        }
+        val newMovements = fileMovements.filter { converter.resolver.movement(it.key) == null }
+        val fileConverter = converter.withMovements(newMovements)
         val newWorkouts = mutableListOf<LibraryWorkout>()
         val replacedWorkouts = mutableListOf<LibraryWorkout>()
         val refs = mutableMapOf<String, String>()
@@ -107,7 +120,7 @@ object ImportPlanner {
                 }
             val converted =
                 try {
-                    converter.workout(source, finalId, "CUSTOM")
+                    fileConverter.workout(source, finalId, "CUSTOM")
                 } catch (error: ExchangeException) {
                     errors += error.message.orEmpty()
                     return@forEach
@@ -209,7 +222,7 @@ object ImportPlanner {
             ): Program? {
                 val fileSessionIds = source.sessions.mapNotNull { it.id }
                 return try {
-                    converter.program(
+                    fileConverter.program(
                         source,
                         id,
                         ProgramSource.IMPORTED,
@@ -310,6 +323,13 @@ object ImportPlanner {
         if (includeResults) {
             results =
                 contents.results.filter { it.id !in existing.resultIds }.mapNotNull { result ->
+                    val unknownMovement =
+                        result.workout.blocks.any { block ->
+                            block.items.any {
+                                ExchangeMovements.isUser(it.movement) && fileConverter.resolver.movement(it.movement) == null
+                            }
+                        }
+                    if (unknownMovement) warnings += "Some results use custom movements that aren't in this file or on this device."
                     try {
                         ScoreRules.validate(result, checkFutureDate = false)
                         result
@@ -435,6 +455,7 @@ object ImportPlanner {
                 completions = completions,
                 profile = profile,
                 settings = settings,
+                movements = newMovements,
                 conflicts = conflicts,
                 errors = errors,
                 warnings = warnings.distinct(),

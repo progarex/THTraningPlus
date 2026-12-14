@@ -34,13 +34,13 @@ import java.time.DayOfWeek
 
 /*
  * OpenTraining+ exchange format, schema 1 or 2 (confirmed strength sets), 3 (structured program scheduling),
- * or 4 (per-set notes). The JSON Schema in
+ * 4 (per-set notes) or 5 (user-created movements). The JSON Schema in
  * app/src/main/assets/schema/opentraining.schema.json documents the same contract for backups, sharing and AI agents.
  */
 
 const val EXCHANGE_FORMAT = "opentraining"
 const val EXCHANGE_SCHEMA_VERSION = 1
-private const val EXCHANGE_MAX_SCHEMA_VERSION = 4
+private const val EXCHANGE_MAX_SCHEMA_VERSION = 5
 
 /** A user-facing import/export failure; [message] is safe to show as plain text. */
 class ExchangeException(message: String) : IllegalArgumentException(message)
@@ -154,6 +154,13 @@ data class ExchangeContents(
     val sessionCompletions: List<SessionCompletion> = emptyList(),
     val profile: LocalProfile? = null,
     val settings: JsonObject? = null,
+    /**
+     * User-created movements (`user-…` keys) the file's workouts and results may reference. Optional and omitted when
+     * empty, so files without custom movements are unchanged; missing ones are added to the catalogue on import.
+     */
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val movements: List<CatalogMovement> = emptyList(),
 )
 
 @Serializable
@@ -171,6 +178,7 @@ object ExchangeLimits {
     const val MAX_WORKOUTS = 200
     const val MAX_PROGRAMS = 20
     const val MAX_RESULTS = 10_000
+    const val MAX_MOVEMENTS = 500
     const val MAX_BLOCKS = 20
     const val MAX_ITEMS = 50
     const val MAX_TAGS = 20
@@ -327,10 +335,49 @@ class MovementResolver(catalog: Collection<CatalogMovement>) {
     private fun norm(value: String) = LibraryRules.searchable(value).replace(Regex("[^a-z0-9]+"), " ").trim()
 }
 
+/** User-created movements travel with backups and shares so workouts and results that use them stay resolvable. */
+object ExchangeMovements {
+    private const val USER_MOVEMENT_PREFIX = "user-"
+    private val userKey = Regex("user-[A-Za-z0-9_-]{1,75}")
+    private val category = Regex("[A-Z_]{2,40}")
+
+    fun isUser(key: String?): Boolean = key != null && key.startsWith(USER_MOVEMENT_PREFIX)
+
+    /** Exportable copy of a user movement, or null for catalogue movements and unusable entries (untrusted input). */
+    fun sanitize(movement: CatalogMovement): CatalogMovement? {
+        if (!movement.key.matches(userKey)) return null
+        val nameEn = ExchangeText.clean(movement.nameEn, 80) ?: return null
+        return movement.copy(
+            nameEn = nameEn,
+            nameEs = ExchangeText.clean(movement.nameEs, 80) ?: nameEn,
+            nameCa = ExchangeText.clean(movement.nameCa, 80),
+            nameIt = ExchangeText.clean(movement.nameIt, 80),
+            category = movement.category.takeIf { it.matches(category) } ?: return null,
+            detail = null,
+        )
+    }
+
+    /** User movement keys used by the workouts and results in [contents]. */
+    fun referenced(contents: ExchangeContents): Set<String> =
+        buildSet {
+            contents.workouts.forEach { workout ->
+                (workout.movements + workout.blocks.flatMap { it.items }).forEach { item -> item.movement?.takeIf(::isUser)?.let(::add) }
+            }
+            contents.results.forEach { result ->
+                result.workout.blocks.forEach { block -> block.items.forEach { item -> item.movement.takeIf(::isUser)?.let(::add) } }
+            }
+        }
+}
+
 /** Converts between the exchange format and the app's domain model. */
 class ExchangeConverter(catalog: Collection<CatalogMovement>) {
+    private val catalog = catalog.toList()
     val resolver = MovementResolver(catalog)
     private val catalogKeys = catalog.map { it.key }.toSet()
+
+    /** A converter that also resolves [extra] movements (for example user movements carried by an import file). */
+    fun withMovements(extra: Collection<CatalogMovement>): ExchangeConverter =
+        if (extra.all { it.key in catalogKeys }) this else ExchangeConverter((catalog + extra).distinctBy { it.key })
 
     data class Converted(val workout: LibraryWorkout, val warnings: List<String>)
 
@@ -673,8 +720,11 @@ fun ExchangeEnvelope.encode(): String {
                     it.performedWorkoutId != null ||
                     it.notes != null
             }
+    // Older readers would drop these definitions and could not open workouts/results that use them.
+    val hasUserMovements = contents.movements.isNotEmpty() || ExchangeMovements.referenced(contents).isNotEmpty()
     val featureVersion =
         when {
+            hasUserMovements -> 5
             hasSetNotes -> 4
             hasStructuredPrograms -> 3
             hasActualSets -> 2

@@ -291,10 +291,13 @@ class ExchangeViewModel(application: Application) : AndroidViewModel(application
         withContext(Dispatchers.IO) {
             val backup = ExchangeStore.backup(database)
             ExchangeStore.envelope(
-                ExchangeContents(
-                    results = backup.results,
-                    enrollments = backup.enrollments,
-                    sessionCompletions = backup.sessionCompletions,
+                ExchangeStore.withUserMovements(
+                    database,
+                    ExchangeContents(
+                        results = backup.results,
+                        enrollments = backup.enrollments,
+                        sessionCompletions = backup.sessionCompletions,
+                    ),
                 ),
                 appVersion,
                 "OpenTraining+ results",
@@ -315,7 +318,10 @@ class ExchangeViewModel(application: Application) : AndroidViewModel(application
     suspend fun workoutJson(workout: LibraryWorkout): String =
         withContext(Dispatchers.IO) {
             ExchangeStore.envelope(
-                ExchangeContents(workouts = listOf(ExchangeStore.converter(database).export(workout))),
+                ExchangeStore.withUserMovements(
+                    database,
+                    ExchangeContents(workouts = listOf(ExchangeStore.converter(database).export(workout))),
+                ),
                 appVersion,
                 workout.name,
             ).encode()

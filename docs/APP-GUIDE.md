@@ -27,8 +27,9 @@ acceptance gates; see [release notes](releases/) for historical build evidence.
 First use requires a device-local profile, not an email/password account.
 The profile holds name, Rx prescription, optional metabolic demographics,
 units and language. Historical results preserve the profile used when saved.
-Home offers Create workout, Find workout, Track live, recent results, drafts,
-today's program session and statistics for 7/30/90 days.
+Home's tools start with **Quick Journal**, then Find workout and More tools;
+**New workout** is the first tile inside More tools. Home also shows Track live,
+recent results, drafts, today's program session and statistics for 7/30/90 days.
 
 Home's header shows the on-device indicator and Health Connect refresh/status
 action. Permission or refresh failure must not block ordinary local training.
@@ -61,6 +62,27 @@ The primary seed is not the full runtime catalog: preserve
 expansion sources and program-linked workouts. Do not copy stale catalog totals
 from older design documents. The offline seed generator has its own schema
 and explicit Node dependencies under repository tooling.
+
+### Quick Journal
+
+Quick Journal logs what was trained today without building a workout first: no
+routines, templates or repeat. A day is a list of blocks: **Warm-up** (free
+rows or notes), **Sets** (one movement, kg/lb × reps per set; adding a set
+copies the previous one, unconfirmed), **Superset** (several movements for N
+rounds) and **Workout** (For Time with cap, AMRAP, EMOM, Tabata/other). Adding a
+block or a movement row opens the movement picker straight away; the picker
+searches the catalogue and can create a movement on the fly (`user-…` keys,
+kept on the device and carried in backups and shared files that use them).
+
+Number fields use the decimal/number keyboard and select their contents on
+focus. A strength set heavier than every earlier result for the movement (max
+load or estimated 1RM) shows a **PR** badge; journal WOD blocks never count as
+PRs because each day is a one-off workout. Saving writes one history result per
+date (`journal-<date>`); saving again updates it. Unconfirmed sets are offered
+to be marked done first. The unsaved canvas survives restarts, future dates are
+not selectable, deleting a block offers Undo, and a saved day reopens in the
+user's kg/lb unit. History opens journal results in Quick Journal instead of
+offering Log again.
 
 ### Logging, results and personal bests
 
@@ -412,6 +434,9 @@ Canonical JSON uses `format: "opentraining"` and `schemaVersion: 1`; the actual
 contract is the bundled
 [exchange schema](../apps/android/app/src/main/assets/schema/opentraining.schema.json).
 This is different from the standalone seed generator's workout schema.
+Files that contain or reference user-created movements (`user-…` keys) carry
+them in `movements` and use schema 5; importing adds missing ones and keeps
+existing keys unchanged.
 
 Incoming text is untrusted: size limits, strict domain validation, preview and
 conflict decisions precede one transactional import. AI prose/fences can surround
@@ -452,7 +477,7 @@ so no app policy or website policy text was changed.
 | --- | --- |
 | UI | Kotlin 2.1.20, Jetpack Compose, Material 3, lifecycle-aware state/flows |
 | Build | JDK 17, Gradle wrapper 8.11.1, AGP 8.9.2, KSP, shared convention plugins |
-| Persistence | Room 2.7.1, private SQLite journal schema 13, forward migrations, serialized immutable snapshots |
+| Persistence | Room 2.7.1, private SQLite journal schema 16 (Quick Journal days in `journal_days`), forward migrations, serialized immutable snapshots |
 | Domain | JVM Kotlin model/domain modules, kotlinx.serialization, deterministic rules/tests |
 | Location | Fused location provider, foreground service, WorkManager maintenance |
 | Media | CameraX 1.4.2, Media3 1.6.1, Canvas renderers, scoped media/provider access |

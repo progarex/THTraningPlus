@@ -7,6 +7,7 @@ import androidx.work.WorkManager
 import dev.trainingplus.core.database.AppSettingsRow
 import dev.trainingplus.core.database.BundledLibrary
 import dev.trainingplus.core.database.CustomWorkoutRow
+import dev.trainingplus.core.database.LibraryMovementRow
 import dev.trainingplus.core.database.ExchangeStore
 import dev.trainingplus.core.database.JournalDatabase
 import dev.trainingplus.core.database.LiveTrackRow
@@ -17,9 +18,11 @@ import dev.trainingplus.core.database.SessionIndex
 import dev.trainingplus.core.database.TrainingResultRow
 import dev.trainingplus.core.database.completeProgramSession
 import dev.trainingplus.core.domain.LibraryRules
+import dev.trainingplus.core.domain.MovementKnowledge
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.StrengthSets
 import dev.trainingplus.core.domain.TrackingRules
+import dev.trainingplus.core.domain.UserMovements
 import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
@@ -192,7 +195,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                                 }
                             val movements =
                                 (library.movements + TrackingRules.movements)
-                                    .map(dev.trainingplus.core.domain.MovementKnowledge::withLocalDetail)
+                                    .map(MovementKnowledge::withLocalDetail)
                                     .associateBy { it.key }
                             custom.forEach { TrackingRules.validateCustom(it, movements.keys) }
                             val workouts = library.workouts + custom
@@ -549,6 +552,48 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
+    /**
+     * Returns the movement named [name] (any language, ignoring case and accents) or creates a user movement for it. The
+     * new movement is available in [LibraryState.movements] immediately and persisted in `library_movements`
+     * asynchronously; if storing fails it is removed again and [LibraryState.error] explains why. Null when the library
+     * is not loaded yet or the name is not valid.
+     */
+    fun createMovement(
+        name: String,
+        kind: UserMovements.Kind,
+    ): CatalogMovement? {
+        val current = mutableState.value
+        if (current.loading) return null
+        UserMovements.findExisting(name, current.movements.values)?.let { return it }
+        val created =
+            try {
+                UserMovements.create(name, kind, current.movements.keys)
+            } catch (error: IllegalArgumentException) {
+                mutableState.update { it.copy(error = error.message ?: error.javaClass.simpleName) }
+                return null
+            }
+        val movement = MovementKnowledge.withLocalDetail(created)
+        mutableState.update { it.copy(movements = it.movements + (movement.key to movement), error = null) }
+        viewModelScope.launch {
+            storageMutex.withLock {
+                try {
+                    withContext(Dispatchers.IO) {
+                        database.library().insertMovements(listOf(LibraryMovementRow(created.key, LibraryJson.encodeToString(created))))
+                    }
+                    // A reload that finished before the insert replaced the movement map; keep the stored movement visible.
+                    mutableState.update { it.copy(movements = it.movements + (movement.key to movement)) }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    mutableState.update {
+                        it.copy(movements = it.movements - movement.key, error = error.message ?: error.javaClass.simpleName)
+                    }
+                }
+            }
+        }
+        return movement
+    }
+
     fun deleteResult(id: String) {
         val trackId = mutableState.value.results.firstOrNull { it.id == id }?.trackId
         write(
@@ -558,6 +603,8 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                     dev.trainingplus.core.database.HealthJournal.suppressResultImport(database, id)
                     database.training().deleteResult(id)
                     database.programs().unlinkResult(id)
+                    // A Quick Journal day saved as this result loses its canvas too, so it cannot silently re-save it.
+                    database.journal().deleteForResult(id)
                     trackId?.let {
                         database.tracking().deletePoints(it)
                         database.tracking().deleteTrack(it)

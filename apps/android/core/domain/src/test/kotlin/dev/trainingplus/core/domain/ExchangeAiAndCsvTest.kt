@@ -4,6 +4,7 @@ import dev.trainingplus.core.model.BlockResult
 import dev.trainingplus.core.model.Division
 import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.LocalProfile
+import dev.trainingplus.core.model.Measure
 import dev.trainingplus.core.model.PerformedScore
 import dev.trainingplus.core.model.ProgramDiscipline
 import dev.trainingplus.core.model.ProgramLevel
@@ -57,6 +58,12 @@ class ExchangeAiAndCsvTest {
         assertEquals(ProgramDiscipline.entries.map { it.name }.toSet(), values("program", "properties", "discipline"))
         assertEquals(ProgramLevel.entries.map { it.name }.toSet(), values("program", "properties", "level"))
         assertEquals(EnrollmentStatus.entries.map { it.name }.toSet(), values("enrollment", "properties", "status"))
+        assertEquals(Measure.entries.map { it.name }.toSet(), values("userMovement", "properties", "measure"))
+        assertEquals(
+            ExchangeLimits.MAX_MOVEMENTS,
+            defs.getValue("contents").jsonObject.getValue("properties").jsonObject.getValue("movements").jsonObject
+                .getValue("maxItems").jsonPrimitive.content.toInt(),
+        )
         assertEquals(
             EXCHANGE_FORMAT,
             schema.getValue("properties").jsonObject.getValue("format").jsonObject.getValue("const").jsonPrimitive.content,

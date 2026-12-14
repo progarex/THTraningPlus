@@ -9,6 +9,7 @@ import dev.trainingplus.core.domain.ImportPlan
 import dev.trainingplus.core.domain.ImportPlanner
 import dev.trainingplus.core.domain.encode
 import dev.trainingplus.core.model.BlockResult
+import dev.trainingplus.core.model.CatalogMovement
 import dev.trainingplus.core.model.Division
 import dev.trainingplus.core.model.Enrollment
 import dev.trainingplus.core.model.EnrollmentAdjustment
@@ -17,6 +18,7 @@ import dev.trainingplus.core.model.EnrollmentStatus
 import dev.trainingplus.core.model.LibraryJson
 import dev.trainingplus.core.model.LibraryWorkout
 import dev.trainingplus.core.model.LocalProfile
+import dev.trainingplus.core.model.Measure
 import dev.trainingplus.core.model.PerformedScore
 import dev.trainingplus.core.model.ProgramScheduleMode
 import dev.trainingplus.core.model.ProgramTarget
@@ -179,6 +181,62 @@ class ExchangeRoundTripTest {
         assertEquals(ProgramScheduleMode.FLEXIBLE_WEEK, target.readPrograms().single().scheduleMode)
         assertEquals("move-first", target.programs().enrollments().single().toModel().adjustments.single().id)
         assertEquals(SessionCompletionStatus.MODIFIED, target.programs().completions().single().toModel().status)
+    }
+
+    @Test
+    fun userMovementsTravelInBackupsAndStayAfterUndo() {
+        val sandbag =
+            CatalogMovement("user-sandbag-clean", "Sandbag clean", "Sandbag clean", Measure.REPS, "STRONGMAN")
+        val unused = CatalogMovement("user-yoke-walk", "Yoke walk", "Yoke walk", Measure.DISTANCE, "STRONGMAN")
+        val source = database()
+        source.library().insertMovements(
+            listOf(sandbag, unused).map { LibraryMovementRow(it.key, LibraryJson.encodeToString(it)) },
+        )
+        importText(
+            source,
+            """{"workouts":[{"id":"w2","name":"Sandbags","type":"FOR_TIME",""" +
+                """"movements":[{"movement":"user-sandbag-clean","reps":20},{"movement":"air_squat","reps":30}]}]}""",
+        )
+        val workout = LibraryJson.decodeFromString<LibraryWorkout>(source.tracking().customWorkouts().single().payload)
+        assertEquals("user-sandbag-clean", workout.blocks.single().items.first().movement)
+        val result =
+            TrainingResult(
+                "journal-2025-01-06",
+                workout.copy(tags = listOf("quick-journal")),
+                LocalProfile("Ana"),
+                listOf(BlockResult(PerformedScore.Time(400), Division.RX)),
+                "2025-01-06",
+                1L,
+            )
+        source.training().insertResult(TrainingResultRow(result.id, result.savedAt, LibraryJson.encodeToString(result)))
+        val backup = ExchangeStore.backup(source)
+        assertEquals(listOf(sandbag, unused), backup.movements)
+        val file = ExchangeStore.envelope(backup, "test").encode()
+        assertEquals(5, ExchangeText.parse(file).schemaVersion)
+
+        val target = database()
+        val plan =
+            ImportPlanner.plan(
+                ExchangeText.parse(file),
+                ExchangeStore.existing(target),
+                ExchangeStore.converter(target),
+                includeResults = true,
+            )
+        assertTrue(plan.errors.toString(), plan.canImport)
+        assertEquals(listOf(sandbag, unused), plan.movements)
+        val imported = ExchangeStore.apply(target, plan)
+        val restored = LibraryJson.decodeFromString<LibraryWorkout>(target.tracking().customWorkouts().single().payload)
+        assertEquals(workout.blocks, restored.blocks)
+        assertEquals(result, LibraryJson.decodeFromString<TrainingResult>(target.training().results().single().payload))
+        assertEquals(backupJson(source), backupJson(target))
+
+        assertTrue(ExchangeStore.undo(target, imported.batchId))
+        assertTrue(target.training().results().isEmpty())
+        assertEquals(
+            "Undo keeps imported movements",
+            setOf(sandbag.key, unused.key),
+            ExchangeStore.userMovements(target).map { it.key }.toSet(),
+        )
     }
 
     @Test

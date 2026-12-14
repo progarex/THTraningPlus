@@ -112,7 +112,9 @@ class HomeTrackingUiTest {
         compose.onNodeWithText("Search names or movements").performTextReplacement("   ")
         waitFor("${seed.workouts.count { it.category == "CLASSIC" }} results · Classics")
         compose.onNodeWithText("Home").performClick()
-        compose.onNodeWithText("New workout").performClick()
+        // New workout is the first tool inside More tools.
+        compose.onNodeWithTag("home-more").performScrollTo().performClick()
+        compose.onNodeWithText("New workout").performScrollTo().performClick()
         compose.onNodeWithText("Workout name").performTextInput("My GPS circuit")
         compose.onNodeWithTag("custom-gps").performScrollTo().performClick()
         compose.onNodeWithText("Search movements").performScrollTo().performTextInput("air squat")

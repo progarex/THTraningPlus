@@ -139,6 +139,8 @@ class EdgeToEdgeUiTest {
     @Test
     fun keyboardSaveActionAndMovementSheetStayInsideSafeBounds() {
         waitForHome()
+        // New workout lives in More tools, after Quick Journal took its place in the action row.
+        compose.onNodeWithTag("home-more").performScrollTo().performClick()
         compose.onNodeWithTag("home-create").performScrollTo().performClick()
         compose.onNodeWithTag("builder-name").performScrollTo().performClick().performTextInput("Insets workout")
         compose.waitUntil(10_000) {

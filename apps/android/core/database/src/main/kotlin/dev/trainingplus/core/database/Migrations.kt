@@ -59,3 +59,18 @@ internal val MIGRATION_13_14_SQL =
         "ALTER TABLE `session_completions` ADD COLUMN `performedWorkoutId` TEXT",
         "ALTER TABLE `session_completions` ADD COLUMN `notes` TEXT",
     )
+
+/** v16 adds the Quick Journal day canvases; results, library and settings are untouched. */
+val MIGRATION_15_16 =
+    object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_15_16_SQL.forEach(db::execSQL)
+        }
+    }
+
+internal val MIGRATION_15_16_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `journal_days` (`date` TEXT NOT NULL, `payload` TEXT NOT NULL, " +
+            "`updatedAt` INTEGER NOT NULL, `resultId` TEXT, PRIMARY KEY(`date`))",
+        "CREATE INDEX IF NOT EXISTS `index_journal_days_resultId` ON `journal_days` (`resultId`)",
+    )

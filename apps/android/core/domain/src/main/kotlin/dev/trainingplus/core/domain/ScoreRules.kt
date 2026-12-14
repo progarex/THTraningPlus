@@ -352,7 +352,8 @@ object ScoreRules {
     ): Boolean {
         val block = result.workout.blocks[index]
         if (block.recordActualSets) return StrengthSets.isPr(result, index, all)
-        if (!isRanked(block)) return false
+        // Each journal day is its own one-off workout, so a journal WOD has nothing to beat.
+        if (!isRanked(block) || QuickJournal.isJournal(result)) return false
         val earlier =
             all.filter {
                 it.id != result.id && comparable(result, it, index) &&

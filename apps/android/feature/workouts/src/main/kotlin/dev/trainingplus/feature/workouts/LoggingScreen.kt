@@ -33,7 +33,9 @@ import dev.trainingplus.core.designsystem.OpenTrainingTextButton
 import dev.trainingplus.core.designsystem.ResultDescriptionButton
 import dev.trainingplus.core.designsystem.SummaryMetricsGrid
 import dev.trainingplus.core.domain.EnergyEstimates
+import dev.trainingplus.core.domain.ExpansionWorkouts
 import dev.trainingplus.core.domain.LocalizedText
+import dev.trainingplus.core.domain.QuickJournal
 import dev.trainingplus.core.domain.ResultMetrics
 import dev.trainingplus.core.domain.ScoreFormatter
 import dev.trainingplus.core.domain.ScoreRules
@@ -427,9 +429,11 @@ internal fun ResultHistory(
     detail: (String) -> Unit = {},
     onlyId: String? = null,
     completeProfile: (() -> Unit)? = null,
+    openJournal: (String) -> Unit = {},
 ) {
     val spanish = state.preferences.locale == "es"
     val pounds = state.preferences.unit == "lb"
+    val language = state.preferences.language
     var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 20.dp),
@@ -488,12 +492,16 @@ internal fun ResultHistory(
                         } else {
                             null
                         }
+                    val journal = QuickJournal.isJournal(result.workout)
                     result.blocks.forEachIndexed { index, block ->
+                        val prescribed = result.workout.blocks[index]
                         Text(
-                            "${result.workout.blocks[index].label ?: "${index + 1}"}" +
+                            historyBlockLabel(state, result, index) +
                                 if (usesRx) " \u00b7 ${block.division.name.replace('_', ' ')}" else "",
                         )
-                        if (onlyId != null && !result.workout.blocks[index].freeform) {
+                        // Journal blocks keep their typed movements even when unranked (e.g. an AMRAP with calories).
+                        if (journal) prescribed.note?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                        if (onlyId != null && (!prescribed.freeform || journal)) {
                             result.workout.blocks[index].items.forEach { item ->
                                 state.movements[item.movement]?.let { movement ->
                                     MovementDetailLink(
@@ -539,7 +547,8 @@ internal fun ResultHistory(
                             FreeformBadge(spanish, dev.trainingplus.core.domain.PersonalBests.isHybridEvent(result.workout))
                         } else if (
                             !result.workout.blocks[index].recordActualSets &&
-                            !ScoreRules.isRanked(result.workout.blocks[index])
+                            !ScoreRules.isRanked(result.workout.blocks[index]) &&
+                            !(journal && ExpansionWorkouts.isWarmUp(prescribed))
                         ) {
                             Text(
                                 wording(
@@ -574,9 +583,27 @@ internal fun ResultHistory(
                         )
                     }
                     Row {
-                        OpenTrainingTextButton(
-                            onClick = { repeat(result.workout) },
-                        ) { Text(wording(spanish, "Log again", "Registrar otra vez")) }
+                        if (journal) {
+                            // Journal days are edited in place, never logged again as a workout.
+                            OpenTrainingTextButton(
+                                onClick = { openJournal(result.date) },
+                                modifier = Modifier.testTag("history-open-journal"),
+                            ) {
+                                Text(
+                                    appText(
+                                        language,
+                                        "Open in Quick Journal",
+                                        "Abrir en Diario rápido",
+                                        "Obre al Diari ràpid",
+                                        "Apri nel Diario rapido",
+                                    ),
+                                )
+                            }
+                        } else {
+                            OpenTrainingTextButton(
+                                onClick = { repeat(result.workout) },
+                            ) { Text(wording(spanish, "Log again", "Registrar otra vez")) }
+                        }
                         OpenTrainingTextButton(onClick = { pendingDelete = result.id }) { Text(wording(spanish, "Delete", "Eliminar")) }
                     }
                 }
@@ -604,5 +631,38 @@ internal fun ResultHistory(
             },
             dismissButton = { OpenTrainingTextButton(onClick = { pendingDelete = null }) { Text(wording(spanish, "Cancel", "Cancelar")) } },
         )
+    }
+}
+
+/**
+ * The heading of a result block in history. Quick Journal blocks show a localized warm-up / superset label or, for an
+ * unlabelled sets or workout block, its movements; other workouts keep their label or block number.
+ */
+internal fun historyBlockLabel(
+    state: LibraryState,
+    result: TrainingResult,
+    index: Int,
+): String {
+    val block = result.workout.blocks[index]
+    if (!QuickJournal.isJournal(result.workout)) return block.label ?: "${index + 1}"
+    val language = state.preferences.language
+    val label = block.label
+    return when {
+        label == ExpansionWorkouts.WARM_UP -> appText(language, "Warm-up", "Calentamiento", "Escalfament", "Riscaldamento")
+        label != null && label.startsWith(QuickJournal.SUPERSET_LABEL) -> {
+            val number = label.removePrefix(QuickJournal.SUPERSET_LABEL).trim()
+            val movement = block.items.singleOrNull()?.movement?.let { state.movements[it]?.name(language) ?: it }
+            listOfNotNull(
+                appText(language, "Superset", "Superserie", "Supersèrie", "Superserie") + " $number".trimEnd(),
+                movement,
+            ).joinToString(" \u00b7 ")
+        }
+        label != null -> label
+        else ->
+            block.items.map { item -> state.movements[item.movement]?.name(language) ?: item.movement }
+                .distinct()
+                .takeIf { it.isNotEmpty() }
+                ?.joinToString(", ")
+                ?: "${index + 1}"
     }
 }

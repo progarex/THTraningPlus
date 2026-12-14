@@ -52,6 +52,7 @@ import dev.trainingplus.core.database.DayAggregate
 import dev.trainingplus.core.designsystem.LocalOpenTrainingAppearance
 import dev.trainingplus.core.designsystem.homeDesignColors
 import dev.trainingplus.core.domain.DistanceFormat
+import dev.trainingplus.core.domain.QuickJournal
 import dev.trainingplus.core.domain.ScoreFormatter
 import dev.trainingplus.core.domain.ScoreRules
 import dev.trainingplus.core.domain.WeeklyStatsUseCase
@@ -74,6 +75,7 @@ internal fun LastWorkoutCard(
     create: () -> Unit,
     history: () -> Unit,
     repeat: (LibraryWorkout) -> Unit,
+    openJournal: (String) -> Unit = {},
 ) {
     val spanish = state.preferences.locale == "es"
     val pounds = state.preferences.unit == "lb"
@@ -154,14 +156,27 @@ internal fun LastWorkoutCard(
             result.trackId?.let { dev.trainingplus.feature.share.ResultRouteThumbnail(it, Modifier.fillMaxWidth().height(70.dp)) }
             dev.trainingplus.feature.health.HealthJournalMetrics(result.healthConnect, state.preferences.locale)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // A Quick Journal day is never repeated as a workout; it reopens in the journal on its own date.
+                val journal = QuickJournal.isJournal(result.workout)
                 Button(
-                    onClick = { repeat(result.workout) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("home-repeat"),
+                    onClick = { if (journal) openJournal(result.date) else repeat(result.workout) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(if (journal) "home-open-journal" else "home-repeat"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(colors.emberSoft, colors.emberInk),
                 ) {
-                    Icon(painterResource(BrandR.drawable.ic_repeat), null, Modifier.size(18.dp))
-                    Text(wording(spanish, "Repeat", "Repetir"), Modifier.padding(start = 6.dp))
+                    Icon(
+                        painterResource(if (journal) BrandR.drawable.ic_quick_journal else BrandR.drawable.ic_repeat),
+                        null,
+                        Modifier.size(18.dp),
+                    )
+                    Text(
+                        if (journal) {
+                            appText(state.preferences.language, "Open journal", "Abrir diario", "Obre el diari", "Apri diario")
+                        } else {
+                            wording(spanish, "Repeat", "Repetir")
+                        },
+                        Modifier.padding(start = 6.dp),
+                    )
                 }
                 OutlinedButton(
                     onClick = { open(result.id) },

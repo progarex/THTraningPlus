@@ -80,7 +80,9 @@ class WorkoutSchemesUiTest {
     }
 
     private fun begin(name: String) {
-        waitFor("New workout")
+        waitFor("More tools")
+        // New workout is the first tool inside More tools.
+        compose.onNodeWithTag("home-more").performScrollTo().performClick()
         compose.onNodeWithText("New workout").performScrollTo().performClick()
         compose.onNodeWithText("Workout name").performScrollTo().performTextInput(name)
     }

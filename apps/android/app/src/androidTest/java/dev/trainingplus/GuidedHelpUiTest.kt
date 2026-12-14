@@ -79,6 +79,7 @@ class GuidedHelpUiTest {
     @Test
     fun workoutGuideFollowsFieldsPreservesInputAndCanBeReplayedFromHelp() {
         createProfile()
+        compose.onNodeWithTag("home-more").performScrollTo().performClick()
         compose.onNodeWithTag("home-create").performScrollTo().performClick()
         waitFor("workout-guide")
         compose.onNodeWithTag("builder-name").performScrollTo().performTextInput("My guided workout")
@@ -102,6 +103,7 @@ class GuidedHelpUiTest {
         }
         Espresso.pressBack()
         waitFor("home-feed")
+        compose.onNodeWithTag("home-more").performScrollTo().performClick()
         compose.onNodeWithTag("home-create").performScrollTo().performClick()
         waitFor("workout-builder")
         compose.onNodeWithTag("workout-guide").assertDoesNotExist()

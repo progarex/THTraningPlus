@@ -28,11 +28,13 @@ internal fun helpContent(language: AppLanguage): HelpContent {
                     "home",
                     "Inici",
                     "Home",
-                    "Crea, cerca o segueix un entrenament i consulta l’activitat recent.",
-                    "Crea, cerca o traccia un allenamento e consulta l’attività recente.",
-                    "Més obre l’escàner, el vídeo de competició i el cronòmetre. El resum mostra sessions, temps, " +
+                    "Registra, cerca o segueix un entrenament i consulta l’activitat recent.",
+                    "Registra, cerca o traccia un allenamento e consulta l’attività recente.",
+                    "Diari ràpid registra les sèries i els WODs d’avui com un sol resultat. Més obre Nou entrenament, " +
+                        "l’escàner, el vídeo de competició i el cronòmetre. El resum mostra sessions, temps, " +
                         "distància i calories estimades; toca la distància per veure-la per activitat.",
-                    "Altro apre scansione, video gara e timer. Il riepilogo mostra sessioni, tempo, distanza e " +
+                    "Diario rapido registra le serie e i WOD di oggi come un solo risultato. Altro apre Nuovo " +
+                        "allenamento, scansione, video gara e timer. Il riepilogo mostra sessioni, tempo, distanza e " +
                         "calorie stimate; tocca la distanza per suddividerla per attività.",
                 ),
                 entry(
